@@ -23,7 +23,7 @@ describe("GetBlankCorrectnessInformation algorithm", (): void => {
 
 		test("the correct number of blank correctness information", (): void => {
 			const blankCorrectnessInformationList: ImmutableArray<string> = getBlankCorrectnessInformation(primitivesParams.primesMappingTable);
-			const numberOfBlankOptions = 12;
+			const numberOfBlankOptions = 11;
 
 			expect(blankCorrectnessInformationList.length).toEqual(numberOfBlankOptions);
 		});

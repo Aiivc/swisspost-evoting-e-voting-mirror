@@ -19,7 +19,7 @@ import { ChooseFormService } from '../choose-form.service';
 import { ChooseVoteQuestionComponent } from './choose-vote-question.component';
 
 const MockChooseFormService = {
-	createChosenAnswerFormGroup: jest.fn().mockReturnValue(
+	buildChosenAnswer: jest.fn().mockReturnValue(
 		new FormGroup({
 			answerIdentification: new FormControl(),
 		}),

@@ -15,14 +15,26 @@ import {PrimitivesParams} from "../../../../src/domain/primitives-params.types";
 import {PrimesMappingTable} from "../../../../src/domain/election/primes-mapping-table";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
+import {ElectoralModelContext} from "../../../../src/domain/election/electoral-model-context";
 import {FailedValidationError} from "../../../../src/domain/validations/failed-validation-error";
 import {parsePrimitivesParams} from "../../../../src/domain/primitives-params-parser";
 import {PrimesMappingTableEntry} from "../../../../src/domain/election/primes-mapping-table-entry";
+import {parseElectoralModelContext} from "../../../../src/domain/election/electoral-model-context-parser";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
+import {
+	deserializeAbstentionGroupsVector,
+	deserializeElGamalMultiRecipientPublicKey,
+	deserializeImmutableBigInteger,
+	deserializeNumberOfSelectionsVector,
+	deserializePresentationGroupsVector
+} from "../../../../src/domain/response-payload-deserializer";
 
-import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
 import realValuesJson from '../../../../target/test-classes/get-hash-context.json';
-import {deserializeElGamalMultiRecipientPublicKey, deserializeImmutableBigInteger} from "../../../../src/domain/primitives-deserializer";
+import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+import {NumberOfSelectionsVector} from "../../../../src/domain/election/number-of-selections-vector";
+import {PresentationGroupsVector} from "../../../../src/domain/election/presentation-groups-vector";
+import {AbstentionGroupsVector} from "../../../../src/domain/election/abstention-groups-vector";
 
 describe("getHashContext", () => {
 
@@ -37,21 +49,23 @@ describe("getHashContext", () => {
 	const verificationCardSetId: string = genUUID();
 	const encryptionGroup: GqGroup = primitivesParams.encryptionGroup;
 	const primesMappingTable: PrimesMappingTable = primitivesParams.primesMappingTable;
+	const electoralModelContext: ElectoralModelContext = parseElectoralModelContext(authenticateVoterResponseJson.electoralModelContext);
 	const electionPublicKey: ElGamalMultiRecipientPublicKey = primitivesParams.electionPublicKey;
 	const choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey = primitivesParams.choiceReturnCodesEncryptionPublicKey;
 
 	test("with null arguments should throw a NullPointerError", () => {
-		expect(() => getHashContext(null, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(NullPointerError);
-		expect(() => getHashContext(encryptionGroup, null, verificationCardSetId, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(NullPointerError);
-		expect(() => getHashContext(encryptionGroup, electionEventId, null, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(NullPointerError);
-		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, null, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(NullPointerError);
-		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, null, choiceReturnCodesEncryptionPublicKey)).toThrow(NullPointerError);
-		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey, null)).toThrow(NullPointerError);
+		expect(() => getHashContext(null, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(NullPointerError);
+		expect(() => getHashContext(encryptionGroup, null, verificationCardSetId, primesMappingTable, electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(NullPointerError);
+		expect(() => getHashContext(encryptionGroup, electionEventId, null, primesMappingTable, electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(NullPointerError);
+		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, null, electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(NullPointerError);
+		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, null, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(NullPointerError);
+		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext, null, choiceReturnCodesEncryptionPublicKey)).toThrow(NullPointerError);
+		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext, electionPublicKey, null)).toThrow(NullPointerError);
 	});
 
 	test("with non UUIDs should throw a FailedValidationError", () => {
-		expect(() => getHashContext(encryptionGroup, "nonUUID", verificationCardSetId, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(FailedValidationError);
-		expect(() => getHashContext(encryptionGroup, electionEventId, "nonUUID", primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(FailedValidationError);
+		expect(() => getHashContext(encryptionGroup, "nonUUID", verificationCardSetId, primesMappingTable, electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(FailedValidationError);
+		expect(() => getHashContext(encryptionGroup, electionEventId, "nonUUID", primesMappingTable, electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(FailedValidationError);
 	});
 
 	test("with the primes mapping table group different from the encryption group should throw an IllegalArgumentError", () => {
@@ -61,7 +75,7 @@ describe("getHashContext", () => {
 		const pTableEntry: PrimesMappingTableEntry = new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, "BLANK|EMPTY_CANDIDATE_POSITION-0", "correctness-information");
 		const differentPrimesMappingTable: PrimesMappingTable = new PrimesMappingTable(GroupVector.of(pTableEntry));
 
-		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, differentPrimesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey))
+		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, differentPrimesMappingTable, electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey))
 			.toThrow(new IllegalArgumentError("The pTable's group must be the same as the encryption group."));
 	});
 
@@ -70,7 +84,7 @@ describe("getHashContext", () => {
 		const differentGroupGenerator: GqGroupGenerator = new GqGroupGenerator(differentGroup);
 		const differentElectionPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey(differentGroupGenerator.genRandomGqElements(5));
 
-		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, differentElectionPublicKey, choiceReturnCodesEncryptionPublicKey))
+		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext, differentElectionPublicKey, choiceReturnCodesEncryptionPublicKey))
 			.toThrow(new IllegalArgumentError("The election public key's group must be the same as the encryption group."));
 	});
 
@@ -79,14 +93,14 @@ describe("getHashContext", () => {
 		const differentGroupGenerator: GqGroupGenerator = new GqGroupGenerator(differentGroup);
 		const differentChoiceReturnCodesPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey(differentGroupGenerator.genRandomGqElements(5));
 
-		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey, differentChoiceReturnCodesPublicKey))
+		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext, electionPublicKey, differentChoiceReturnCodesPublicKey))
 			.toThrow(new IllegalArgumentError("The choice return codes encryption public key's group must be the same as the encryption group."));
 	});
 
 	test("with valid arguments should return a Base64 encoded string", () => {
-		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).not.toThrow();
+		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).not.toThrow();
 
-		let hashContext = getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
+		let hashContext = getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
 		expect(hashContext.length).toBe(44);
 		expect(() => base64.base64Decode(hashContext)).not.toThrow();
 	});
@@ -98,6 +112,7 @@ describe("getHashContext", () => {
 			electionEventId: string;
 			verificationCardSetId: string;
 			primesMappingTable: PrimesMappingTable;
+			electoralModelContext: ElectoralModelContext;
 			electionPublicKey: ElGamalMultiRecipientPublicKey;
 			choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey;
 			hash: string;
@@ -121,6 +136,14 @@ describe("getHashContext", () => {
 
 				const primesMappingTable: PrimesMappingTable = deserializePrimesMappingTable(testParameters.context.pTable, gqGroup);
 
+				const numberOfSelectionsVector: NumberOfSelectionsVector = deserializeNumberOfSelectionsVector(testParameters.context.Lambda.psi);
+				const domainsOfInfluence: ImmutableArray<string> = ImmutableArray.from(testParameters.context.Lambda.DoI);
+				const presentationGroupsVector: PresentationGroupsVector = deserializePresentationGroupsVector(testParameters.context.Lambda.pg);
+				const abstentionGroupsVector: AbstentionGroupsVector = deserializeAbstentionGroupsVector(testParameters.context.Lambda.ag);
+
+				const electoralModelContext: ElectoralModelContext = new ElectoralModelContext(numberOfSelectionsVector, domainsOfInfluence,
+					presentationGroupsVector, abstentionGroupsVector);
+
 				const electionPublicKey: ElGamalMultiRecipientPublicKey = deserializeElGamalMultiRecipientPublicKey(testParameters.context.ELpk, gqGroup);
 
 				const choiceReturnCodeEncryptionPublicKey: ElGamalMultiRecipientPublicKey = deserializeElGamalMultiRecipientPublicKey(testParameters.context.pkCCR, gqGroup);
@@ -132,6 +155,7 @@ describe("getHashContext", () => {
 					electionEventId: electionEventId,
 					verificationCardSetId: verificationCardSetId,
 					primesMappingTable: primesMappingTable,
+					electoralModelContext: electoralModelContext,
 					electionPublicKey: electionPublicKey,
 					choiceReturnCodesEncryptionPublicKey: choiceReturnCodeEncryptionPublicKey,
 					hash: hash,
@@ -158,13 +182,14 @@ describe("getHashContext", () => {
 																   electionEventId,
 																   verificationCardSetId,
 																   primesMappingTable,
+																   electoralModelContext,
 																   electionPublicKey,
 																   choiceReturnCodesEncryptionPublicKey,
 																   hash,
 																   description
 															   }) => {
 
-			expect(getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey))
+			expect(getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey))
 				.toBe(hash);
 		})
 	});

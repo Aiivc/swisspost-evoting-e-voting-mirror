@@ -3,15 +3,15 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-
 import tools.jackson.core.JsonParser;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ValueDeserializer;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 public class VoterReturnCodesDeserializer extends ValueDeserializer<VoterReturnCodes> {
 
@@ -33,6 +33,10 @@ public class VoterReturnCodesDeserializer extends ValueDeserializer<VoterReturnC
 						.readTreeAsValue(node.get("choiceReturnCodesToEncodedVotingOptions"), ChoiceReturnCodeToEncodedVotingOptionEntry[].class)
 				));
 
-		return new VoterReturnCodes(verificationCardId, voteCastReturnCode, choiceReturnCodesToEncodedVotingOptions);
+		final ImmutableList<AbstentionChoiceReturnCodeToPresentationGroup> abstentionChoiceReturnCodeToPresentationGroup = ImmutableList.of(context
+				.readTreeAsValue(node.get("abstentionChoiceReturnCodeToPresentationGroups"), AbstentionChoiceReturnCodeToPresentationGroup[].class));
+
+		return new VoterReturnCodes(verificationCardId, voteCastReturnCode, choiceReturnCodesToEncodedVotingOptions,
+				abstentionChoiceReturnCodeToPresentationGroup);
 	}
 }

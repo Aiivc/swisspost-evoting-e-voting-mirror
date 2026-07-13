@@ -157,7 +157,8 @@ describe('ChooseElectionComponent', () => {
 					template: '',
 					providers: [
 						MockProvider(ChooseFormService, {
-							createElectionInformationAnswersFormGroup,
+							buildElectionInformationAnswers:
+								createElectionInformationAnswersFormGroup,
 						}),
 					],
 				},

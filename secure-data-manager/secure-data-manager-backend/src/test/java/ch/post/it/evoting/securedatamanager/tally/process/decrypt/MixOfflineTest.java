@@ -17,6 +17,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.security.SignatureException;
 
+import com.google.common.base.Throwables;
+import com.google.common.collect.MoreCollectors;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,9 +26,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
-
-import com.google.common.base.Throwables;
-import com.google.common.collect.MoreCollectors;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
@@ -58,6 +59,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wri
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.QuadraticResidueToWriteInAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessInvalidEncodingAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
@@ -76,14 +78,11 @@ import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.Veri
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.VerifyVotingClientProofsService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixonline.GetMixnetInitialCiphertextsService;
 
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.json.JsonMapper;
-
 @DisplayName("MixOffline with")
 class MixOfflineTest {
 
-	private static final String PASSWORD_ELECTORAL_BOARD_1 = "LongPassword_ElectoralBoard_1";
-	private static final String PASSWORD_ELECTORAL_BOARD_2 = "LongPassword_ElectoralBoard_1";
+	private static final String PASSWORD_ELECTORAL_BOARD_1 = "Password_ElectoralBoard1";
+	private static final String PASSWORD_ELECTORAL_BOARD_2 = "Password_ElectoralBoard2";
 	private static String electionEventId;
 	private static String ballotBoxId;
 	private static ElectionEventContextPayload electionEventContextPayload;
@@ -203,7 +202,7 @@ class MixOfflineTest {
 		}
 
 		passwords.forEach(pw -> assertArrayEquals(
-				new char[] { '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0' },
+				new char[] { '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0' },
 				pw.get()));
 		verify(tallyComponentShufflePayloadFileRepository, times(1)).savePayload(any(), any(), any());
 		verify(tallyComponentVotesService, times(1)).save(any());
@@ -219,7 +218,7 @@ class MixOfflineTest {
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts();
 		// The test files controlComponentBallotBoxPayloads and controlComponentShufflePayloads corresponds to this id.
-		ballotBoxId = verificationCardSetContexts.get(3).getBallotBoxId();
+		ballotBoxId = verificationCardSetContexts.get(1).getBallotBoxId();
 
 		final InputStream setupComponentPublicKeysPayloadInputStream = MixOfflineFacadeTest.class.getResourceAsStream(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/setupComponentPublicKeysPayload.json");
@@ -321,8 +320,9 @@ class MixOfflineTest {
 		final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm = new DecodeWriteInsAlgorithm(new IsWriteInOptionAlgorithm(),
 				quadraticResidueToWriteInAlgorithm);
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
+		final ProcessInvalidEncodingAlgorithm processInvalidEncodingAlgorithm = new ProcessInvalidEncodingAlgorithm(primesMappingTableAlgorithms);
 		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(elGamal, factorizeService,
-				decodeWriteInsAlgorithm, primesMappingTableAlgorithms);
+				decodeWriteInsAlgorithm, primesMappingTableAlgorithms, processInvalidEncodingAlgorithm);
 
 		when(electionEventContextPayloadService.loadEncryptionGroup(electionEventId)).thenReturn(electionEventContextPayload.getEncryptionGroup());
 

@@ -38,7 +38,7 @@ spring:
 voting-server:
   fixed-based-optimisation:
     # The desired block width for the BigIntegerExponentiationOptimizer.
-    block-width: HUGE
+    block-width: BIG
   heartbeat:
     cron: 0 0/30 * * * *
   jms:

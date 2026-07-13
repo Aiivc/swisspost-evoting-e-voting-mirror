@@ -18,7 +18,7 @@ import { ChooseFormService } from '../choose-form.service';
 import { ChooseElectionListComponent } from './choose-election-list.component';
 
 const MockChooseFormService = {
-	createChosenListFormGroup: jest.fn().mockImplementation(
+	buildChosenList: jest.fn().mockImplementation(
 		(electionInformation) =>
 			new FormGroup({
 				listIdentification: new FormControl(

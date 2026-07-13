@@ -19,7 +19,7 @@ describe("GetDelta algorithm", (): void => {
 	describe("should return", (): void => {
 
 		test("the correct number of write-in encoded voting options", (): void => {
-			const numberOfWriteInOptions = 1;
+			const numberOfWriteInOptions = 0;
 
 			expect(getDelta(primitivesParams.primesMappingTable)).toEqual(numberOfWriteInOptions + 1);
 		});

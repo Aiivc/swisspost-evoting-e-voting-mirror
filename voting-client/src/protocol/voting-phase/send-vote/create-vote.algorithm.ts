@@ -39,6 +39,9 @@ import {
 	getAbstentionActualVotingOptions
 } from "../../preliminaries/electoral-model/primes-mapping-table/get-abstention-actual-voting-options.algorithm";
 import {GenEncryptedAbstentionVectorContext} from "../../preliminaries/abstention/gen-encrypted-abstention-vector.types";
+import {PresentationGroupsVector} from "../../../domain/election/presentation-groups-vector";
+import {AbstentionGroupsVector} from "../../../domain/election/abstention-groups-vector";
+import {ElectoralModelContext} from "../../../domain/election/electoral-model-context";
 
 const l_w: number = MAXIMUM_WRITE_IN_OPTION_LENGTH;
 
@@ -56,8 +59,7 @@ export async function createVote(
 	context: CreateVoteContext,
 	selectedActualVotingOptions: ImmutableArray<string>,
 	selectedWriteIns: ImmutableArray<string>,
-	selectedAbstentions
-	: GroupVector<ZqElement, ZqGroup>,
+	selectedAbstentions: GroupVector<ZqElement, ZqGroup>,
 	verificationCardSecretKey: ZqElement
 ): Promise<Vote> {
 	// Context.
@@ -67,11 +69,9 @@ export async function createVote(
 	const vcs: string = validateUUID(context.verificationCardSetId);
 	const vc_id: string = validateUUID(context.verificationCardId);
 	const pTable: PrimesMappingTable = checkNotNull(context.primesMappingTable);
-	const pg_vector: ImmutableArray<number> = checkNotNull(context.presentationGroups);
-	pg_vector.forEach(pg => checkArgument(pg >= 0, "All presentation group must be positive."));
-	const ag: GroupVector<ZqElement, ZqGroup> = checkNotNull(context.abstentionGroups);
-	const Z_2: ZqGroup = new ZqGroup(ImmutableBigInteger.TWO);
-	checkArgument(ag.group.hasSameOrderAs(Z_2), "The abstention groups' elements must be in Z_2.");
+	const Lambda: ElectoralModelContext = checkNotNull(context.electoralModelContext);
+	const pg: PresentationGroupsVector = Lambda.presentationGroupsVector;
+	const ag: AbstentionGroupsVector = Lambda.abstentionGroupsVector;
 	const EL_pk: ElGamalMultiRecipientPublicKey = checkNotNull(context.electionPublicKey);
 	const pk_CCR: ElGamalMultiRecipientPublicKey = checkNotNull(context.choiceReturnCodesEncryptionPublicKey);
 	const psi: number = getPsi(pTable);
@@ -85,6 +85,7 @@ export async function createVote(
 	checkArgument(s_id_hat.every(s_i_hat => s_i_hat.split('').every(char => LATIN_ALPHABET.includes(char))),
 		"All characters in each selected write-in option must be in A_latin alphabet.");
 	const a_id_hat: GroupVector<ZqElement, ZqGroup> = checkNotNull(selectedAbstentions);
+	const Z_2: ZqGroup = new ZqGroup(ImmutableBigInteger.TWO);
 	checkArgument(a_id_hat.group.hasSameOrderAs(Z_2), "The selected abstentions group must be of order 2.");
 	const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
 
@@ -109,8 +110,8 @@ export async function createVote(
 	// Require.
 	checkArgument(JSON.stringify(getBlankCorrectnessInformation(pTable)) === JSON.stringify(getCorrectnessInformation(pTable, v_id_hat)),
 		"The selected actual voting options contain an invalid combination of voting options.");
-	checkArgument(pg_vector.every(pg => {
-		const v_a: ImmutableArray<string> = getAbstentionActualVotingOptions(pTable, pg);
+	checkArgument(pg.values.every(pg_i => {
+		const v_a: ImmutableArray<string> = getAbstentionActualVotingOptions(pTable, pg_i);
 		const v_id_hat_intersection_v_a: ImmutableArray<string> = v_id_hat.filter(v_id_hat_i => v_a.includes(v_id_hat_i));
 		return JSON.stringify(v_id_hat_intersection_v_a) === JSON.stringify(ImmutableArray.of()) ||
 			JSON.stringify(v_id_hat_intersection_v_a) === JSON.stringify(v_a);
@@ -158,13 +159,13 @@ export async function createVote(
 		verificationCardSetId: vcs,
 		verificationCardId: vc_id,
 		primesMappingTable: pTable,
-		abstentionGroups: ag,
+		electoralModelContext: Lambda,
 		electionPublicKey: EL_pk,
 		choiceReturnCodesEncryptionPublicKey: pk_CCR
 	};
 	const ct_a_id = await genEncryptedAbstentionVector(genEncryptedAbstentionVectorContext, a_id_hat, k_id)
 
-	const i_aux: ImmutableArray<string> = ImmutableArray.of("CreateVote", vc_id, getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR),
+	const i_aux: ImmutableArray<string> = ImmutableArray.of("CreateVote", vc_id, getHashContext(p_q_g, ee, vcs, pTable, Lambda, EL_pk, pk_CCR),
 		integerToString(E1.gamma.value), ...E1.phis.elements.map(phi_1_i => integerToString(phi_1_i.value)),
 		integerToString(E2.gamma.value), ...E2.phis.elements.map(phi_2_i => integerToString(phi_2_i.value)));
 

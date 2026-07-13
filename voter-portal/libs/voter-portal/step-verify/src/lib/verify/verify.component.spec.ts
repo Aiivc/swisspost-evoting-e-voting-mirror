@@ -21,6 +21,7 @@ import {
 	AccordionVoteComponent,
 	FooterComponentComponent,
 	ModalInvalidCodesComponent,
+	PresentationGroupComponent,
 } from '@vp/voter-portal-ui-components';
 import { FAQSection } from '@vp/voter-portal-util-types';
 import { ConcatPipe, SortByPipe } from 'e-voting-libraries-ui-kit';
@@ -48,6 +49,7 @@ describe('VerifyComponent', () => {
 				MockComponent(FooterComponentComponent),
 				MockComponent(IconComponent),
 				MockComponent(ModalInvalidCodesComponent),
+				MockComponent(PresentationGroupComponent),
 				MockPipe(TranslatePipe, (key: string) => key),
 				MockPipe(ConcatPipe, mockConcat),
 				MockPipe(SortByPipe, mockSortBy),

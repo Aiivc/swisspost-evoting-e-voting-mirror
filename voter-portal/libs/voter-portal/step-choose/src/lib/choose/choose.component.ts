@@ -11,24 +11,26 @@ import {
 import { ReactiveFormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
-import { FooterComponentComponent } from '@vp/voter-portal-ui-components';
+import { IconComponent, provideHeadingLevel } from '@vp/shared-ui-components';
+import {
+	FooterComponentComponent,
+	PresentationGroupComponent,
+} from '@vp/voter-portal-ui-components';
 import {
 	ChooseActions,
-	getAnswers,
-	getElectionsTexts,
-	getVotesTexts,
+	getPresentationGroups,
+	getVoterAnswers,
 } from '@vp/voter-portal-ui-state';
 import { focusFirstInvalidControl } from '@vp/voter-portal-util-helpers';
 import { CancelMode, FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
 	ConcatPipe,
-	ElectionTexts,
 	isElectionTexts,
 	isVoteTexts,
+	PresentationGroup,
+	PresentationGroupAnswers,
 	SortByPipe,
 	VoterAnswers,
-	VoteTexts,
 } from 'e-voting-libraries-ui-kit';
 import { take } from 'rxjs/operators';
 import { ChooseElectionGroupComponent } from '../choose-election-group/choose-election-group.component';
@@ -38,12 +40,13 @@ import { ChooseVoteComponent } from '../choose-vote/choose-vote.component';
 @Component({
 	selector: 'vp-choose',
 	templateUrl: './choose.component.html',
-	providers: [ChooseFormService],
+	providers: [ChooseFormService, provideHeadingLevel(3)],
 	imports: [
 		ReactiveFormsModule,
 		ChooseVoteComponent,
 		ChooseElectionGroupComponent,
 		FooterComponentComponent,
+		PresentationGroupComponent,
 		IconComponent,
 		TranslatePipe,
 		SortByPipe,
@@ -57,36 +60,49 @@ export class ChooseComponent implements AfterViewInit {
 	protected readonly isVoteTexts = isVoteTexts;
 	protected readonly isElectionTexts = isElectionTexts;
 
-	votesTexts: Signal<VoteTexts[]> = this.store.selectSignal(getVotesTexts);
-	electionsTexts: Signal<ElectionTexts[]> =
-		this.store.selectSignal(getElectionsTexts);
-	voterAnswersFormGroup: Signal<FormGroupFrom<VoterAnswers>> = computed(() => {
-		return this.chooseFormService.createVoterAnswersFormGroup(
-			this.votesTexts(),
-			this.electionsTexts(),
+	presentationGroups: Signal<PresentationGroup[]> = this.store.selectSignal(
+		getPresentationGroups,
+	);
+
+	voterAnswers: Signal<FormGroupFrom<VoterAnswers>> = computed(() => {
+		return this.chooseFormService.buildVoterAnswers(this.presentationGroups());
+	});
+
+	presentationGroupAnswersById = computed(() => {
+		const presentationGroups = this.presentationGroups();
+		const voterAnswersFormGroup = this.voterAnswers();
+
+		if (!presentationGroups || !voterAnswersFormGroup) return new Map();
+
+		return voterAnswersFormGroup.controls.presentationGroupAnswers.controls.reduce(
+			(map, formGroup) => {
+				const id = formGroup.controls.presentationGroupIdentification.value;
+				return map.set(id, formGroup);
+			},
+			new Map<string, FormGroupFrom<PresentationGroupAnswers>>(),
 		);
 	});
 
 	ngAfterViewInit(): void {
 		this.store
-			.select(getAnswers)
+			.select(getVoterAnswers)
 			.pipe(take(1))
 			.subscribe((voterAnswers) => {
-				if (voterAnswers) this.voterAnswersFormGroup().patchValue(voterAnswers);
+				if (voterAnswers) this.voterAnswers().patchValue(voterAnswers);
 			});
 	}
 
 	review(): void {
 		this.store.dispatch(ChooseActions.formSubmitted());
 
-		if (this.voterAnswersFormGroup().invalid) {
+		if (this.voterAnswers().invalid) {
 			focusFirstInvalidControl();
 			return;
 		}
 
 		this.store.dispatch(
 			ChooseActions.reviewClicked({
-				voterAnswers: this.voterAnswersFormGroup().value as VoterAnswers,
+				voterAnswers: this.voterAnswers().value as VoterAnswers,
 			}),
 		);
 	}

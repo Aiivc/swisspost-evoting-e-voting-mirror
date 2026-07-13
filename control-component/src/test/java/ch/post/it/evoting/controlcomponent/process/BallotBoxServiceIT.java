@@ -3,12 +3,13 @@
  */
 package ch.post.it.evoting.controlcomponent.process;
 
-import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -24,7 +25,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
@@ -32,6 +32,7 @@ import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -242,7 +243,7 @@ class BallotBoxServiceIT {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 				.setVerificationCardSetDescription("Description " + verificationCardSetId)
-				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
+				.setElectoralModelContext(ElectionEventContextPayloadGenerator.generateElectoralModelContext())
 				.setElectionEventEntity(savedElectionEventEntity)
 				.build();
 		verificationCardSetService.save(verificationCardSetEntity);

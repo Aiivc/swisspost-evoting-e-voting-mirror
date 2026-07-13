@@ -33,6 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -129,8 +130,8 @@ class VoteCastReturnCodeServiceTest {
 		final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier = new ReturnCodesMappingTableSupplier(returnCodesMappingTableService);
 		final IdentifierValidationService identifierValidationService = mock(IdentifierValidationService.class);
 		doNothing().when(identifierValidationService).validateContextIds(any());
-		final ExtractVCCAlgorithm extractVCCAlgorithm = new ExtractVCCAlgorithm(HashFactory.createHash(), SymmetricFactory.createSymmetric(),
-				KeyDerivationFactory.createKeyDerivation());
+		final ExtractVCCAlgorithm extractVCCAlgorithm = new ExtractVCCAlgorithm(HashFactory.createHash(), BaseEncodingFactory.createBase64(),
+				SymmetricFactory.createSymmetric(), KeyDerivationFactory.createKeyDerivation());
 		final ExtractVCCService extractVCCService = new ExtractVCCService(extractVCCAlgorithm, electionEventService,
 				identifierValidationService, returnCodesMappingTableSupplier);
 

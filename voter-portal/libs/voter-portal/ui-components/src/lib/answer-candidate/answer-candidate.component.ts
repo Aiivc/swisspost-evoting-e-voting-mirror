@@ -13,6 +13,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import {
 	DynamicHeadingComponent,
 	IconComponent,
+	provideNextHeadingLevel,
 } from '@vp/shared-ui-components';
 import { getCandidateShortChoiceReturnCode } from '@vp/voter-portal-ui-state';
 import { CandidateShortChoiceReturnCode } from '@vp/voter-portal-util-types';
@@ -30,6 +31,7 @@ import { AnswerComponent } from '../answer/answer.component';
 @Component({
 	selector: 'vp-answer-candidate',
 	templateUrl: './answer-candidate.component.html',
+	providers: [provideNextHeadingLevel()],
 	imports: [
 		AnswerComponent,
 		DynamicHeadingComponent,
@@ -39,7 +41,6 @@ import { AnswerComponent } from '../answer/answer.component';
 	],
 })
 export class AnswerCandidateComponent implements AfterContentInit {
-	readonly headingLevel = input.required<number>();
 	readonly emptyPosition = input.required<EmptyPosition>();
 	readonly electionInformation = input.required<ElectionInformation>();
 	readonly electionInformationAnswers = input.required<

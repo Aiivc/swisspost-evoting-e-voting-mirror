@@ -8,7 +8,7 @@ import {ConfirmVoteProcess} from "./process/confirm-vote.process";
 import {ConfirmVoteResponse} from "./domain/confirm-vote.types";
 import {AuthenticateVoterProcess} from "./process/authenticate-voter.process";
 import {AuthenticateVoterResponse} from "./domain/authenticate-voter.types";
-import {PresentationGroupAnswers, VoterAnswers} from "e-voting-libraries-ui-kit";
+import {PresentationGroupAnswers} from "e-voting-libraries-ui-kit";
 import {CompatibilityCheckProcess} from "./process/compatibility-check.process";
 import {ConfigureVoterPortalProcess} from "./process/configure-voter-portal.process";
 import {SessionService} from "./session.service";

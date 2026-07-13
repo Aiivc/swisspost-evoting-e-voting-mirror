@@ -14,5 +14,5 @@ export type FormGroupFrom<T extends object> = FormGroup<{
 		? FormArrayFrom<Defined<T[K]>[number]>
 		: Defined<T[K]> extends object
 			? FormGroupFrom<Defined<T[K]>>
-			: FormControl<T[K]>;
+			: FormControl<Defined<T[K]>>;
 }>;

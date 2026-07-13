@@ -2,17 +2,17 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { select } from '@ngrx/store';
+import { Nullable } from '@vp/voter-portal-util-types';
 import { pipe } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import * as SharedSelectors from '../selectors/shared-state.selectors';
-import { Nullable } from '@vp/voter-portal-util-types';
 
 function isDefined<T>(item: Nullable<T>): item is T {
 	return !!item;
 }
 
 export const getDefinedAnswers = pipe(
-	select(SharedSelectors.getAnswers),
+	select(SharedSelectors.getVoterAnswers),
 	filter(isDefined),
 );
 

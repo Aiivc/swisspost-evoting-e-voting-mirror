@@ -4,4 +4,5 @@
 
 export * from './lib/accordion/accordion.component';
 export * from './lib/dynamic-heading/dynamic-heading.component';
+export * from './lib/heading-level.token';
 export * from './lib/icon/icon.component';

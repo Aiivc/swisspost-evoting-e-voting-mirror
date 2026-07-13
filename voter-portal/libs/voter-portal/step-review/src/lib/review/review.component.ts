@@ -6,11 +6,12 @@ import { RouterLink } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
+import { IconComponent, provideHeadingLevel } from '@vp/shared-ui-components';
 import {
 	AccordionVoteComponent,
 	BackendErrorComponent,
 	FooterComponentComponent,
+	PresentationGroupComponent,
 } from '@vp/voter-portal-ui-components';
 import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
 import {
@@ -18,9 +19,8 @@ import {
 	TranslationListDirective,
 } from '@vp/voter-portal-ui-directives';
 import {
-	getElectionsTexts,
 	getLoading,
-	getVotesTexts,
+	getPresentationGroups,
 	ReviewActions,
 } from '@vp/voter-portal-ui-state';
 import {
@@ -29,12 +29,11 @@ import {
 } from '@vp/voter-portal-util-types';
 import {
 	ConcatPipe,
-	ElectionTexts,
 	isElectionTexts,
 	isVoteTexts,
+	PresentationGroup,
 	RichTextPipe,
 	SortByPipe,
-	VoteTexts,
 } from 'e-voting-libraries-ui-kit';
 import { partition } from 'rxjs';
 import { ReviewElectionGroupComponent } from '../review-election-group/review-election-group.component';
@@ -44,6 +43,7 @@ import { SendVoteModalComponent } from '../send-vote-modal/send-vote-modal.compo
 @Component({
 	selector: 'vp-review',
 	templateUrl: './review.component.html',
+	providers: [provideHeadingLevel(3)],
 	imports: [
 		BackendErrorComponent,
 		AccordionVoteComponent,
@@ -52,6 +52,7 @@ import { SendVoteModalComponent } from '../send-vote-modal/send-vote-modal.compo
 		IconComponent,
 		TranslationListDirective,
 		FooterComponentComponent,
+		PresentationGroupComponent,
 		ConditionallyDescribedByDirective,
 		RouterLink,
 		TranslatePipe,
@@ -65,13 +66,13 @@ export class ReviewComponent {
 	private readonly modalService = inject(NgbModal);
 	private readonly confirmationService = inject(ConfirmationService);
 
+	presentationGroups: Signal<PresentationGroup[]> = this.store.selectSignal(
+		getPresentationGroups,
+	);
+	isLoading: Signal<boolean> = this.store.selectSignal(getLoading);
+
 	protected readonly isVoteTexts = isVoteTexts;
 	protected readonly isElectionTexts = isElectionTexts;
-
-	votesTexts: Signal<VoteTexts[]> = this.store.selectSignal(getVotesTexts);
-	electionsTexts: Signal<ElectionTexts[]> =
-		this.store.selectSignal(getElectionsTexts);
-	isLoading: Signal<boolean> = this.store.selectSignal(getLoading);
 
 	confirmSeal(): void {
 		const sealingModalConfig: ConfirmationModalConfig = {

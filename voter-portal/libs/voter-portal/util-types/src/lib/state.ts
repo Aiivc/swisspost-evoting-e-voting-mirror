@@ -1,12 +1,11 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { BackendError } from './backend-error';
 import {
-	ElectionAnswers,
 	PresentationGroup,
-	VoteAnswers,
+	PresentationGroupAnswers,
 } from 'e-voting-libraries-ui-kit';
+import { BackendError } from './backend-error';
 import { ShortChoiceReturnCode } from './short-choice-return-code';
 import { VoterPortalConfig } from './voter-portal-config';
 
@@ -22,8 +21,7 @@ export interface SharedState {
 	startVotingKey?: string;
 	presentationGroups?: PresentationGroup[] | null;
 	writeInAlphabet?: string | null;
-	voteAnswers?: VoteAnswers[] | null;
-	electionAnswers?: ElectionAnswers[] | null;
+	presentationGroupAnswers?: PresentationGroupAnswers[] | null;
 	shortChoiceReturnCodes?: ShortChoiceReturnCode[] | null;
 	confirmationKey?: string | null;
 	voteCastReturnCode?: string | null;

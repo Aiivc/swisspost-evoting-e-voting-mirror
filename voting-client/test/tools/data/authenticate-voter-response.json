@@ -4,24 +4,24 @@
 		"presentationGroups": [
 			{
 				"presentationGroupIdentification": "e807942d-fb33-3b7c-bf15-6aac20821a8a",
+				"presentationGroupDescriptions": {
+					"DE": "Beispielabstimmung",
+					"IT": "Votazione d'esempio",
+					"FR": "Votation d'exemple",
+					"RM": "votaziun d'exempel"
+				},
 				"position": 1,
 				"abstentionAllowed": true,
-				"presentationGroupDescriptions": {
-					"RM": "votaziun d'exempel",
-					"FR": "Votation d'exemple",
-					"DE": "Beispielabstimmung",
-					"IT": "Votazione d'esempio"
-				},
 				"votesTexts": [
 					{
 						"voteIdentification": "ch_test",
 						"domainOfInfluence": "doid-ch1-mu",
 						"votePosition": 1,
 						"voteDescription": {
-							"RM": "votaziun d'exempel",
-							"FR": "Votation d'exemple",
 							"DE": "Beispielabstimmung",
-							"IT": "Votazione d'esempio"
+							"IT": "Votazione d'esempio",
+							"FR": "Votation d'exemple",
+							"RM": "votaziun d'exempel"
 						},
 						"ballots": [
 							{
@@ -31,10 +31,10 @@
 								"questionNumber": "1",
 								"ballotQuestion": {
 									"question": {
-										"RM": "acceptar l’emprima «[b]proposta[/b]» ?",
-										"FR": "Acceptez-vous la première «[b]proposition[/b]» ?",
 										"DE": "Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?",
-										"IT": "accettate la prima «[b]proposta[/b]» ?"
+										"IT": "accettate la prima «[b]proposta[/b]» ?",
+										"FR": "Acceptez-vous la première «[b]proposition[/b]» ?",
+										"RM": "acceptar l’emprima «[b]proposta[/b]» ?"
 									}
 								},
 								"answers": [
@@ -43,10 +43,10 @@
 										"answerPosition": 1,
 										"answerType": "YES",
 										"answerInformation": {
-											"RM": "Gea",
-											"FR": "Oui",
 											"DE": "Ja",
-											"IT": "Sì"
+											"IT": "Sì",
+											"FR": "Oui",
+											"RM": "Gea"
 										}
 									},
 									{
@@ -54,10 +54,10 @@
 										"answerPosition": 2,
 										"answerType": "NO",
 										"answerInformation": {
-											"RM": "Na",
-											"FR": "Non",
 											"DE": "Nein",
-											"IT": "No"
+											"IT": "No",
+											"FR": "Non",
+											"RM": "Na"
 										}
 									},
 									{
@@ -65,10 +65,10 @@
 										"answerPosition": 3,
 										"answerType": "EMPTY",
 										"answerInformation": {
-											"RM": "Vid",
-											"FR": "Blanc",
 											"DE": "Leer",
-											"IT": "Bianco"
+											"IT": "Bianco",
+											"FR": "Blanc",
+											"RM": "Vid"
 										}
 									}
 								]
@@ -83,10 +83,10 @@
 										"questionNumber": "2a",
 										"ballotQuestion": {
 											"question": {
-												"RM": "Acceptar la segunda proposta ?",
-												"FR": "Acceptez-vous la deuxième proposition ?",
 												"DE": "Wollen Sie den zweiten Vorschlag annehmen?",
-												"IT": "Accettare la seconda proposta ?"
+												"IT": "Accettare la seconda proposta ?",
+												"FR": "Acceptez-vous la deuxième proposition ?",
+												"RM": "Acceptar la segunda proposta ?"
 											}
 										},
 										"answers": [
@@ -95,10 +95,10 @@
 												"answerPosition": 1,
 												"answerType": "YES",
 												"answerInformation": {
-													"RM": "Gea",
-													"FR": "Oui",
 													"DE": "Ja",
-													"IT": "Sì"
+													"IT": "Sì",
+													"FR": "Oui",
+													"RM": "Gea"
 												}
 											},
 											{
@@ -106,10 +106,10 @@
 												"answerPosition": 2,
 												"answerType": "NO",
 												"answerInformation": {
-													"RM": "Na",
-													"FR": "Non",
 													"DE": "Nein",
-													"IT": "No"
+													"IT": "No",
+													"FR": "Non",
+													"RM": "Na"
 												}
 											},
 											{
@@ -117,10 +117,10 @@
 												"answerPosition": 3,
 												"answerType": "EMPTY",
 												"answerInformation": {
-													"RM": "Vid",
-													"FR": "Blanc",
 													"DE": "Leer",
-													"IT": "Bianco"
+													"IT": "Bianco",
+													"FR": "Blanc",
+													"RM": "Vid"
 												}
 											}
 										]
@@ -131,10 +131,10 @@
 										"questionNumber": "2b",
 										"ballotQuestion": {
 											"question": {
-												"RM": "Acceptar la [b]«cuntra proposta»[/b] ?",
-												"FR": "Acceptez-vous la [b]«contre proposition»[/b] ?",
 												"DE": "Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?",
-												"IT": "Accettare la [b]«contra proposta»[/b] ?"
+												"IT": "Accettare la [b]«contra proposta»[/b] ?",
+												"FR": "Acceptez-vous la [b]«contre proposition»[/b] ?",
+												"RM": "Acceptar la [b]«cuntra proposta»[/b] ?"
 											}
 										},
 										"answers": [
@@ -143,10 +143,10 @@
 												"answerPosition": 1,
 												"answerType": "YES",
 												"answerInformation": {
-													"RM": "Gea",
-													"FR": "Oui",
 													"DE": "Ja",
-													"IT": "Sì"
+													"IT": "Sì",
+													"FR": "Oui",
+													"RM": "Gea"
 												}
 											},
 											{
@@ -154,10 +154,10 @@
 												"answerPosition": 2,
 												"answerType": "NO",
 												"answerInformation": {
-													"RM": "Na",
-													"FR": "Non",
 													"DE": "Nein",
-													"IT": "No"
+													"IT": "No",
+													"FR": "Non",
+													"RM": "Na"
 												}
 											},
 											{
@@ -165,10 +165,10 @@
 												"answerPosition": 3,
 												"answerType": "EMPTY",
 												"answerInformation": {
-													"RM": "Vid",
-													"FR": "Blanc",
 													"DE": "Leer",
-													"IT": "Bianco"
+													"IT": "Bianco",
+													"FR": "Blanc",
+													"RM": "Vid"
 												}
 											}
 										]
@@ -181,10 +181,10 @@
 										"questionNumber": "2c",
 										"ballotQuestion": {
 											"question": {
-												"RM": "En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?",
-												"FR": "En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b]?",
 												"DE": "Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?",
-												"IT": "In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?"
+												"IT": "In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?",
+												"FR": "En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b]?",
+												"RM": "En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?"
 											}
 										},
 										"answers": [
@@ -193,10 +193,10 @@
 												"answerPosition": 1,
 												"hiddenAnswer": false,
 												"answerInformation": {
-													"RM": "Iniziativa",
-													"FR": "Initiative",
 													"DE": "Initiative",
-													"IT": "Iniziativa"
+													"IT": "Iniziativa",
+													"FR": "Initiative",
+													"RM": "Iniziativa"
 												}
 											},
 											{
@@ -204,10 +204,10 @@
 												"answerPosition": 2,
 												"hiddenAnswer": false,
 												"answerInformation": {
-													"RM": "Cuntraproposta",
-													"FR": "Contre-projet",
 													"DE": "Gegenentwurf",
-													"IT": "Controprogetto"
+													"IT": "Controprogetto",
+													"FR": "Contre-projet",
+													"RM": "Cuntraproposta"
 												}
 											},
 											{
@@ -215,10 +215,10 @@
 												"answerPosition": 3,
 												"hiddenAnswer": true,
 												"answerInformation": {
-													"RM": "Vid",
-													"FR": "Blanc",
 													"DE": "Leer",
-													"IT": "Bianco"
+													"IT": "Bianco",
+													"FR": "Blanc",
+													"RM": "Vid"
 												}
 											}
 										]
@@ -250,14 +250,14 @@
 			},
 			{
 				"presentationGroupIdentification": "714e123f-0c42-3b3d-9437-95568c257b62",
+				"presentationGroupDescriptions": {
+					"DE": "Beispielwahl mit Listen",
+					"IT": "Elezioni d'esempio con lista",
+					"FR": "Election d'exemple avec listes",
+					"RM": "Elecziuns d'exempel cun glistas"
+				},
 				"position": 2,
 				"abstentionAllowed": true,
-				"presentationGroupDescriptions": {
-					"RM": "Elecziuns d'exempel cun glistas",
-					"FR": "Election d'exemple avec listes",
-					"DE": "Beispielwahl mit Listen",
-					"IT": "Elezioni d'esempio con lista"
-				},
 				"votesTexts": [],
 				"electionsTexts": [
 					{
@@ -268,11 +268,12 @@
 							{
 								"election": {
 									"electionIdentification": "nrw_test",
+									"typeOfElection": 1,
 									"electionDescription": {
-										"RM": "Elecziuns d'exempel cun glistas",
-										"FR": "Election d'exemple avec listes",
 										"DE": "Beispielwahl mit Listen",
-										"IT": "Elezioni d'esempio con lista"
+										"IT": "Elezioni d'esempio con lista",
+										"FR": "Election d'exemple avec listes",
+										"RM": "Elecziuns d'exempel cun glistas"
 									},
 									"electionPosition": 1,
 									"numberOfMandates": 6,
@@ -283,396 +284,436 @@
 								"candidates": [
 									{
 										"candidateIdentification": "8cc68a36-df81-4381-aaff-83544ffe6e6c",
+										"familyName": "Eins",
+										"callName": "Anton",
 										"position": 1,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "01a.01 Eins Anton",
-											"FR": "01a.01 Eins Anton",
 											"DE": "01a.01 Eins Anton",
-											"IT": "01a.01 Eins Anton"
+											"IT": "01a.01 Eins Anton",
+											"FR": "01a.01 Eins Anton",
+											"RM": "01a.01 Eins Anton"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1982, St.Gallen",
-											"FR": "01.01.1982, St.Gallen",
 											"DE": "01.01.1982, St.Gallen",
-											"IT": "01.01.1982, St.Gallen"
+											"IT": "01.01.1982, St.Gallen",
+											"FR": "01.01.1982, St.Gallen",
+											"RM": "01.01.1982, St.Gallen"
 										},
 										"displayCandidateLine3": {
-											"RM": "fin ussa",
-											"FR": "sortant/e",
 											"DE": "bisher",
-											"IT": "uscente"
+											"IT": "uscente",
+											"FR": "sortant/e",
+											"RM": "fin ussa"
 										}
 									},
 									{
 										"candidateIdentification": "d396ab8f-3c5f-4a88-81bc-494dba014287",
+										"familyName": "Zwei",
+										"callName": "Beat",
 										"position": 2,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "01a.02 Zwei Beat",
-											"FR": "01a.02 Zwei Beat",
 											"DE": "01a.02 Zwei Beat",
-											"IT": "01a.02 Zwei Beat"
+											"IT": "01a.02 Zwei Beat",
+											"FR": "01a.02 Zwei Beat",
+											"RM": "01a.02 Zwei Beat"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1952, St.Gallen",
-											"FR": "01.01.1952, St.Gallen",
 											"DE": "01.01.1952, St.Gallen",
-											"IT": "01.01.1952, St.Gallen"
+											"IT": "01.01.1952, St.Gallen",
+											"FR": "01.01.1952, St.Gallen",
+											"RM": "01.01.1952, St.Gallen"
 										},
 										"displayCandidateLine3": {
-											"RM": "fin ussa",
-											"FR": "sortant/e",
 											"DE": "bisher",
-											"IT": "uscente"
+											"IT": "uscente",
+											"FR": "sortant/e",
+											"RM": "fin ussa"
 										}
 									},
 									{
 										"candidateIdentification": "d113bd2d-10aa-4519-89e9-ad7b49eafa76",
+										"familyName": "Drei",
+										"callName": "Christine",
 										"position": 3,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "01a.03 Drei Christine",
-											"FR": "01a.03 Drei Christine",
 											"DE": "01a.03 Drei Christine",
-											"IT": "01a.03 Drei Christine"
+											"IT": "01a.03 Drei Christine",
+											"FR": "01a.03 Drei Christine",
+											"RM": "01a.03 Drei Christine"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1965, St.Gallen",
-											"FR": "01.01.1965, St.Gallen",
 											"DE": "01.01.1965, St.Gallen",
-											"IT": "01.01.1965, St.Gallen"
+											"IT": "01.01.1965, St.Gallen",
+											"FR": "01.01.1965, St.Gallen",
+											"RM": "01.01.1965, St.Gallen"
 										},
 										"displayCandidateLine3": {
-											"RM": "fin ussa",
-											"FR": "sortant/e",
 											"DE": "bisher",
-											"IT": "uscente"
+											"IT": "uscente",
+											"FR": "sortant/e",
+											"RM": "fin ussa"
 										}
 									},
 									{
 										"candidateIdentification": "1da9fbd3-07a5-4d9e-b3c1-2342a07684f2",
+										"familyName": "Vier",
+										"callName": "Dagmar",
 										"position": 4,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "01a.04 Vier Dagmar",
-											"FR": "01a.04 Vier Dagmar",
 											"DE": "01a.04 Vier Dagmar",
-											"IT": "01a.04 Vier Dagmar"
+											"IT": "01a.04 Vier Dagmar",
+											"FR": "01a.04 Vier Dagmar",
+											"RM": "01a.04 Vier Dagmar"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1968, St.Gallen",
-											"FR": "01.01.1968, St.Gallen",
 											"DE": "01.01.1968, St.Gallen",
-											"IT": "01.01.1968, St.Gallen"
+											"IT": "01.01.1968, St.Gallen",
+											"FR": "01.01.1968, St.Gallen",
+											"RM": "01.01.1968, St.Gallen"
 										},
 										"displayCandidateLine3": {
-											"RM": "fin ussa",
-											"FR": "sortant/e",
 											"DE": "bisher",
-											"IT": "uscente"
+											"IT": "uscente",
+											"FR": "sortant/e",
+											"RM": "fin ussa"
 										}
 									},
 									{
 										"candidateIdentification": "f74aacda-e4f1-493e-95b8-0984f0f18d89",
+										"familyName": "Fünf",
+										"callName": "Eberhard",
 										"position": 5,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "01a.05 Fünf Eberhard",
-											"FR": "01a.05 Fünf Eberhard",
 											"DE": "01a.05 Fünf Eberhard",
-											"IT": "01a.05 Fünf Eberhard"
+											"IT": "01a.05 Fünf Eberhard",
+											"FR": "01a.05 Fünf Eberhard",
+											"RM": "01a.05 Fünf Eberhard"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1992, St.Gallen",
-											"FR": "01.01.1992, St.Gallen",
 											"DE": "01.01.1992, St.Gallen",
-											"IT": "01.01.1992, St.Gallen"
+											"IT": "01.01.1992, St.Gallen",
+											"FR": "01.01.1992, St.Gallen",
+											"RM": "01.01.1992, St.Gallen"
 										},
 										"displayCandidateLine3": {
-											"RM": "fin ussa",
-											"FR": "sortant/e",
 											"DE": "bisher",
-											"IT": "uscente"
+											"IT": "uscente",
+											"FR": "sortant/e",
+											"RM": "fin ussa"
 										}
 									},
 									{
 										"candidateIdentification": "ed9f8446-fb14-4927-b5ec-b4db51cb77b1",
+										"familyName": "Sechs",
+										"callName": "Franziska",
 										"position": 6,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "01a.06 Sechs Franziska",
-											"FR": "01a.06 Sechs Franziska",
 											"DE": "01a.06 Sechs Franziska",
-											"IT": "01a.06 Sechs Franziska"
+											"IT": "01a.06 Sechs Franziska",
+											"FR": "01a.06 Sechs Franziska",
+											"RM": "01a.06 Sechs Franziska"
 										},
 										"displayCandidateLine2": {
-											"RM": "29.01.1970, St.Gallen",
-											"FR": "29.01.1970, St.Gallen",
 											"DE": "29.01.1970, St.Gallen",
-											"IT": "29.01.1970, St.Gallen"
+											"IT": "29.01.1970, St.Gallen",
+											"FR": "29.01.1970, St.Gallen",
+											"RM": "29.01.1970, St.Gallen"
 										}
 									},
 									{
 										"candidateIdentification": "6eb5e01e-755a-4794-9781-b76a32e7175c",
+										"familyName": "Dreizehn",
+										"callName": "Maximilian",
 										"position": 7,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "02a.01 Dreizehn Maximilian",
-											"FR": "02a.01 Dreizehn Maximilian",
 											"DE": "02a.01 Dreizehn Maximilian",
-											"IT": "02a.01 Dreizehn Maximilian"
+											"IT": "02a.01 Dreizehn Maximilian",
+											"FR": "02a.01 Dreizehn Maximilian",
+											"RM": "02a.01 Dreizehn Maximilian"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1964, ?",
-											"FR": "01.01.1964, ?",
 											"DE": "01.01.1964, ?",
-											"IT": "01.01.1964, ?"
+											"IT": "01.01.1964, ?",
+											"FR": "01.01.1964, ?",
+											"RM": "01.01.1964, ?"
 										},
 										"displayCandidateLine3": {
-											"RM": "fin ussa",
-											"FR": "sortant/e",
 											"DE": "bisher",
-											"IT": "uscente"
+											"IT": "uscente",
+											"FR": "sortant/e",
+											"RM": "fin ussa"
 										}
 									},
 									{
 										"candidateIdentification": "1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4",
+										"familyName": "Vierzehn",
+										"callName": "Nina",
 										"position": 8,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "02a.02 Vierzehn Nina",
-											"FR": "02a.02 Vierzehn Nina",
 											"DE": "02a.02 Vierzehn Nina",
-											"IT": "02a.02 Vierzehn Nina"
+											"IT": "02a.02 Vierzehn Nina",
+											"FR": "02a.02 Vierzehn Nina",
+											"RM": "02a.02 Vierzehn Nina"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1967, ?",
-											"FR": "01.01.1967, ?",
 											"DE": "01.01.1967, ?",
-											"IT": "01.01.1967, ?"
+											"IT": "01.01.1967, ?",
+											"FR": "01.01.1967, ?",
+											"RM": "01.01.1967, ?"
 										},
 										"displayCandidateLine3": {
-											"RM": "fin ussa",
-											"FR": "sortant/e",
 											"DE": "bisher",
-											"IT": "uscente"
+											"IT": "uscente",
+											"FR": "sortant/e",
+											"RM": "fin ussa"
 										}
 									},
 									{
 										"candidateIdentification": "93d09b22-5b53-46cd-97c3-ae9cb122eab0",
+										"familyName": "Fünfzehn",
+										"callName": "Orhan",
 										"position": 9,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "02a.03 Fünfzehn Orhan",
-											"FR": "02a.03 Fünfzehn Orhan",
 											"DE": "02a.03 Fünfzehn Orhan",
-											"IT": "02a.03 Fünfzehn Orhan"
+											"IT": "02a.03 Fünfzehn Orhan",
+											"FR": "02a.03 Fünfzehn Orhan",
+											"RM": "02a.03 Fünfzehn Orhan"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1963, ?",
-											"FR": "01.01.1963, ?",
 											"DE": "01.01.1963, ?",
-											"IT": "01.01.1963, ?"
+											"IT": "01.01.1963, ?",
+											"FR": "01.01.1963, ?",
+											"RM": "01.01.1963, ?"
 										}
 									},
 									{
 										"candidateIdentification": "8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd",
+										"familyName": "Sechszehn",
+										"callName": "Patrick",
 										"position": 10,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "02a.04 Sechszehn Patrick",
-											"FR": "02a.04 Sechszehn Patrick",
 											"DE": "02a.04 Sechszehn Patrick",
-											"IT": "02a.04 Sechszehn Patrick"
+											"IT": "02a.04 Sechszehn Patrick",
+											"FR": "02a.04 Sechszehn Patrick",
+											"RM": "02a.04 Sechszehn Patrick"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1977, ?",
-											"FR": "01.01.1977, ?",
 											"DE": "01.01.1977, ?",
-											"IT": "01.01.1977, ?"
+											"IT": "01.01.1977, ?",
+											"FR": "01.01.1977, ?",
+											"RM": "01.01.1977, ?"
 										}
 									},
 									{
 										"candidateIdentification": "8c12fee2-619f-47e1-82dd-cd4314c95807",
+										"familyName": "Siebzehn",
+										"callName": "Qadira",
 										"position": 11,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "02a.05 Siebzehn Qadira",
-											"FR": "02a.05 Siebzehn Qadira",
 											"DE": "02a.05 Siebzehn Qadira",
-											"IT": "02a.05 Siebzehn Qadira"
+											"IT": "02a.05 Siebzehn Qadira",
+											"FR": "02a.05 Siebzehn Qadira",
+											"RM": "02a.05 Siebzehn Qadira"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1970, ?",
-											"FR": "01.01.1970, ?",
 											"DE": "01.01.1970, ?",
-											"IT": "01.01.1970, ?"
+											"IT": "01.01.1970, ?",
+											"FR": "01.01.1970, ?",
+											"RM": "01.01.1970, ?"
 										}
 									},
 									{
 										"candidateIdentification": "f5074d62-71f3-4a0e-9fb5-82cb03d4751e",
+										"familyName": "Achtzehn",
+										"callName": "Rolf",
 										"position": 12,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "02a.06 Achtzehn Rolf",
-											"FR": "02a.06 Achtzehn Rolf",
 											"DE": "02a.06 Achtzehn Rolf",
-											"IT": "02a.06 Achtzehn Rolf"
+											"IT": "02a.06 Achtzehn Rolf",
+											"FR": "02a.06 Achtzehn Rolf",
+											"RM": "02a.06 Achtzehn Rolf"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1968, ?",
-											"FR": "01.01.1968, ?",
 											"DE": "01.01.1968, ?",
-											"IT": "01.01.1968, ?"
+											"IT": "01.01.1968, ?",
+											"FR": "01.01.1968, ?",
+											"RM": "01.01.1968, ?"
 										}
 									},
 									{
 										"candidateIdentification": "e5b16bd6-815b-4e02-8e9e-04064a19b6d0",
+										"familyName": "Neunzehn",
+										"callName": "Elena",
 										"position": 13,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "10.01 Neunzehn Elena",
-											"FR": "10.01 Neunzehn Elena",
 											"DE": "10.01 Neunzehn Elena",
-											"IT": "10.01 Neunzehn Elena"
+											"IT": "10.01 Neunzehn Elena",
+											"FR": "10.01 Neunzehn Elena",
+											"RM": "10.01 Neunzehn Elena"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1975, ?",
-											"FR": "01.01.1975, ?",
 											"DE": "01.01.1975, ?",
-											"IT": "01.01.1975, ?"
+											"IT": "01.01.1975, ?",
+											"FR": "01.01.1975, ?",
+											"RM": "01.01.1975, ?"
 										}
 									},
 									{
 										"candidateIdentification": "3a89019a-87ba-45b6-ac92-501ace75d05f",
+										"familyName": "Zwanzig",
+										"callName": "Friedrich",
 										"position": 14,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "03a.01 Zwanzig Friedrich",
-											"FR": "03a.01 Zwanzig Friedrich",
 											"DE": "03a.01 Zwanzig Friedrich",
-											"IT": "03a.01 Zwanzig Friedrich"
+											"IT": "03a.01 Zwanzig Friedrich",
+											"FR": "03a.01 Zwanzig Friedrich",
+											"RM": "03a.01 Zwanzig Friedrich"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1964, ?",
-											"FR": "01.01.1964, ?",
 											"DE": "01.01.1964, ?",
-											"IT": "01.01.1964, ?"
+											"IT": "01.01.1964, ?",
+											"FR": "01.01.1964, ?",
+											"RM": "01.01.1964, ?"
 										},
 										"displayCandidateLine3": {
-											"RM": "fin ussa",
-											"FR": "sortant/e",
 											"DE": "bisher",
-											"IT": "uscente"
+											"IT": "uscente",
+											"FR": "sortant/e",
+											"RM": "fin ussa"
 										}
 									},
 									{
 										"candidateIdentification": "cdd0f070-a3a2-4a89-b525-fa19825d1305",
+										"familyName": "Einundzwanzig",
+										"callName": "Gerda",
 										"position": 15,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "03a.02 Einundzwanzig Gerda",
-											"FR": "03a.02 Einundzwanzig Gerda",
 											"DE": "03a.02 Einundzwanzig Gerda",
-											"IT": "03a.02 Einundzwanzig Gerda"
+											"IT": "03a.02 Einundzwanzig Gerda",
+											"FR": "03a.02 Einundzwanzig Gerda",
+											"RM": "03a.02 Einundzwanzig Gerda"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1960, ?",
-											"FR": "01.01.1960, ?",
 											"DE": "01.01.1960, ?",
-											"IT": "01.01.1960, ?"
+											"IT": "01.01.1960, ?",
+											"FR": "01.01.1960, ?",
+											"RM": "01.01.1960, ?"
 										},
 										"displayCandidateLine3": {
-											"RM": "fin ussa",
-											"FR": "sortant/e",
 											"DE": "bisher",
-											"IT": "uscente"
+											"IT": "uscente",
+											"FR": "sortant/e",
+											"RM": "fin ussa"
 										}
 									},
 									{
 										"candidateIdentification": "1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870",
+										"familyName": "Zweiundzwanzig",
+										"callName": "Horst",
 										"position": 16,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "03a.03 Zweiundzwanzig Horst",
-											"FR": "03a.03 Zweiundzwanzig Horst",
 											"DE": "03a.03 Zweiundzwanzig Horst",
-											"IT": "03a.03 Zweiundzwanzig Horst"
+											"IT": "03a.03 Zweiundzwanzig Horst",
+											"FR": "03a.03 Zweiundzwanzig Horst",
+											"RM": "03a.03 Zweiundzwanzig Horst"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1986, ?",
-											"FR": "01.01.1986, ?",
 											"DE": "01.01.1986, ?",
-											"IT": "01.01.1986, ?"
+											"IT": "01.01.1986, ?",
+											"FR": "01.01.1986, ?",
+											"RM": "01.01.1986, ?"
 										}
 									},
 									{
 										"candidateIdentification": "9b175406-327d-42a2-9979-fcefb95e7620",
+										"familyName": "Dreiundzwanzig",
+										"callName": "Ines",
 										"position": 17,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "03a.04 Dreiundzwanzig Ines",
-											"FR": "03a.04 Dreiundzwanzig Ines",
 											"DE": "03a.04 Dreiundzwanzig Ines",
-											"IT": "03a.04 Dreiundzwanzig Ines"
+											"IT": "03a.04 Dreiundzwanzig Ines",
+											"FR": "03a.04 Dreiundzwanzig Ines",
+											"RM": "03a.04 Dreiundzwanzig Ines"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1957, ?",
-											"FR": "01.01.1957, ?",
 											"DE": "01.01.1957, ?",
-											"IT": "01.01.1957, ?"
+											"IT": "01.01.1957, ?",
+											"FR": "01.01.1957, ?",
+											"RM": "01.01.1957, ?"
 										}
 									},
 									{
 										"candidateIdentification": "04998ee9-33ce-4aae-beec-5fa4159e1ec0",
+										"familyName": "Vierundzwanzig",
+										"callName": "Jack",
 										"position": 18,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "03a.05 Vierundzwanzig Jack",
-											"FR": "03a.05 Vierundzwanzig Jack",
 											"DE": "03a.05 Vierundzwanzig Jack",
-											"IT": "03a.05 Vierundzwanzig Jack"
+											"IT": "03a.05 Vierundzwanzig Jack",
+											"FR": "03a.05 Vierundzwanzig Jack",
+											"RM": "03a.05 Vierundzwanzig Jack"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1984, ?",
-											"FR": "01.01.1984, ?",
 											"DE": "01.01.1984, ?",
-											"IT": "01.01.1984, ?"
+											"IT": "01.01.1984, ?",
+											"FR": "01.01.1984, ?",
+											"RM": "01.01.1984, ?"
 										}
 									},
 									{
 										"candidateIdentification": "25d225ee-2a75-49ac-b8f5-18a1be37f574",
+										"familyName": "Fünfundzwanzig",
+										"callName": "Klara",
 										"position": 19,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "03a.06 Fünfundzwanzig Klara",
-											"FR": "03a.06 Fünfundzwanzig Klara",
 											"DE": "03a.06 Fünfundzwanzig Klara",
-											"IT": "03a.06 Fünfundzwanzig Klara"
+											"IT": "03a.06 Fünfundzwanzig Klara",
+											"FR": "03a.06 Fünfundzwanzig Klara",
+											"RM": "03a.06 Fünfundzwanzig Klara"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1981, ?",
-											"FR": "01.01.1981, ?",
 											"DE": "01.01.1981, ?",
-											"IT": "01.01.1981, ?"
+											"IT": "01.01.1981, ?",
+											"FR": "01.01.1981, ?",
+											"RM": "01.01.1981, ?"
 										}
 									},
 									{
 										"candidateIdentification": "ff671047-7e0f-4198-974f-0041a55f1c70",
+										"familyName": "Acht",
+										"callName": "Hilde",
 										"position": 20,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
-											"RM": "10.02 Acht Hilde",
-											"FR": "10.02 Acht Hilde",
 											"DE": "10.02 Acht Hilde",
-											"IT": "10.02 Acht Hilde"
+											"IT": "10.02 Acht Hilde",
+											"FR": "10.02 Acht Hilde",
+											"RM": "10.02 Acht Hilde"
 										},
 										"displayCandidateLine2": {
-											"RM": "01.01.1984, ?",
-											"FR": "01.01.1984, ?",
 											"DE": "01.01.1984, ?",
-											"IT": "01.01.1984, ?"
+											"IT": "01.01.1984, ?",
+											"FR": "01.01.1984, ?",
+											"RM": "01.01.1984, ?"
 										}
 									}
 								],
@@ -681,10 +722,10 @@
 										"listIdentification": "244ab111-a5d4-4090-bed3-79f850a27fa1",
 										"listIndentureNumber": "01a",
 										"listDescription": {
-											"RM": "Partei 01",
-											"FR": "Partei 01",
 											"DE": "Partei 01",
-											"IT": "Partei 01"
+											"IT": "Partei 01",
+											"FR": "Partei 01",
+											"RM": "Partei 01"
 										},
 										"listOrderOfPrecedence": 1,
 										"candidatePositions": [
@@ -720,26 +761,26 @@
 											}
 										],
 										"displayListLine1": {
-											"RM": "01a Partei 01",
-											"FR": "01a Partei 01",
 											"DE": "01a Partei 01",
-											"IT": "01a Partei 01"
+											"IT": "01a Partei 01",
+											"FR": "01a Partei 01",
+											"RM": "01a Partei 01"
 										},
 										"displayListLine2": {
-											"RM": "Glista unida 1: Partei 01 - Partei 02 - Partei 03",
-											"FR": "Apparentement 1 : Partei 01 - Partei 02 - Partei 03",
 											"DE": "Vereinigte Liste 1: Partei 01 - Partei 02 - Partei 03",
-											"IT": "Lista unita 1: Partei 01 - Partei 02 - Partei 03"
+											"IT": "Lista unita 1: Partei 01 - Partei 02 - Partei 03",
+											"FR": "Apparentement 1 : Partei 01 - Partei 02 - Partei 03",
+											"RM": "Glista unida 1: Partei 01 - Partei 02 - Partei 03"
 										}
 									},
 									{
 										"listIdentification": "50504845-5222-4e70-8d34-f812fce04009",
 										"listIndentureNumber": "02a",
 										"listDescription": {
-											"RM": "Partei 02",
-											"FR": "Partei 02",
 											"DE": "Partei 02",
-											"IT": "Partei 02"
+											"IT": "Partei 02",
+											"FR": "Partei 02",
+											"RM": "Partei 02"
 										},
 										"listOrderOfPrecedence": 5,
 										"candidatePositions": [
@@ -775,32 +816,32 @@
 											}
 										],
 										"displayListLine1": {
-											"RM": "02a Partei 02",
-											"FR": "02a Partei 02",
 											"DE": "02a Partei 02",
-											"IT": "02a Partei 02"
+											"IT": "02a Partei 02",
+											"FR": "02a Partei 02",
+											"RM": "02a Partei 02"
 										},
 										"displayListLine2": {
-											"RM": "Glista unida 1: Partei 01 - Partei 02 - Partei 03",
-											"FR": "Apparentement 1 : Partei 01 - Partei 02 - Partei 03",
 											"DE": "Vereinigte Liste 1: Partei 01 - Partei 02 - Partei 03",
-											"IT": "Lista unita 1: Partei 01 - Partei 02 - Partei 03"
+											"IT": "Lista unita 1: Partei 01 - Partei 02 - Partei 03",
+											"FR": "Apparentement 1 : Partei 01 - Partei 02 - Partei 03",
+											"RM": "Glista unida 1: Partei 01 - Partei 02 - Partei 03"
 										},
 										"displayListLine3": {
-											"RM": "Sutglista unida 1a: Partei 02 - Partei 03",
-											"FR": "Sous-apparentement 1a : Partei 02 - Partei 03",
 											"DE": "Vereinigte Subliste 1a: Partei 02 - Partei 03",
-											"IT": "Sublistino unito 1a: Partei 02 - Partei 03"
+											"IT": "Sublistino unito 1a: Partei 02 - Partei 03",
+											"FR": "Sous-apparentement 1a : Partei 02 - Partei 03",
+											"RM": "Sutglista unida 1a: Partei 02 - Partei 03"
 										}
 									},
 									{
 										"listIdentification": "9ef97382-006e-4e3d-b079-1b7e53da339b",
 										"listIndentureNumber": "03a",
 										"listDescription": {
-											"RM": "Partei 03",
-											"FR": "Partei 03",
 											"DE": "Partei 03",
-											"IT": "Partei 03"
+											"IT": "Partei 03",
+											"FR": "Partei 03",
+											"RM": "Partei 03"
 										},
 										"listOrderOfPrecedence": 9,
 										"candidatePositions": [
@@ -836,32 +877,32 @@
 											}
 										],
 										"displayListLine1": {
-											"RM": "03a Partei 03",
-											"FR": "03a Partei 03",
 											"DE": "03a Partei 03",
-											"IT": "03a Partei 03"
+											"IT": "03a Partei 03",
+											"FR": "03a Partei 03",
+											"RM": "03a Partei 03"
 										},
 										"displayListLine2": {
-											"RM": "Glista unida 1: Partei 01 - Partei 02 - Partei 03",
-											"FR": "Apparentement 1 : Partei 01 - Partei 02 - Partei 03",
 											"DE": "Vereinigte Liste 1: Partei 01 - Partei 02 - Partei 03",
-											"IT": "Lista unita 1: Partei 01 - Partei 02 - Partei 03"
+											"IT": "Lista unita 1: Partei 01 - Partei 02 - Partei 03",
+											"FR": "Apparentement 1 : Partei 01 - Partei 02 - Partei 03",
+											"RM": "Glista unida 1: Partei 01 - Partei 02 - Partei 03"
 										},
 										"displayListLine3": {
-											"RM": "Sutglista unida 1a: Partei 02 - Partei 03",
-											"FR": "Sous-apparentement 1a : Partei 02 - Partei 03",
 											"DE": "Vereinigte Subliste 1a: Partei 02 - Partei 03",
-											"IT": "Sublistino unito 1a: Partei 02 - Partei 03"
+											"IT": "Sublistino unito 1a: Partei 02 - Partei 03",
+											"FR": "Sous-apparentement 1a : Partei 02 - Partei 03",
+											"RM": "Sutglista unida 1a: Partei 02 - Partei 03"
 										}
 									},
 									{
 										"listIdentification": "97e7687a-9ce7-4724-91bb-17396344b50c",
 										"listIndentureNumber": "10",
 										"listDescription": {
-											"RM": "Partei 10",
-											"FR": "Partei 10",
 											"DE": "Partei 10",
-											"IT": "Partei 10"
+											"IT": "Partei 10",
+											"FR": "Partei 10",
+											"RM": "Partei 10"
 										},
 										"listOrderOfPrecedence": 22,
 										"candidatePositions": [
@@ -887,10 +928,10 @@
 											}
 										],
 										"displayListLine1": {
-											"RM": "10 Partei 10",
-											"FR": "10 Partei 10",
 											"DE": "10 Partei 10",
-											"IT": "10 Partei 10"
+											"IT": "10 Partei 10",
+											"FR": "10 Partei 10",
+											"RM": "10 Partei 10"
 										}
 									}
 								],
@@ -898,74 +939,105 @@
 									"listIdentification": "99",
 									"listIndentureNumber": "99",
 									"listDescription": {
-										"RM": "Wahlzettel ohne Parteibezeichnung",
-										"FR": "Wahlzettel ohne Parteibezeichnung",
 										"DE": "Wahlzettel ohne Parteibezeichnung",
-										"IT": "Wahlzettel ohne Parteibezeichnung"
+										"IT": "Wahlzettel ohne Parteibezeichnung",
+										"FR": "Wahlzettel ohne Parteibezeichnung",
+										"RM": "Wahlzettel ohne Parteibezeichnung"
 									},
 									"emptyPositions": [
 										{
 											"emptyPositionIdentification": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
 											"positionOnList": 1,
 											"emptyPositionText": {
-												"RM": "Selecziunà nagin num",
-												"FR": "Aucun nom sélectionné",
 												"DE": "Kein Name ausgewählt",
-												"IT": "Nessun nome selezionato"
+												"IT": "Nessun nome selezionato",
+												"FR": "Aucun nom sélectionné",
+												"RM": "Selecziunà nagin num"
 											}
 										},
 										{
 											"emptyPositionIdentification": "d2838d83-b21e-3758-b3db-428094b8c39f",
 											"positionOnList": 2,
 											"emptyPositionText": {
-												"RM": "Selecziunà nagin num",
-												"FR": "Aucun nom sélectionné",
 												"DE": "Kein Name ausgewählt",
-												"IT": "Nessun nome selezionato"
+												"IT": "Nessun nome selezionato",
+												"FR": "Aucun nom sélectionné",
+												"RM": "Selecziunà nagin num"
 											}
 										},
 										{
 											"emptyPositionIdentification": "c2275508-2e7e-33e7-8fb8-4aaa48979288",
 											"positionOnList": 3,
 											"emptyPositionText": {
-												"RM": "Selecziunà nagin num",
-												"FR": "Aucun nom sélectionné",
 												"DE": "Kein Name ausgewählt",
-												"IT": "Nessun nome selezionato"
+												"IT": "Nessun nome selezionato",
+												"FR": "Aucun nom sélectionné",
+												"RM": "Selecziunà nagin num"
 											}
 										},
 										{
 											"emptyPositionIdentification": "0e08a1c6-62d3-3e54-8642-6792536ba039",
 											"positionOnList": 4,
 											"emptyPositionText": {
-												"RM": "Selecziunà nagin num",
-												"FR": "Aucun nom sélectionné",
 												"DE": "Kein Name ausgewählt",
-												"IT": "Nessun nome selezionato"
+												"IT": "Nessun nome selezionato",
+												"FR": "Aucun nom sélectionné",
+												"RM": "Selecziunà nagin num"
 											}
 										},
 										{
 											"emptyPositionIdentification": "899e6604-8374-370d-961c-e1537d2f7d53",
 											"positionOnList": 5,
 											"emptyPositionText": {
-												"RM": "Selecziunà nagin num",
-												"FR": "Aucun nom sélectionné",
 												"DE": "Kein Name ausgewählt",
-												"IT": "Nessun nome selezionato"
+												"IT": "Nessun nome selezionato",
+												"FR": "Aucun nom sélectionné",
+												"RM": "Selecziunà nagin num"
 											}
 										},
 										{
 											"emptyPositionIdentification": "1a6ea144-5fe6-376a-a659-aa8d72bb2ad8",
 											"positionOnList": 6,
 											"emptyPositionText": {
-												"RM": "Selecziunà nagin num",
-												"FR": "Aucun nom sélectionné",
 												"DE": "Kein Name ausgewählt",
-												"IT": "Nessun nome selezionato"
+												"IT": "Nessun nome selezionato",
+												"FR": "Aucun nom sélectionné",
+												"RM": "Selecziunà nagin num"
 											}
 										}
 									]
 								},
+								"listUnions": [
+									{
+										"listUnionIdentification": "9bf162c8-0fc3-41ab-8aa3-2bde4d8cd26a",
+										"listUnionDescription": {
+											"DE": "Vereinigte Liste 1: Partei 01 - Partei 02 - Partei 03",
+											"IT": "Lista unita 1: Partei 01 - Partei 02 - Partei 03",
+											"FR": "Apparentement 1 : Partei 01 - Partei 02 - Partei 03",
+											"RM": "Glista unida 1: Partei 01 - Partei 02 - Partei 03"
+										},
+										"listUnionType": 1,
+										"referencedList": [
+											"244ab111-a5d4-4090-bed3-79f850a27fa1",
+											"50504845-5222-4e70-8d34-f812fce04009",
+											"9ef97382-006e-4e3d-b079-1b7e53da339b"
+										]
+									},
+									{
+										"listUnionIdentification": "dff349df-53da-489a-a4ea-a79704caf8bf",
+										"listUnionDescription": {
+											"DE": "Vereinigte Subliste 1a: Partei 02 - Partei 03",
+											"IT": "Sublistino unito 1a: Partei 02 - Partei 03",
+											"FR": "Sous-apparentement 1a : Partei 02 - Partei 03",
+											"RM": "Sutglista unida 1a: Partei 02 - Partei 03"
+										},
+										"listUnionType": 2,
+										"referencedList": [
+											"50504845-5222-4e70-8d34-f812fce04009",
+											"9ef97382-006e-4e3d-b079-1b7e53da339b"
+										]
+									}
+								],
 								"writeInPositions": [],
 								"implicitWriteInCandidates": [],
 								"abstentionPositions": [
@@ -1002,135 +1074,20 @@
 						]
 					}
 				]
-			},
-			{
-				"presentationGroupIdentification": "25295b7d-a01d-3374-9316-03ecdf09bb21",
-				"position": 3,
-				"abstentionAllowed": true,
-				"presentationGroupDescriptions": {
-					"RM": "Elecziuns d'exempel cun Write-Ins",
-					"FR": "Election d'exemple avec Write-Ins",
-					"DE": "Beispielwahl mit Write-Ins",
-					"IT": "Elezioni d'esempio con Write-Ins"
-				},
-				"votesTexts": [],
-				"electionsTexts": [
-					{
-						"electionGroupIdentification": "majorz_e66defd3-8542-4c5b-88bb-7e80cdbdb769",
-						"domainOfInfluence": "doid-ct1-mu",
-						"electionGroupPosition": 3,
-						"electionsInformation": [
-							{
-								"election": {
-									"electionIdentification": "majorz_test",
-									"electionDescription": {
-										"RM": "Elecziuns d'exempel cun Write-Ins",
-										"FR": "Election d'exemple avec Write-Ins",
-										"DE": "Beispielwahl mit Write-Ins",
-										"IT": "Elezioni d'esempio con Write-Ins"
-									},
-									"electionPosition": 1,
-									"numberOfMandates": 1,
-									"writeInsAllowed": true,
-									"candidateAccumulation": 1,
-									"minimalCandidateSelectionInList": 1
-								},
-								"candidates": [
-									{
-										"candidateIdentification": "9bfe1f69-6d35-4966-b281-a5dc39655e3a",
-										"position": 1,
-										"eligibility": "EXPLICIT",
-										"displayCandidateLine1": {
-											"RM": "1 Rot Doris Rote Partei",
-											"FR": "1 Rot Doris Rote Partei",
-											"DE": "1 Rot Doris Rote Partei",
-											"IT": "1 Rot Doris Rote Partei"
-										},
-										"displayCandidateLine2": {
-											"RM": "29.11.1961, Wil",
-											"FR": "29.11.1961, Wil",
-											"DE": "29.11.1961, Wil",
-											"IT": "29.11.1961, Wil"
-										}
-									},
-									{
-										"candidateIdentification": "b5c605ec-9398-41d9-b934-006c548381c3",
-										"position": 2,
-										"eligibility": "EXPLICIT",
-										"displayCandidateLine1": {
-											"RM": "2 Gelb Henry Gelbe Partei",
-											"FR": "2 Gelb Henry Gelbe Partei",
-											"DE": "2 Gelb Henry Gelbe Partei",
-											"IT": "2 Gelb Henry Gelbe Partei"
-										},
-										"displayCandidateLine2": {
-											"RM": "29.11.1954, Wil",
-											"FR": "29.11.1954, Wil",
-											"DE": "29.11.1954, Wil",
-											"IT": "29.11.1954, Wil"
-										}
-									}
-								],
-								"lists": [],
-								"emptyList": {
-									"listIdentification": "ca127938-5e2f-372f-8a4e-a0cb1da35b3b",
-									"listIndentureNumber": "99",
-									"listDescription": {
-										"RM": "Leere Liste",
-										"FR": "Leere Liste",
-										"DE": "Leere Liste",
-										"IT": "Leere Liste"
-									},
-									"emptyPositions": [
-										{
-											"emptyPositionIdentification": "1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
-											"positionOnList": 1,
-											"emptyPositionText": {
-												"RM": "Selecziunà nagin num",
-												"FR": "Aucun nom sélectionné",
-												"DE": "Kein Name ausgewählt",
-												"IT": "Nessun nome selezionato"
-											}
-										}
-									]
-								},
-								"writeInPositions": [
-									{
-										"writeInPositionIdentification": "f71ffce9-78c9-3621-895b-aebcc0849ad1",
-										"position": 1,
-										"returnCodeWriteInDescription": {
-											"RM": "Posiziun per agiuntar candidats",
-											"FR": "Vote manuscrit",
-											"DE": "Nicht genannte Person",
-											"IT": "Posizione write-in"
-										}
-									}
-								],
-								"implicitWriteInCandidates": [],
-								"abstentionPositions": [
-									{
-										"abstentionPositionIdentification": "7719a794-153e-3d8a-b4c1-aff317cf0cb3",
-										"position": 1
-									}
-								]
-							}
-						]
-					}
-				]
 			}
 		]
 	},
 	"voterAuthenticationData": {
-		"electionEventId": "77E8904B08CFDDEB0B8D47601BFAE306",
-		"verificationCardSetId": "BD9DB5914FE0E00975DEA2DC51070BDE",
-		"ballotBoxId": "06CF4E29E8A87BE58FF7D68C61B592E5",
-		"verificationCardId": "DB3079ED8B17920B09DAFFEA9F8A1061",
-		"votingCardId": "DB3079ED8B17920B09DAFFA13ECA37FA",
-		"credentialId": "3170F8931115AFFE6576483DD3BFEF9C"
+		"electionEventId": "0E0C6FAA7CBE080B9A430A27363CA968",
+		"verificationCardSetId": "3A8A9A6AB7492770D25FD230FAE09AE3",
+		"ballotBoxId": "49D532045E931C6D82034DE6D474B127",
+		"verificationCardId": "09F338250BB8DF45EE9687EDAE43E25A",
+		"votingCardId": "09F338250BB8DF45EE9687A13ECA37FA",
+		"credentialId": "D3C0D84D478F8FE528471B4A1F95BB82"
 	},
 	"verificationCardKeystore": {
-		"verificationCardId": "DB3079ED8B17920B09DAFFEA9F8A1061",
-		"verificationCardKeystore": "a/gipMk1oMsmDYWNmXfVq2G7VRPbNtrXqffr9VSY4CoJiMviOtztIKmDJYmiKyIOKem3yRHDDb1ilZCmjLeHWStmlFnBBBT15Exf8/YV9aHVTuYkx12dM1O3Cwr6RNFlCp9XqxClFnEom9tSYgFJ4FmbV1B4ClYGzUDEWSgBWsL2nNRBSkDVM87tLK7wYntAnW99LTGT2E10rmO4zpGKMK3aEciYBY8rb81JFB7zfyFs3J3aY5J0TBVx2wyZ8JlUjU/ubtnz+nNmGQBWrl+vncgTpufCi3Kn+WI6g4JLjtzvWXnjoeEYdCqbH/st2KSk1pO8MP6FCSoIR90afOS/pFyQdFk2WExpy9oKQqSjAiWeRL/+KfeLtbTxMmPNS1xxyZrqtG119CGUZavukcOnrD5Aydc2i9Fh2h9eldB0fXx43rDDz2TQq57UHlQKW+Nm4+9CAMgp6zLuNFRIE/R14uqs8XZ9myDiU5uhecqVnayxyB8XRG6fyHFx9KOEReQZPkRPP9PryfonfS1uV34Ev2VZoAVj3A7WybrAJq0Nmv82ysz/dirj36w7/fE="
+		"verificationCardId": "09F338250BB8DF45EE9687EDAE43E25A",
+		"verificationCardKeystore": "sCF7GKpPHEVs/TpcgPOry1ws9yEpWVJCBBW08TwTq+8xNb3oQJ897/RNFIMybdkz6Py4OTNQW5JW72vUmExY9ZXl+J5dZjW/mbXLc898KHs10FAjquatFLJqqoodcdKxzoQ+uvmxCCX136JvYRl7/IZcuiSY4Ivvtygg+vYb/sq87pCerLTqxO+zu5aDbgLHMCE3hruKZGfIEzbxm4g9f4ybFHGmo6O6RY6kFWKMI68YfzzagGeFZsRsML/VDBC2bbrxGqQskolVoMxCqGOEDg+hFJRloxhvC1ta/fU1AQFUtW2QYxXZWw9Wr34vdn6P3IZY0DM+RX1g6QDMr5kYTWRNdMOgixbKIqvUPKNvOO72Tih9EHj982QEyswwwEZQEaXdqqLlrjs9wLJaos9FPNQm/vMV9DUF7Hrpuu4J3gqbDBA/57oUnVFBBC5IDPo2JszcNwOMBORnSokhneAEiQ9An8/JkFS0TFTjAGM37aSYR8mggu7LdG8f0V/RtRdwliuxabRI82NhdnLspjMEL6cbI2lc0y2aZe4DShPum99WbslHT46tDl5rkgA="
 	},
 	"votingClientPublicKeys": {
 		"encryptionParameters": {
@@ -1139,500 +1096,487 @@
 			"g": "Ag=="
 		},
 		"electionPublicKey": [
-			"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"
+			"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"
 		],
 		"choiceReturnCodesEncryptionPublicKey": [
-			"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"
+			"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"
 		]
 	},
 	"primesMappingTable": {
 		"pTable": [
 			{
 				"actualVotingOption": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2|3aa38c9e-6e93-3159-91e1-c3da90681572",
-				"encodedVotingOption": 67,
+				"encodedVotingOption": 11,
 				"semanticInformation": "NON_BLANK|Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?|Acceptez-vous la première «[b]proposition[/b]» ?|accettate la prima «[b]proposta[/b]» ?|acceptar l’emprima «[b]proposta[/b]» ?|Ja|Oui|Sì|Gea",
 				"correctnessInformation": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2"
 			},
 			{
 				"actualVotingOption": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2|16ac94e3-0c72-3570-9df9-050ebb18a9cc",
-				"encodedVotingOption": 71,
+				"encodedVotingOption": 13,
 				"semanticInformation": "NON_BLANK|Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?|Acceptez-vous la première «[b]proposition[/b]» ?|accettate la prima «[b]proposta[/b]» ?|acceptar l’emprima «[b]proposta[/b]» ?|Nein|Non|No|Na",
 				"correctnessInformation": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2"
 			},
 			{
 				"actualVotingOption": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2|fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
-				"encodedVotingOption": 73,
+				"encodedVotingOption": 37,
 				"semanticInformation": "BLANK|Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?|Acceptez-vous la première «[b]proposition[/b]» ?|accettate la prima «[b]proposta[/b]» ?|acceptar l’emprima «[b]proposta[/b]» ?|Leer|Blanc|Bianco|Vid",
 				"correctnessInformation": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2"
 			},
 			{
 				"actualVotingOption": "e807942d-fb33-3b7c-bf15-6aac20821a8a|b1ad1b43-2da3-35cb-93a8-d53d8680c6da",
-				"encodedVotingOption": 79,
+				"encodedVotingOption": 43,
 				"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-1",
 				"correctnessInformation": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2"
 			},
 			{
 				"actualVotingOption": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc|d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
-				"encodedVotingOption": 83,
+				"encodedVotingOption": 61,
 				"semanticInformation": "NON_BLANK|Wollen Sie den zweiten Vorschlag annehmen?|Acceptez-vous la deuxième proposition ?|Accettare la seconda proposta ?|Acceptar la segunda proposta ?|Ja|Oui|Sì|Gea",
 				"correctnessInformation": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc"
 			},
 			{
 				"actualVotingOption": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc|e9da718b-469e-35d4-8d7d-d6329621e755",
-				"encodedVotingOption": 89,
+				"encodedVotingOption": 67,
 				"semanticInformation": "NON_BLANK|Wollen Sie den zweiten Vorschlag annehmen?|Acceptez-vous la deuxième proposition ?|Accettare la seconda proposta ?|Acceptar la segunda proposta ?|Nein|Non|No|Na",
 				"correctnessInformation": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc"
 			},
 			{
 				"actualVotingOption": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc|ecdbcc43-396a-348f-a671-919abfff4e12",
-				"encodedVotingOption": 101,
+				"encodedVotingOption": 71,
 				"semanticInformation": "BLANK|Wollen Sie den zweiten Vorschlag annehmen?|Acceptez-vous la deuxième proposition ?|Accettare la seconda proposta ?|Acceptar la segunda proposta ?|Leer|Blanc|Bianco|Vid",
 				"correctnessInformation": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc"
 			},
 			{
 				"actualVotingOption": "e807942d-fb33-3b7c-bf15-6aac20821a8a|167bfa6a-1a28-314a-8dc0-d41ac3ccea9b",
-				"encodedVotingOption": 107,
+				"encodedVotingOption": 73,
 				"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-2",
 				"correctnessInformation": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc"
 			},
 			{
 				"actualVotingOption": "b173aebb-7b2c-476a-97fa-c81d640e498a|d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
-				"encodedVotingOption": 109,
+				"encodedVotingOption": 79,
 				"semanticInformation": "NON_BLANK|Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?|Acceptez-vous la [b]«contre proposition»[/b] ?|Accettare la [b]«contra proposta»[/b] ?|Acceptar la [b]«cuntra proposta»[/b] ?|Ja|Oui|Sì|Gea",
 				"correctnessInformation": "b173aebb-7b2c-476a-97fa-c81d640e498a"
 			},
 			{
 				"actualVotingOption": "b173aebb-7b2c-476a-97fa-c81d640e498a|562a2034-f9a8-3783-abf5-624ec5ac08be",
-				"encodedVotingOption": 149,
+				"encodedVotingOption": 83,
 				"semanticInformation": "NON_BLANK|Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?|Acceptez-vous la [b]«contre proposition»[/b] ?|Accettare la [b]«contra proposta»[/b] ?|Acceptar la [b]«cuntra proposta»[/b] ?|Nein|Non|No|Na",
 				"correctnessInformation": "b173aebb-7b2c-476a-97fa-c81d640e498a"
 			},
 			{
 				"actualVotingOption": "b173aebb-7b2c-476a-97fa-c81d640e498a|004e5a94-c242-3ba4-837b-131b5698eaa7",
-				"encodedVotingOption": 163,
+				"encodedVotingOption": 89,
 				"semanticInformation": "BLANK|Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?|Acceptez-vous la [b]«contre proposition»[/b] ?|Accettare la [b]«contra proposta»[/b] ?|Acceptar la [b]«cuntra proposta»[/b] ?|Leer|Blanc|Bianco|Vid",
 				"correctnessInformation": "b173aebb-7b2c-476a-97fa-c81d640e498a"
 			},
 			{
 				"actualVotingOption": "e807942d-fb33-3b7c-bf15-6aac20821a8a|edd6bb9f-815a-3ccb-8f91-3bff72183f57",
-				"encodedVotingOption": 173,
+				"encodedVotingOption": 101,
 				"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-3",
 				"correctnessInformation": "b173aebb-7b2c-476a-97fa-c81d640e498a"
 			},
 			{
 				"actualVotingOption": "1129f74b-1e49-4636-9731-84dba618bec6|65113930-4472-3aac-9cfd-162f501c78f5",
-				"encodedVotingOption": 181,
+				"encodedVotingOption": 107,
 				"semanticInformation": "NON_BLANK|Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?|En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b]?|In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?|En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?|Initiative|Initiative|Iniziativa|Iniziativa",
 				"correctnessInformation": "1129f74b-1e49-4636-9731-84dba618bec6"
 			},
 			{
 				"actualVotingOption": "1129f74b-1e49-4636-9731-84dba618bec6|b4277282-00aa-3ccb-bdf2-4703ba2724e4",
-				"encodedVotingOption": 191,
+				"encodedVotingOption": 109,
 				"semanticInformation": "NON_BLANK|Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?|En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b]?|In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?|En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?|Gegenentwurf|Contre-projet|Controprogetto|Cuntraproposta",
 				"correctnessInformation": "1129f74b-1e49-4636-9731-84dba618bec6"
 			},
 			{
 				"actualVotingOption": "1129f74b-1e49-4636-9731-84dba618bec6|e6467637-1921-3c4f-b669-88ba2f73a193",
-				"encodedVotingOption": 197,
+				"encodedVotingOption": 149,
 				"semanticInformation": "BLANK|Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?|En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b]?|In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?|En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?|Leer|Blanc|Bianco|Vid",
 				"correctnessInformation": "1129f74b-1e49-4636-9731-84dba618bec6"
 			},
 			{
 				"actualVotingOption": "e807942d-fb33-3b7c-bf15-6aac20821a8a|5937bfa9-e0db-3a2a-8b55-a57bf93d99c6",
-				"encodedVotingOption": 211,
+				"encodedVotingOption": 163,
 				"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-4",
 				"correctnessInformation": "1129f74b-1e49-4636-9731-84dba618bec6"
 			},
 			{
 				"actualVotingOption": "nrw_test|244ab111-a5d4-4090-bed3-79f850a27fa1",
-				"encodedVotingOption": 227,
+				"encodedVotingOption": 173,
 				"semanticInformation": "NON_BLANK|Partei 01|Partei 01|Partei 01|Partei 01",
 				"correctnessInformation": "L|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|50504845-5222-4e70-8d34-f812fce04009",
-				"encodedVotingOption": 233,
+				"encodedVotingOption": 181,
 				"semanticInformation": "NON_BLANK|Partei 02|Partei 02|Partei 02|Partei 02",
 				"correctnessInformation": "L|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|9ef97382-006e-4e3d-b079-1b7e53da339b",
-				"encodedVotingOption": 251,
+				"encodedVotingOption": 191,
 				"semanticInformation": "NON_BLANK|Partei 03|Partei 03|Partei 03|Partei 03",
 				"correctnessInformation": "L|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|97e7687a-9ce7-4724-91bb-17396344b50c",
-				"encodedVotingOption": 263,
+				"encodedVotingOption": 197,
 				"semanticInformation": "NON_BLANK|Partei 10|Partei 10|Partei 10|Partei 10",
 				"correctnessInformation": "L|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|99",
-				"encodedVotingOption": 269,
+				"encodedVotingOption": 211,
 				"semanticInformation": "BLANK|Wahlzettel ohne Parteibezeichnung|Wahlzettel ohne Parteibezeichnung|Wahlzettel ohne Parteibezeichnung|Wahlzettel ohne Parteibezeichnung",
 				"correctnessInformation": "L|nrw_test"
 			},
 			{
 				"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|ca42b106-6243-3c19-8e30-9591940f2a1a",
-				"encodedVotingOption": 277,
+				"encodedVotingOption": 227,
 				"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-1",
 				"correctnessInformation": "L|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|8cc68a36-df81-4381-aaff-83544ffe6e6c|0",
-				"encodedVotingOption": 307,
+				"encodedVotingOption": 233,
 				"semanticInformation": "NON_BLANK|Eins|Anton|1982-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|8cc68a36-df81-4381-aaff-83544ffe6e6c|1",
-				"encodedVotingOption": 311,
+				"encodedVotingOption": 251,
 				"semanticInformation": "NON_BLANK|Eins|Anton|1982-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|d396ab8f-3c5f-4a88-81bc-494dba014287|0",
-				"encodedVotingOption": 313,
+				"encodedVotingOption": 263,
 				"semanticInformation": "NON_BLANK|Zwei|Beat|1952-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|d396ab8f-3c5f-4a88-81bc-494dba014287|1",
-				"encodedVotingOption": 317,
+				"encodedVotingOption": 269,
 				"semanticInformation": "NON_BLANK|Zwei|Beat|1952-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|d113bd2d-10aa-4519-89e9-ad7b49eafa76|0",
-				"encodedVotingOption": 331,
+				"encodedVotingOption": 277,
 				"semanticInformation": "NON_BLANK|Drei|Christine|1965-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|d113bd2d-10aa-4519-89e9-ad7b49eafa76|1",
-				"encodedVotingOption": 337,
+				"encodedVotingOption": 307,
 				"semanticInformation": "NON_BLANK|Drei|Christine|1965-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|1da9fbd3-07a5-4d9e-b3c1-2342a07684f2|0",
-				"encodedVotingOption": 347,
+				"encodedVotingOption": 311,
 				"semanticInformation": "NON_BLANK|Vier|Dagmar|1968-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|1da9fbd3-07a5-4d9e-b3c1-2342a07684f2|1",
-				"encodedVotingOption": 367,
+				"encodedVotingOption": 313,
 				"semanticInformation": "NON_BLANK|Vier|Dagmar|1968-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|f74aacda-e4f1-493e-95b8-0984f0f18d89|0",
-				"encodedVotingOption": 389,
+				"encodedVotingOption": 317,
 				"semanticInformation": "NON_BLANK|Fünf|Eberhard|1992-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|f74aacda-e4f1-493e-95b8-0984f0f18d89|1",
-				"encodedVotingOption": 409,
+				"encodedVotingOption": 331,
 				"semanticInformation": "NON_BLANK|Fünf|Eberhard|1992-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|ed9f8446-fb14-4927-b5ec-b4db51cb77b1|0",
-				"encodedVotingOption": 419,
+				"encodedVotingOption": 337,
 				"semanticInformation": "NON_BLANK|Sechs|Franziska|1970-01-29",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|ed9f8446-fb14-4927-b5ec-b4db51cb77b1|1",
-				"encodedVotingOption": 421,
+				"encodedVotingOption": 347,
 				"semanticInformation": "NON_BLANK|Sechs|Franziska|1970-01-29",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|6eb5e01e-755a-4794-9781-b76a32e7175c|0",
-				"encodedVotingOption": 439,
+				"encodedVotingOption": 367,
 				"semanticInformation": "NON_BLANK|Dreizehn|Maximilian|1964-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|6eb5e01e-755a-4794-9781-b76a32e7175c|1",
-				"encodedVotingOption": 449,
+				"encodedVotingOption": 389,
 				"semanticInformation": "NON_BLANK|Dreizehn|Maximilian|1964-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4|0",
-				"encodedVotingOption": 461,
+				"encodedVotingOption": 409,
 				"semanticInformation": "NON_BLANK|Vierzehn|Nina|1967-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4|1",
-				"encodedVotingOption": 467,
+				"encodedVotingOption": 419,
 				"semanticInformation": "NON_BLANK|Vierzehn|Nina|1967-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|93d09b22-5b53-46cd-97c3-ae9cb122eab0|0",
-				"encodedVotingOption": 487,
+				"encodedVotingOption": 421,
 				"semanticInformation": "NON_BLANK|Fünfzehn|Orhan|1963-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|93d09b22-5b53-46cd-97c3-ae9cb122eab0|1",
-				"encodedVotingOption": 491,
+				"encodedVotingOption": 439,
 				"semanticInformation": "NON_BLANK|Fünfzehn|Orhan|1963-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd|0",
-				"encodedVotingOption": 499,
+				"encodedVotingOption": 449,
 				"semanticInformation": "NON_BLANK|Sechszehn|Patrick|1977-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd|1",
-				"encodedVotingOption": 509,
+				"encodedVotingOption": 461,
 				"semanticInformation": "NON_BLANK|Sechszehn|Patrick|1977-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|8c12fee2-619f-47e1-82dd-cd4314c95807|0",
-				"encodedVotingOption": 523,
+				"encodedVotingOption": 467,
 				"semanticInformation": "NON_BLANK|Siebzehn|Qadira|1970-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|8c12fee2-619f-47e1-82dd-cd4314c95807|1",
-				"encodedVotingOption": 547,
+				"encodedVotingOption": 487,
 				"semanticInformation": "NON_BLANK|Siebzehn|Qadira|1970-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|f5074d62-71f3-4a0e-9fb5-82cb03d4751e|0",
-				"encodedVotingOption": 557,
+				"encodedVotingOption": 491,
 				"semanticInformation": "NON_BLANK|Achtzehn|Rolf|1968-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|f5074d62-71f3-4a0e-9fb5-82cb03d4751e|1",
-				"encodedVotingOption": 569,
+				"encodedVotingOption": 499,
 				"semanticInformation": "NON_BLANK|Achtzehn|Rolf|1968-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|e5b16bd6-815b-4e02-8e9e-04064a19b6d0|0",
-				"encodedVotingOption": 571,
+				"encodedVotingOption": 509,
 				"semanticInformation": "NON_BLANK|Neunzehn|Elena|1975-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|e5b16bd6-815b-4e02-8e9e-04064a19b6d0|1",
-				"encodedVotingOption": 587,
+				"encodedVotingOption": 523,
 				"semanticInformation": "NON_BLANK|Neunzehn|Elena|1975-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|3a89019a-87ba-45b6-ac92-501ace75d05f|0",
-				"encodedVotingOption": 599,
+				"encodedVotingOption": 547,
 				"semanticInformation": "NON_BLANK|Zwanzig|Friedrich|1964-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|3a89019a-87ba-45b6-ac92-501ace75d05f|1",
-				"encodedVotingOption": 619,
+				"encodedVotingOption": 557,
 				"semanticInformation": "NON_BLANK|Zwanzig|Friedrich|1964-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|0",
-				"encodedVotingOption": 631,
+				"encodedVotingOption": 569,
 				"semanticInformation": "NON_BLANK|Einundzwanzig|Gerda|1960-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|1",
-				"encodedVotingOption": 641,
+				"encodedVotingOption": 571,
 				"semanticInformation": "NON_BLANK|Einundzwanzig|Gerda|1960-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870|0",
-				"encodedVotingOption": 701,
+				"encodedVotingOption": 587,
 				"semanticInformation": "NON_BLANK|Zweiundzwanzig|Horst|1986-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870|1",
-				"encodedVotingOption": 727,
+				"encodedVotingOption": 599,
 				"semanticInformation": "NON_BLANK|Zweiundzwanzig|Horst|1986-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|9b175406-327d-42a2-9979-fcefb95e7620|0",
-				"encodedVotingOption": 739,
+				"encodedVotingOption": 619,
 				"semanticInformation": "NON_BLANK|Dreiundzwanzig|Ines|1957-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|9b175406-327d-42a2-9979-fcefb95e7620|1",
-				"encodedVotingOption": 743,
+				"encodedVotingOption": 631,
 				"semanticInformation": "NON_BLANK|Dreiundzwanzig|Ines|1957-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|04998ee9-33ce-4aae-beec-5fa4159e1ec0|0",
-				"encodedVotingOption": 757,
+				"encodedVotingOption": 641,
 				"semanticInformation": "NON_BLANK|Vierundzwanzig|Jack|1984-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|04998ee9-33ce-4aae-beec-5fa4159e1ec0|1",
-				"encodedVotingOption": 761,
+				"encodedVotingOption": 701,
 				"semanticInformation": "NON_BLANK|Vierundzwanzig|Jack|1984-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|25d225ee-2a75-49ac-b8f5-18a1be37f574|0",
-				"encodedVotingOption": 769,
+				"encodedVotingOption": 727,
 				"semanticInformation": "NON_BLANK|Fünfundzwanzig|Klara|1981-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|25d225ee-2a75-49ac-b8f5-18a1be37f574|1",
-				"encodedVotingOption": 811,
+				"encodedVotingOption": 739,
 				"semanticInformation": "NON_BLANK|Fünfundzwanzig|Klara|1981-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|ff671047-7e0f-4198-974f-0041a55f1c70|0",
-				"encodedVotingOption": 823,
+				"encodedVotingOption": 743,
 				"semanticInformation": "NON_BLANK|Acht|Hilde|1984-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|ff671047-7e0f-4198-974f-0041a55f1c70|1",
-				"encodedVotingOption": 839,
+				"encodedVotingOption": 757,
 				"semanticInformation": "NON_BLANK|Acht|Hilde|1984-01-01",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|4ea3eb45-4872-3418-81d9-1e928937fc1b",
-				"encodedVotingOption": 853,
+				"encodedVotingOption": 761,
 				"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-1",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|d2838d83-b21e-3758-b3db-428094b8c39f",
-				"encodedVotingOption": 863,
+				"encodedVotingOption": 769,
 				"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-2",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|c2275508-2e7e-33e7-8fb8-4aaa48979288",
-				"encodedVotingOption": 883,
+				"encodedVotingOption": 811,
 				"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-3",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|0e08a1c6-62d3-3e54-8642-6792536ba039",
-				"encodedVotingOption": 887,
+				"encodedVotingOption": 823,
 				"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-4",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|899e6604-8374-370d-961c-e1537d2f7d53",
-				"encodedVotingOption": 907,
+				"encodedVotingOption": 839,
 				"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-5",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "nrw_test|1a6ea144-5fe6-376a-a659-aa8d72bb2ad8",
-				"encodedVotingOption": 911,
+				"encodedVotingOption": 853,
 				"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-6",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|2405725a-8118-3f94-a5af-5bfe08d6effe",
-				"encodedVotingOption": 919,
+				"encodedVotingOption": 863,
 				"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-2",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|0e8fd6c5-b965-3649-b044-a432637c2cd6",
-				"encodedVotingOption": 929,
+				"encodedVotingOption": 883,
 				"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-3",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|42f03d99-1172-32fc-bdc3-eda48b4364de",
-				"encodedVotingOption": 941,
+				"encodedVotingOption": 887,
 				"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-4",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|5e0d38d9-5276-38b4-b935-ece266921eb0",
-				"encodedVotingOption": 967,
+				"encodedVotingOption": 907,
 				"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-5",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|7244a99d-74ad-3045-b368-dc975124fa1f",
-				"encodedVotingOption": 971,
+				"encodedVotingOption": 911,
 				"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-6",
 				"correctnessInformation": "C|nrw_test"
 			},
 			{
 				"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|fc091141-5506-393a-97b2-bd2005bdf3f1",
-				"encodedVotingOption": 977,
+				"encodedVotingOption": 919,
 				"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-7",
 				"correctnessInformation": "C|nrw_test"
-			},
-			{
-				"actualVotingOption": "majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a|0",
-				"encodedVotingOption": 11,
-				"semanticInformation": "NON_BLANK|Rot|Doris|1961-11-29",
-				"correctnessInformation": "C|majorz_test"
-			},
-			{
-				"actualVotingOption": "majorz_test|b5c605ec-9398-41d9-b934-006c548381c3|0",
-				"encodedVotingOption": 13,
-				"semanticInformation": "NON_BLANK|Gelb|Henry|1954-11-29",
-				"correctnessInformation": "C|majorz_test"
-			},
-			{
-				"actualVotingOption": "majorz_test|1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
-				"encodedVotingOption": 37,
-				"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-1",
-				"correctnessInformation": "C|majorz_test"
-			},
-			{
-				"actualVotingOption": "majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1",
-				"encodedVotingOption": 43,
-				"semanticInformation": "WRITE_IN|WRITE_IN_POSITION-1",
-				"correctnessInformation": "C|majorz_test"
-			},
-			{
-				"actualVotingOption": "25295b7d-a01d-3374-9316-03ecdf09bb21|7719a794-153e-3d8a-b4c1-aff317cf0cb3",
-				"encodedVotingOption": 61,
-				"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-3|ABSTENTION_POSITION-1",
-				"correctnessInformation": "C|majorz_test"
 			}
+		]
+	},
+	"electoralModelContext": {
+		"numberOfSelectionsVector": [
+			4,
+			7
+		],
+		"domainsOfInfluence": [
+			"doid-ch1-mu"
+		],
+		"presentationGroupsVector": [
+			0,
+			1
+		],
+		"abstentionGroupsVector": [
+			"AQ==",
+			"AQ=="
 		]
 	}
 }

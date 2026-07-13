@@ -3,13 +3,15 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+
 import java.util.function.Function;
 
+import com.google.common.collect.MoreCollectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
@@ -19,6 +21,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -198,6 +201,27 @@ public class ElectionEventContextPayloadService {
 		LOGGER.info("Loaded primes mapping table. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		return primesMappingTable;
+	}
+
+	/**
+	 * Loads the {@code ElectoralModelContext} for the given {@code electionEventId} and {@code verificationCardSetId}.
+	 *
+	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @return the electoral model context.
+	 * @throws NullPointerException      if {@code electionEventId} or {@code verificationCardSetId} is {@code null}.
+	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} are not valid UUIDs.
+	 */
+	public ElectoralModelContext loadElectoralModelContext(final String electionEventId, final String verificationCardSetId) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+
+		return cacheableElectionEventContextPayloadLoader.load(electionEventId)
+				.getElectionEventContext()
+				.verificationCardSetContexts().stream()
+				.filter(verificationCardSetContext -> verificationCardSetId.equals(verificationCardSetContext.getVerificationCardSetId()))
+				.collect(MoreCollectors.onlyElement())
+				.getElectoralModelContext();
 	}
 
 	@Service

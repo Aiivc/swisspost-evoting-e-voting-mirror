@@ -65,12 +65,13 @@ class GenCMTableServiceTest {
 	private static VerificationCardSetContext verificationCardSetContext;
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput;
+	private static PrimesMappingTable primesMappingTable;
 
 	@BeforeAll
 	static void setUpAll() {
 		final ElGamal elGamal = createElGamal();
 		final GenCMTableAlgorithm genCMTableAlgorithm = new GenCMTableAlgorithm(createHash(), createBase64(), random, elGamal, createSymmetric(),
-				createKeyDerivation());
+				createKeyDerivation(), new PrimesMappingTableAlgorithms());
 		genCMTableService = new GenCMTableService(genCMTableAlgorithm);
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
@@ -80,7 +81,7 @@ class GenCMTableServiceTest {
 
 		verificationCardSetContext = electionEventContext.verificationCardSetContexts().get(0);
 		verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-		final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
+		primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 		correctnessInformation = new PrimesMappingTableAlgorithms().getCorrectnessInformation(primesMappingTable, ImmutableList.emptyList());
 
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
@@ -123,17 +124,19 @@ class GenCMTableServiceTest {
 
 	private static Stream<Arguments> provideNullParameters() {
 		return Stream.of(
-				Arguments.of(null, correctnessInformation, verificationCardSetId, verificationCardIds, setupSecretKey,
+				Arguments.of(null, correctnessInformation, verificationCardSetId, verificationCardIds, primesMappingTable, setupSecretKey,
 						combineEncLongCodeSharesOutput),
-				Arguments.of(electionEventContextPayload, null, verificationCardSetId, verificationCardIds, setupSecretKey,
+				Arguments.of(electionEventContextPayload, null, verificationCardSetId, verificationCardIds, primesMappingTable, setupSecretKey,
 						combineEncLongCodeSharesOutput),
-				Arguments.of(electionEventContextPayload, correctnessInformation, null, verificationCardIds, setupSecretKey,
+				Arguments.of(electionEventContextPayload, correctnessInformation, null, verificationCardIds, primesMappingTable, setupSecretKey,
 						combineEncLongCodeSharesOutput),
-				Arguments.of(electionEventContextPayload, correctnessInformation, verificationCardSetId, null, setupSecretKey,
+				Arguments.of(electionEventContextPayload, correctnessInformation, verificationCardSetId, null, primesMappingTable, setupSecretKey,
 						combineEncLongCodeSharesOutput),
-				Arguments.of(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds, null,
+				Arguments.of(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds, null, setupSecretKey,
 						combineEncLongCodeSharesOutput),
-				Arguments.of(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds, setupSecretKey, null)
+				Arguments.of(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds, primesMappingTable, null,
+						combineEncLongCodeSharesOutput),
+				Arguments.of(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds, primesMappingTable, setupSecretKey, null)
 		);
 	}
 
@@ -142,11 +145,12 @@ class GenCMTableServiceTest {
 	@DisplayName("null parameters throws NullPointerException")
 	void genCMTableWithNullParametersThrows(final ElectionEventContextPayload electionEventContextPayload,
 			final ImmutableList<CorrectnessInformation> correctnessInformation, final String verificationCardSetId,
-			final ImmutableList<String> verificationCardIds, final ElGamalMultiRecipientPrivateKey setupSecretKey,
+			final ImmutableList<String> verificationCardIds, final PrimesMappingTable primesMappingTable,
+			final ElGamalMultiRecipientPrivateKey setupSecretKey,
 			final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput) {
 		assertThrows(NullPointerException.class,
 				() -> genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds,
-						chunkId, setupSecretKey, combineEncLongCodeSharesOutput));
+						primesMappingTable, chunkId, setupSecretKey, combineEncLongCodeSharesOutput));
 	}
 
 	@Test
@@ -158,7 +162,7 @@ class GenCMTableServiceTest {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds,
-						chunkId, anotherSetupSecretKey, combineEncLongCodeSharesOutput));
+						primesMappingTable, chunkId, anotherSetupSecretKey, combineEncLongCodeSharesOutput));
 
 		final String expected = "The encryption group of the election event context payload and the setup secret key must have the same order.";
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
@@ -176,7 +180,7 @@ class GenCMTableServiceTest {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds,
-						chunkId, setupSecretKey, anotherCombineEncLongCodeSharesOutput));
+						primesMappingTable, chunkId, setupSecretKey, anotherCombineEncLongCodeSharesOutput));
 
 		final String expected = "The encryption group of the election event context payload and the CombineEncLongCodeShares algorithm output must be the same.";
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());

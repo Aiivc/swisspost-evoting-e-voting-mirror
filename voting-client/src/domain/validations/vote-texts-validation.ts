@@ -107,7 +107,7 @@ function validateTieBreakAnswer(tieBreakAnswer: TieBreakAnswer): TieBreakAnswer 
 	return tieBreakAnswer;
 }
 
-function isStandardBallot(ballot: Ballot): ballot is StandardBallot {
+export function isStandardBallot(ballot: Ballot): ballot is StandardBallot {
 	return !!(ballot as StandardBallot).questionIdentification;
 }
 

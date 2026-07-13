@@ -56,7 +56,7 @@ export class ChooseElectionGroupComponent implements AfterContentInit {
 	private readonly chooseFormService = inject(ChooseFormService);
 
 	ngAfterContentInit() {
-		this.electionAnswer = this.chooseFormService.createElectionAnswersFormGroup(
+		this.electionAnswer = this.chooseFormService.buildElectionAnswers(
 			this.electionTexts(),
 		);
 	}

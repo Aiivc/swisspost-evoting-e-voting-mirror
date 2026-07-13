@@ -15,11 +15,14 @@ import java.util.Optional;
 import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
@@ -62,7 +65,7 @@ class VerificationCardSetServiceTest {
 				.setVerificationCardSetDescription("description")
 				.setVerificationCardSetAlias("alias-123")
 				.setElectionEventEntity(new ElectionEventEntity(electionEventId, encryptionGroup))
-				.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
+				.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
 				.build();
 	}
 
@@ -117,4 +120,31 @@ class VerificationCardSetServiceTest {
 		final String expectedErrorMessage = String.format("Verification card set not found. [verificationCardSetId: %s]", verificationCardSetId);
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
 	}
+
+	@Nested
+	@DisplayName("getElectoralModelContext with")
+	class getElectoralModelContextTest {
+
+		@Test
+		@DisplayName("invalid verification card set id throws")
+		void invalidVerificationCardSetId() {
+			assertThrows(NullPointerException.class, () -> verificationCardSetService.getVerificationCardSetEntity(null));
+			assertThrows(FailedValidationException.class, () -> verificationCardSetService.getVerificationCardSetEntity("invalidId"));
+		}
+
+		@Test
+		@DisplayName("valid verification card set id does not throw")
+		void validVerificationCardSetId() {
+			doReturn(Optional.of(verificationCardSetEntity)).when(verificationCardSetRepository)
+					.findById(verificationCardSetEntity.getVerificationCardSetId());
+
+			final ElectoralModelContext electoralModelContext = assertDoesNotThrow(
+					() -> verificationCardSetService.getElectoralModelContext(verificationCardSetEntity.getVerificationCardSetId()));
+
+			final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.getFirst();
+			assertEquals(verificationCardSetContext.getElectoralModelContext(), electoralModelContext);
+		}
+
+	}
+
 }

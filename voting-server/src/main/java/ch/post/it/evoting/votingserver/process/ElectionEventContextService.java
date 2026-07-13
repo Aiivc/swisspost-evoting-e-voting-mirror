@@ -26,6 +26,7 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
@@ -93,13 +94,13 @@ public class ElectionEventContextService {
 		ballotBoxService.saveAllFromContexts(verificationCardSetContexts);
 	}
 
-	public ImmutableList<PresentationGroup> getVerificationCardSetTexts(final String electionEventId, final String verificationCardSetId) {
+	public ImmutableList<PresentationGroup> getPresentationGroups(final String electionEventId, final String verificationCardSetId) {
 		final ElectionEventContextEntity electionEventContextEntity = electionEventContextRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("No election event context entity found. [electionEventId: %s]", electionEventId)));
 
-		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
-		final ImmutableList<String> domainsOfInfluence = verificationCardSetEntity.getDomainsOfInfluence();
+		final ElectoralModelContext electoralModelContext = verificationCardSetService.getElectoralModelContext(verificationCardSetId);
+		final ImmutableList<String> domainsOfInfluence = electoralModelContext.domainsOfInfluence();
 
 		return electionEventContextEntity.getPresentationGroups().stream()
 				.map(presentationGroup -> filterByDomainsOfInfluence(presentationGroup, domainsOfInfluence))

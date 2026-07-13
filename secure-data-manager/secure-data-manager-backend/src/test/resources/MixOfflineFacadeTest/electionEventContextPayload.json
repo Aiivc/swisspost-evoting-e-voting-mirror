@@ -5008,15 +5008,15 @@
 		105607
 	],
 	"electionEventContext": {
-		"electionEventId": "2D91883FCDD958F3EEFC087967987E5A",
+		"electionEventId": "57B5E9249B83F931DAD322766181685B",
 		"electionEventAlias": "Post_E2E_DEV",
 		"electionEventDescription": "Urnengang Template",
 		"verificationCardSetContexts": [
 			{
-				"verificationCardSetId": "2A56975B67B6FEBC9B3513191E614964",
+				"verificationCardSetId": "15B167BC9055CEA852AEC1C7DF170B85",
 				"verificationCardSetAlias": "vcs_ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 				"verificationCardSetDescription": "CH_Testurne2",
-				"ballotBoxId": "187DCCD32F22D636E40DE1EEA0406ABD",
+				"ballotBoxId": "DD2C9FFC0467522E834B1F161236E43F",
 				"ballotBoxStartTime": "2023-12-06T07:00:00",
 				"ballotBoxFinishTime": "2027-11-25T23:00:00",
 				"testBallotBox": true,
@@ -5500,526 +5500,33 @@
 						}
 					]
 				},
-				"domainsOfInfluence": [
-					"doid-ch1-mu",
-					"doid-ct1-mu"
-				]
-			},
-			{
-				"verificationCardSetId": "42D5E0C315D2007C36CF616217A88197",
-				"verificationCardSetAlias": "vcs_7228df42-9812-3434-a123-7af149a88672",
-				"verificationCardSetDescription": "CH_Testurne3",
-				"ballotBoxId": "9A9DF6F6BA150921EECC43CA01AC099F",
-				"ballotBoxStartTime": "2023-12-06T07:00:00",
-				"ballotBoxFinishTime": "2027-11-25T23:00:00",
-				"testBallotBox": true,
-				"numberOfEligibleVoters": 5,
-				"gracePeriod": 900,
-				"primesMappingTable": {
-					"pTable": [
-						{
-							"actualVotingOption": "majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a|0",
-							"encodedVotingOption": 929,
-							"semanticInformation": "NON_BLANK|Rot|Doris|1961-11-29",
-							"correctnessInformation": "C|majorz_test"
-						},
-						{
-							"actualVotingOption": "majorz_test|b5c605ec-9398-41d9-b934-006c548381c3|0",
-							"encodedVotingOption": 941,
-							"semanticInformation": "NON_BLANK|Gelb|Henry|1954-11-29",
-							"correctnessInformation": "C|majorz_test"
-						},
-						{
-							"actualVotingOption": "majorz_test|1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
-							"encodedVotingOption": 967,
-							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-1",
-							"correctnessInformation": "C|majorz_test"
-						},
-						{
-							"actualVotingOption": "majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1",
-							"encodedVotingOption": 971,
-							"semanticInformation": "WRITE_IN|WRITE_IN_POSITION-1",
-							"correctnessInformation": "C|majorz_test"
-						},
-						{
-							"actualVotingOption": "25295b7d-a01d-3374-9316-03ecdf09bb21|7719a794-153e-3d8a-b4c1-aff317cf0cb3",
-							"encodedVotingOption": 977,
-							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-3|ABSTENTION_POSITION-1",
-							"correctnessInformation": "C|majorz_test"
-						}
+				"electoralModelContext": {
+					"numberOfSelectionsVector": [
+						4,
+						7,
+						1
+					],
+					"domainsOfInfluence": [
+						"doid-ch1-mu",
+						"doid-ct1-mu"
+					],
+					"presentationGroupsVector": [
+						0,
+						1,
+						2
+					],
+					"abstentionGroupsVector": [
+						"AQ==",
+						"AQ==",
+						"AQ=="
 					]
-				},
-				"domainsOfInfluence": [
-					"doid-ct1-mu"
-				]
+				}
 			},
 			{
-				"verificationCardSetId": "7DCDAC42E70F0C1C0301FFE4E0EC50B0",
-				"verificationCardSetAlias": "vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0",
-				"verificationCardSetDescription": "CH_Testurne1",
-				"ballotBoxId": "22CC8721186E405D983466F99356EDA0",
-				"ballotBoxStartTime": "2023-12-06T07:00:00",
-				"ballotBoxFinishTime": "2027-11-25T23:00:00",
-				"testBallotBox": true,
-				"numberOfEligibleVoters": 1,
-				"gracePeriod": 900,
-				"primesMappingTable": {
-					"pTable": [
-						{
-							"actualVotingOption": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2|3aa38c9e-6e93-3159-91e1-c3da90681572",
-							"encodedVotingOption": 11,
-							"semanticInformation": "NON_BLANK|Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?|Acceptez-vous la première «[b]proposition[/b]» ?|accettate la prima «[b]proposta[/b]» ?|acceptar l’emprima «[b]proposta[/b]» ?|Ja|Oui|Sì|Gea",
-							"correctnessInformation": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2"
-						},
-						{
-							"actualVotingOption": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2|16ac94e3-0c72-3570-9df9-050ebb18a9cc",
-							"encodedVotingOption": 13,
-							"semanticInformation": "NON_BLANK|Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?|Acceptez-vous la première «[b]proposition[/b]» ?|accettate la prima «[b]proposta[/b]» ?|acceptar l’emprima «[b]proposta[/b]» ?|Nein|Non|No|Na",
-							"correctnessInformation": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2"
-						},
-						{
-							"actualVotingOption": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2|fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
-							"encodedVotingOption": 37,
-							"semanticInformation": "BLANK|Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?|Acceptez-vous la première «[b]proposition[/b]» ?|accettate la prima «[b]proposta[/b]» ?|acceptar l’emprima «[b]proposta[/b]» ?|Leer|Blanc|Bianco|Vid",
-							"correctnessInformation": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2"
-						},
-						{
-							"actualVotingOption": "e807942d-fb33-3b7c-bf15-6aac20821a8a|b1ad1b43-2da3-35cb-93a8-d53d8680c6da",
-							"encodedVotingOption": 43,
-							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-1",
-							"correctnessInformation": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2"
-						},
-						{
-							"actualVotingOption": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc|d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
-							"encodedVotingOption": 61,
-							"semanticInformation": "NON_BLANK|Wollen Sie den zweiten Vorschlag annehmen?|Acceptez-vous la deuxième proposition ?|Accettare la seconda proposta ?|Acceptar la segunda proposta ?|Ja|Oui|Sì|Gea",
-							"correctnessInformation": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc"
-						},
-						{
-							"actualVotingOption": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc|e9da718b-469e-35d4-8d7d-d6329621e755",
-							"encodedVotingOption": 67,
-							"semanticInformation": "NON_BLANK|Wollen Sie den zweiten Vorschlag annehmen?|Acceptez-vous la deuxième proposition ?|Accettare la seconda proposta ?|Acceptar la segunda proposta ?|Nein|Non|No|Na",
-							"correctnessInformation": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc"
-						},
-						{
-							"actualVotingOption": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc|ecdbcc43-396a-348f-a671-919abfff4e12",
-							"encodedVotingOption": 71,
-							"semanticInformation": "BLANK|Wollen Sie den zweiten Vorschlag annehmen?|Acceptez-vous la deuxième proposition ?|Accettare la seconda proposta ?|Acceptar la segunda proposta ?|Leer|Blanc|Bianco|Vid",
-							"correctnessInformation": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc"
-						},
-						{
-							"actualVotingOption": "e807942d-fb33-3b7c-bf15-6aac20821a8a|167bfa6a-1a28-314a-8dc0-d41ac3ccea9b",
-							"encodedVotingOption": 73,
-							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-2",
-							"correctnessInformation": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc"
-						},
-						{
-							"actualVotingOption": "b173aebb-7b2c-476a-97fa-c81d640e498a|d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
-							"encodedVotingOption": 79,
-							"semanticInformation": "NON_BLANK|Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?|Acceptez-vous la [b]«contre proposition»[/b] ?|Accettare la [b]«contra proposta»[/b] ?|Acceptar la [b]«cuntra proposta»[/b] ?|Ja|Oui|Sì|Gea",
-							"correctnessInformation": "b173aebb-7b2c-476a-97fa-c81d640e498a"
-						},
-						{
-							"actualVotingOption": "b173aebb-7b2c-476a-97fa-c81d640e498a|562a2034-f9a8-3783-abf5-624ec5ac08be",
-							"encodedVotingOption": 83,
-							"semanticInformation": "NON_BLANK|Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?|Acceptez-vous la [b]«contre proposition»[/b] ?|Accettare la [b]«contra proposta»[/b] ?|Acceptar la [b]«cuntra proposta»[/b] ?|Nein|Non|No|Na",
-							"correctnessInformation": "b173aebb-7b2c-476a-97fa-c81d640e498a"
-						},
-						{
-							"actualVotingOption": "b173aebb-7b2c-476a-97fa-c81d640e498a|004e5a94-c242-3ba4-837b-131b5698eaa7",
-							"encodedVotingOption": 89,
-							"semanticInformation": "BLANK|Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?|Acceptez-vous la [b]«contre proposition»[/b] ?|Accettare la [b]«contra proposta»[/b] ?|Acceptar la [b]«cuntra proposta»[/b] ?|Leer|Blanc|Bianco|Vid",
-							"correctnessInformation": "b173aebb-7b2c-476a-97fa-c81d640e498a"
-						},
-						{
-							"actualVotingOption": "e807942d-fb33-3b7c-bf15-6aac20821a8a|edd6bb9f-815a-3ccb-8f91-3bff72183f57",
-							"encodedVotingOption": 101,
-							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-3",
-							"correctnessInformation": "b173aebb-7b2c-476a-97fa-c81d640e498a"
-						},
-						{
-							"actualVotingOption": "1129f74b-1e49-4636-9731-84dba618bec6|65113930-4472-3aac-9cfd-162f501c78f5",
-							"encodedVotingOption": 107,
-							"semanticInformation": "NON_BLANK|Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?|En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b]?|In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?|En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?|Initiative|Initiative|Iniziativa|Iniziativa",
-							"correctnessInformation": "1129f74b-1e49-4636-9731-84dba618bec6"
-						},
-						{
-							"actualVotingOption": "1129f74b-1e49-4636-9731-84dba618bec6|b4277282-00aa-3ccb-bdf2-4703ba2724e4",
-							"encodedVotingOption": 109,
-							"semanticInformation": "NON_BLANK|Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?|En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b]?|In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?|En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?|Gegenentwurf|Contre-projet|Controprogetto|Cuntraproposta",
-							"correctnessInformation": "1129f74b-1e49-4636-9731-84dba618bec6"
-						},
-						{
-							"actualVotingOption": "1129f74b-1e49-4636-9731-84dba618bec6|e6467637-1921-3c4f-b669-88ba2f73a193",
-							"encodedVotingOption": 149,
-							"semanticInformation": "BLANK|Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?|En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b]?|In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?|En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?|Leer|Blanc|Bianco|Vid",
-							"correctnessInformation": "1129f74b-1e49-4636-9731-84dba618bec6"
-						},
-						{
-							"actualVotingOption": "e807942d-fb33-3b7c-bf15-6aac20821a8a|5937bfa9-e0db-3a2a-8b55-a57bf93d99c6",
-							"encodedVotingOption": 163,
-							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-4",
-							"correctnessInformation": "1129f74b-1e49-4636-9731-84dba618bec6"
-						},
-						{
-							"actualVotingOption": "nrw_test|244ab111-a5d4-4090-bed3-79f850a27fa1",
-							"encodedVotingOption": 173,
-							"semanticInformation": "NON_BLANK|Partei 01|Partei 01|Partei 01|Partei 01",
-							"correctnessInformation": "L|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|50504845-5222-4e70-8d34-f812fce04009",
-							"encodedVotingOption": 181,
-							"semanticInformation": "NON_BLANK|Partei 02|Partei 02|Partei 02|Partei 02",
-							"correctnessInformation": "L|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|9ef97382-006e-4e3d-b079-1b7e53da339b",
-							"encodedVotingOption": 191,
-							"semanticInformation": "NON_BLANK|Partei 03|Partei 03|Partei 03|Partei 03",
-							"correctnessInformation": "L|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|97e7687a-9ce7-4724-91bb-17396344b50c",
-							"encodedVotingOption": 197,
-							"semanticInformation": "NON_BLANK|Partei 10|Partei 10|Partei 10|Partei 10",
-							"correctnessInformation": "L|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|99",
-							"encodedVotingOption": 211,
-							"semanticInformation": "BLANK|Wahlzettel ohne Parteibezeichnung|Wahlzettel ohne Parteibezeichnung|Wahlzettel ohne Parteibezeichnung|Wahlzettel ohne Parteibezeichnung",
-							"correctnessInformation": "L|nrw_test"
-						},
-						{
-							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|ca42b106-6243-3c19-8e30-9591940f2a1a",
-							"encodedVotingOption": 227,
-							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-1",
-							"correctnessInformation": "L|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|8cc68a36-df81-4381-aaff-83544ffe6e6c|0",
-							"encodedVotingOption": 233,
-							"semanticInformation": "NON_BLANK|Eins|Anton|1982-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|8cc68a36-df81-4381-aaff-83544ffe6e6c|1",
-							"encodedVotingOption": 251,
-							"semanticInformation": "NON_BLANK|Eins|Anton|1982-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|d396ab8f-3c5f-4a88-81bc-494dba014287|0",
-							"encodedVotingOption": 263,
-							"semanticInformation": "NON_BLANK|Zwei|Beat|1952-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|d396ab8f-3c5f-4a88-81bc-494dba014287|1",
-							"encodedVotingOption": 269,
-							"semanticInformation": "NON_BLANK|Zwei|Beat|1952-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|d113bd2d-10aa-4519-89e9-ad7b49eafa76|0",
-							"encodedVotingOption": 277,
-							"semanticInformation": "NON_BLANK|Drei|Christine|1965-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|d113bd2d-10aa-4519-89e9-ad7b49eafa76|1",
-							"encodedVotingOption": 307,
-							"semanticInformation": "NON_BLANK|Drei|Christine|1965-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|1da9fbd3-07a5-4d9e-b3c1-2342a07684f2|0",
-							"encodedVotingOption": 311,
-							"semanticInformation": "NON_BLANK|Vier|Dagmar|1968-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|1da9fbd3-07a5-4d9e-b3c1-2342a07684f2|1",
-							"encodedVotingOption": 313,
-							"semanticInformation": "NON_BLANK|Vier|Dagmar|1968-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|f74aacda-e4f1-493e-95b8-0984f0f18d89|0",
-							"encodedVotingOption": 317,
-							"semanticInformation": "NON_BLANK|Fünf|Eberhard|1992-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|f74aacda-e4f1-493e-95b8-0984f0f18d89|1",
-							"encodedVotingOption": 331,
-							"semanticInformation": "NON_BLANK|Fünf|Eberhard|1992-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|ed9f8446-fb14-4927-b5ec-b4db51cb77b1|0",
-							"encodedVotingOption": 337,
-							"semanticInformation": "NON_BLANK|Sechs|Franziska|1970-01-29",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|ed9f8446-fb14-4927-b5ec-b4db51cb77b1|1",
-							"encodedVotingOption": 347,
-							"semanticInformation": "NON_BLANK|Sechs|Franziska|1970-01-29",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|6eb5e01e-755a-4794-9781-b76a32e7175c|0",
-							"encodedVotingOption": 367,
-							"semanticInformation": "NON_BLANK|Dreizehn|Maximilian|1964-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|6eb5e01e-755a-4794-9781-b76a32e7175c|1",
-							"encodedVotingOption": 389,
-							"semanticInformation": "NON_BLANK|Dreizehn|Maximilian|1964-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4|0",
-							"encodedVotingOption": 409,
-							"semanticInformation": "NON_BLANK|Vierzehn|Nina|1967-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4|1",
-							"encodedVotingOption": 419,
-							"semanticInformation": "NON_BLANK|Vierzehn|Nina|1967-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|93d09b22-5b53-46cd-97c3-ae9cb122eab0|0",
-							"encodedVotingOption": 421,
-							"semanticInformation": "NON_BLANK|Fünfzehn|Orhan|1963-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|93d09b22-5b53-46cd-97c3-ae9cb122eab0|1",
-							"encodedVotingOption": 439,
-							"semanticInformation": "NON_BLANK|Fünfzehn|Orhan|1963-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd|0",
-							"encodedVotingOption": 449,
-							"semanticInformation": "NON_BLANK|Sechszehn|Patrick|1977-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd|1",
-							"encodedVotingOption": 461,
-							"semanticInformation": "NON_BLANK|Sechszehn|Patrick|1977-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|8c12fee2-619f-47e1-82dd-cd4314c95807|0",
-							"encodedVotingOption": 467,
-							"semanticInformation": "NON_BLANK|Siebzehn|Qadira|1970-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|8c12fee2-619f-47e1-82dd-cd4314c95807|1",
-							"encodedVotingOption": 487,
-							"semanticInformation": "NON_BLANK|Siebzehn|Qadira|1970-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|f5074d62-71f3-4a0e-9fb5-82cb03d4751e|0",
-							"encodedVotingOption": 491,
-							"semanticInformation": "NON_BLANK|Achtzehn|Rolf|1968-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|f5074d62-71f3-4a0e-9fb5-82cb03d4751e|1",
-							"encodedVotingOption": 499,
-							"semanticInformation": "NON_BLANK|Achtzehn|Rolf|1968-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|e5b16bd6-815b-4e02-8e9e-04064a19b6d0|0",
-							"encodedVotingOption": 509,
-							"semanticInformation": "NON_BLANK|Neunzehn|Elena|1975-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|e5b16bd6-815b-4e02-8e9e-04064a19b6d0|1",
-							"encodedVotingOption": 523,
-							"semanticInformation": "NON_BLANK|Neunzehn|Elena|1975-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|3a89019a-87ba-45b6-ac92-501ace75d05f|0",
-							"encodedVotingOption": 547,
-							"semanticInformation": "NON_BLANK|Zwanzig|Friedrich|1964-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|3a89019a-87ba-45b6-ac92-501ace75d05f|1",
-							"encodedVotingOption": 557,
-							"semanticInformation": "NON_BLANK|Zwanzig|Friedrich|1964-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|0",
-							"encodedVotingOption": 569,
-							"semanticInformation": "NON_BLANK|Einundzwanzig|Gerda|1960-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|1",
-							"encodedVotingOption": 571,
-							"semanticInformation": "NON_BLANK|Einundzwanzig|Gerda|1960-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870|0",
-							"encodedVotingOption": 587,
-							"semanticInformation": "NON_BLANK|Zweiundzwanzig|Horst|1986-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870|1",
-							"encodedVotingOption": 599,
-							"semanticInformation": "NON_BLANK|Zweiundzwanzig|Horst|1986-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|9b175406-327d-42a2-9979-fcefb95e7620|0",
-							"encodedVotingOption": 619,
-							"semanticInformation": "NON_BLANK|Dreiundzwanzig|Ines|1957-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|9b175406-327d-42a2-9979-fcefb95e7620|1",
-							"encodedVotingOption": 631,
-							"semanticInformation": "NON_BLANK|Dreiundzwanzig|Ines|1957-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|04998ee9-33ce-4aae-beec-5fa4159e1ec0|0",
-							"encodedVotingOption": 641,
-							"semanticInformation": "NON_BLANK|Vierundzwanzig|Jack|1984-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|04998ee9-33ce-4aae-beec-5fa4159e1ec0|1",
-							"encodedVotingOption": 701,
-							"semanticInformation": "NON_BLANK|Vierundzwanzig|Jack|1984-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|25d225ee-2a75-49ac-b8f5-18a1be37f574|0",
-							"encodedVotingOption": 727,
-							"semanticInformation": "NON_BLANK|Fünfundzwanzig|Klara|1981-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|25d225ee-2a75-49ac-b8f5-18a1be37f574|1",
-							"encodedVotingOption": 739,
-							"semanticInformation": "NON_BLANK|Fünfundzwanzig|Klara|1981-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|ff671047-7e0f-4198-974f-0041a55f1c70|0",
-							"encodedVotingOption": 743,
-							"semanticInformation": "NON_BLANK|Acht|Hilde|1984-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|ff671047-7e0f-4198-974f-0041a55f1c70|1",
-							"encodedVotingOption": 757,
-							"semanticInformation": "NON_BLANK|Acht|Hilde|1984-01-01",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|4ea3eb45-4872-3418-81d9-1e928937fc1b",
-							"encodedVotingOption": 761,
-							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-1",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|d2838d83-b21e-3758-b3db-428094b8c39f",
-							"encodedVotingOption": 769,
-							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-2",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|c2275508-2e7e-33e7-8fb8-4aaa48979288",
-							"encodedVotingOption": 811,
-							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-3",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|0e08a1c6-62d3-3e54-8642-6792536ba039",
-							"encodedVotingOption": 823,
-							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-4",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|899e6604-8374-370d-961c-e1537d2f7d53",
-							"encodedVotingOption": 839,
-							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-5",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "nrw_test|1a6ea144-5fe6-376a-a659-aa8d72bb2ad8",
-							"encodedVotingOption": 853,
-							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-6",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|2405725a-8118-3f94-a5af-5bfe08d6effe",
-							"encodedVotingOption": 863,
-							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-2",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|0e8fd6c5-b965-3649-b044-a432637c2cd6",
-							"encodedVotingOption": 883,
-							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-3",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|42f03d99-1172-32fc-bdc3-eda48b4364de",
-							"encodedVotingOption": 887,
-							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-4",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|5e0d38d9-5276-38b4-b935-ece266921eb0",
-							"encodedVotingOption": 907,
-							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-5",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|7244a99d-74ad-3045-b368-dc975124fa1f",
-							"encodedVotingOption": 911,
-							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-6",
-							"correctnessInformation": "C|nrw_test"
-						},
-						{
-							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|fc091141-5506-393a-97b2-bd2005bdf3f1",
-							"encodedVotingOption": 919,
-							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-7",
-							"correctnessInformation": "C|nrw_test"
-						}
-					]
-				},
-				"domainsOfInfluence": [
-					"doid-ch1-mu"
-				]
-			},
-			{
-				"verificationCardSetId": "D36AE1F279B3309D1720626D6F3D593C",
+				"verificationCardSetId": "45DD70B7D46D6A6F1ADAB3C18A68584B",
 				"verificationCardSetAlias": "vcs_88ac0932-b73a-3d2b-b04a-44a16176a5e9",
 				"verificationCardSetDescription": "CH_Testurne4",
-				"ballotBoxId": "A5FDAD6B2E9CFE649920DD266B51856A",
+				"ballotBoxId": "E4E6E11B3624DA24ABB10C8EAB9BF96F",
 				"ballotBoxStartTime": "2023-12-06T07:00:00",
 				"ballotBoxFinishTime": "2027-11-25T23:00:00",
 				"testBallotBox": true,
@@ -6473,9 +5980,558 @@
 						}
 					]
 				},
-				"domainsOfInfluence": [
-					"doid-ch1-mu"
-				]
+				"electoralModelContext": {
+					"numberOfSelectionsVector": [
+						4,
+						7
+					],
+					"domainsOfInfluence": [
+						"doid-ch1-mu"
+					],
+					"presentationGroupsVector": [
+						0,
+						1
+					],
+					"abstentionGroupsVector": [
+						"AQ==",
+						"AQ=="
+					]
+				}
+			},
+			{
+				"verificationCardSetId": "93FF4C8FCAA9FD4E56B8A97C745375AB",
+				"verificationCardSetAlias": "vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0",
+				"verificationCardSetDescription": "CH_Testurne1",
+				"ballotBoxId": "AA86C2AEF2A3B572AA1041A353147FC7",
+				"ballotBoxStartTime": "2023-12-06T07:00:00",
+				"ballotBoxFinishTime": "2027-11-25T23:00:00",
+				"testBallotBox": true,
+				"numberOfEligibleVoters": 1,
+				"gracePeriod": 900,
+				"primesMappingTable": {
+					"pTable": [
+						{
+							"actualVotingOption": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2|3aa38c9e-6e93-3159-91e1-c3da90681572",
+							"encodedVotingOption": 11,
+							"semanticInformation": "NON_BLANK|Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?|Acceptez-vous la première «[b]proposition[/b]» ?|accettate la prima «[b]proposta[/b]» ?|acceptar l’emprima «[b]proposta[/b]» ?|Ja|Oui|Sì|Gea",
+							"correctnessInformation": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2"
+						},
+						{
+							"actualVotingOption": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2|16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+							"encodedVotingOption": 13,
+							"semanticInformation": "NON_BLANK|Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?|Acceptez-vous la première «[b]proposition[/b]» ?|accettate la prima «[b]proposta[/b]» ?|acceptar l’emprima «[b]proposta[/b]» ?|Nein|Non|No|Na",
+							"correctnessInformation": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2"
+						},
+						{
+							"actualVotingOption": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2|fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
+							"encodedVotingOption": 37,
+							"semanticInformation": "BLANK|Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?|Acceptez-vous la première «[b]proposition[/b]» ?|accettate la prima «[b]proposta[/b]» ?|acceptar l’emprima «[b]proposta[/b]» ?|Leer|Blanc|Bianco|Vid",
+							"correctnessInformation": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2"
+						},
+						{
+							"actualVotingOption": "e807942d-fb33-3b7c-bf15-6aac20821a8a|b1ad1b43-2da3-35cb-93a8-d53d8680c6da",
+							"encodedVotingOption": 43,
+							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-1",
+							"correctnessInformation": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2"
+						},
+						{
+							"actualVotingOption": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc|d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+							"encodedVotingOption": 61,
+							"semanticInformation": "NON_BLANK|Wollen Sie den zweiten Vorschlag annehmen?|Acceptez-vous la deuxième proposition ?|Accettare la seconda proposta ?|Acceptar la segunda proposta ?|Ja|Oui|Sì|Gea",
+							"correctnessInformation": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc"
+						},
+						{
+							"actualVotingOption": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc|e9da718b-469e-35d4-8d7d-d6329621e755",
+							"encodedVotingOption": 67,
+							"semanticInformation": "NON_BLANK|Wollen Sie den zweiten Vorschlag annehmen?|Acceptez-vous la deuxième proposition ?|Accettare la seconda proposta ?|Acceptar la segunda proposta ?|Nein|Non|No|Na",
+							"correctnessInformation": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc"
+						},
+						{
+							"actualVotingOption": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc|ecdbcc43-396a-348f-a671-919abfff4e12",
+							"encodedVotingOption": 71,
+							"semanticInformation": "BLANK|Wollen Sie den zweiten Vorschlag annehmen?|Acceptez-vous la deuxième proposition ?|Accettare la seconda proposta ?|Acceptar la segunda proposta ?|Leer|Blanc|Bianco|Vid",
+							"correctnessInformation": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc"
+						},
+						{
+							"actualVotingOption": "e807942d-fb33-3b7c-bf15-6aac20821a8a|167bfa6a-1a28-314a-8dc0-d41ac3ccea9b",
+							"encodedVotingOption": 73,
+							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-2",
+							"correctnessInformation": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc"
+						},
+						{
+							"actualVotingOption": "b173aebb-7b2c-476a-97fa-c81d640e498a|d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+							"encodedVotingOption": 79,
+							"semanticInformation": "NON_BLANK|Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?|Acceptez-vous la [b]«contre proposition»[/b] ?|Accettare la [b]«contra proposta»[/b] ?|Acceptar la [b]«cuntra proposta»[/b] ?|Ja|Oui|Sì|Gea",
+							"correctnessInformation": "b173aebb-7b2c-476a-97fa-c81d640e498a"
+						},
+						{
+							"actualVotingOption": "b173aebb-7b2c-476a-97fa-c81d640e498a|562a2034-f9a8-3783-abf5-624ec5ac08be",
+							"encodedVotingOption": 83,
+							"semanticInformation": "NON_BLANK|Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?|Acceptez-vous la [b]«contre proposition»[/b] ?|Accettare la [b]«contra proposta»[/b] ?|Acceptar la [b]«cuntra proposta»[/b] ?|Nein|Non|No|Na",
+							"correctnessInformation": "b173aebb-7b2c-476a-97fa-c81d640e498a"
+						},
+						{
+							"actualVotingOption": "b173aebb-7b2c-476a-97fa-c81d640e498a|004e5a94-c242-3ba4-837b-131b5698eaa7",
+							"encodedVotingOption": 89,
+							"semanticInformation": "BLANK|Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?|Acceptez-vous la [b]«contre proposition»[/b] ?|Accettare la [b]«contra proposta»[/b] ?|Acceptar la [b]«cuntra proposta»[/b] ?|Leer|Blanc|Bianco|Vid",
+							"correctnessInformation": "b173aebb-7b2c-476a-97fa-c81d640e498a"
+						},
+						{
+							"actualVotingOption": "e807942d-fb33-3b7c-bf15-6aac20821a8a|edd6bb9f-815a-3ccb-8f91-3bff72183f57",
+							"encodedVotingOption": 101,
+							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-3",
+							"correctnessInformation": "b173aebb-7b2c-476a-97fa-c81d640e498a"
+						},
+						{
+							"actualVotingOption": "1129f74b-1e49-4636-9731-84dba618bec6|65113930-4472-3aac-9cfd-162f501c78f5",
+							"encodedVotingOption": 107,
+							"semanticInformation": "NON_BLANK|Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?|En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b]?|In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?|En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?|Initiative|Initiative|Iniziativa|Iniziativa",
+							"correctnessInformation": "1129f74b-1e49-4636-9731-84dba618bec6"
+						},
+						{
+							"actualVotingOption": "1129f74b-1e49-4636-9731-84dba618bec6|b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+							"encodedVotingOption": 109,
+							"semanticInformation": "NON_BLANK|Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?|En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b]?|In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?|En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?|Gegenentwurf|Contre-projet|Controprogetto|Cuntraproposta",
+							"correctnessInformation": "1129f74b-1e49-4636-9731-84dba618bec6"
+						},
+						{
+							"actualVotingOption": "1129f74b-1e49-4636-9731-84dba618bec6|e6467637-1921-3c4f-b669-88ba2f73a193",
+							"encodedVotingOption": 149,
+							"semanticInformation": "BLANK|Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?|En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b]?|In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?|En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?|Leer|Blanc|Bianco|Vid",
+							"correctnessInformation": "1129f74b-1e49-4636-9731-84dba618bec6"
+						},
+						{
+							"actualVotingOption": "e807942d-fb33-3b7c-bf15-6aac20821a8a|5937bfa9-e0db-3a2a-8b55-a57bf93d99c6",
+							"encodedVotingOption": 163,
+							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-4",
+							"correctnessInformation": "1129f74b-1e49-4636-9731-84dba618bec6"
+						},
+						{
+							"actualVotingOption": "nrw_test|244ab111-a5d4-4090-bed3-79f850a27fa1",
+							"encodedVotingOption": 173,
+							"semanticInformation": "NON_BLANK|Partei 01|Partei 01|Partei 01|Partei 01",
+							"correctnessInformation": "L|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|50504845-5222-4e70-8d34-f812fce04009",
+							"encodedVotingOption": 181,
+							"semanticInformation": "NON_BLANK|Partei 02|Partei 02|Partei 02|Partei 02",
+							"correctnessInformation": "L|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|9ef97382-006e-4e3d-b079-1b7e53da339b",
+							"encodedVotingOption": 191,
+							"semanticInformation": "NON_BLANK|Partei 03|Partei 03|Partei 03|Partei 03",
+							"correctnessInformation": "L|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|97e7687a-9ce7-4724-91bb-17396344b50c",
+							"encodedVotingOption": 197,
+							"semanticInformation": "NON_BLANK|Partei 10|Partei 10|Partei 10|Partei 10",
+							"correctnessInformation": "L|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|99",
+							"encodedVotingOption": 211,
+							"semanticInformation": "BLANK|Wahlzettel ohne Parteibezeichnung|Wahlzettel ohne Parteibezeichnung|Wahlzettel ohne Parteibezeichnung|Wahlzettel ohne Parteibezeichnung",
+							"correctnessInformation": "L|nrw_test"
+						},
+						{
+							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|ca42b106-6243-3c19-8e30-9591940f2a1a",
+							"encodedVotingOption": 227,
+							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-1",
+							"correctnessInformation": "L|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|8cc68a36-df81-4381-aaff-83544ffe6e6c|0",
+							"encodedVotingOption": 233,
+							"semanticInformation": "NON_BLANK|Eins|Anton|1982-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|8cc68a36-df81-4381-aaff-83544ffe6e6c|1",
+							"encodedVotingOption": 251,
+							"semanticInformation": "NON_BLANK|Eins|Anton|1982-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|d396ab8f-3c5f-4a88-81bc-494dba014287|0",
+							"encodedVotingOption": 263,
+							"semanticInformation": "NON_BLANK|Zwei|Beat|1952-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|d396ab8f-3c5f-4a88-81bc-494dba014287|1",
+							"encodedVotingOption": 269,
+							"semanticInformation": "NON_BLANK|Zwei|Beat|1952-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|d113bd2d-10aa-4519-89e9-ad7b49eafa76|0",
+							"encodedVotingOption": 277,
+							"semanticInformation": "NON_BLANK|Drei|Christine|1965-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|d113bd2d-10aa-4519-89e9-ad7b49eafa76|1",
+							"encodedVotingOption": 307,
+							"semanticInformation": "NON_BLANK|Drei|Christine|1965-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|1da9fbd3-07a5-4d9e-b3c1-2342a07684f2|0",
+							"encodedVotingOption": 311,
+							"semanticInformation": "NON_BLANK|Vier|Dagmar|1968-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|1da9fbd3-07a5-4d9e-b3c1-2342a07684f2|1",
+							"encodedVotingOption": 313,
+							"semanticInformation": "NON_BLANK|Vier|Dagmar|1968-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|f74aacda-e4f1-493e-95b8-0984f0f18d89|0",
+							"encodedVotingOption": 317,
+							"semanticInformation": "NON_BLANK|Fünf|Eberhard|1992-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|f74aacda-e4f1-493e-95b8-0984f0f18d89|1",
+							"encodedVotingOption": 331,
+							"semanticInformation": "NON_BLANK|Fünf|Eberhard|1992-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|ed9f8446-fb14-4927-b5ec-b4db51cb77b1|0",
+							"encodedVotingOption": 337,
+							"semanticInformation": "NON_BLANK|Sechs|Franziska|1970-01-29",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|ed9f8446-fb14-4927-b5ec-b4db51cb77b1|1",
+							"encodedVotingOption": 347,
+							"semanticInformation": "NON_BLANK|Sechs|Franziska|1970-01-29",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|6eb5e01e-755a-4794-9781-b76a32e7175c|0",
+							"encodedVotingOption": 367,
+							"semanticInformation": "NON_BLANK|Dreizehn|Maximilian|1964-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|6eb5e01e-755a-4794-9781-b76a32e7175c|1",
+							"encodedVotingOption": 389,
+							"semanticInformation": "NON_BLANK|Dreizehn|Maximilian|1964-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4|0",
+							"encodedVotingOption": 409,
+							"semanticInformation": "NON_BLANK|Vierzehn|Nina|1967-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4|1",
+							"encodedVotingOption": 419,
+							"semanticInformation": "NON_BLANK|Vierzehn|Nina|1967-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|93d09b22-5b53-46cd-97c3-ae9cb122eab0|0",
+							"encodedVotingOption": 421,
+							"semanticInformation": "NON_BLANK|Fünfzehn|Orhan|1963-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|93d09b22-5b53-46cd-97c3-ae9cb122eab0|1",
+							"encodedVotingOption": 439,
+							"semanticInformation": "NON_BLANK|Fünfzehn|Orhan|1963-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd|0",
+							"encodedVotingOption": 449,
+							"semanticInformation": "NON_BLANK|Sechszehn|Patrick|1977-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd|1",
+							"encodedVotingOption": 461,
+							"semanticInformation": "NON_BLANK|Sechszehn|Patrick|1977-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|8c12fee2-619f-47e1-82dd-cd4314c95807|0",
+							"encodedVotingOption": 467,
+							"semanticInformation": "NON_BLANK|Siebzehn|Qadira|1970-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|8c12fee2-619f-47e1-82dd-cd4314c95807|1",
+							"encodedVotingOption": 487,
+							"semanticInformation": "NON_BLANK|Siebzehn|Qadira|1970-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|f5074d62-71f3-4a0e-9fb5-82cb03d4751e|0",
+							"encodedVotingOption": 491,
+							"semanticInformation": "NON_BLANK|Achtzehn|Rolf|1968-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|f5074d62-71f3-4a0e-9fb5-82cb03d4751e|1",
+							"encodedVotingOption": 499,
+							"semanticInformation": "NON_BLANK|Achtzehn|Rolf|1968-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|e5b16bd6-815b-4e02-8e9e-04064a19b6d0|0",
+							"encodedVotingOption": 509,
+							"semanticInformation": "NON_BLANK|Neunzehn|Elena|1975-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|e5b16bd6-815b-4e02-8e9e-04064a19b6d0|1",
+							"encodedVotingOption": 523,
+							"semanticInformation": "NON_BLANK|Neunzehn|Elena|1975-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|3a89019a-87ba-45b6-ac92-501ace75d05f|0",
+							"encodedVotingOption": 547,
+							"semanticInformation": "NON_BLANK|Zwanzig|Friedrich|1964-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|3a89019a-87ba-45b6-ac92-501ace75d05f|1",
+							"encodedVotingOption": 557,
+							"semanticInformation": "NON_BLANK|Zwanzig|Friedrich|1964-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|0",
+							"encodedVotingOption": 569,
+							"semanticInformation": "NON_BLANK|Einundzwanzig|Gerda|1960-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|1",
+							"encodedVotingOption": 571,
+							"semanticInformation": "NON_BLANK|Einundzwanzig|Gerda|1960-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870|0",
+							"encodedVotingOption": 587,
+							"semanticInformation": "NON_BLANK|Zweiundzwanzig|Horst|1986-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870|1",
+							"encodedVotingOption": 599,
+							"semanticInformation": "NON_BLANK|Zweiundzwanzig|Horst|1986-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|9b175406-327d-42a2-9979-fcefb95e7620|0",
+							"encodedVotingOption": 619,
+							"semanticInformation": "NON_BLANK|Dreiundzwanzig|Ines|1957-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|9b175406-327d-42a2-9979-fcefb95e7620|1",
+							"encodedVotingOption": 631,
+							"semanticInformation": "NON_BLANK|Dreiundzwanzig|Ines|1957-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|04998ee9-33ce-4aae-beec-5fa4159e1ec0|0",
+							"encodedVotingOption": 641,
+							"semanticInformation": "NON_BLANK|Vierundzwanzig|Jack|1984-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|04998ee9-33ce-4aae-beec-5fa4159e1ec0|1",
+							"encodedVotingOption": 701,
+							"semanticInformation": "NON_BLANK|Vierundzwanzig|Jack|1984-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|25d225ee-2a75-49ac-b8f5-18a1be37f574|0",
+							"encodedVotingOption": 727,
+							"semanticInformation": "NON_BLANK|Fünfundzwanzig|Klara|1981-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|25d225ee-2a75-49ac-b8f5-18a1be37f574|1",
+							"encodedVotingOption": 739,
+							"semanticInformation": "NON_BLANK|Fünfundzwanzig|Klara|1981-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|ff671047-7e0f-4198-974f-0041a55f1c70|0",
+							"encodedVotingOption": 743,
+							"semanticInformation": "NON_BLANK|Acht|Hilde|1984-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|ff671047-7e0f-4198-974f-0041a55f1c70|1",
+							"encodedVotingOption": 757,
+							"semanticInformation": "NON_BLANK|Acht|Hilde|1984-01-01",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 761,
+							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-1",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|d2838d83-b21e-3758-b3db-428094b8c39f",
+							"encodedVotingOption": 769,
+							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-2",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|c2275508-2e7e-33e7-8fb8-4aaa48979288",
+							"encodedVotingOption": 811,
+							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-3",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|0e08a1c6-62d3-3e54-8642-6792536ba039",
+							"encodedVotingOption": 823,
+							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-4",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|899e6604-8374-370d-961c-e1537d2f7d53",
+							"encodedVotingOption": 839,
+							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-5",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "nrw_test|1a6ea144-5fe6-376a-a659-aa8d72bb2ad8",
+							"encodedVotingOption": 853,
+							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-6",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|2405725a-8118-3f94-a5af-5bfe08d6effe",
+							"encodedVotingOption": 863,
+							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-2",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|0e8fd6c5-b965-3649-b044-a432637c2cd6",
+							"encodedVotingOption": 883,
+							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-3",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|42f03d99-1172-32fc-bdc3-eda48b4364de",
+							"encodedVotingOption": 887,
+							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-4",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|5e0d38d9-5276-38b4-b935-ece266921eb0",
+							"encodedVotingOption": 907,
+							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-5",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|7244a99d-74ad-3045-b368-dc975124fa1f",
+							"encodedVotingOption": 911,
+							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-6",
+							"correctnessInformation": "C|nrw_test"
+						},
+						{
+							"actualVotingOption": "714e123f-0c42-3b3d-9437-95568c257b62|fc091141-5506-393a-97b2-bd2005bdf3f1",
+							"encodedVotingOption": 919,
+							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-2|ABSTENTION_POSITION-7",
+							"correctnessInformation": "C|nrw_test"
+						}
+					]
+				},
+				"electoralModelContext": {
+					"numberOfSelectionsVector": [
+						4,
+						7
+					],
+					"domainsOfInfluence": [
+						"doid-ch1-mu"
+					],
+					"presentationGroupsVector": [
+						0,
+						1
+					],
+					"abstentionGroupsVector": [
+						"AQ==",
+						"AQ=="
+					]
+				}
+			},
+			{
+				"verificationCardSetId": "DB60B3E2E9765EE3283F532CEF897ED7",
+				"verificationCardSetAlias": "vcs_7228df42-9812-3434-a123-7af149a88672",
+				"verificationCardSetDescription": "CH_Testurne3",
+				"ballotBoxId": "190FC5091885B965748F688253271767",
+				"ballotBoxStartTime": "2023-12-06T07:00:00",
+				"ballotBoxFinishTime": "2027-11-25T23:00:00",
+				"testBallotBox": true,
+				"numberOfEligibleVoters": 5,
+				"gracePeriod": 900,
+				"primesMappingTable": {
+					"pTable": [
+						{
+							"actualVotingOption": "majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a|0",
+							"encodedVotingOption": 929,
+							"semanticInformation": "NON_BLANK|Rot|Doris|1961-11-29",
+							"correctnessInformation": "C|majorz_test"
+						},
+						{
+							"actualVotingOption": "majorz_test|b5c605ec-9398-41d9-b934-006c548381c3|0",
+							"encodedVotingOption": 941,
+							"semanticInformation": "NON_BLANK|Gelb|Henry|1954-11-29",
+							"correctnessInformation": "C|majorz_test"
+						},
+						{
+							"actualVotingOption": "majorz_test|1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
+							"encodedVotingOption": 967,
+							"semanticInformation": "BLANK|EMPTY_CANDIDATE_POSITION-1",
+							"correctnessInformation": "C|majorz_test"
+						},
+						{
+							"actualVotingOption": "majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1",
+							"encodedVotingOption": 971,
+							"semanticInformation": "WRITE_IN|WRITE_IN_POSITION-1",
+							"correctnessInformation": "C|majorz_test"
+						},
+						{
+							"actualVotingOption": "25295b7d-a01d-3374-9316-03ecdf09bb21|7719a794-153e-3d8a-b4c1-aff317cf0cb3",
+							"encodedVotingOption": 977,
+							"semanticInformation": "ABSTENTION|PRESENTATION_GROUP_POSITION-3|ABSTENTION_POSITION-1",
+							"correctnessInformation": "C|majorz_test"
+						}
+					]
+				},
+				"electoralModelContext": {
+					"numberOfSelectionsVector": [
+						1
+					],
+					"domainsOfInfluence": [
+						"doid-ct1-mu"
+					],
+					"presentationGroupsVector": [
+						0
+					],
+					"abstentionGroupsVector": [
+						"AQ=="
+					]
+				}
 			}
 		],
 		"startTime": "2023-12-06T07:00:00",
@@ -6750,6 +6806,7 @@
 							{
 								"election": {
 									"electionIdentification": "nrw_test",
+									"typeOfElection": 1,
 									"electionDescription": {
 										"DE": "Beispielwahl mit Listen",
 										"FR": "Election d'exemple avec listes",
@@ -6765,6 +6822,8 @@
 								"candidates": [
 									{
 										"candidateIdentification": "8cc68a36-df81-4381-aaff-83544ffe6e6c",
+										"familyName": "Eins",
+										"callName": "Anton",
 										"position": 1,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -6788,6 +6847,8 @@
 									},
 									{
 										"candidateIdentification": "d396ab8f-3c5f-4a88-81bc-494dba014287",
+										"familyName": "Zwei",
+										"callName": "Beat",
 										"position": 2,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -6811,6 +6872,8 @@
 									},
 									{
 										"candidateIdentification": "d113bd2d-10aa-4519-89e9-ad7b49eafa76",
+										"familyName": "Drei",
+										"callName": "Christine",
 										"position": 3,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -6834,6 +6897,8 @@
 									},
 									{
 										"candidateIdentification": "1da9fbd3-07a5-4d9e-b3c1-2342a07684f2",
+										"familyName": "Vier",
+										"callName": "Dagmar",
 										"position": 4,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -6857,6 +6922,8 @@
 									},
 									{
 										"candidateIdentification": "f74aacda-e4f1-493e-95b8-0984f0f18d89",
+										"familyName": "Fünf",
+										"callName": "Eberhard",
 										"position": 5,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -6880,6 +6947,8 @@
 									},
 									{
 										"candidateIdentification": "ed9f8446-fb14-4927-b5ec-b4db51cb77b1",
+										"familyName": "Sechs",
+										"callName": "Franziska",
 										"position": 6,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -6897,6 +6966,8 @@
 									},
 									{
 										"candidateIdentification": "6eb5e01e-755a-4794-9781-b76a32e7175c",
+										"familyName": "Dreizehn",
+										"callName": "Maximilian",
 										"position": 7,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -6920,6 +6991,8 @@
 									},
 									{
 										"candidateIdentification": "1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4",
+										"familyName": "Vierzehn",
+										"callName": "Nina",
 										"position": 8,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -6943,6 +7016,8 @@
 									},
 									{
 										"candidateIdentification": "93d09b22-5b53-46cd-97c3-ae9cb122eab0",
+										"familyName": "Fünfzehn",
+										"callName": "Orhan",
 										"position": 9,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -6960,6 +7035,8 @@
 									},
 									{
 										"candidateIdentification": "8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd",
+										"familyName": "Sechszehn",
+										"callName": "Patrick",
 										"position": 10,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -6977,6 +7054,8 @@
 									},
 									{
 										"candidateIdentification": "8c12fee2-619f-47e1-82dd-cd4314c95807",
+										"familyName": "Siebzehn",
+										"callName": "Qadira",
 										"position": 11,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -6994,6 +7073,8 @@
 									},
 									{
 										"candidateIdentification": "f5074d62-71f3-4a0e-9fb5-82cb03d4751e",
+										"familyName": "Achtzehn",
+										"callName": "Rolf",
 										"position": 12,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -7011,6 +7092,8 @@
 									},
 									{
 										"candidateIdentification": "e5b16bd6-815b-4e02-8e9e-04064a19b6d0",
+										"familyName": "Neunzehn",
+										"callName": "Elena",
 										"position": 13,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -7028,6 +7111,8 @@
 									},
 									{
 										"candidateIdentification": "3a89019a-87ba-45b6-ac92-501ace75d05f",
+										"familyName": "Zwanzig",
+										"callName": "Friedrich",
 										"position": 14,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -7051,6 +7136,8 @@
 									},
 									{
 										"candidateIdentification": "cdd0f070-a3a2-4a89-b525-fa19825d1305",
+										"familyName": "Einundzwanzig",
+										"callName": "Gerda",
 										"position": 15,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -7074,6 +7161,8 @@
 									},
 									{
 										"candidateIdentification": "1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870",
+										"familyName": "Zweiundzwanzig",
+										"callName": "Horst",
 										"position": 16,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -7091,6 +7180,8 @@
 									},
 									{
 										"candidateIdentification": "9b175406-327d-42a2-9979-fcefb95e7620",
+										"familyName": "Dreiundzwanzig",
+										"callName": "Ines",
 										"position": 17,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -7108,6 +7199,8 @@
 									},
 									{
 										"candidateIdentification": "04998ee9-33ce-4aae-beec-5fa4159e1ec0",
+										"familyName": "Vierundzwanzig",
+										"callName": "Jack",
 										"position": 18,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -7125,6 +7218,8 @@
 									},
 									{
 										"candidateIdentification": "25d225ee-2a75-49ac-b8f5-18a1be37f574",
+										"familyName": "Fünfundzwanzig",
+										"callName": "Klara",
 										"position": 19,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -7142,6 +7237,8 @@
 									},
 									{
 										"candidateIdentification": "ff671047-7e0f-4198-974f-0041a55f1c70",
+										"familyName": "Acht",
+										"callName": "Hilde",
 										"position": 20,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -7448,6 +7545,37 @@
 										}
 									]
 								},
+								"listUnions": [
+									{
+										"listUnionIdentification": "9bf162c8-0fc3-41ab-8aa3-2bde4d8cd26a",
+										"listUnionDescription": {
+											"DE": "Vereinigte Liste 1: Partei 01 - Partei 02 - Partei 03",
+											"FR": "Apparentement 1 : Partei 01 - Partei 02 - Partei 03",
+											"IT": "Lista unita 1: Partei 01 - Partei 02 - Partei 03",
+											"RM": "Glista unida 1: Partei 01 - Partei 02 - Partei 03"
+										},
+										"listUnionType": 1,
+										"referencedList": [
+											"244ab111-a5d4-4090-bed3-79f850a27fa1",
+											"50504845-5222-4e70-8d34-f812fce04009",
+											"9ef97382-006e-4e3d-b079-1b7e53da339b"
+										]
+									},
+									{
+										"listUnionIdentification": "dff349df-53da-489a-a4ea-a79704caf8bf",
+										"listUnionDescription": {
+											"DE": "Vereinigte Subliste 1a: Partei 02 - Partei 03",
+											"FR": "Sous-apparentement 1a : Partei 02 - Partei 03",
+											"IT": "Sublistino unito 1a: Partei 02 - Partei 03",
+											"RM": "Sutglista unida 1a: Partei 02 - Partei 03"
+										},
+										"listUnionType": 2,
+										"referencedList": [
+											"50504845-5222-4e70-8d34-f812fce04009",
+											"9ef97382-006e-4e3d-b079-1b7e53da339b"
+										]
+									}
+								],
 								"writeInPositions": [],
 								"implicitWriteInCandidates": [],
 								"abstentionPositions": [
@@ -7505,6 +7633,7 @@
 							{
 								"election": {
 									"electionIdentification": "majorz_test",
+									"typeOfElection": 2,
 									"electionDescription": {
 										"DE": "Beispielwahl mit Write-Ins",
 										"FR": "Election d'exemple avec Write-Ins",
@@ -7520,6 +7649,8 @@
 								"candidates": [
 									{
 										"candidateIdentification": "9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+										"familyName": "Rot",
+										"callName": "Doris",
 										"position": 1,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -7537,6 +7668,8 @@
 									},
 									{
 										"candidateIdentification": "b5c605ec-9398-41d9-b934-006c548381c3",
+										"familyName": "Gelb",
+										"callName": "Henry",
 										"position": 2,
 										"eligibility": "EXPLICIT",
 										"displayCandidateLine1": {
@@ -7576,6 +7709,7 @@
 										}
 									]
 								},
+								"listUnions": [],
 								"writeInPositions": [
 									{
 										"writeInPositionIdentification": "f71ffce9-78c9-3621-895b-aebcc0849ad1",
@@ -7604,6 +7738,6 @@
 	},
 	"tenantId": "it",
 	"signature": {
-		"signatureContents": "VvNRIlOv2wr7BaDNBVjZCft//C6I14vzz4AX30Me4jtEKvK1RIN4CKff1uJmUFpbP9wCB+3dn5ZgE/yVwwbqeSsFCOgYwHgLiCYLr3yADqxx40bHWwvPdy7SYTfhvHKE1BcWDrXWLCQxDA4gEu3TEFPuDMH5513zY+RZtYfurEOD5nSy/Bz9Dwp1pCXWrOlnOpd2mpBbElkWQSKsGe7ODXE4yyoefbFVglNR8je/u2f+djPczgxOvRfeT/nIsH+lLYKuj0RgW9Td2DdMjrCiJ2PbffG12fjfW2iw8mxE0ZNSKqTzyDh1eAmjWXBoS/Gc57in/4b9dKW6TcQp9zr0EHfYmRFwrUxp06rXJDF8i0m4nYhDVqw3wv9URvfW/G02ZuqrKHlhom86W2QHcHrPEiF17DWdrt5WeJjEPhEq4eyqdNNtNeUw4GxlnVEPtuy6aabHXocylVtJt0qMYt50lBkwaPFEuq6PWPquwU/CKALUpZcGkXEybQ+j8m2Jk4CZ"
+		"signatureContents": "IbCGQcATvpNXnQ5W6oeh0kLCJ4xxRQ2d6dnm+w/MDkIHebqRVTA0UJS5tUUmFZ7J1Kv81pSlr3mR2CXZbwMymZLfEE7+iZuuR/UUVx1ziEklRblnCTFt+RAMa18BfQwmznY0NLccOOIP3opPVmpA3Z77oZqVOwJZ537nEy94LY5XRDVOGxMFM+k7zIzDBplz603TGJPvSNeJwJy6fVFR6JE+L1LMZQH0C7Hm0haOdjaZ1QU0agItRSw/8Y8teMirppRH5Hw7tREYT6h9Qm7XEyMLcHPhbcvcthIYSkxURBe7AzTpvOIV3wCrPDW8YwSCZQM09dP784xW/AS6TJk9p6v7JWzMnhDwTwOUw5d++skX/8PgOrQm7ePHrmSPyAS0j8W2S3GmHdSXNdDvoBEkaFkY0O6/05o405dzXvGpIcrunvVPVBOJtEyVfdLljpDteAe8EpZ3f9obrrm7ytbv/qZr/N+Kh4aqUqy9xiRM/LudIVDroCnGp7HrwxcngWwD"
 	}
 }

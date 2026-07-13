@@ -60,7 +60,7 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 		symmetric = SymmetricFactory.createSymmetric();
 		keyDerivation = KeyDerivationFactory.createKeyDerivation();
 
-		extractVCCAlgorithm = new ExtractVCCAlgorithm(hash, symmetric, keyDerivation);
+		extractVCCAlgorithm = new ExtractVCCAlgorithm(hash, base64, symmetric, keyDerivation);
 	}
 
 	@BeforeEach

@@ -4,27 +4,36 @@
 
 import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
+import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
+import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
+import {ZqGroupGenerator} from "../../../tools/generators/zq-group-generator";
+import {PrimesMappingTable} from "../../../../src/domain/election/primes-mapping-table";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
-import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
-import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
-import {PrimesMappingTable} from "../../../../src/domain/election/primes-mapping-table";
-import {PrimesMappingTableEntry} from "../../../../src/domain/election/primes-mapping-table-entry";
 import {FailedValidationError} from "../../../../src/domain/validations/failed-validation-error";
-import {ZqGroupGenerator} from "../../../tools/generators/zq-group-generator";
-import {GenEncryptedAbstentionVectorContext} from "../../../../src/protocol/preliminaries/abstention/gen-encrypted-abstention-vector.types";
+import {PrimesMappingTableEntry} from "../../../../src/domain/election/primes-mapping-table-entry";
+import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 import {genEncryptedAbstentionVector} from "../../../../src/protocol/preliminaries/abstention/gen-encrypted-abstention-vector.algorithm";
-import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
-import {AbstentionContext, buildAbstentionContext, differentGroup, differentGroupGenerator, zq2, zqGroupGenerator} from "./abstention-test-fixtures";
+import {GenEncryptedAbstentionVectorContext} from "../../../../src/protocol/preliminaries/abstention/gen-encrypted-abstention-vector.types";
+import {
+	AbstentionContext,
+	buildAbstentionContext,
+	buildElectoralModelContext,
+	differentGroup,
+	differentGroupGenerator,
+	zq2,
+	zqGroupGenerator
+} from "./abstention-test-fixtures";
 
 describe("genEncryptedAbstentionVector", () => {
 
 	const base64: Base64Service = new Base64Service();
 	const abstentionContext: AbstentionContext = buildAbstentionContext();
 	const verificationCardSecretKey: ZqElement = zqGroupGenerator.genRandomZqElementMember();
-	const abstentionVector: GroupVector<ZqElement, ZqGroup> = abstentionContext.abstentionGroups;
+	// Use abstentionGroupsVector as abstentionVector for test purpose only. Abstention is selected everywhere it is allowed.
+	const abstentionVector: GroupVector<ZqElement, ZqGroup> = abstentionContext.electoralModelContext.abstentionGroupsVector.values;
 
 	describe("with valid arguments", () => {
 
@@ -32,15 +41,15 @@ describe("genEncryptedAbstentionVector", () => {
 			{description: "single-element", vector: GroupVector.of(ZqElement.create(0, zq2))},
 			{
 				description: "multi-element mixed",
-				vector: GroupVector.of(ZqElement.create(1, zq2), ZqElement.create(0, zq2), ZqElement.create(1, zq2), ZqElement.create(0, zq2), ZqElement.create(1, zq2))
+				vector: GroupVector.of(ZqElement.create(1, zq2), ZqElement.create(0, zq2))
 			},
-			{description: "all-zeros", vector: GroupVector.of(ZqElement.create(0, zq2), ZqElement.create(0, zq2), ZqElement.create(0, zq2))},
-			{description: "all-ones", vector: GroupVector.of(ZqElement.create(1, zq2), ZqElement.create(1, zq2), ZqElement.create(1, zq2))},
+			{description: "all-zeros", vector: GroupVector.of(ZqElement.create(0, zq2), ZqElement.create(0, zq2))},
+			{description: "all-ones", vector: GroupVector.of(ZqElement.create(1, zq2), ZqElement.create(1, zq2))},
 		])("should return a Base64 encoded string for a $description abstention vector", async ({vector}: {
 			description: string,
 			vector: GroupVector<ZqElement, ZqGroup>
 		}) => {
-			const result: string = await genEncryptedAbstentionVector(buildAbstentionContext({abstentionGroups: vector}), vector, verificationCardSecretKey);
+			const result: string = await genEncryptedAbstentionVector(buildAbstentionContext({electoralModelContext: buildElectoralModelContext(vector)}), vector, verificationCardSecretKey);
 
 			expect(result).toBeDefined();
 			expect(result.length).toBeGreaterThan(0);
@@ -48,7 +57,7 @@ describe("genEncryptedAbstentionVector", () => {
 		});
 
 		test("should produce different ciphertexts for the same input due to random nonce and salt", async () => {
-			const abstentionVector: GroupVector<ZqElement, ZqGroup> = GroupVector.of(ZqElement.create(1, zq2), ZqElement.create(0, zq2), ZqElement.create(1, zq2));
+			const abstentionVector: GroupVector<ZqElement, ZqGroup> = GroupVector.of(ZqElement.create(1, zq2), ZqElement.create(0, zq2));
 
 			const result1: string = await genEncryptedAbstentionVector(buildAbstentionContext(), abstentionVector, verificationCardSecretKey);
 			const result2: string = await genEncryptedAbstentionVector(buildAbstentionContext(), abstentionVector, verificationCardSecretKey);

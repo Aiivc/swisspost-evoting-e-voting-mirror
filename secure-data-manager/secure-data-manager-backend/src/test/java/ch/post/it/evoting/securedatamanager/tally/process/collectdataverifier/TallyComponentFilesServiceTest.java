@@ -3,15 +3,16 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.collectdataverifier;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -20,12 +21,12 @@ import java.nio.file.Paths;
 import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.w3c.dom.Element;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.ech.xmlns.ech_0155._5.ExtensionType;
 import ch.ech.xmlns.ech_0222._3.Delivery;
@@ -44,8 +45,6 @@ import ch.post.it.evoting.securedatamanager.shared.process.FileSystemService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
-
-import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
 class TallyComponentFilesServiceTest {

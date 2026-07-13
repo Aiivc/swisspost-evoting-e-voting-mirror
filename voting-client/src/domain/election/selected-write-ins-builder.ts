@@ -16,6 +16,7 @@ import {LATIN_ALPHABET} from "../latin-alphabet";
 export function getSelectedWriteIns(presentationGroupsAnswers: PresentationGroupAnswers[]): ImmutableArray<string> {
 	const selectedWriteIns: ImmutableArray<string> = ImmutableArray.from(presentationGroupsAnswers
 		.flatMap(presentationGroupAnswers => presentationGroupAnswers.electionAnswers)
+		.filter(electionAnswers => electionAnswers !== undefined)
 		.flatMap(electionAnswers => electionAnswers.electionsInformation)
 		.flatMap(electionInformationAnswers => electionInformationAnswers.chosenWriteIns ?? [])
 		.map(chosenWriteIn => chosenWriteIn.writeIn)

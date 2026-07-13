@@ -61,7 +61,7 @@ export class ChooseElectionListComponent implements AfterContentInit {
 		inject(ConfirmationService);
 
 	ngAfterContentInit(): void {
-		this.chosenListFormGroup = this.chooseFormService.createChosenListFormGroup(
+		this.chosenListFormGroup = this.chooseFormService.buildChosenList(
 			this.electionInformation(),
 		);
 		this.observeChosenListChange();

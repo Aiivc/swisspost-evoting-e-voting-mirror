@@ -2,29 +2,33 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 
+import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
+import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+import {AbstentionGroupsVector} from "../../../domain/election/abstention-groups-vector";
+import {PresentationGroupsVector} from "../../../domain/election/presentation-groups-vector";
+import {NumberOfSelectionsVector} from "../../../domain/election/number-of-selections-vector";
 
 /**
  * Context for the ProcessAbstentionChoiceReturnCodes algorithm.
- * @property {ImmutableArray<number>} presentationGroups - pg, ordered vector of elections; pg[j].value is the presentation group index of election j.
- * @property {ImmutableArray<ZqElement>} abstentionGroups - ag &isin; Z_2^&eta;, for each group, 1 if abstention is allowed, 0 if not.
- * @property {ImmutableArray<number>} selectableVotingOptions - &Psi; = (&Psi;_0, ..., &Psi;_{t-1}), selectable voting options per election.
+ * @property {NumberOfSelectionsVector} numberOfSelectionsVector - &psi; = (&psi;_0, ..., &psi;_{t-1}), number of selections vector.
+ * @property {PresentationGroupsVector} presentationGroupsVector - pg = (pg_0, ..., pg_{t-1}) &in; [0, &eta;)^t, presentation groups vector.
+ * @property {AbstentionGroupsVector} abstentionGroupsVector - ag &isin; &Zopf;_2^&eta;, for each group, 1 if abstention is allowed, 0 if not.
+ *
  */
 export interface ProcessAbstentionChoiceReturnCodesContext {
-	readonly presentationGroups: ImmutableArray<number>;
-	readonly abstentionGroups: ImmutableArray<ZqElement>;
-	readonly selectableVotingOptions: ImmutableArray<number>;
+	readonly numberOfSelectionsVector: NumberOfSelectionsVector;
+	readonly presentationGroupsVector: PresentationGroupsVector;
+	readonly abstentionGroupsVector: AbstentionGroupsVector;
 }
 
 /**
  * Input for the ProcessAbstentionChoiceReturnCodes algorithm.
  * @property {ImmutableArray<string>} shortChoiceReturnCodes - CC, vector of short Choice Return Codes.
- * @property {ImmutableArray<ZqElement>} abstentionVector - a &isin; Z_2^&eta;, abstention vector; 1 if the voter abstains from that group, 0 otherwise.
- * @property {ImmutableArray<string>} suffixes - &xi; = (&xi;_0, ..., &xi;_{&eta;-1}), two-digit decimal suffix per presentation group.
+ * @property {GroupVector<ZqElement, ZqGroup>} selectedAbstentions - a&#770;_id &isin; Z_2^&eta;, abstention vector; 1 if the voter abstains from that group, 0 otherwise.
  */
 export interface ProcessAbstentionChoiceReturnCodesInput {
 	readonly shortChoiceReturnCodes: ImmutableArray<string>;
-	readonly abstentionVector: ImmutableArray<ZqElement>;
-	readonly suffixes: ImmutableArray<string>;
+	readonly selectedAbstentions: GroupVector<ZqElement, ZqGroup>;
 }

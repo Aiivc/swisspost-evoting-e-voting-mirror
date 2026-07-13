@@ -32,7 +32,6 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextP
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetEntity;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
-import ch.post.it.evoting.securedatamanager.shared.workflow.PostWorkflowTask;
 import ch.post.it.evoting.securedatamanager.shared.workflow.PreWorkflowTask;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
@@ -111,9 +110,7 @@ public class PreComputeService {
 				)
 				.collect(toImmutableList());
 
-		final PostWorkflowTask postWorkflowTask = new PostWorkflowTask(() -> performPostWorkflowTask(preComputeCacheKeys));
-
-		workflowStepRunner.run(PRE_COMPUTE, preWorkflowTask, workflowTasks, postWorkflowTask);
+		workflowStepRunner.run(PRE_COMPUTE, preWorkflowTask, workflowTasks);
 	}
 
 	private void performPreWorkflowTask(final PreComputeCacheKeys preComputeCacheKeys, final BigIntegersOptimizations.BlockWidth desiredBlockWidth) {
@@ -144,21 +141,6 @@ public class PreComputeService {
 		final PrecomputeContext precomputeContext = new PrecomputeContext(electionEventId, ballotBoxId, verificationCardSetId);
 
 		verificationCardSetPreComputeService.preComputeVerificationCardSet(precomputeContext);
-	}
-
-	private void performPostWorkflowTask(final PreComputeCacheKeys preComputeCacheKeys) {
-
-		if (Objects.isNull(preComputeCacheKeys)) {
-			return;
-		}
-
-		final Instant startTime = Instant.now();
-		preComputeCacheKeys.smallPrimesCacheKeys().stream().forEach(bigIntegerExponentiationOptimizer::removeFromCache);
-		preComputeCacheKeys.setupPublicKeyCacheKeys().stream().forEach(bigIntegerExponentiationOptimizer::removeFromCache);
-		final Instant endTime = Instant.now();
-
-		LOGGER.info("Cleaned pre-compute fixed-base optimizations if supported. [durationInMilliseconds: {}]",
-				Duration.between(startTime, endTime).toMillis());
 	}
 
 	private PreComputeCacheKeys getPreComputeCacheKeys(final String electionEventId, final BigIntegersOptimizations.BlockWidth desiredBlockWidth) {

@@ -2,6 +2,8 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 
+export * from './lib/abstention-control.token';
+export * from './lib/abstention-switch/abstention-switch.component';
 export * from './lib/accordion-election/accordion-election.component';
 export * from './lib/accordion-election/election-candidate-group.directive';
 export * from './lib/accordion-vote/accordion-vote.component';
@@ -13,3 +15,4 @@ export * from './lib/clearable-input/clearable-input.component';
 export * from './lib/finalization-code/finalization-code.component';
 export * from './lib/footer/footer.component';
 export * from './lib/modal-invalid-codes/modal-invalid-codes.component';
+export * from './lib/presentation-group/presentation-group.component';

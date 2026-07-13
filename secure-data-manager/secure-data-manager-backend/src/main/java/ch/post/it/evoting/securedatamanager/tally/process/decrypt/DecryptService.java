@@ -3,13 +3,14 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DECRYPT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DECRYPT_BALLOT_BOX;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -108,8 +109,7 @@ public class DecryptService {
 
 		validatePasswords(electionEventId, electoralBoardPasswordsCopyForValidation)
 				.thenRun(() -> prepareCache(decryptCacheKeys, desiredBlockWidth))
-				.thenRun(() -> performDecrypt(electionEventId, ballotBoxIds, electoralBoardPasswordsCopyForDecryption))
-				.thenRun(() -> cleanCache(decryptCacheKeys));
+				.thenRun(() -> performDecrypt(electionEventId, ballotBoxIds, electoralBoardPasswordsCopyForDecryption));
 	}
 
 	public ImmutableList<BallotBox> getBallotBoxes(final String electionEventId) {
@@ -237,22 +237,6 @@ public class DecryptService {
 						LOGGER.info("The workflow step [{}] has been successfully processed.", DECRYPT.name());
 					}
 				});
-	}
-
-	private void cleanCache(final DecryptCacheKeys decryptCacheKeys) {
-
-		if (Objects.isNull(decryptCacheKeys)) {
-			return;
-		}
-
-		final Instant startTime = Instant.now();
-		bigIntegerExponentiationOptimizer.removeFromCache(decryptCacheKeys.firstElementElectionPublicKey());
-		bigIntegerExponentiationOptimizer.removeFromCache(decryptCacheKeys.choiceReturnCodesEncryptionPublicKeyTilde());
-		decryptCacheKeys.electoralBoardPublicKey.stream().forEach(bigIntegerExponentiationOptimizer::removeFromCache);
-		final Instant endTime = Instant.now();
-
-		LOGGER.info("Cleaned decrypt fixed-base optimizations if supported. [durationInMilliseconds: {}]",
-				Duration.between(startTime, endTime).toMillis());
 	}
 
 	private DecryptCacheKeys getDecryptCacheKeys(final String electionEventId, final BigIntegersOptimizations.BlockWidth desiredBlockWidth) {

@@ -19,6 +19,8 @@ import {getHashContext} from "../agreement-algorithms/get-hash-context.algorithm
 import {PrimesMappingTable} from "../../../domain/election/primes-mapping-table";
 import {validateBase64String, validateUUID} from "../../../domain/validations/validations";
 import {IllegalStateError} from "../../../../vendor/crypto-primitives-ts/src/error/illegal_state_error";
+import {AbstentionGroupsVector} from "../../../domain/election/abstention-groups-vector";
+import {ElectoralModelContext} from "../../../domain/election/electoral-model-context";
 
 /**
  * Implements the GetDecryptedAbstentionVector algorithm described in the specification.
@@ -43,11 +45,11 @@ export async function getDecryptedAbstentionVector(
 	const vcs: string = validateUUID(context.verificationCardSetId);
 	const vc_id: string = validateUUID(context.verificationCardId);
 	const pTable: PrimesMappingTable = checkNotNull(context.primesMappingTable);
-	const ag: GroupVector<ZqElement, ZqGroup> = checkNotNull(context.abstentionGroups);
-	const Z_2: ZqGroup = new ZqGroup(ImmutableBigInteger.TWO);
-	checkArgument(ag.group.hasSameOrderAs(Z_2), "The abstention groups' elements must be in Z_2.");
+	const Lambda: ElectoralModelContext = checkNotNull(context.electoralModelContext);
+	const ag: AbstentionGroupsVector = Lambda.abstentionGroupsVector;
 	const EL_pk: ElGamalMultiRecipientPublicKey = checkNotNull(context.electionPublicKey);
 	const pk_CCR: ElGamalMultiRecipientPublicKey = checkNotNull(context.choiceReturnCodesEncryptionPublicKey);
+	const Z_2: ZqGroup = new ZqGroup(ImmutableBigInteger.TWO);
 
 	// Input.
 	const ct_a_id: string = validateBase64String(checkNotNull(encryptedAbstentionVector));
@@ -64,7 +66,7 @@ export async function getDecryptedAbstentionVector(
 
 	// Operation.
 	// @ts-ignore
-	const i_aux: ImmutableArray<string> = ImmutableArray.of("AbstentionVector", getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR));
+	const i_aux: ImmutableArray<string> = ImmutableArray.of("AbstentionVector", getHashContext(p_q_g, ee, vcs, pTable, Lambda, EL_pk, pk_CCR));
 
 	const {ciphertext: ct_a_id_ciphertext, nonce: ct_a_id_nonce, salt: ct_a_id_salt} = symmetricService.getSymmetricCiphertextParts(ct_a_id);
 

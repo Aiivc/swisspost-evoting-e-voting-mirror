@@ -154,7 +154,7 @@ sdm:
 
   fixed-based-optimisation:
     # The desired block width for the BigIntegerExponentiationOptimizer for the Gq groups.
-    block-width: HUGE
+    block-width: BIG
 
   process:
     precompute:

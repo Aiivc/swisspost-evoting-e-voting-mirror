@@ -11,12 +11,12 @@
 					{
 						"ballotIdentification": "9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51",
 						"questionIdentification": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
-						"answerIdentification": "fbed7bf6-a7ed-3812-bb0c-22e449aa4f96"
+						"answerIdentification": "3aa38c9e-6e93-3159-91e1-c3da90681572"
 					},
 					{
 						"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
 						"questionIdentification": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
-						"answerIdentification": "ecdbcc43-396a-348f-a671-919abfff4e12"
+						"answerIdentification": "e9da718b-469e-35d4-8d7d-d6329621e755"
 					},
 					{
 						"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
@@ -26,7 +26,7 @@
 					{
 						"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
 						"questionIdentification": "1129f74b-1e49-4636-9731-84dba618bec6",
-						"answerIdentification": "e6467637-1921-3c4f-b669-88ba2f73a193"
+						"answerIdentification": "65113930-4472-3aac-9cfd-162f501c78f5"
 					}
 				],
 				"abstentionPositions": [
@@ -136,57 +136,11 @@
 							{
 								"abstentionPositionIdentification": "7244a99d-74ad-3045-b368-dc975124fa1f",
 								"position": 6
-							},
-							{
-								"abstentionPositionIdentification": "fc091141-5506-393a-97b2-bd2005bdf3f1",
-								"position": 7
 							}
 						],
 						"chosenList": {
 							"listIdentification": "99"
 						}
-					}
-				]
-			}
-		]
-	},
-	{
-		"presentationGroupIdentification": "25295b7d-a01d-3374-9316-03ecdf09bb21",
-		"position": 3,
-		"abstention": false,
-		"voteAnswers": [],
-		"electionAnswers": [
-			{
-				"electionGroupIdentification": "majorz_e66defd3-8542-4c5b-88bb-7e80cdbdb769",
-				"electionGroupPosition": 3,
-				"electionsInformation": [
-					{
-						"electionIdentification": "majorz_test",
-						"chosenCandidates": [
-							{
-								"candidateIdentification": null
-							}
-						],
-						"emptyListIds": {
-							"listIdentification": "ca127938-5e2f-372f-8a4e-a0cb1da35b3b",
-							"emptyPositionIds": [
-								{
-									"emptyPositionIdentification": "1cde3adc-d3b8-3077-95b4-21ac2958a8fe"
-								}
-							]
-						},
-						"chosenWriteIns": [
-							{
-								"writeInPositionIdentification": "f71ffce9-78c9-3621-895b-aebcc0849ad1",
-								"writeIn": null
-							}
-						],
-						"abstentionPositions": [
-							{
-								"abstentionPositionIdentification": "7719a794-153e-3d8a-b4c1-aff317cf0cb3",
-								"position": 1
-							}
-						]
 					}
 				]
 			}

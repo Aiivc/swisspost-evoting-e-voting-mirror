@@ -8,12 +8,12 @@ import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
 import {FailedValidationError} from "../../../../src/domain/validations/failed-validation-error";
-import {AuthenticationChallengeOutput} from "../../../../src/protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {getAuthenticationChallenge} from "../../../../src/protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
+import {ExtendedAuthenticationFactor} from "../../../../src/domain/extended-authentication-factor";
+import {AuthenticationChallengeOutput} from "../../../../src/protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
+import {ExtendedAuthenticationFactorType} from "../../../../src/domain/extended-authentication-factor-type";
 
 import getAuthenticationChallengeJson from "./get-authentication-challenge.json";
-import {ExtendedAuthenticationFactor} from "../../../../src/domain/extended-authentication-factor";
-import {ExtendedAuthenticationFactorType} from "../../../../src/domain/extended-authentication-factor-type";
 
 describe("Get authentication challenge", function (): void {
 

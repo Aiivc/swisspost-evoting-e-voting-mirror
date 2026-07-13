@@ -8,6 +8,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import {
 	DynamicHeadingComponent,
 	IconComponent,
+	provideHeadingLevel,
 } from '@vp/shared-ui-components';
 import {
 	MockCandidate,
@@ -43,6 +44,7 @@ describe('AnswerCandidateComponent', () => {
 				MockPipe(TranslatePipe, (value) => value),
 			],
 			providers: [
+				provideHeadingLevel(3),
 				MockProvider(Store, {
 					selectSignal: jest.fn().mockReturnValue(signal(undefined)),
 				} as unknown as Store),
@@ -62,7 +64,6 @@ describe('AnswerCandidateComponent', () => {
 			RandomItem(mockElectionInformation.emptyList.emptyPositions),
 		);
 		fixture.componentRef.setInput('electionInformationAnswers', undefined);
-		fixture.componentRef.setInput('headingLevel', 3);
 
 		fixture.detectChanges();
 	});

@@ -34,36 +34,39 @@
 </div>
 
 @for (
-	texts of votesTexts()
-		| concat: electionsTexts()
-		| sortBy: 'votePosition/electionGroupPosition';
-	track $index
+	group of presentationGroups();
+	track group.presentationGroupIdentification
 ) {
-	<div class="ballot-group my-4 my-sm-5">
-		@if (isVoteTexts(texts) && texts; as voteTexts) {
-			<vp-accordion-vote [voteTexts]="voteTexts" [headingLevel]="4">
-				<ng-template
-					let-ballotIdentification="ballotIdentification"
-					let-question="question"
-				>
-					<vp-verify-vote-question
-						[voteIdentification]="voteTexts.voteIdentification"
-						[ballotIdentification]="ballotIdentification"
-						[question]="question"
-					/>
-				</ng-template>
-			</vp-accordion-vote>
-		}
+	<vp-presentation-group [group]="group">
+		@for (
+			texts of group.votesTexts
+				| concat: group.electionsTexts
+				| sortBy: 'votePosition/electionGroupPosition';
+			track $index
+		) {
+			@if (isVoteTexts(texts) && texts; as voteTexts) {
+				<vp-accordion-vote [voteTexts]="voteTexts">
+					<ng-template
+						let-ballotIdentification="ballotIdentification"
+						let-question="question"
+					>
+						<vp-verify-vote-question
+							[voteIdentification]="voteTexts.voteIdentification"
+							[ballotIdentification]="ballotIdentification"
+							[question]="question"
+						/>
+					</ng-template>
+				</vp-accordion-vote>
+			}
 
-		@if (isElectionTexts(texts) && texts; as electionTexts) {
-			<section>
+			@if (isElectionTexts(texts) && texts; as electionTexts) {
 				<vp-verify-election-group
 					[electionTexts]="electionTexts"
 					class="d-flex flex-column gap-5"
 				/>
-			</section>
+			}
 		}
-	</div>
+	</vp-presentation-group>
 }
 
 <vp-footer [cancelMode]="CancelMode.LeaveProcess">

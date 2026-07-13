@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.Optional;
 
+import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -22,15 +23,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import com.google.common.base.Throwables;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.controlcomponent.process.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -40,10 +40,8 @@ import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("PartiallyDecryptedPCCService calling")
@@ -147,7 +145,7 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 					.setVerificationCardSetDescription("Description " + verificationCardSetId)
-					.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
+					.setElectoralModelContext(ElectionEventContextPayloadGenerator.generateElectoralModelContext())
 					.setElectionEventEntity(electionEventEntity)
 					.build();
 

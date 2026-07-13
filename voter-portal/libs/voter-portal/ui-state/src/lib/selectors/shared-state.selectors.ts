@@ -8,10 +8,7 @@ import {
 	SharedState,
 	VoteShortChoiceReturnCode,
 } from '@vp/voter-portal-util-types';
-import {
-	PresentationGroup,
-	VoterAnswers
-} from 'e-voting-libraries-ui-kit';
+import { PresentationGroup, VoterAnswers } from 'e-voting-libraries-ui-kit';
 
 export const getSharedState =
 	createFeatureSelector<SharedState>(SHARED_FEATURE_KEY);
@@ -43,42 +40,43 @@ export const getPresentationGroups = createSelector(
 
 export const getVotesTexts = createSelector(
 	getPresentationGroups,
-	(presentationGroups: PresentationGroup[]) => presentationGroups
-		?.flatMap(presentationGroup => presentationGroup.votesTexts) ?? [],
+	(presentationGroups: PresentationGroup[]) =>
+		presentationGroups?.flatMap(
+			(presentationGroup) => presentationGroup.votesTexts,
+		) ?? [],
 );
 
 export const getElectionsTexts = createSelector(
 	getPresentationGroups,
-	(presentationGroups: PresentationGroup[]) => presentationGroups
-		?.flatMap(presentationGroup => presentationGroup.electionsTexts) ?? [],
+	(presentationGroups: PresentationGroup[]) =>
+		presentationGroups?.flatMap(
+			(presentationGroup) => presentationGroup.electionsTexts,
+		) ?? [],
 );
 
-export const getVoteAnswers = createSelector(
+export const getPresentationGroupAnswers = createSelector(
 	getSharedState,
-	(state: SharedState) => state.voteAnswers ?? [],
+	(state: SharedState) => state.presentationGroupAnswers ?? [],
 );
 
-export const getElectionAnswers = createSelector(
-	getSharedState,
-	(state: SharedState) => state.electionAnswers ?? [],
-);
-
-export const getAnswers = createSelector(
-	getVoteAnswers,
-	getElectionAnswers,
-	(voteAnswers, electionAnswers) =>
+export const getVoterAnswers = createSelector(
+	getPresentationGroupAnswers,
+	(presentationGroupAnswers) =>
 		({
-			voteAnswers: voteAnswers,
-			electionAnswers: electionAnswers,
+			presentationGroupAnswers,
 		}) as VoterAnswers,
 );
 
 const getVoteAnswer = (voteIdentification: string) =>
-	createSelector(getVoteAnswers, (voteAnswers) =>
-		voteAnswers.find(
+	createSelector(getPresentationGroupAnswers, (presentationGroupAnswers) => {
+		const voteAnswers =
+			presentationGroupAnswers?.flatMap(
+				(presentationGroupAnswer) => presentationGroupAnswer.voteAnswers,
+			) ?? [];
+		return voteAnswers.find(
 			(voteAnswer) => voteAnswer?.voteIdentification === voteIdentification,
-		),
-	);
+		);
+	});
 
 export const getChosenAnswer = (props: {
 	voteIdentification: string;
@@ -94,13 +92,17 @@ export const getChosenAnswer = (props: {
 	);
 
 const getElectionAnswer = (electionGroupIdentification: string) =>
-	createSelector(getElectionAnswers, (electionAnswers) =>
-		electionAnswers.find(
+	createSelector(getPresentationGroupAnswers, (presentationGroupAnswers) => {
+		const electionAnswers =
+			presentationGroupAnswers?.flatMap(
+				(presentationGroupAnswer) => presentationGroupAnswer.electionAnswers,
+			) ?? [];
+		return electionAnswers.find(
 			(electionAnswer) =>
 				electionAnswer?.electionGroupIdentification ===
 				electionGroupIdentification,
-		),
-	);
+		);
+	});
 
 export const getElectionInformationAnswer = (props: {
 	electionGroupIdentification: string;

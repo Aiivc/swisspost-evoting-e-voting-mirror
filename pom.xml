@@ -8,7 +8,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.6.0.0-RC1</version>
+	<version>1.6.0.1</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -34,7 +34,7 @@
 	<properties>
 		<hash-generator-maven-plugin.version>1.0.0.0-b2</hash-generator-maven-plugin.version>
 
-		<jacoco.version>0.8.14</jacoco.version>
+		<jacoco.version>0.8.15</jacoco.version>
 		<java.version>25</java.version>
 
 		<maven.compiler.source>${java.version}</maven.compiler.source>
@@ -47,15 +47,15 @@
 		<maven-enforcer-plugin.version>3.6.3</maven-enforcer-plugin.version>
 		<maven-enforcer-plugin.requiredJavaVersion>[25.0.3]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.11]</maven-enforcer-plugin.requiredMavenVersion>
-		<maven-failsafe-plugin.version>3.5.5</maven-failsafe-plugin.version>
+		<maven-failsafe-plugin.version>3.5.6</maven-failsafe-plugin.version>
 		<maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.3.1</maven-release-plugin.version>
 		<versions-maven-plugin.version>2.21.0</versions-maven-plugin.version>
-		<spring-boot-maven-plugin.version>4.0.6</spring-boot-maven-plugin.version>
-		<sonar-maven-plugin.version>5.6.0.6792</sonar-maven-plugin.version>
+		<spring-boot-maven-plugin.version>4.1.0</spring-boot-maven-plugin.version>
+		<sonar-maven-plugin.version>5.7.0.6970</sonar-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2026-06-30T16:04:48+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-07-08T13:52:07+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

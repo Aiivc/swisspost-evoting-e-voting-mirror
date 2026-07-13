@@ -3,7 +3,7 @@
 	"author": "Swiss Post Ltd.",
 	"license": "(c) Copyright 2026 Swiss Post Ltd.",
 	"private": true,
-	"version": "1.6.0-0-RC1",
+	"version": "1.6.0-1",
 	"scripts": {
 		"build": "npx webpack --config webpack.config.js",
 		"test": "jest --runInBand --coverage --colors --logHeapUsage",
@@ -19,11 +19,11 @@
 	},
 	"devDependencies": {
 		"@types/jest": "30.0.0",
-		"jest": "30.3.0",
+		"jest": "30.4.2",
 		"ts-jest": "29.4.9",
-		"ts-loader": "9.5.7",
+		"ts-loader": "9.6.1",
 		"typescript": "5.9.3",
-		"webpack": "5.106.2",
+		"webpack": "5.107.2",
 		"webpack-cli": "6.0.1"
 	},
 	"browser": {

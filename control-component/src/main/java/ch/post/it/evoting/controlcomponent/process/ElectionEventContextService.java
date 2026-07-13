@@ -3,9 +3,10 @@
  */
 package ch.post.it.evoting.controlcomponent.process;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -14,14 +15,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-
-import reactor.core.publisher.Flux;
-import reactor.core.scheduler.Schedulers;
 
 @Service
 public class ElectionEventContextService {
@@ -98,7 +98,7 @@ public class ElectionEventContextService {
 							.setNumberOfEligibleVoters(ballotBoxEntity.getNumberOfEligibleVoters())
 							.setGracePeriod(ballotBoxEntity.getGracePeriod())
 							.setPrimesMappingTable(primesMappingTable)
-							.setDomainsOfInfluence(verificationCardSetEntity.getDomainsOfInfluence())
+							.setElectoralModelContext(verificationCardSetEntity.getElectoralModelContext())
 							.build();
 				})
 				.collect(toImmutableList())

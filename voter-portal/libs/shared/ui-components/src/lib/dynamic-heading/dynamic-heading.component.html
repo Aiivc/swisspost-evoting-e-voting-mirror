@@ -2,7 +2,7 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
-@switch (level()) {
+@switch (resolvedLevel()) {
 	@case (1) {
 		<h1>
 			<ng-container [ngTemplateOutlet]="content" />

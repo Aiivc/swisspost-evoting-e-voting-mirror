@@ -12,7 +12,7 @@
 	cursor: pointer;
 }
 
-.form-check {
+.form-check:not(.form-switch) {
 	display: flex;
 	align-items: center;
 	gap: map.get(app.$spacers, 2);
@@ -86,7 +86,7 @@
 
 vp-accordion-vote,
 vp-accordion-election {
-	.form-check-input {
+	.form-check-input:not([role='switch']) {
 		border-radius: app.$form-check-input-border-radius !important;
 
 		&:checked {

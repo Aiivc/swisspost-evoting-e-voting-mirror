@@ -26,6 +26,7 @@ import {
 	ElectionInformation,
 	ElectionInformationAnswers,
 	ElectionTexts,
+	PresentationGroup,
 	StandardAnswer,
 	StandardQuestion,
 	VoteAnswers,
@@ -56,45 +57,65 @@ describe('ChooseFormService', () => {
 		service = TestBed.inject(ChooseFormService);
 	}
 
-	describe('createVoterAnswersFormGroup', () => {
+	describe('buildVoterAnswers', () => {
 		beforeEach(() => {
 			service = TestBed.inject(ChooseFormService);
 		});
 
 		it('should not create a voteAnswers if there is no voteTexts', () => {
-			const voterAnswersFormGroup = service.createVoterAnswersFormGroup(
-				[],
-				expect.any(Array),
-			);
-			expect(voterAnswersFormGroup.get('voteAnswers')).toBeNull();
+			const group = {
+				votesTexts: [],
+				electionsTexts: [],
+			} as unknown as PresentationGroup;
+			const voterAnswersFormGroup = service.buildVoterAnswers([group]);
+			expect(
+				voterAnswersFormGroup.controls.presentationGroupAnswers
+					.at(0)
+					.get('voteAnswers'),
+			).toBeNull();
 		});
 
 		it('should create a voteAnswers if there is voteTexts', () => {
-			const voterAnswersFormGroup = service.createVoterAnswersFormGroup(
-				RandomArray(MockVoteTexts),
-				expect.any(Array),
-			);
-			expect(voterAnswersFormGroup.get('voteAnswers')).toBeTruthy();
+			const group = {
+				votesTexts: RandomArray(MockVoteTexts),
+				electionsTexts: [],
+			} as unknown as PresentationGroup;
+			const voterAnswersFormGroup = service.buildVoterAnswers([group]);
+			expect(
+				voterAnswersFormGroup.controls.presentationGroupAnswers
+					.at(0)
+					.get('voteAnswers'),
+			).toBeTruthy();
 		});
 
 		it('should not create a electionAnswers if there is no electionTexts', () => {
-			const voterAnswersFormGroup = service.createVoterAnswersFormGroup(
-				expect.any(Array),
-				[],
-			);
-			expect(voterAnswersFormGroup.get('electionAnswers')).toBeNull();
+			const group = {
+				votesTexts: [],
+				electionsTexts: [],
+			} as unknown as PresentationGroup;
+			const voterAnswersFormGroup = service.buildVoterAnswers([group]);
+			expect(
+				voterAnswersFormGroup.controls.presentationGroupAnswers
+					.at(0)
+					.get('electionAnswers'),
+			).toBeNull();
 		});
 
 		it('should create a electionAnswers if there is electionTexts', () => {
-			const voterAnswersFormGroup = service.createVoterAnswersFormGroup(
-				expect.any(Array),
-				RandomArray(MockElectionTexts),
-			);
-			expect(voterAnswersFormGroup.get('electionAnswers')).toBeTruthy();
+			const group = {
+				votesTexts: [],
+				electionsTexts: RandomArray(MockElectionTexts),
+			} as unknown as PresentationGroup;
+			const voterAnswersFormGroup = service.buildVoterAnswers([group]);
+			expect(
+				voterAnswersFormGroup.controls.presentationGroupAnswers
+					.at(0)
+					.get('electionAnswers'),
+			).toBeTruthy();
 		});
 	});
 
-	describe('createVoteAnswersFormGroup', () => {
+	describe('buildVoteAnswers', () => {
 		let voteTexts: VoteTexts;
 		let voteAnswerFormGroup: FormGroupFrom<VoteAnswers>;
 		let parentControl: FormArray;
@@ -105,7 +126,7 @@ describe('ChooseFormService', () => {
 			parentControl = MockFormArray(voteTexts.votePosition);
 			updateControlContainer(parentControl);
 
-			voteAnswerFormGroup = service.createVoteAnswersFormGroup(voteTexts);
+			voteAnswerFormGroup = service.buildVoteAnswers(voteTexts);
 		});
 
 		it('should initialize voteAnswer form group correctly', () => {
@@ -125,7 +146,7 @@ describe('ChooseFormService', () => {
 		});
 	});
 
-	describe('createChosenAnswerFormGroup', () => {
+	describe('buildChosenAnswer', () => {
 		let ballotIdentification: string;
 		let question: StandardQuestion;
 		let emptyAnswer: StandardAnswer;
@@ -141,7 +162,7 @@ describe('ChooseFormService', () => {
 		});
 
 		it('should initialize chosenAnswer form group correctly', () => {
-			const chosenAnswerFormGroup = service.createChosenAnswerFormGroup(
+			const chosenAnswerFormGroup = service.buildChosenAnswer(
 				ballotIdentification,
 				question,
 			);
@@ -155,7 +176,7 @@ describe('ChooseFormService', () => {
 		});
 
 		it('should initialize answerIdentification with the empty answer identification if there is one', () => {
-			const chosenAnswerFormGroup = service.createChosenAnswerFormGroup(
+			const chosenAnswerFormGroup = service.buildChosenAnswer(
 				ballotIdentification,
 				question,
 				emptyAnswer,
@@ -167,7 +188,7 @@ describe('ChooseFormService', () => {
 		});
 
 		it('should add chosenAnswer form group to the parent FormArray', () => {
-			const chosenAnswerFormGroup = service.createChosenAnswerFormGroup(
+			const chosenAnswerFormGroup = service.buildChosenAnswer(
 				ballotIdentification,
 				question,
 				emptyAnswer,
@@ -179,7 +200,7 @@ describe('ChooseFormService', () => {
 		});
 	});
 
-	describe('createElectionAnswersFormGroup', () => {
+	describe('buildElectionAnswers', () => {
 		let electionTexts: ElectionTexts;
 		let electionAnswerFormGroup: FormGroupFrom<ElectionAnswers>;
 		let parentControl: FormArray;
@@ -190,8 +211,7 @@ describe('ChooseFormService', () => {
 			parentControl = MockFormArray(electionTexts.electionGroupPosition);
 			updateControlContainer(parentControl);
 
-			electionAnswerFormGroup =
-				service.createElectionAnswersFormGroup(electionTexts);
+			electionAnswerFormGroup = service.buildElectionAnswers(electionTexts);
 		});
 
 		it('should initialize electionAnswer form group correctly', () => {
@@ -210,7 +230,7 @@ describe('ChooseFormService', () => {
 		});
 	});
 
-	describe('createElectionInformationAnswersFormGroup', () => {
+	describe('buildElectionInformationAnswers', () => {
 		let electionInformation: ElectionInformation;
 		let electionInformationAnswerFormGroup: FormGroupFrom<ElectionInformationAnswers>;
 		let parentControl: FormArray;
@@ -224,7 +244,7 @@ describe('ChooseFormService', () => {
 			updateControlContainer(parentControl);
 
 			electionInformationAnswerFormGroup =
-				service.createElectionInformationAnswersFormGroup(electionInformation);
+				service.buildElectionInformationAnswers(electionInformation);
 		};
 
 		it('should initialize electionInformationAnswer form group correctly', () => {
@@ -304,7 +324,7 @@ describe('ChooseFormService', () => {
 		});
 	});
 
-	describe('createChosenListFormGroup', () => {
+	describe('buildChosenList', () => {
 		let electionInformation: ElectionInformation;
 		let chosenListFormGroup: FormGroupFrom<ChosenList>;
 		let parentControl: FormGroup;
@@ -315,8 +335,7 @@ describe('ChooseFormService', () => {
 			parentControl = new FormGroup<any>({});
 			updateControlContainer(parentControl);
 
-			chosenListFormGroup =
-				service.createChosenListFormGroup(electionInformation);
+			chosenListFormGroup = service.buildChosenList(electionInformation);
 		});
 
 		it('should initialize chosenListAnswer form group correctly', () => {

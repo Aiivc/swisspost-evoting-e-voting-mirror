@@ -2,24 +2,35 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
-<vp-accordion [headingLevel]="headingLevel()">
+@let hasUserAbstained = !!abstentionControl?.value;
+<vp-accordion [disabled]="hasUserAbstained" [collapsed]="hasUserAbstained">
 	<ng-container title>
 		<span data-test="title">
-			<span class="h6 mb-1">{{
-				electionInformation().election.electionDescription | translateText
-			}}</span>
+			<span class="fs-6 mb-1">
+				{{ electionInformation().election.electionDescription | translateText }}
+			</span>
 			@if (filledPositionCount() !== undefined) {
-				{{
-					'choose.candidates.subtitle'
-						| translate
-							: {
-									filledPositionCount: filledPositionCount(),
-									numberOfMandates: numberOfMandates(),
-							  }
-				}}
+				<small>
+					{{
+						'choose.candidates.subtitle'
+							| translate
+								: {
+										filledPositionCount: filledPositionCount(),
+										numberOfMandates: numberOfMandates(),
+								  }
+					}}
+				</small>
 			}
 		</span>
 	</ng-container>
+
+	@if (abstentionControl) {
+		<vp-abstention-switch
+			titleSuffix
+			[control]="abstentionControl"
+			[context]="electionInformation().election"
+		/>
+	}
 
 	<ng-container body>
 		<ng-content select="[instructions]" />
@@ -31,7 +42,7 @@
 				as listTemplate
 			) {
 				<div class="list mb-3">
-					<vp-dynamic-heading [level]="headingLevel() + 1" class="fw-bold mb-2">
+					<vp-dynamic-heading class="fw-bold mb-2">
 						<vp-icon name="card-list" class="me-2" />
 						{{ 'listandcandidates.list' | translate }}
 					</vp-dynamic-heading>
@@ -40,7 +51,7 @@
 			}
 
 			<!-- Candidates -->
-			<vp-dynamic-heading [level]="headingLevel() + 1" class="fw-bold mb-2">
+			<vp-dynamic-heading class="fw-bold mb-2">
 				<vp-icon name="person-fill" class="me-2" />
 				{{ 'listandcandidates.candidates' | translate }}
 				@if (filledPositionCount() !== undefined) {

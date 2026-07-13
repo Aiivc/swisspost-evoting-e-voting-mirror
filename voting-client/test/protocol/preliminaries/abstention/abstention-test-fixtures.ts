@@ -4,18 +4,24 @@
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
+import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
+import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {Base16Service} from "crypto-primitives-ts/lib/esm/math/base16_service";
 import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
-import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
-import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
-import {PrimesMappingTable} from "../../../../src/domain/election/primes-mapping-table";
-import {parsePrimitivesParams} from "../../../../src/domain/primitives-params-parser";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {GqGroupGenerator} from "../../../tools/generators/gq-group-generator";
 import {ZqGroupGenerator} from "../../../tools/generators/zq-group-generator";
+import {PrimesMappingTable} from "../../../../src/domain/election/primes-mapping-table";
+import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
+import {ElectoralModelContext} from "../../../../src/domain/election/electoral-model-context";
+import {parsePrimitivesParams} from "../../../../src/domain/primitives-params-parser";
+import {AbstentionGroupsVector} from "../../../../src/domain/election/abstention-groups-vector";
+import {NumberOfSelectionsVector} from "../../../../src/domain/election/number-of-selections-vector";
+import {PresentationGroupsVector} from "../../../../src/domain/election/presentation-groups-vector";
+import {parseElectoralModelContext} from "../../../../src/domain/election/electoral-model-context-parser";
+import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
-import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
-import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
 
 export interface AbstentionContext {
 	encryptionGroup: GqGroup;
@@ -23,7 +29,7 @@ export interface AbstentionContext {
 	verificationCardSetId: string;
 	verificationCardId: string;
 	primesMappingTable: PrimesMappingTable;
-	abstentionGroups: GroupVector<ZqElement, ZqGroup>
+	electoralModelContext: ElectoralModelContext;
 	electionPublicKey: ElGamalMultiRecipientPublicKey;
 	choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey;
 }
@@ -42,9 +48,7 @@ const primitivesParams = parsePrimitivesParams(
 
 export const encryptionGroup: GqGroup = primitivesParams.encryptionGroup;
 export const primesMappingTable: PrimesMappingTable = primitivesParams.primesMappingTable;
-export const abstentionGroups: GroupVector<ZqElement, ZqGroup> = GroupVector.from([...authenticateVoterResponseJson.voterMaterial.presentationGroups]
-	.sort((a, b) => Number(a.position) - Number(b.position))
-	.map(presentationGroup => ZqElement.create(presentationGroup.abstentionAllowed ? 1 : 0, new ZqGroup(ImmutableBigInteger.TWO))));
+export const electoralModelContext: ElectoralModelContext = parseElectoralModelContext(authenticateVoterResponseJson.electoralModelContext);
 export const electionPublicKey: ElGamalMultiRecipientPublicKey = primitivesParams.electionPublicKey;
 export const choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey = primitivesParams.choiceReturnCodesEncryptionPublicKey;
 
@@ -67,9 +71,24 @@ export function buildAbstentionContext(overrides: Partial<AbstentionContext> = {
 		verificationCardSetId,
 		verificationCardId,
 		primesMappingTable,
-		abstentionGroups,
+		electoralModelContext,
 		electionPublicKey,
 		choiceReturnCodesEncryptionPublicKey,
 		...overrides,
 	};
+}
+
+export function buildElectoralModelContext(vector: GroupVector<ZqElement, ZqGroup>): ElectoralModelContext {
+	const numberOfSelections = electoralModelContext.numberOfSelectionsVector.values.elements();
+	const presentationGroups = electoralModelContext.presentationGroupsVector.values.elements();
+
+	let presentationGroupsArray = presentationGroups.slice(0, vector.size - 1);
+	presentationGroupsArray.push(vector.size - 1);
+
+	return new ElectoralModelContext(
+		new NumberOfSelectionsVector(ImmutableArray.from(numberOfSelections.slice(0, vector.size))),
+		electoralModelContext.domainsOfInfluence.length <= vector.size ? electoralModelContext.domainsOfInfluence : ImmutableArray.from(electoralModelContext.domainsOfInfluence.elements().slice(0, vector.size)),
+		new PresentationGroupsVector(ImmutableArray.from(presentationGroupsArray)),
+		vector ? new AbstentionGroupsVector(vector) : electoralModelContext.abstentionGroupsVector
+	);
 }

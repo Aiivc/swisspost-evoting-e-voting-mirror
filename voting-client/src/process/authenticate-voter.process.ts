@@ -23,14 +23,19 @@ import {LATIN_ALPHABET} from "../domain/latin-alphabet";
 import {getShortChoiceReturnCodes} from "../domain/short-choice-return-code-builder";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {validateAuthenticateVoterResponsePayload} from "../domain/validations/authenticate-voter-response-validation";
-import {serializeImmutableBigInteger} from "../domain/primitives-serializer";
+import {serializeImmutableBigInteger} from "../domain/request-payload-serializer";
 import {ExtendedAuthenticationFactor} from "../domain/extended-authentication-factor";
 import {checkArgument} from "../../vendor/crypto-primitives-ts/src/validation/preconditions";
 import {ExtendedAuthenticationFactorType} from "../domain/extended-authentication-factor-type";
-import {PresentationGroup} from "e-voting-libraries-ui-kit";
-import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
-import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
-import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {parseElectoralModelContext} from "../domain/election/electoral-model-context-parser";
+import { ElectoralModelContext } from "../domain/election/electoral-model-context";
+import {GenEncryptedAbstentionVectorContext} from "../protocol/preliminaries/abstention/gen-encrypted-abstention-vector.types";
+import {GetDecryptedAbstentionVectorContext} from "../protocol/preliminaries/abstention/get-decrypted-abstention-vector.types";
+import {getAbstentionChoiceReturnCodes} from "../domain/abstention-choice-return-codes-builder";
+import {getDecryptedAbstentionVector} from "../protocol/preliminaries/abstention/get-decrypted-abstention-vector.algorithm";
+import { ZqGroup } from "crypto-primitives-ts/lib/esm/math/zq_group";
+import { GroupVector } from "crypto-primitives-ts/lib/esm/group_vector";
+import { PresentationGroup } from "e-voting-libraries-ui-kit";
 
 export class AuthenticateVoterProcess {
 
@@ -113,6 +118,10 @@ export class AuthenticateVoterProcess {
 			const primitivesParams: PrimitivesParams = parsePrimitivesParams(authenticateVoterResponsePayload.votingClientPublicKeys, authenticateVoterResponsePayload.primesMappingTable);
 			this.sessionService.primitivesParams(primitivesParams);
 
+			// Parse the electoral model context.
+			const electoralModelContext: ElectoralModelContext = parseElectoralModelContext(authenticateVoterResponsePayload.electoralModelContext);
+			this.sessionService.electoralModelContext(electoralModelContext);
+
 			// Call GetKey algorithm.
 			const verificationCardSecretKey: ZqElement = await getKey(
 				{
@@ -121,6 +130,7 @@ export class AuthenticateVoterProcess {
 					verificationCardSetId: authenticateVoterResponsePayload.voterAuthenticationData.verificationCardSetId,
 					verificationCardId: authenticateVoterResponsePayload.verificationCardKeystore.verificationCardId,
 					primesMappingTable: primitivesParams.primesMappingTable,
+					electoralModelContext,
 					electionPublicKey: primitivesParams.electionPublicKey,
 					choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey
 				},
@@ -131,31 +141,41 @@ export class AuthenticateVoterProcess {
 			// Store the verification card secret key in session.
 			this.sessionService.verificationCardSecretKey(verificationCardSecretKey);
 
-			// Store the presentation groups.
+			// Add the presentation groups and the write-ins alphabet.
 			const sortedPresentationGroups: PresentationGroup[] = [...authenticateVoterResponsePayload.voterMaterial.presentationGroups]
 				.sort((a, b) => Number(a.position) - Number(b.position));
-			const presentationGroups: ImmutableArray<number> = ImmutableArray.from(sortedPresentationGroups
-				.flatMap(presentationGroup => Array.from(
-					{length: presentationGroup.votesTexts.length + presentationGroup.electionsTexts.length},
-					() => presentationGroup.position - 1)) // Due to zero-indexing.
-			);
-			this.sessionService.presentationGroups(presentationGroups);
-
-			// Store the abstention groups.
-			const abstentionGroups: GroupVector<ZqElement, ZqGroup> = GroupVector.from(sortedPresentationGroups
-				.map(presentationGroup => presentationGroup.abstentionAllowed)
-				.map(abstention => abstention ? 1 : 0)
-				.map(element => ZqElement.create(element, new ZqGroup(ImmutableBigInteger.TWO))));
-			this.sessionService.abstentionGroups(abstentionGroups);
-
-			// Add the vote texts, the election texts and the write-ins alphabet.
 			authenticateVoterResponse.presentationGroups = sortedPresentationGroups;
 			authenticateVoterResponse.writeInAlphabet = LATIN_ALPHABET.join("");
 
 			// In the SENT state, we also have the Choice Return Codes to return.
 			if (verificationCardState === VerificationCardState.SENT) {
-				authenticateVoterResponse.shortChoiceReturnCodes = getShortChoiceReturnCodes(primitivesParams.primesMappingTable,
-					ImmutableArray.from(authenticateVoterResponsePayload.voterMaterial.shortChoiceReturnCodes));
+				const shortChoiceReturnCodes: ImmutableArray<string> = ImmutableArray.from(authenticateVoterResponsePayload.voterMaterial.shortChoiceReturnCodes);
+				authenticateVoterResponse.shortChoiceReturnCodes = getShortChoiceReturnCodes(primitivesParams.primesMappingTable, shortChoiceReturnCodes);
+
+				const abstentionContext: GenEncryptedAbstentionVectorContext | GetDecryptedAbstentionVectorContext = {
+					encryptionGroup: primitivesParams.encryptionGroup,
+					electionEventId: validateUUID(authenticateVoterResponsePayload.voterAuthenticationData.electionEventId),
+					verificationCardSetId: authenticateVoterResponsePayload.voterAuthenticationData.verificationCardSetId,
+					verificationCardId: authenticateVoterResponsePayload.verificationCardKeystore.verificationCardId,
+					primesMappingTable: primitivesParams.primesMappingTable,
+					electoralModelContext: electoralModelContext,
+					electionPublicKey: primitivesParams.electionPublicKey,
+					choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey
+				};
+
+				const encryptedAbstentionVector: string = authenticateVoterResponsePayload.voterMaterial.encryptedAbstentionVector;
+				const decryptedAbstentionVector: GroupVector<ZqElement, ZqGroup> = await getDecryptedAbstentionVector(
+					abstentionContext,
+					encryptedAbstentionVector,
+					verificationCardSecretKey
+				);
+
+				authenticateVoterResponse.abstentionChoiceReturnCodes = getAbstentionChoiceReturnCodes(
+					sortedPresentationGroups,
+					electoralModelContext,
+					shortChoiceReturnCodes,
+					decryptedAbstentionVector
+				);
 			}
 		}
 

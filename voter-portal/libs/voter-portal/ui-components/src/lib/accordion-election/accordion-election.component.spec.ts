@@ -83,7 +83,7 @@ describe('AccordionElectionComponent', () => {
 
 	it('should show the election description', () => {
 		const heading: HTMLElement = fixture.debugElement.query(
-			By.css('.h6'),
+			By.css('[data-test="title"]'),
 		).nativeElement;
 		const electionDescription =
 			component.electionInformation.election.electionDescription.DE;

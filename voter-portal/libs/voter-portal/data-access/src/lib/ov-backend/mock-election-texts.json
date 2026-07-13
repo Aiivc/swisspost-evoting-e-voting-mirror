@@ -7,6 +7,7 @@
 			{
 				"election": {
 					"electionIdentification": "nrw_test",
+					"typeOfElection": 1,
 					"electionDescription": {
 						"DE": "Beispielwahl mit Listen",
 						"FR": "Election d'exemple avec listes",
@@ -398,6 +399,7 @@
 				"lists": [
 					{
 						"listIdentification": "244ab111-a5d4-4090-bed3-79f850a27fa1",
+						"listIndentureNumber": "01",
 						"listDescription": {
 							"DE": "Partei 01",
 							"FR": "Partei 01",
@@ -452,6 +454,7 @@
 					},
 					{
 						"listIdentification": "50504845-5222-4e70-8d34-f812fce04009",
+						"listIndentureNumber": "02",
 						"listDescription": {
 							"DE": "Partei 02",
 							"FR": "Partei 02",
@@ -512,6 +515,7 @@
 					},
 					{
 						"listIdentification": "9ef97382-006e-4e3d-b079-1b7e53da339b",
+						"listIndentureNumber": "03",
 						"listDescription": {
 							"DE": "Partei 03",
 							"FR": "Partei 03",
@@ -572,6 +576,7 @@
 					},
 					{
 						"listIdentification": "97e7687a-9ce7-4724-91bb-17396344b50c",
+						"listIndentureNumber": "10",
 						"listDescription": {
 							"DE": "Partei 10",
 							"FR": "Partei 10",
@@ -680,6 +685,7 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [],
 				"implicitWriteInCandidates": [],
 				"abstentionPositions": []
@@ -694,6 +700,7 @@
 			{
 				"election": {
 					"electionIdentification": "majorz_test",
+					"typeOfElection": 2,
 					"electionDescription": {
 						"DE": "Beispielwahl mit Write-Ins",
 						"FR": "Election d'exemple avec Write-Ins",
@@ -764,6 +771,7 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [
 					{
 						"writeInPositionIdentification": "f71ffce9-78c9-3621-895b-aebcc0849ad1",
@@ -789,6 +797,7 @@
 			{
 				"election": {
 					"electionIdentification": "833341d6-26cb-46e7-9367-2c8353762cc0",
+					"typeOfElection": 1,
 					"electionDescription": {
 						"DE": "Beispiel einer Hauptwahl",
 						"FR": "Exemple d'une élection principale",
@@ -1079,6 +1088,7 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [
 					{
 						"writeInPositionIdentification": "ce7f57f0-b888-3ed0-9bd6-698217cdfa88",
@@ -1137,6 +1147,7 @@
 			{
 				"election": {
 					"electionIdentification": "833341d6-26cb-46e7-9367-2c8353762cc1",
+					"typeOfElection": 2,
 					"electionDescription": {
 						"DE": "Beispiel einer Nebenwahl",
 						"FR": "Exemple d'une élection secondaire",
@@ -1260,6 +1271,7 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [
 					{
 						"writeInPositionIdentification": "f97317bc-ba1c-37d0-8ddd-59755e1dd4da",
@@ -1285,6 +1297,7 @@
 			{
 				"election": {
 					"electionIdentification": "nrw_test_2",
+					"typeOfElection": 1,
 					"electionDescription": {
 						"DE": "Beispielwahl mit Listen 2",
 						"FR": "Election d'exemple avec listes 2",
@@ -1300,6 +1313,8 @@
 				"candidates": [
 					{
 						"candidateIdentification": "1cc68a36-df81-4381-aaff-83544ffe6e6c",
+						"familyName": "Eins",
+						"callName": "Anton",
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "01a.01 Eins Anton",
@@ -1328,6 +1343,8 @@
 					},
 					{
 						"candidateIdentification": "1196ab8f-3c5f-4a88-81bc-494dba014287",
+						"familyName": "Zwei",
+						"callName": "Beat",
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "01a.02 Zwei Beat",
@@ -1356,6 +1373,8 @@
 					},
 					{
 						"candidateIdentification": "1113bd2d-10aa-4519-89e9-ad7b49eafa76",
+						"familyName": "Drei",
+						"callName": "Christine",
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "01a.03 Drei Christine",
@@ -1384,6 +1403,8 @@
 					},
 					{
 						"candidateIdentification": "11a9fbd3-07a5-4d9e-b3c1-2342a07684f2",
+						"familyName": "Vier",
+						"callName": "Dagmar",
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "01a.04 Vier Dagmar",
@@ -1412,6 +1433,8 @@
 					},
 					{
 						"candidateIdentification": "174aacda-e4f1-493e-95b8-0984f0f18d89",
+						"familyName": "Fünf",
+						"callName": "Eberhard",
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "01a.05 Fünf Eberhard",
@@ -1440,6 +1463,8 @@
 					},
 					{
 						"candidateIdentification": "1d9f8446-fb14-4927-b5ec-b4db51cb77b1",
+						"familyName": "Sechs",
+						"callName": "Franziska",
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "01a.06 Sechs Franziska",
@@ -1464,6 +1489,7 @@
 				"lists": [
 					{
 						"listIdentification": "144ab111-a5d4-4090-bed3-79f850a27fa1",
+						"listIndentureNumber": "01",
 						"listDescription": {
 							"DE": "Partei 01",
 							"FR": "Partei 01",
@@ -1542,7 +1568,9 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [],
+				"implicitWriteInCandidates": [],
 				"abstentionPositions": []
 			}
 		]

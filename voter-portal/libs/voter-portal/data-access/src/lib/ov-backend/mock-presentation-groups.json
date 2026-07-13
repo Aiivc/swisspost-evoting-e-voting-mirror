@@ -23,6 +23,6 @@
 		},
 		"votesTexts": [],
 		"electionsTexts": [],
-		"abstentionAllowed": false
+		"abstentionAllowed": true
 	}
 ]

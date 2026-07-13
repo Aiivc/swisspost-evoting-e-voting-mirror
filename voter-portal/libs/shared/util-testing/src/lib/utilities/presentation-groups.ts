@@ -2,24 +2,22 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 
-import { PresentationGroup, } from 'e-voting-libraries-ui-kit';
-import { RandomArray, } from "./random";
-import { MockVoteTexts, } from "./vote-texts";
-import { MockElectionTexts, } from "./election-texts";
+import { PresentationGroup } from 'e-voting-libraries-ui-kit';
+import { MockElectionTexts } from './election-texts';
+import { RandomArray } from './random';
+import { MockVoteTexts } from './vote-texts';
 
 let presentationGroupPosition = 0;
 
-export const MockPresentationGroups = (
-	{
-		abstentionAllowed = false,
-		hasVotes = true,
-		hasElections = true,
-	}: {
-		abstentionAllowed?: boolean;
-		hasVotes?: boolean;
-		hasElections?: boolean;
-	} = {},
-): PresentationGroup => {
+export const MockPresentationGroups = ({
+	abstentionAllowed = false,
+	hasVotes = true,
+	hasElections = true,
+}: {
+	abstentionAllowed?: boolean;
+	hasVotes?: boolean;
+	hasElections?: boolean;
+} = {}): PresentationGroup => {
 	presentationGroupPosition++;
 	return {
 		presentationGroupIdentification: `presentationGroupIdentification-${presentationGroupPosition}`,
@@ -32,6 +30,6 @@ export const MockPresentationGroups = (
 		},
 		votesTexts: hasVotes ? RandomArray(MockVoteTexts) : [],
 		electionsTexts: hasElections ? RandomArray(MockElectionTexts) : [],
-		abstentionAllowed: abstentionAllowed
+		abstentionAllowed: abstentionAllowed,
 	};
 };

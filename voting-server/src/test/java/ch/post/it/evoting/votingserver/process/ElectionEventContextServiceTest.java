@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
@@ -77,7 +76,7 @@ class ElectionEventContextServiceTest {
 				.setVerificationCardSetDescription("description")
 				.setVerificationCardSetAlias("alias-123")
 				.setElectionEventEntity(electionEventEntity)
-				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
+				.setElectoralModelContext(ElectionEventContextPayloadGenerator.generateElectoralModelContext())
 				.build());
 	}
 

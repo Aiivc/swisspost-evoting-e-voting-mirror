@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.process;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -14,14 +12,17 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
+
 import java.util.Optional;
 import java.util.function.Function;
 
+import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import com.google.common.base.Throwables;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
@@ -31,8 +32,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
-
-import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("ElectionContextServiceTest")
 class ElectionEventContextServiceTest {
@@ -71,7 +70,7 @@ class ElectionEventContextServiceTest {
 								.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
 								.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
 								.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
-								.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
+								.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
 								.setElectionEventEntity(electionEventEntity)
 								.build())
 				);

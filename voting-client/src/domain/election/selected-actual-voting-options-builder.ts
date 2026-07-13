@@ -75,7 +75,7 @@ export function sortSelectedActualVotingOptionsByPosition(selectedActualVotingOp
 function getSelectedActualVotingOptionsAnswers(presentationGroupAnswers: PresentationGroupAnswers): Record<number, ImmutableArray<string>> {
 	const selectedActualVotingOptions: Record<number, ImmutableArray<string>> = {};
 
-	presentationGroupAnswers.voteAnswers.forEach((voteAnswer: VoteAnswers) => {
+	presentationGroupAnswers.voteAnswers?.forEach((voteAnswer: VoteAnswers) => {
 		if (presentationGroupAnswers.abstention) {
 			selectedActualVotingOptions[voteAnswer.votePosition] = ImmutableArray.from(
 				getSelectedActualVotingOptionAbstentions(
@@ -105,7 +105,7 @@ function getSelectedActualVotingOptionsAnswers(presentationGroupAnswers: Present
 function getSelectedActualVotingOptionsCandidatesAndLists(presentationGroupsAnswers: PresentationGroupAnswers): Record<number, ImmutableArray<string>> {
 	const selectedActualVotingOptions: Record<number, ImmutableArray<string>> = {};
 
-	presentationGroupsAnswers.electionAnswers.forEach((electionAnswer: ElectionAnswers) =>
+	presentationGroupsAnswers.electionAnswers?.forEach((electionAnswer: ElectionAnswers) =>
 		selectedActualVotingOptions[electionAnswer.electionGroupPosition] = ImmutableArray.from(electionAnswer.electionsInformation
 			.flatMap((electionInformationAnswer: ElectionInformationAnswers) => {
 				if (presentationGroupsAnswers.abstention) {

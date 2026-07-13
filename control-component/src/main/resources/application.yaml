@@ -39,7 +39,7 @@ spring:
 control-component:
   fixed-based-optimisation:
     # The desired block width for the BigIntegerExponentiationOptimizer for the Gq groups.
-    block-width: HUGE
+    block-width: BIG
   heartbeat:
     cron: 0 */30 * * * *
   jms:
@@ -49,11 +49,11 @@ control-component:
     send-vote:
       fixed-based-optimisation:
         # The desired block width for the BigIntegerExponentiationOptimizer during the partial decrypt.
-        block-width: BIG
+        block-width: TINY
     mix-decrypt:
       fixed-based-optimisation:
         # The desired block width for the BigIntegerExponentiationOptimizer during the mix dec online.
-        block-width: BIG
+        block-width: STANDARD
 
 # Actuator
 management:

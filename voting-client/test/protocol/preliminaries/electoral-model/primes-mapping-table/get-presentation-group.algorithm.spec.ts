@@ -6,9 +6,10 @@ import {parsePrimitivesParams} from "../../../../../src/domain/primitives-params
 import {VotingOptionType} from "../../../../../src/domain/election/voting-option.type";
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
-import authenticateVoterResponseJson from "../../../../tools/data/authenticate-voter-response.json";
 import {getPresentationGroup} from "../../../../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-presentation-group.algorithm";
 import {PrimesMappingTableEntry} from "../../../../../src/domain/election/primes-mapping-table-entry";
+
+import authenticateVoterResponseJson from "../../../../tools/data/authenticate-voter-response.json";
 
 describe("GetPresentationGroup algorithm", (): void => {
 

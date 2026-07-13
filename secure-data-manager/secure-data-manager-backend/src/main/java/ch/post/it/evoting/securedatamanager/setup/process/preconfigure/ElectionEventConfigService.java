@@ -13,9 +13,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 
 /**
  * This is a service for handling election event entities.
@@ -29,18 +31,21 @@ public class ElectionEventConfigService {
 	private final String electionEventSeed;
 	private final GenSetupDataService genSetupDataService;
 	private final SetupKeyPairService setupKeyPairService;
-	private final ElectionEventContextPersistenceService electionEventContextPersistenceService;
+	private final ElectionEventContextPayloadBuilder electionEventContextPayloadBuilder;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public ElectionEventConfigService(
 			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed,
 			final GenSetupDataService genSetupDataService,
 			final SetupKeyPairService setupKeyPairService,
-			final ElectionEventContextPersistenceService electionEventContextPersistenceService) {
+			final ElectionEventContextPayloadBuilder electionEventContextPayloadBuilder,
+			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.electionEventSeed = validateSeed(electionEventSeed);
 		this.genSetupDataService = genSetupDataService;
 		this.setupKeyPairService = setupKeyPairService;
-		this.electionEventContextPersistenceService = electionEventContextPersistenceService;
+		this.electionEventContextPayloadBuilder = electionEventContextPayloadBuilder;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -56,7 +61,9 @@ public class ElectionEventConfigService {
 		LOGGER.info("Successfully generated the setup data. [electionEventId: {}, seed: {}]", electionEventId, electionEventSeed);
 
 		// Create and persist the election event context payload.
-		electionEventContextPersistenceService.persist(electionEventId, electionEventSeed, genSetupDataOutput);
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadBuilder.build(electionEventId, electionEventSeed,
+				genSetupDataOutput);
+		electionEventContextPayloadService.save(electionEventContextPayload);
 		LOGGER.info("Successfully persisted election event context payload. [electionEventId: {}]", electionEventId);
 
 		// Persist the setup key pair.

@@ -11,7 +11,7 @@ import {ExponentiationProof} from "crypto-primitives-ts/lib/esm/zeroknowledgepro
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {PlaintextEqualityProof} from "crypto-primitives-ts/lib/esm/zeroknowledgeproofs/plaintext_equality_proof";
 import {ElGamalMultiRecipientCiphertext} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_ciphertext";
-import {serializeElGamalCiphertext, serializeExponentiationProof, serializePlaintextEqualityProof} from "../../src/domain/primitives-serializer";
+import {serializeElGamalCiphertext, serializeExponentiationProof, serializePlaintextEqualityProof} from "../../src/domain/request-payload-serializer";
 
 import testData from "./mocks/primitives.json";
 

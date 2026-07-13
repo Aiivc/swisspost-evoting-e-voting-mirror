@@ -37,7 +37,9 @@ import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.domain.generators.ControlComponentCodeSharesPayloadGenerator;
 import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
 import ch.post.it.evoting.domain.reactor.Box;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.votingserver.ArtemisSupport;
@@ -75,12 +77,14 @@ class ComputeDownloadEncryptedLongCodeSharesControllerIT extends ArtemisSupport 
 		// Save election event.
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 
+		final ElectoralModelContext electoralModelContext = ElectionEventContextPayloadGenerator.generateElectoralModelContext();
+
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)
 				.setElectionEventEntity(savedElectionEventEntity)
 				.setVerificationCardSetDescription("description")
 				.setVerificationCardSetAlias("alias-123")
-				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
+				.setElectoralModelContext(electoralModelContext)
 				.build();
 
 		verificationCardSetRepository.save(verificationCardSetEntity);

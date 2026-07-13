@@ -7,7 +7,6 @@ import static org.mockito.Mockito.mock;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
 import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
@@ -15,7 +14,6 @@ import ch.post.it.evoting.securedatamanager.online.process.download.DownloadEncr
 import ch.post.it.evoting.securedatamanager.online.process.download.DownloadVerificationCardSetService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.ReturnCodesPayloadsGenerateService;
-import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.ElectionEventContextPersistenceService;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
@@ -81,11 +79,6 @@ public class VerificationCardSetServiceTestSpringConfig {
 	@Bean
 	public BallotBoxService ballotBoxService() {
 		return mock(BallotBoxService.class);
-	}
-
-	@Bean
-	public ElectionEventContextPersistenceService electionEventContextPersistenceService() {
-		return mock(ElectionEventContextPersistenceService.class);
 	}
 
 	@Bean

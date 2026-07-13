@@ -7,6 +7,7 @@
 			{
 				"election": {
 					"electionIdentification": "majorz_test",
+					"typeOfElection": 2,
 					"electionDescription": {
 						"DE": "Beispielwahl mit Write-Ins",
 						"FR": "Election d'exemple avec Write-Ins",
@@ -77,6 +78,7 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [
 					{
 						"writeInPositionIdentification": "f71ffce9-78c9-3621-895b-aebcc0849ad1",

@@ -1,0 +1,64 @@
+@let id = 'abstentionSwitch-' + identification();
+
+<input
+	[formControl]="control()"
+	class="form-check-input"
+	type="checkbox"
+	[id]="id"
+	role="switch"
+	[attr.aria-checked]="control().value"
+	(click)="confirmAbstention($event)"
+	(keydown.enter)="confirmAbstention($event)"
+/>
+
+<label class="form-check-label" [for]="id">
+	{{ 'abstentionswitch.label' | translate }}
+</label>
+
+<ng-template #modal let-modal>
+	<div class="modal-header">
+		<h1 class="h4 modal-title">
+			{{ 'abstentionSwitch.confirmation.title' | translate }}
+		</h1>
+		<button
+			(click)="modal.dismiss()"
+			[attr.aria-label]="'common.close' | translate"
+			class="btn-close"
+			type="button"
+		></button>
+	</div>
+
+	<div class="modal-body">
+		<p>
+			{{ 'abstentionSwitch.confirmation.listofvotesandelections' | translate }}
+		</p>
+		<ul>
+			@for (description of votationsOrElections(); track $index) {
+				<li>{{ description | translateText }}</li>
+			}
+		</ul>
+		<p>
+			{{ 'abstentionSwitch.confirmation.selectionwillbelost' | translate }}
+		</p>
+		<p class="fw-bold">
+			{{ 'abstentionSwitch.confirmation.doyouconfirm' | translate }}
+		</p>
+	</div>
+
+	<div
+		class="modal-footer flex-column flex-sm-row-reverse align-items-stretch justify-content-start gap-3"
+	>
+		<button
+			(click)="modal.close()"
+			class="btn btn-dark"
+			ngbAutofocus
+			type="button"
+		>
+			{{ 'common.confirm' | translate }}
+		</button>
+
+		<button (click)="modal.dismiss()" class="btn btn-link">
+			{{ 'common.cancel' | translate }}
+		</button>
+	</div>
+</ng-template>

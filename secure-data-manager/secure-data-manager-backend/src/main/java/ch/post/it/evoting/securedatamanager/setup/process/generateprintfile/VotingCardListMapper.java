@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
+
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getAnswerActualVotingOption;
@@ -10,8 +13,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOp
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getCandidateActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getListActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getWriteInPositionActualVotingOption;
-import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Collection;
 import java.util.Comparator;
@@ -20,9 +21,11 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.domain.configuration.AbstentionChoiceReturnCodeToPresentationGroup;
 import ch.post.it.evoting.domain.configuration.ChoiceReturnCodeToEncodedVotingOptionEntry;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
@@ -30,6 +33,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
@@ -40,6 +44,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInfor
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyPositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.AbstentionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.AnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.CandidateListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.CandidateType;
@@ -69,16 +74,19 @@ public class VotingCardListMapper {
 	 * @param configuration               the configuration of the event.
 	 * @param voterInitialCodesPayloadMap the map of voter identification and voter initial codes payload.
 	 * @param primesMappingTableMap       the map of verificationCardSetId and primes map table.
+	 * @param presentationGroups          the list of presentation groups.
 	 * @return the root object VotingCardList of the evoting-print file.
 	 * @throws NullPointerException if any input is null.
 	 */
 	public static VotingCardList toVotingCardList(final Configuration configuration,
 			final ImmutableMap<String, VoterInitialCodesByVcs> voterInitialCodesPayloadMap,
-			final ImmutableMap<String, VoterReturnCodes> voterReturnCodesMap, final ImmutableMap<String, PrimesMappingTable> primesMappingTableMap) {
+			final ImmutableMap<String, VoterReturnCodes> voterReturnCodesMap, final ImmutableMap<String, PrimesMappingTable> primesMappingTableMap,
+			final ImmutableList<PresentationGroup> presentationGroups) {
 
 		checkNotNull(configuration);
 		checkNotNull(voterInitialCodesPayloadMap);
 		checkNotNull(primesMappingTableMap);
+		checkNotNull(presentationGroups);
 
 		// Prepare reused list
 		final List<AuthorizationType> authorizationTypeList = configuration.getAuthorizations().getAuthorization();
@@ -131,6 +139,13 @@ public class VotingCardListMapper {
 					if (!electionInformationTypeExtendedList.isEmpty()) {
 						votingCard.setElection(toElections(electionInformationTypeExtendedList, domainOfInfluenceList, primesMappingTable,
 								encodedVotingOptionToChoiceCodeMap));
+					}
+
+					// Abstention groups
+					if (!voterReturnCodes.abstentionChoiceReturnCodeToPresentationGroups().isEmpty()) {
+						final List<AbstentionGroupType> abstentionGroups = toAbstentionGroups(
+								voterReturnCodes.abstentionChoiceReturnCodeToPresentationGroups());
+						votingCard.getAbstentionGroup().addAll(abstentionGroups);
 					}
 
 					return votingCard;
@@ -484,6 +499,16 @@ public class VotingCardListMapper {
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.actualVotingOption().equals(actualVotingOption))
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.map(encodedVotingOptionToChoiceCodeMap::get)
+				.toList();
+	}
+
+	private static List<AbstentionGroupType> toAbstentionGroups(
+			final ImmutableList<AbstentionChoiceReturnCodeToPresentationGroup> abstentionChoiceReturnCodeToPresentationGroups) {
+
+		return abstentionChoiceReturnCodeToPresentationGroups.stream()
+				.map(abstentionChoiceReturnCodeToPresentationGroup -> new AbstentionGroupType()
+						.withPresentationGroupIdentification(abstentionChoiceReturnCodeToPresentationGroup.presentationGroupIdentifier())
+						.withChoiceReturnCode(abstentionChoiceReturnCodeToPresentationGroup.abstentionChoiceReturnCode()))
 				.toList();
 	}
 

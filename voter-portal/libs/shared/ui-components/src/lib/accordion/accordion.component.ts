@@ -5,7 +5,9 @@ import { CommonModule } from '@angular/common';
 import {
 	AfterViewInit,
 	Component,
+	computed,
 	ElementRef,
+	inject,
 	input,
 	viewChild,
 } from '@angular/core';
@@ -13,14 +15,19 @@ import {
 	NgbAccordionDirective,
 	NgbAccordionModule,
 } from '@ng-bootstrap/ng-bootstrap';
-import { TranslatePipe } from '@ngx-translate/core';
+import {
+	HEADING_LEVEL,
+	HeadingLevel,
+	provideNextHeadingLevel,
+} from '../heading-level.token';
 
 type NgClass = string | string[] | Set<string> | { [className: string]: any };
 
 @Component({
 	selector: 'vp-accordion',
-	imports: [CommonModule, NgbAccordionModule, TranslatePipe],
+	imports: [CommonModule, NgbAccordionModule],
 	templateUrl: './accordion.component.html',
+	providers: [provideNextHeadingLevel()],
 })
 export class AccordionComponent implements AfterViewInit {
 	readonly accordion = viewChild.required(NgbAccordionDirective);
@@ -28,10 +35,19 @@ export class AccordionComponent implements AfterViewInit {
 		read: ElementRef,
 	});
 
-	readonly headingLevel = input.required<number>();
 	readonly collapsed = input<boolean>(false);
 	readonly containerClass = input<NgClass>();
 	readonly bodyClass = input<NgClass>();
+	readonly disabled = input<boolean>(false);
+
+	readonly headingLevel = input<HeadingLevel>(); // optional input to set the heading level explicitly
+	private readonly injectedHeadingLevel = inject(HEADING_LEVEL, {
+		skipSelf: true,
+	});
+	protected readonly resolvedHeadingLevel = computed(
+		// compute the heading level, prioritizing the input, and falling back to the injected level from the context
+		() => this.headingLevel() ?? this.injectedHeadingLevel(),
+	);
 
 	private readonly mutationObserver = new MutationObserver(
 		this.handleInvalidInput.bind(this),

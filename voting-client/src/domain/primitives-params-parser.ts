@@ -9,7 +9,7 @@ import {PrimesMappingTable} from "./election/primes-mapping-table";
 import {PrimesMappingTableEntry} from "./election/primes-mapping-table-entry";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 import {PrimesMappingTableRaw, VotingClientPublicKeys} from "./authenticate-voter.types";
-import {deserializeElGamalMultiRecipientPublicKey, deserializeGqGroup} from "./primitives-deserializer";
+import {deserializeElGamalMultiRecipientPublicKey, deserializeGqGroup} from "./response-payload-deserializer";
 
 /**
  * Computes and deserializes the primitives parameters from an {@link AuthenticateVoterResponsePayload}.

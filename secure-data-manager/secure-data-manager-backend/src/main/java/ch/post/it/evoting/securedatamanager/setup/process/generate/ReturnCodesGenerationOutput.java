@@ -23,6 +23,7 @@ public class ReturnCodesGenerationOutput {
 	private final ImmutableList<String> longVoteCastReturnCodesAllowList;
 	private final ImmutableMap<String, String> returnCodesMappingTable;
 	private final ImmutableList<ImmutableList<String>> shortChoiceReturnCodes;
+	private final ImmutableList<ImmutableList<String>> abstentionChoiceReturnCodes;
 
 	/**
 	 * @throws NullPointerException      if any of the fields is null.
@@ -31,7 +32,8 @@ public class ReturnCodesGenerationOutput {
 	private ReturnCodesGenerationOutput(final String electionEventId, final String verificationCardSetId,
 			final ImmutableList<String> verificationCardIds, final ImmutableList<String> shortVoteCastReturnCodes,
 			final ImmutableList<String> longVoteCastReturnCodesAllowList, final ImmutableMap<String, String> returnCodesMappingTable,
-			final ImmutableList<ImmutableList<String>> shortChoiceReturnCodes) {
+			final ImmutableList<ImmutableList<String>> shortChoiceReturnCodes,
+			final ImmutableList<ImmutableList<String>> abstentionChoiceReturnCodes) {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
@@ -40,6 +42,7 @@ public class ReturnCodesGenerationOutput {
 		checkNotNull(longVoteCastReturnCodesAllowList);
 		checkNotNull(returnCodesMappingTable);
 		checkNotNull(shortChoiceReturnCodes);
+		checkNotNull(abstentionChoiceReturnCodes);
 
 		this.electionEventId = electionEventId;
 		this.verificationCardSetId = verificationCardSetId;
@@ -48,6 +51,7 @@ public class ReturnCodesGenerationOutput {
 		this.longVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList;
 		this.returnCodesMappingTable = returnCodesMappingTable;
 		this.shortChoiceReturnCodes = shortChoiceReturnCodes;
+		this.abstentionChoiceReturnCodes = abstentionChoiceReturnCodes;
 	}
 
 	public String getElectionEventId() {
@@ -78,6 +82,10 @@ public class ReturnCodesGenerationOutput {
 		return shortChoiceReturnCodes;
 	}
 
+	public ImmutableList<ImmutableList<String>> getAbstentionChoiceReturnCodes() {
+		return abstentionChoiceReturnCodes;
+	}
+
 	public static class Builder {
 		private String electionEventId;
 		private String verificationCardSetId;
@@ -86,6 +94,7 @@ public class ReturnCodesGenerationOutput {
 		private ImmutableList<String> longVoteCastReturnCodesAllowList;
 		private ImmutableMap<String, String> returnCodesMappingTable;
 		private ImmutableList<ImmutableList<String>> shortChoiceReturnCodes;
+		private ImmutableList<ImmutableList<String>> abstentionChoiceReturnCodes;
 
 		public Builder setElectionEventId(final String electionEventId) {
 			this.electionEventId = electionEventId;
@@ -122,9 +131,14 @@ public class ReturnCodesGenerationOutput {
 			return this;
 		}
 
+		public Builder setAbstentionChoiceReturnCodes(final ImmutableList<ImmutableList<String>> abstentionChoiceReturnCodes) {
+			this.abstentionChoiceReturnCodes = abstentionChoiceReturnCodes;
+			return this;
+		}
+
 		public ReturnCodesGenerationOutput build() {
 			return new ReturnCodesGenerationOutput(electionEventId, verificationCardSetId, verificationCardIds, shortVoteCastReturnCodes,
-					longVoteCastReturnCodesAllowList, returnCodesMappingTable, shortChoiceReturnCodes);
+					longVoteCastReturnCodesAllowList, returnCodesMappingTable, shortChoiceReturnCodes, abstentionChoiceReturnCodes);
 		}
 	}
 }

@@ -4,12 +4,10 @@
 
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
 import {PrimitivesParams} from "./domain/primitives-params.types";
+import {ElectoralModelContext} from "./domain/election/electoral-model-context";
 import {VoterAuthenticationData} from "./domain/authenticate-voter.types";
 import {ExtendedAuthenticationFactor} from "./domain/extended-authentication-factor";
 import {ExtendedAuthenticationFactorType} from "./domain/extended-authentication-factor-type";
-import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
-import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
-import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
 
 export class SessionService {
 	private static instance: SessionService;
@@ -26,23 +24,20 @@ export class SessionService {
 	}
 
 	/**
-	 * Get / Set the StartVotingKey
-	 * @param {string} [value] - the start voting key.
-	 *
-	 * @returns {string} - the start voting key.
+	 * Clears all data from the session.
 	 */
-	public startVotingKey(value?: string): string {
-		return this.session("startVotingKey", value);
+	public clean(): void {
+		this.sessionState = {};
 	}
 
 	/**
-	 * Get / Set the extended authentication factor type.
-	 * @param {ExtendedAuthenticationFactorType} [value] - the extended authentication factor type.
+	 * Get / Set the electoral model context.
+	 * @param {ElectoralModelContext} [value] - the electoral model context.
 	 *
-	 * @returns {ExtendedAuthenticationFactorType} - the extended authentication factor.
+	 * @returns {ElectoralModelContext} - the electoral model context.
 	 */
-	public extendedAuthenticationFactorType(value?: ExtendedAuthenticationFactorType): ExtendedAuthenticationFactorType {
-		return this.session("extendedAuthenticationFactorType", value);
+	public electoralModelContext(value?: ElectoralModelContext): ElectoralModelContext {
+		return this.session("electoralModelContext", value);
 	}
 
 	/**
@@ -56,6 +51,16 @@ export class SessionService {
 	}
 
 	/**
+	 * Get / Set the extended authentication factor type.
+	 * @param {ExtendedAuthenticationFactorType} [value] - the extended authentication factor type.
+	 *
+	 * @returns {ExtendedAuthenticationFactorType} - the extended authentication factor.
+	 */
+	public extendedAuthenticationFactorType(value?: ExtendedAuthenticationFactorType): ExtendedAuthenticationFactorType {
+		return this.session("extendedAuthenticationFactorType", value);
+	}
+
+	/**
 	 * Get / Set the primitives params.
 	 * @param {PrimitivesParams} [value] - the primitives params object.
 	 *
@@ -66,12 +71,13 @@ export class SessionService {
 	}
 
 	/**
-	 * Get / Set the voter authentication data.
-	 * @param {VoterAuthenticationData} [value] - the voter authentication data object.
-	 * @returns {VoterAuthenticationData} the voter authentication data object.
+	 * Get / Set the StartVotingKey
+	 * @param {string} [value] - the start voting key.
+	 *
+	 * @returns {string} - the start voting key.
 	 */
-	public voterAuthenticationData(value?: VoterAuthenticationData): VoterAuthenticationData {
-		return this.session("voterAuthenticationData", value);
+	public startVotingKey(value?: string): string {
+		return this.session("startVotingKey", value);
 	}
 
 	/**
@@ -85,30 +91,12 @@ export class SessionService {
 	}
 
 	/**
-	 * Get / Set the presentation groups.
-	 * @param {ImmutableArray<number>} [value] - the presentation groups.
-	 *
-	 * @returns {ImmutableArray<number>} - the presentation groups.
+	 * Get / Set the voter authentication data.
+	 * @param {VoterAuthenticationData} [value] - the voter authentication data object.
+	 * @returns {VoterAuthenticationData} the voter authentication data object.
 	 */
-	public presentationGroups(value?: ImmutableArray<number>): ImmutableArray<number> {
-		return this.session("presentationGroups", value);
-	}
-
-	/**
-	 * Get / Set the abstention groups
-	 * @param {GroupVector<ZqElement, ZqGroup>} [value] - the abstention groups.
-	 *
-	 * @returns {GroupVector<ZqElement, ZqGroup>} - the abstention groups.
-	 */
-	public abstentionGroups(value?: GroupVector<ZqElement, ZqGroup>): GroupVector<ZqElement, ZqGroup> {
-		return this.session("abstentionGroups", value);
-	}
-
-	/**
-	 * Clears all data from the session.
-	 */
-	public clean(): void {
-		this.sessionState = {};
+	public voterAuthenticationData(value?: VoterAuthenticationData): VoterAuthenticationData {
+		return this.session("voterAuthenticationData", value);
 	}
 
 	private session(name: string, value?: any) {
@@ -119,5 +107,4 @@ export class SessionService {
 		// @ts-ignore
 		return this.sessionState[name];
 	}
-
 }

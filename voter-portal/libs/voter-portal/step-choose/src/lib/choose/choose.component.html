@@ -6,9 +6,7 @@
 	{{ 'choose.main.title' | translate }}
 </h1>
 
-<h2>
-	{{ 'choose.main.selectchoices' | translate }}
-</h2>
+<h2>{{ 'choose.main.selectchoices' | translate }}</h2>
 <p>
 	{{ 'choose.main.expandcontesthelp' | translate }}
 </p>
@@ -16,34 +14,45 @@
 <form
 	#chooseForm="ngForm"
 	(ngSubmit)="review()"
-	[formGroup]="voterAnswersFormGroup()"
+	[formGroup]="voterAnswers()"
 	autocomplete="off"
 	novalidate
 	spellcheck="false"
 >
 	@for (
-		texts of votesTexts()
-			| concat: electionsTexts()
-			| sortBy: 'votePosition/electionGroupPosition';
-		track $index
+		group of presentationGroups() | sortBy: 'position';
+		track group.presentationGroupIdentification
 	) {
-		<div class="ballot-group my-4 my-sm-5">
-			@if (isVoteTexts(texts) && texts; as voteTexts) {
-				<vp-choose-vote formArrayName="voteAnswers" [voteTexts]="voteTexts" />
-			}
+		@let presentationGroupAnswers =
+			presentationGroupAnswersById().get(group.presentationGroupIdentification);
 
-			@if (isElectionTexts(texts) && texts; as electionTexts) {
-				<section formArrayName="electionAnswers">
+		<vp-presentation-group
+			[group]="group"
+			[answers]="presentationGroupAnswers"
+			[formGroup]="presentationGroupAnswers"
+		>
+			@for (
+				texts of group.votesTexts
+					| concat: group.electionsTexts
+					| sortBy: 'votePosition/electionGroupPosition';
+				track $index
+			) {
+				@if (isVoteTexts(texts) && texts; as voteTexts) {
+					<vp-choose-vote formArrayName="voteAnswers" [voteTexts]="voteTexts" />
+				}
+
+				@if (isElectionTexts(texts) && texts; as electionTexts) {
 					<vp-choose-election-group
+						formArrayName="electionAnswers"
 						[electionTexts]="electionTexts"
 						class="d-flex flex-column gap-5"
 					/>
-				</section>
+				}
 			}
-		</div>
+		</vp-presentation-group>
 	}
 
-	@if (voterAnswersFormGroup().invalid && chooseForm.submitted) {
+	@if (voterAnswers().invalid && chooseForm.submitted) {
 		<div class="alert alert-warning" role="alert">
 			<p class="mb-0">{{ 'choose.main.validation.top' | translate }}</p>
 		</div>

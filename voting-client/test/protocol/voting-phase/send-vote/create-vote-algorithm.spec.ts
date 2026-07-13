@@ -17,9 +17,11 @@ import {GqGroupGenerator} from "../../../tools/generators/gq-group-generator";
 import {PrimitivesParams} from "../../../../src/domain/primitives-params.types";
 import {ZqGroupGenerator} from "../../../tools/generators/zq-group-generator";
 import {PrimesMappingTable} from "../../../../src/domain/election/primes-mapping-table";
-import {parsePrimitivesParams} from "../../../../src/domain/primitives-params-parser";
-import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
+import {ElectoralModelContext} from "../../../../src/domain/election/electoral-model-context";
+import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
+import {parsePrimitivesParams} from "../../../../src/domain/primitives-params-parser";
+import {parseElectoralModelContext} from "../../../../src/domain/election/electoral-model-context-parser";
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
 
@@ -30,6 +32,8 @@ describe("Create vote algorithm", function (): void {
 		authenticateVoterResponseJson.votingClientPublicKeys,
 		authenticateVoterResponseJson.primesMappingTable
 	);
+
+	const electoralModelContext: ElectoralModelContext = parseElectoralModelContext(authenticateVoterResponseJson.electoralModelContext);
 
 	const primesMappingTable: PrimesMappingTable = primitivesParams.primesMappingTable;
 	const psi: number = getPsi(primesMappingTable);
@@ -49,16 +53,15 @@ describe("Create vote algorithm", function (): void {
 	const actualVotingOptions: string [] = [
 		"806f52e6-9d49-4906-b2a8-7c89dfdf53e2|3aa38c9e-6e93-3159-91e1-c3da90681572", // 11
 		"16f99be5-0ce6-4a81-ae8b-1817ceecaebc|e9da718b-469e-35d4-8d7d-d6329621e755", // 61
-		"b173aebb-7b2c-476a-97fa-c81d640e498a|d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6", // 71
-		"1129f74b-1e49-4636-9731-84dba618bec6|e6467637-1921-3c4f-b669-88ba2f73a193", // 101
-		"nrw_test|97e7687a-9ce7-4724-91bb-17396344b50c", // 163
-		"nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|0", // 499
-		"nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|1", // 509
-		"nrw_test|1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870|0", // 523
-		"nrw_test|0e08a1c6-62d3-3e54-8642-6792536ba039", // 743
-		"nrw_test|899e6604-8374-370d-961c-e1537d2f7d53", // 757
-		"nrw_test|1a6ea144-5fe6-376a-a659-aa8d72bb2ad8", // 761
-		"majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1" // 839
+		"b173aebb-7b2c-476a-97fa-c81d640e498a|d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6", // 79
+		"1129f74b-1e49-4636-9731-84dba618bec6|e6467637-1921-3c4f-b669-88ba2f73a193", // 149
+		"nrw_test|97e7687a-9ce7-4724-91bb-17396344b50c", // 197
+		"nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|0", // 569
+		"nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|1", // 571
+		"nrw_test|1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870|0", // 587
+		"nrw_test|0e08a1c6-62d3-3e54-8642-6792536ba039", // 823
+		"nrw_test|899e6604-8374-370d-961c-e1537d2f7d53", // 839
+		"nrw_test|1a6ea144-5fe6-376a-a659-aa8d72bb2ad8" // 853
 	];
 
 	function getSelectedVotingOptions(actualVotingOptions: string[], length: number): ImmutableArray<string> {
@@ -79,16 +82,13 @@ describe("Create vote algorithm", function (): void {
 				verificationCardSetId: testParameters.verificationCardSetId || authenticateVoterResponseJson.voterAuthenticationData.verificationCardSetId,
 				verificationCardId: testParameters.verificationCardId || authenticateVoterResponseJson.verificationCardKeystore.verificationCardId,
 				primesMappingTable: primesMappingTable,
-				presentationGroups: ImmutableArray.from(authenticateVoterResponseJson.voterMaterial.presentationGroups.flatMap(presentationGroup => Array.from(
-					{length: presentationGroup.votesTexts.length + presentationGroup.electionsTexts.length},
-					() => presentationGroup.position - 1))),
-				abstentionGroups: abstentionGroups,
+				electoralModelContext: electoralModelContext,
 				electionPublicKey: testParameters.electionPublicKey || electionPublicKey,
 				choiceReturnCodesEncryptionPublicKey: testParameters.choiceReturnCodesEncryptionPublicKey || choiceReturnCodesEncryptionPublicKey,
 
 			},
 			testParameters.selectedVotingOptions || getSelectedVotingOptions(actualVotingOptions, psi),
-			testParameters.selectedWriteIns || ImmutableArray.of("Eins Hans"),
+			testParameters.selectedWriteIns || ImmutableArray.of(),
 			testParameters.selectedAbstentions || GroupVector.from(abstentionGroups.elements.map(_ => ZqElement.create(0, zq2))),
 			testParameters.verificationCardSecretKey || verificationCardSecretKey
 		);

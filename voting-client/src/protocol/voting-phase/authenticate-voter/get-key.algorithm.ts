@@ -21,6 +21,7 @@ import {byteArrayToInteger, stringToByteArray} from "crypto-primitives-ts/lib/es
 import {validateBase64String, validateUUID} from "../../../domain/validations/validations";
 import {validateSVK} from "../../../domain/validations/start-voting-key-validation";
 import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
+import {ElectoralModelContext} from "../../../domain/election/electoral-model-context";
 
 const VERIFICATION_CARD_KEYSTORE_MAX_LENGTH: number = 600;
 const VERIFICATION_CARD_KEYSTORE_MIN_LENGTH: number = 56;
@@ -46,6 +47,7 @@ export async function getKey(
 	const vcs: string = validateUUID(context.verificationCardSetId);
 	const vc_id: string = validateUUID(context.verificationCardId);
 	const pTable: PrimesMappingTable = checkNotNull(context.primesMappingTable);
+	const Lambda: ElectoralModelContext = checkNotNull(context.electoralModelContext);
 	const EL_pk: ElGamalMultiRecipientPublicKey = checkNotNull(context.electionPublicKey);
 	const pk_CCR: ElGamalMultiRecipientPublicKey = checkNotNull(context.choiceReturnCodesEncryptionPublicKey);
 
@@ -67,7 +69,7 @@ export async function getKey(
 
 	// Operation.
 	// @ts-ignore
-	const i_aux: ImmutableArray<string> = ImmutableArray.of("GetKey", getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR));
+	const i_aux: ImmutableArray<string> = ImmutableArray.of("GetKey", getHashContext(p_q_g, ee, vcs, pTable, Lambda, EL_pk, pk_CCR));
 
 	const {ciphertext: VCks_id_ciphertext, nonce: VCks_id_nonce, salt: VCks_id_salt} = symmetricService.getSymmetricCiphertextParts(VCks_id);
 

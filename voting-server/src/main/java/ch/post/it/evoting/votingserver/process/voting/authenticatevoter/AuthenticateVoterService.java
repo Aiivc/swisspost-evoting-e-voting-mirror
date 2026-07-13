@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
@@ -20,6 +21,7 @@ import ch.post.it.evoting.votingserver.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.votingserver.process.SetupComponentVerificationCardKeystoreService;
 import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
+import ch.post.it.evoting.votingserver.process.VerificationCardSetService;
 import ch.post.it.evoting.votingserver.process.VotingClientPublicKeys;
 import ch.post.it.evoting.votingserver.process.voting.VoterAuthenticationData;
 import ch.post.it.evoting.votingserver.process.voting.sendvote.EncryptedAbstentionVector;
@@ -27,26 +29,29 @@ import ch.post.it.evoting.votingserver.process.voting.sendvote.EncryptedAbstenti
 @Service
 public class AuthenticateVoterService {
 
+	private final BallotBoxService ballotBoxService;
 	private final VerificationCardService verificationCardService;
+	private final VerificationCardSetService verificationCardSetService;
 	private final ElectionEventContextService electionEventContextService;
-	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
-	private final BallotBoxService ballotBoxService;
+	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService;
 
 	public AuthenticateVoterService(
+			final BallotBoxService ballotBoxService,
 			final VerificationCardService verificationCardService,
+			final VerificationCardSetService verificationCardSetService,
 			final ElectionEventContextService electionEventContextService,
-			final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService,
-			final BallotBoxService ballotBoxService) {
+			final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService) {
+		this.ballotBoxService = ballotBoxService;
 		this.verificationCardService = verificationCardService;
+		this.verificationCardSetService = verificationCardSetService;
 		this.electionEventContextService = electionEventContextService;
-		this.setupComponentVoterAuthenticationDataPayloadService = setupComponentVoterAuthenticationDataPayloadService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
-		this.ballotBoxService = ballotBoxService;
+		this.setupComponentVoterAuthenticationDataPayloadService = setupComponentVoterAuthenticationDataPayloadService;
 	}
 
 	/**
@@ -78,7 +83,7 @@ public class AuthenticateVoterService {
 
 		return switch (verificationCardState) {
 			case INITIAL -> {
-				final ImmutableList<PresentationGroup> presentationGroups = electionEventContextService.getVerificationCardSetTexts(electionEventId,
+				final ImmutableList<PresentationGroup> presentationGroups = electionEventContextService.getPresentationGroups(electionEventId,
 						verificationCardSetId);
 				final VoterMaterial voterMaterial = new VoterMaterial(presentationGroups);
 
@@ -89,11 +94,13 @@ public class AuthenticateVoterService {
 
 				final PrimesMappingTable primesMappingTable = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId);
 
+				final ElectoralModelContext electoralModelContext = verificationCardSetService.getElectoralModelContext(verificationCardSetId);
+
 				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardKeystore,
-						votingClientPublicKeys, primesMappingTable);
+						votingClientPublicKeys, primesMappingTable, electoralModelContext);
 			}
 			case SENT -> {
-				final ImmutableList<PresentationGroup> presentationGroups = electionEventContextService.getVerificationCardSetTexts(electionEventId,
+				final ImmutableList<PresentationGroup> presentationGroups = electionEventContextService.getPresentationGroups(electionEventId,
 						verificationCardSetId);
 				final ImmutableList<String> shortChoiceReturnCodes = verificationCardService.getShortChoiceReturnCodes(credentialId);
 				final EncryptedAbstentionVector encryptedAbstentionVector = verificationCardService.getEncryptedAbstentionVector(credentialId);
@@ -106,8 +113,10 @@ public class AuthenticateVoterService {
 
 				final PrimesMappingTable primesMappingTable = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId);
 
+				final ElectoralModelContext electoralModelContext = verificationCardSetService.getElectoralModelContext(verificationCardSetId);
+
 				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardKeystore,
-						votingClientPublicKeys, primesMappingTable);
+						votingClientPublicKeys, primesMappingTable, electoralModelContext);
 			}
 			case CONFIRMED -> {
 				final VoterMaterial voterMaterial = new VoterMaterial(verificationCardService.getShortVoteCastReturnCode(credentialId));

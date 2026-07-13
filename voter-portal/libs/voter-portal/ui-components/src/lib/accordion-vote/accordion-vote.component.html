@@ -2,12 +2,26 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 @if (questionTemplate(); as questionTemplate) {
-	<vp-accordion [headingLevel]="headingLevel()" bodyClass="p-0">
+	@let hasUserAbstained = !!abstentionControl?.value;
+
+	<vp-accordion
+		bodyClass="p-0"
+		[disabled]="hasUserAbstained"
+		[collapsed]="hasUserAbstained"
+	>
 		<ng-container title>
-			<span class="h6 mb-0">{{
-				voteTexts().voteDescription | translateText
-			}}</span>
+			<span class="fs-6 mb-0">
+				{{ voteTexts().voteDescription | translateText }}
+			</span>
 		</ng-container>
+
+		@if (abstentionControl) {
+			<vp-abstention-switch
+				titleSuffix
+				[control]="abstentionControl"
+				[context]="voteTexts()"
+			/>
+		}
 
 		<ng-container body>
 			<ol class="vote">

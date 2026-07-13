@@ -22,6 +22,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
+import reactor.util.retry.Retry;
+import reactor.util.retry.RetryBackoffSpec;
+import tools.jackson.core.StreamReadConstraints;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -60,6 +64,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wri
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.QuadraticResidueToWriteInAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessInvalidEncodingAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
@@ -71,11 +76,6 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowLogService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
-
-import reactor.util.retry.Retry;
-import reactor.util.retry.RetryBackoffSpec;
-import tools.jackson.core.StreamReadConstraints;
-import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 @EnableCaching
@@ -197,11 +197,19 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
+	ProcessInvalidEncodingAlgorithm processInvalidEncodingAlgorithm(final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
+		return new ProcessInvalidEncodingAlgorithm(primesMappingTableAlgorithms);
+	}
+
+	@Bean
 	ProcessPlaintextsAlgorithm processPlaintextsAlgorithm(final ElGamal elGamal,
 			final FactorizeAlgorithm factorizeAlgorithm,
 			final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
-		return new ProcessPlaintextsAlgorithm(elGamal, factorizeAlgorithm, decodeWriteInsAlgorithm, primesMappingTableAlgorithms);
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
+			final ProcessInvalidEncodingAlgorithm processInvalidEncodingAlgorithm) {
+
+		return new ProcessPlaintextsAlgorithm(elGamal, factorizeAlgorithm, decodeWriteInsAlgorithm, primesMappingTableAlgorithms,
+				processInvalidEncodingAlgorithm);
 	}
 
 	@Bean

@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory.createArgon2;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
@@ -10,8 +13,6 @@ import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.creat
 import static ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory.createSymmetric;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BALLOT_CASTING_KEY_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactorType.BIRTH_YEAR;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.stream.Stream;
 
@@ -41,6 +42,7 @@ import ch.post.it.evoting.domain.generators.SetupComponentTallyDataPayloadGenera
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -64,6 +66,7 @@ class GenCredDatServiceTest {
 	private static SetupComponentTallyDataPayload setupComponentTallyDataPayload;
 	private static VerificationCardSecretKeyPayload verificationCardSecretKeyPayload;
 	private static PrimesMappingTable primesMappingTable;
+	private static ElectoralModelContext electoralModelContext;
 	private static VoterInitialCodesPayload voterInitialCodesPayload;
 
 	@BeforeAll
@@ -101,6 +104,8 @@ class GenCredDatServiceTest {
 
 		primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 
+		electoralModelContext = verificationCardSetContext.getElectoralModelContext();
+
 		final ImmutableList<VoterInitialCodes> voterInitialCodes = verificationCardIds.stream()
 				.map(ignored -> generateVoterInitialCodes())
 				.collect(toImmutableList());
@@ -109,17 +114,19 @@ class GenCredDatServiceTest {
 
 	private static Stream<Arguments> provideNullParameters() {
 		return Stream.of(
-				Arguments.of(null, primesMappingTable, voterInitialCodesPayload, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
-						verificationCardSecretKeyPayload),
-				Arguments.of(setupComponentTallyDataPayload, null, voterInitialCodesPayload, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
-						verificationCardSecretKeyPayload),
-				Arguments.of(setupComponentTallyDataPayload, primesMappingTable, null, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
-						verificationCardSecretKeyPayload),
-				Arguments.of(setupComponentTallyDataPayload, primesMappingTable, voterInitialCodesPayload, null, choiceReturnCodesEncryptionPublicKey,
-						verificationCardSecretKeyPayload),
-				Arguments.of(setupComponentTallyDataPayload, primesMappingTable, voterInitialCodesPayload, electionPublicKey, null,
-						verificationCardSecretKeyPayload),
-				Arguments.of(setupComponentTallyDataPayload, primesMappingTable, voterInitialCodesPayload, electionPublicKey,
+				Arguments.of(null, primesMappingTable, electoralModelContext, voterInitialCodesPayload, electionPublicKey,
+						choiceReturnCodesEncryptionPublicKey, verificationCardSecretKeyPayload),
+				Arguments.of(setupComponentTallyDataPayload, null, electoralModelContext, voterInitialCodesPayload, electionPublicKey,
+						choiceReturnCodesEncryptionPublicKey, verificationCardSecretKeyPayload),
+				Arguments.of(setupComponentTallyDataPayload, primesMappingTable, null, voterInitialCodesPayload, electionPublicKey,
+						choiceReturnCodesEncryptionPublicKey, verificationCardSecretKeyPayload),
+				Arguments.of(setupComponentTallyDataPayload, primesMappingTable, electoralModelContext, null, electionPublicKey,
+						choiceReturnCodesEncryptionPublicKey, verificationCardSecretKeyPayload),
+				Arguments.of(setupComponentTallyDataPayload, primesMappingTable, electoralModelContext, voterInitialCodesPayload, null,
+						choiceReturnCodesEncryptionPublicKey, verificationCardSecretKeyPayload),
+				Arguments.of(setupComponentTallyDataPayload, primesMappingTable, electoralModelContext, voterInitialCodesPayload, electionPublicKey,
+						null, verificationCardSecretKeyPayload),
+				Arguments.of(setupComponentTallyDataPayload, primesMappingTable, electoralModelContext, voterInitialCodesPayload, electionPublicKey,
 						choiceReturnCodesEncryptionPublicKey, null)
 		);
 	}
@@ -128,20 +135,21 @@ class GenCredDatServiceTest {
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
 	void genCredDatWithNullParametersThrows(final SetupComponentTallyDataPayload setupComponentTallyDataPayload,
-			final PrimesMappingTable primesMappingTable, final VoterInitialCodesPayload voterInitialCodesPayload,
-			final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
+			final PrimesMappingTable primesMappingTable, final ElectoralModelContext electoralModelContext,
+			final VoterInitialCodesPayload voterInitialCodesPayload, final ElGamalMultiRecipientPublicKey electionPublicKey,
+			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
 			final VerificationCardSecretKeyPayload verificationCardSecretKeyPayload) {
 		assertThrows(NullPointerException.class,
-				() -> genCredDatService.genCredDat(setupComponentTallyDataPayload, primesMappingTable, voterInitialCodesPayload, electionPublicKey,
-						choiceReturnCodesEncryptionPublicKey, verificationCardSecretKeyPayload));
+				() -> genCredDatService.genCredDat(setupComponentTallyDataPayload, primesMappingTable, electoralModelContext,
+						voterInitialCodesPayload, electionPublicKey, choiceReturnCodesEncryptionPublicKey, verificationCardSecretKeyPayload));
 	}
 
 	@Test
 	@DisplayName("with valid input behaves as expected")
 	void genCredDatWithValidInputBehavesAsExpected() {
 		assertDoesNotThrow(
-				() -> genCredDatService.genCredDat(setupComponentTallyDataPayload, primesMappingTable, voterInitialCodesPayload, electionPublicKey,
-						choiceReturnCodesEncryptionPublicKey, verificationCardSecretKeyPayload));
+				() -> genCredDatService.genCredDat(setupComponentTallyDataPayload, primesMappingTable, electoralModelContext,
+						voterInitialCodesPayload, electionPublicKey, choiceReturnCodesEncryptionPublicKey, verificationCardSecretKeyPayload));
 	}
 
 	private static VoterInitialCodes generateVoterInitialCodes() {

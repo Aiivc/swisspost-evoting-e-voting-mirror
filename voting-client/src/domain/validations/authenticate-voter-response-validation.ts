@@ -31,8 +31,9 @@ export function validateAuthenticateVoterResponsePayload(toValidate: Authenticat
 		validateVoterAuthenticationData(toValidate.voterAuthenticationData);
 		validateVerificationCardKeystore(toValidate.verificationCardKeystore);
 		validateVotingClientPublicKeys(toValidate.votingClientPublicKeys);
-		checkNotNull(toValidate.primesMappingTable);
 		// In order to further validate the primes mapping table, the primitives parameters must be parsed. This is done in primitives-params-parser.ts.
+		checkNotNull(toValidate.primesMappingTable);
+		checkNotNull(toValidate.electoralModelContext);
 	}
 }
 

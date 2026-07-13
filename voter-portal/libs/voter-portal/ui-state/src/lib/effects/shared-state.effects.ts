@@ -29,7 +29,6 @@ import { catchConnectionError } from '../operators/catch-connection-error.operat
 import * as SharedOperators from '../operators/shared-state.operators';
 import * as SharedSelectors from '../selectors/shared-state.selectors';
 import { ConfigurationService } from '@vp/voter-portal-ui-services';
-import {PresentationGroupAnswers} from "e-voting-libraries-ui-kit";
 
 @Injectable()
 export class SharedStateEffects {
@@ -44,7 +43,11 @@ export class SharedStateEffects {
 			exhaustMap((action) => {
 				this.backendService.cleanSessionService();
 				return from(
-					this.backendService.configureVoterPortal(action.electionEventId, action.requestId, action.eGovToken),
+					this.backendService.configureVoterPortal(
+						action.electionEventId,
+						action.requestId,
+						action.eGovToken,
+					),
 				).pipe(
 					map((voterPortalConfig) =>
 						InitializationActions.initializationLoaded({
@@ -101,19 +104,13 @@ export class SharedStateEffects {
 			filter((response): response is AuthenticateVoterResponseForSentVote => {
 				return response.verificationCardState === VerificationCardState.SENT;
 			}),
-			map(
-				({
+			map(({ shortChoiceReturnCodes, presentationGroups, writeInAlphabet }) => {
+				return StartVotingActions.shortChoiceReturnCodesLoaded({
 					shortChoiceReturnCodes,
-					presentationGroups,
+					presentationGroups: presentationGroups,
 					writeInAlphabet,
-				}) => {
-					return StartVotingActions.shortChoiceReturnCodesLoaded({
-						shortChoiceReturnCodes,
-						presentationGroups: presentationGroups,
-						writeInAlphabet,
-					});
-				},
-			),
+				});
+			}),
 		);
 
 		const voteCastReturnCodeLoaded$ = authenticateVoter$.pipe(
@@ -141,22 +138,11 @@ export class SharedStateEffects {
 			ofType(ReviewActions.sealVoteClicked),
 			concatLatestFrom(() => [
 				this.store.pipe(SharedOperators.getDefinedAnswers),
-				this.store.select(SharedSelectors.getPresentationGroups)
 			]),
-			exhaustMap(([_action, answers, presentationGroups ]) => {
-				const presentationGroupsAnswers: PresentationGroupAnswers[] =
-					presentationGroups.map(pg => {
-						const voteIds = new Set(pg.votesTexts.map(v => v.voteIdentification));
-						const electionIds = new Set(pg.electionsTexts.map(e => e.electionGroupIdentification));
-						return {
-							presentationGroupIdentification: pg.presentationGroupIdentification,
-							position: pg.position,
-							abstention: pg.abstentionAllowed, // temporary hardcoded selection
-							voteAnswers: answers.voteAnswers?.filter(v => voteIds.has(v.voteIdentification)),
-							electionAnswers: answers.electionAnswers?.filter(e => electionIds.has(e.electionGroupIdentification)),
-						};
-					});
-				return from(this.backendService.sendVote(presentationGroupsAnswers)).pipe(
+			exhaustMap(([_action, voterAnswers]) =>
+				from(
+					this.backendService.sendVote(voterAnswers.presentationGroupAnswers),
+				).pipe(
 					map((shortChoiceReturnCodes) =>
 						ReviewActions.sealedVoteLoaded({ shortChoiceReturnCodes }),
 					),
@@ -165,7 +151,7 @@ export class SharedStateEffects {
 						of(ReviewActions.sealedVoteLoadFailed({ error })),
 					),
 				)
-			}),
+			),
 		),
 	);
 	confirmVote$ = createEffect(() =>

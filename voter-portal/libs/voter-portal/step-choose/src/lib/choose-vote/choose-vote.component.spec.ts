@@ -78,7 +78,7 @@ describe('ChooseVoteComponent', () => {
 			chosenAnswers: new FormArray([]),
 		});
 		chooseFormService = {
-			createVoteAnswersFormGroup: jest.fn().mockReturnValue(voteAnswer),
+			buildVoteAnswers: jest.fn().mockReturnValue(voteAnswer),
 		} as unknown as ChooseFormService;
 
 		await TestBed.configureTestingModule({
@@ -109,9 +109,7 @@ describe('ChooseVoteComponent', () => {
 	});
 
 	it('should create the voteAnswer form group', () => {
-		expect(chooseFormService.createVoteAnswersFormGroup).toHaveBeenCalledTimes(
-			1,
-		);
+		expect(chooseFormService.buildVoteAnswers).toHaveBeenCalledTimes(1);
 		expect(component.voteAnswer).toEqual(voteAnswer);
 	});
 

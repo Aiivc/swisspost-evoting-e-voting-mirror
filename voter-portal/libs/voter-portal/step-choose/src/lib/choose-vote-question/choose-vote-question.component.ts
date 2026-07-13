@@ -12,8 +12,8 @@ import {
 	AnswerBase,
 	Ballot,
 	ChosenAnswer,
-	RichTextPipe,
 	QuestionBase,
+	RichTextPipe,
 	SortByPipe,
 	TranslateTextPipe,
 	VoteTexts,
@@ -62,12 +62,11 @@ export class ChooseVoteQuestionComponent<
 			(answer) => !isEmptyAnswer(answer),
 		);
 
-		this.chosenAnswerFormGroup =
-			this.chooseFormService.createChosenAnswerFormGroup(
-				this.ballotIdentification(),
-				this.question(),
-				this.emptyAnswer,
-			);
+		this.chosenAnswerFormGroup = this.chooseFormService.buildChosenAnswer(
+			this.ballotIdentification(),
+			this.question(),
+			this.emptyAnswer,
+		);
 	}
 
 	resetRadioButtons(): void {

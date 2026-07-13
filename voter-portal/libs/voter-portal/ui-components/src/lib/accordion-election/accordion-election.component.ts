@@ -3,25 +3,29 @@
  */
 import { NgTemplateOutlet } from '@angular/common';
 import {
-	Component,
-	TemplateRef,
-	computed,
-	contentChild,
-	contentChildren,
-	input,
+    Component,
+    TemplateRef,
+    computed,
+    contentChild,
+    contentChildren,
+    inject,
+    input,
 } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
-	AccordionComponent,
-	DynamicHeadingComponent,
-	IconComponent,
+    AccordionComponent,
+    DynamicHeadingComponent,
+    IconComponent,
 } from '@vp/shared-ui-components';
 import {
-	ElectionInformation,
-	EmptyPosition,
-	SortByPipe,
-	TranslateTextPipe,
+    ElectionInformation,
+    EmptyPosition,
+    SortByPipe,
+    TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
+import { ABSTENTION_CONTROL } from '../abstention-control.token';
+import { AbstentionSwitchComponent } from '../abstention-switch/abstention-switch.component';
 import { ElectionCandidateGroupDirective } from './election-candidate-group.directive';
 
 @Component({
@@ -30,7 +34,9 @@ import { ElectionCandidateGroupDirective } from './election-candidate-group.dire
 	imports: [
 		AccordionComponent,
 		DynamicHeadingComponent,
+		AbstentionSwitchComponent,
 		NgTemplateOutlet,
+		ReactiveFormsModule,
 		TranslatePipe,
 		TranslateTextPipe,
 		SortByPipe,
@@ -38,6 +44,10 @@ import { ElectionCandidateGroupDirective } from './election-candidate-group.dire
 	],
 })
 export class AccordionElectionComponent {
+	protected readonly abstentionControl = inject(ABSTENTION_CONTROL, {
+		optional: true,
+	});
+
 	readonly listTemplate = contentChild<TemplateRef<{}>>('listTemplate');
 	readonly candidateHeaderTemplate = contentChild<TemplateRef<{}>>(
 		'candidateHeaderTemplate',
@@ -51,7 +61,6 @@ export class AccordionElectionComponent {
 
 	readonly electionInformation = input.required<ElectionInformation>();
 	readonly filledPositionCount = input<number>();
-	readonly headingLevel = input(3);
 
 	readonly numberOfMandates = computed(
 		() => this.electionInformation().election.numberOfMandates,

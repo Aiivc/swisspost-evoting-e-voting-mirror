@@ -1,14 +1,15 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AccordionComponent } from './accordion.component';
-import { MockPipe } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
 import { NgbAccordionModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
-import { By } from '@angular/platform-browser';
-import { Component } from '@angular/core';
 import { RandomInt, RandomString } from '@vp/shared-util-testing';
+import { MockPipe } from 'ng-mocks';
+import { provideHeadingLevel } from '../heading-level.token';
+import { AccordionComponent } from './accordion.component';
 
 @Component({
 	standalone: false,
@@ -39,6 +40,7 @@ describe('AccordionComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [TestingHost, AccordionComponent, MockPipe(TranslatePipe)],
 			imports: [NgbAccordionModule],
+			providers: [provideHeadingLevel(3)],
 		}).compileComponents();
 
 		fixture = TestBed.createComponent(TestingHost);

@@ -3,10 +3,8 @@
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
-import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
-import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
-import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
 import {PrimesMappingTable} from "../../../domain/election/primes-mapping-table";
+import {ElectoralModelContext} from "../../../domain/election/electoral-model-context";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 /**
@@ -15,7 +13,7 @@ import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgam
  * @property {string} verificationCardSetId - vcs, the verification card set id.
  * @property {string} verificationCardId - vc_id, the verification card id.
  * @property {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table.
- * @property {GroupVector<ZqElement, ZqGroup>} abstentionGroups - ag, the abstention groups.
+ * @property {ElectoralModelContext} electoralModelContext - &Lambda; = (&psi;, DoI, pg, ag), the electoral model context.
  * @property {ElGamalMultiRecipientPublicKey} electionPublicKey - EL_pk, the election public key.
  * @property {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey - pk_CCR, the Choice Return Codes encryption public key.
  */
@@ -25,7 +23,7 @@ export interface GenEncryptedAbstentionVectorContext {
 	verificationCardSetId: string;
 	verificationCardId: string;
 	primesMappingTable: PrimesMappingTable;
-	abstentionGroups: GroupVector<ZqElement, ZqGroup>;
+	electoralModelContext: ElectoralModelContext;
 	electionPublicKey: ElGamalMultiRecipientPublicKey;
 	choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey;
 }

@@ -123,7 +123,7 @@ export class ChooseElectionDirect implements OnInit {
 
 	ngOnInit(): void {
 		this.electionInformationAnswerFormGroup =
-			this.chooseFormService.createElectionInformationAnswersFormGroup(
+			this.chooseFormService.buildElectionInformationAnswers(
 				this.electionInformation(),
 			);
 

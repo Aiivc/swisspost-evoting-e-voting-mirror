@@ -21,7 +21,7 @@ import {
 	serializeGqGroup,
 	serializeImmutableBigInteger,
 	serializePlaintextEqualityProof
-} from "../domain/primitives-serializer";
+} from "../domain/request-payload-serializer";
 import {PresentationGroupAnswers} from "e-voting-libraries-ui-kit";
 import {getSelectedActualVotingOptions} from "../domain/election/selected-actual-voting-options-builder";
 import {PrimesMappingTable} from "../domain/election/primes-mapping-table";
@@ -31,6 +31,7 @@ import {validateSendVoteResponsePayload} from "../domain/validations/send-vote-v
 import {ExtendedAuthenticationFactor} from "../domain/extended-authentication-factor";
 import {getSelectedAbstentions} from "../domain/election/selected-abstentions-builder";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {ElectoralModelContext} from "../domain/election/electoral-model-context";
 
 export class SendVoteProcess {
 	private readonly sessionService: SessionService;
@@ -58,8 +59,7 @@ export class SendVoteProcess {
 		const primitivesParams: PrimitivesParams = this.sessionService.primitivesParams();
 		const primesMappingTable: PrimesMappingTable = primitivesParams.primesMappingTable;
 		const voterAuthenticationData: VoterAuthenticationData = this.sessionService.voterAuthenticationData();
-		const presentationGroups: ImmutableArray<number> = this.sessionService.presentationGroups();
-		const abstentionGroups: GroupVector<ZqElement, ZqGroup> = this.sessionService.abstentionGroups();
+		const electoralModelContext: ElectoralModelContext = this.sessionService.electoralModelContext();
 
 		const selectedActualVotingOptions: ImmutableArray<string> = getSelectedActualVotingOptions(presentationGroupsAnswers, primesMappingTable);
 		const selectedWriteIns: ImmutableArray<string> = getSelectedWriteIns(presentationGroupsAnswers);
@@ -73,8 +73,7 @@ export class SendVoteProcess {
 				verificationCardSetId: validateUUID(voterAuthenticationData.verificationCardSetId),
 				verificationCardId: validateUUID(voterAuthenticationData.verificationCardId),
 				primesMappingTable: primesMappingTable,
-				presentationGroups: presentationGroups,
-				abstentionGroups: abstentionGroups,
+				electoralModelContext: electoralModelContext,
 				electionPublicKey: primitivesParams.electionPublicKey,
 				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
 			},

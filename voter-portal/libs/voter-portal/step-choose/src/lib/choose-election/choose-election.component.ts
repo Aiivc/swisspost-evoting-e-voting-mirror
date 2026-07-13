@@ -110,7 +110,7 @@ export class ChooseElectionComponent implements AfterContentInit {
 
 	ngAfterContentInit(): void {
 		this.electionInformationAnswerFormGroup =
-			this.chooseFormService.createElectionInformationAnswersFormGroup(
+			this.chooseFormService.buildElectionInformationAnswers(
 				this.electionInformation(),
 			);
 

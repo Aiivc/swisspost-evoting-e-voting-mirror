@@ -26,8 +26,6 @@ export class ChooseVoteComponent implements AfterContentInit {
 	voteAnswer!: FormGroupFrom<VoteAnswers>;
 
 	ngAfterContentInit() {
-		this.voteAnswer = this.chooseFormService.createVoteAnswersFormGroup(
-			this.voteTexts(),
-		);
+		this.voteAnswer = this.chooseFormService.buildVoteAnswers(this.voteTexts());
 	}
 }

@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -23,8 +24,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.google.common.base.Throwables;
-
 import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
@@ -33,13 +32,13 @@ import ch.post.it.evoting.controlcomponent.process.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 
 @DisplayName("LVCCShareService")
 @ExtendWith(MockitoExtension.class)
@@ -191,7 +190,7 @@ class LVCCShareServiceTest extends TestGroupSetup {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setVerificationCardSetAlias("vcs_alias")
 					.setVerificationCardSetDescription("vcs_description")
-					.setDomainsOfInfluence(ImmutableList.of("domain_of_influence"))
+					.setElectoralModelContext(ElectionEventContextPayloadGenerator.generateElectoralModelContext())
 					.setElectionEventEntity(new ElectionEventEntity())
 					.build();
 			when(verificationCardService.getVerificationCardEntity(anyString()).getVerificationCardSetEntity()).thenReturn(verificationCardSetEntity);

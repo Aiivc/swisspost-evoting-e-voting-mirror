@@ -6,27 +6,26 @@ import { RouterLink } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
+import { IconComponent, provideHeadingLevel } from '@vp/shared-ui-components';
 import { FAQService } from '@vp/voter-portal-feature-faq';
 import {
 	AccordionVoteComponent,
 	FooterComponentComponent,
 	ModalInvalidCodesComponent,
+	PresentationGroupComponent,
 } from '@vp/voter-portal-ui-components';
 import {
-	getElectionsTexts,
 	getLoading,
+	getPresentationGroups,
 	getVoteSentButNotCastInPreviousSession,
-	getVotesTexts,
 } from '@vp/voter-portal-ui-state';
 import { CancelMode, FAQSection } from '@vp/voter-portal-util-types';
 import {
 	ConcatPipe,
-	ElectionTexts,
 	isElectionTexts,
 	isVoteTexts,
+	PresentationGroup,
 	SortByPipe,
-	VoteTexts,
 } from 'e-voting-libraries-ui-kit';
 import { VerifyElectionGroupComponent } from '../verify-election-group/verify-election-group.component';
 import { VerifyVoteQuestionComponent } from '../verify-vote-question/verify-vote-question.component';
@@ -34,12 +33,14 @@ import { VerifyVoteQuestionComponent } from '../verify-vote-question/verify-vote
 @Component({
 	selector: 'vp-verify',
 	templateUrl: './verify.component.html',
+	providers: [provideHeadingLevel(4)],
 	imports: [
 		IconComponent,
 		AccordionVoteComponent,
 		VerifyVoteQuestionComponent,
 		VerifyElectionGroupComponent,
 		FooterComponentComponent,
+		PresentationGroupComponent,
 		RouterLink,
 		TranslatePipe,
 		ConcatPipe,
@@ -57,9 +58,9 @@ export class VerifyComponent {
 
 	private readonly modalService = inject(NgbModal);
 
-	votesTexts: Signal<VoteTexts[]> = this.store.selectSignal(getVotesTexts);
-	electionsTexts: Signal<ElectionTexts[]> =
-		this.store.selectSignal(getElectionsTexts);
+	presentationGroups: Signal<PresentationGroup[]> = this.store.selectSignal(
+		getPresentationGroups,
+	);
 	isLoading: Signal<boolean> = this.store.selectSignal(getLoading);
 	voteSentButNotCastInPreviousSession: Signal<boolean> =
 		this.store.selectSignal(getVoteSentButNotCastInPreviousSession);

@@ -19,7 +19,7 @@ describe("GetPsi algorithm", (): void => {
 	describe("should return", (): void => {
 
 		test("the correct number of blank correctness information", (): void => {
-			const numberOfBlankOptions = 12;
+			const numberOfBlankOptions = 11;
 
 			expect(getPsi(primitivesParams.primesMappingTable)).toEqual(numberOfBlankOptions);
 		});

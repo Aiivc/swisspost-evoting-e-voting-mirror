@@ -3,13 +3,20 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+
+import java.math.BigInteger;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.stream.Gatherers;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,12 +30,23 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.election.AbstentionGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.NumberOfSelectionsVector;
+import ch.post.it.evoting.evotinglibraries.domain.election.PresentationGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Election;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardBallot;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VariantBallot;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -40,7 +58,6 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationG
 import ch.post.it.evoting.securedatamanager.setup.process.TenantService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxEntity;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventEntity;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
@@ -49,51 +66,40 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetSe
 
 @Service
 @ConditionalOnProperty("role.isSetup")
-public class ElectionEventContextPersistenceService {
+public class ElectionEventContextPayloadBuilder {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextPersistenceService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextPayloadBuilder.class);
 
 	private final TenantService tenantService;
 	private final EvotingConfigService evotingConfigService;
 	private final ElectionEventRepository electionEventRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final VerificationCardSetService verificationCardSetService;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
-	public ElectionEventContextPersistenceService(
+	public ElectionEventContextPayloadBuilder(
 			final TenantService tenantService,
 			final EvotingConfigService evotingConfigService,
 			final ElectionEventRepository electionEventRepository,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final VerificationCardSetService verificationCardSetService,
-			final ElectionEventContextPayloadService electionEventContextPayloadService
+			final VerificationCardSetService verificationCardSetService
 	) {
 		this.tenantService = tenantService;
 		this.evotingConfigService = evotingConfigService;
 		this.electionEventRepository = electionEventRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.verificationCardSetService = verificationCardSetService;
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
-	 * Persists the election event context.
-	 *
 	 * @param electionEventId    the election event id for which to persist the context. Must be non-null and a valid UUID.
 	 * @param seed               the encryption parameters seed. Must be non-null and a valid seed.
 	 * @param genSetupDataOutput the output of the GenSetupData algorithm as a {@link GenSetupDataOutput}. Must be non-null.
+	 * @return the newly built election event context payload.
 	 */
-	public void persist(final String electionEventId, final String seed, final GenSetupDataOutput genSetupDataOutput) {
+	public ElectionEventContextPayload build(final String electionEventId, final String seed, final GenSetupDataOutput genSetupDataOutput) {
 		validateUUID(electionEventId);
 		validateSeed(seed);
 		checkNotNull(genSetupDataOutput);
-
-		LOGGER.debug("Building Verification Card Set Contexts... [electionEventId: {}]", electionEventId);
-
-		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = buildVerificationCardSetContexts(electionEventId,
-				genSetupDataOutput);
-
-		LOGGER.debug("Built Verification Card Set Contexts. [electionEventId: {}]", electionEventId);
 
 		final ElectionEventEntity electionEventEntity = electionEventRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(String.format("Election event not found. [electionEventId: %s]", electionEventId)));
@@ -113,6 +119,13 @@ public class ElectionEventContextPersistenceService {
 						PresentationGroupsMapper.INSTANCE.presentationGroupTypeToPresentationGroup(configuration, presentationGroupType))
 				.collect(toImmutableList());
 
+		LOGGER.debug("Building Verification Card Set Contexts... [electionEventId: {}]", electionEventId);
+
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = buildVerificationCardSetContexts(electionEventId,
+				genSetupDataOutput, presentationGroups);
+
+		LOGGER.debug("Built Verification Card Set Contexts. [electionEventId: {}]", electionEventId);
+
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription,
 				verificationCardSetContexts, startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections,
 				maximumNumberOfWriteInsPlusOne, presentationGroups);
@@ -121,9 +134,10 @@ public class ElectionEventContextPersistenceService {
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = genSetupDataOutput.getSmallPrimes();
 		final ElectionEventContextPayload electionEventContextPayload = createElectionEventContextPayload(encryptionGroup, seed, smallPrimes,
 				electionEventContext);
-		electionEventContextPayloadService.save(electionEventContextPayload);
 
-		LOGGER.info("Built and persisted the election event context payload. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Built the election event context payload. [electionEventId: {}]", electionEventId);
+
+		return electionEventContextPayload;
 	}
 
 	/**
@@ -131,14 +145,16 @@ public class ElectionEventContextPersistenceService {
 	 *
 	 * @param electionEventId    the election event id. Must be non-null and a valid UUID.
 	 * @param genSetupDataOutput the output of the GenSetupData algorithm as a {@link GenSetupDataOutput}. Must be non-null.
+	 * @param presentationGroups the list of {@link PresentationGroup}. Must be non-null.
 	 * @return the list of {@link VerificationCardSetContext}.
 	 * @throws NullPointerException      if the input is null.
 	 * @throws FailedValidationException if the input is not a valid UUID.
 	 */
 	private ImmutableList<VerificationCardSetContext> buildVerificationCardSetContexts(final String electionEventId,
-			final GenSetupDataOutput genSetupDataOutput) {
+			final GenSetupDataOutput genSetupDataOutput, final ImmutableList<PresentationGroup> presentationGroups) {
 		validateUUID(electionEventId);
 		checkNotNull(genSetupDataOutput);
+		checkNotNull(presentationGroups);
 
 		final ImmutableList<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetService.getVerificationCardSets(
 				electionEventId);
@@ -149,6 +165,7 @@ public class ElectionEventContextPersistenceService {
 				.map(verificationCardSet -> {
 					final BallotBoxEntity ballotBoxEntity = verificationCardSet.getBallotBoxEntity();
 					final PrimesMappingTable primesMappingTable = primesMappingTables.get(verificationCardSet.getVerificationCardSetId());
+					final ElectoralModelContext electoralModelContext = buildElectoralModelContext(presentationGroups, verificationCardSet);
 
 					return new VerificationCardSetContext.Builder()
 							.setVerificationCardSetId(verificationCardSet.getVerificationCardSetId())
@@ -161,10 +178,72 @@ public class ElectionEventContextPersistenceService {
 							.setNumberOfEligibleVoters(verificationCardSet.getNumberOfEligibleVoters())
 							.setGracePeriod(ballotBoxEntity.getGracePeriod())
 							.setPrimesMappingTable(primesMappingTable)
-							.setDomainsOfInfluence(verificationCardSet.getDomainsOfInfluence())
+							.setElectoralModelContext(electoralModelContext)
 							.build();
 				})
 				.collect(toImmutableList());
+	}
+
+	private ElectoralModelContext buildElectoralModelContext(final ImmutableList<PresentationGroup> presentationGroups,
+			final VerificationCardSetEntity verificationCardSet) {
+		final ImmutableList<String> domainsOfInfluence = verificationCardSet.getDomainsOfInfluence();
+
+		final ImmutableList<PresentationGroup> filteredPresentationGroups = presentationGroups.stream()
+				.filter(presentationGroup ->
+						presentationGroup.votesTexts().stream().anyMatch(voteTexts -> domainsOfInfluence.contains(voteTexts.domainOfInfluence()))
+								|| presentationGroup.electionsTexts().stream()
+								.anyMatch(electionTexts -> domainsOfInfluence.contains(electionTexts.domainOfInfluence())))
+				.sorted(Comparator.comparing(PresentationGroup::position))
+				.collect(toImmutableList());
+
+		final ImmutableList<Texts> texts = filteredPresentationGroups.stream()
+				.flatMap(presentationGroup -> Stream.concat(
+						presentationGroup.votesTexts().stream().map(voteTexts -> new Texts(presentationGroup.position(), voteTexts)),
+						presentationGroup.electionsTexts().stream().map(electionTexts -> new Texts(presentationGroup.position(), electionTexts)))
+				)
+				.collect(toImmutableList());
+
+		final NumberOfSelectionsVector numberOfSelectionsVector = buildNumberOfSelectionsVector(texts);
+		final PresentationGroupsVector presentationGroupsVector = new PresentationGroupsVector(IntStream.range(0, texts.size())
+				// example: (1, 1, 1, 4, 5, 5)
+				.mapToObj(i -> i == 0 || texts.get(i).presentationGroupPosition == texts.get(i - 1).presentationGroupPosition ? 0 : 1)
+				// example: (0, 0, 0, 1, 1, 0)
+				.gather(Gatherers.scan(() -> 0, Integer::sum))
+				// example: (0, 0, 0, 1, 2, 2)
+				.collect(toImmutableList()));
+		final ZqGroup zTwo = new ZqGroup(BigInteger.TWO);
+		final AbstentionGroupsVector abstentionGroupsVector = new AbstentionGroupsVector(filteredPresentationGroups.stream()
+				.map(presentationGroup -> ZqElement.create(presentationGroup.abstentionAllowed() ? BigInteger.ONE : BigInteger.ZERO, zTwo))
+				.collect(toGroupVector()));
+
+		return new ElectoralModelContext(numberOfSelectionsVector, domainsOfInfluence, presentationGroupsVector, abstentionGroupsVector);
+	}
+
+	private NumberOfSelectionsVector buildNumberOfSelectionsVector(final ImmutableList<Texts> voteElectionGroups) {
+		return new NumberOfSelectionsVector(voteElectionGroups.stream()
+				.map(texts -> {
+					if (texts.voteOrElectionTexts() instanceof final VoteTexts voteTexts) {
+						return voteTexts.ballots().stream()
+								.mapToInt(ballot -> {
+									if (ballot instanceof StandardBallot) {
+										return 1;
+									} else {
+										final VariantBallot variantBallot = ((VariantBallot) ballot);
+										return variantBallot.getStandardQuestions().size() + variantBallot.getTieBreakQuestions().size();
+									}
+								})
+								.sum();
+					} else {
+						final ElectionTexts electionTexts = (ElectionTexts) texts.voteOrElectionTexts();
+						return electionTexts.electionsInformation().stream()
+								.mapToInt(electionInformation -> {
+									final Election election = electionInformation.election();
+									final boolean hasLists = !electionInformation.lists().isEmpty();
+									return election.numberOfMandates() + (hasLists ? 1 : 0);
+								})
+								.sum();
+					}
+				}).collect(toImmutableList()));
 	}
 
 	private ElectionEventContextPayload createElectionEventContextPayload(final GqGroup group, final String seed,
@@ -193,4 +272,6 @@ public class ElectionEventContextPersistenceService {
 
 		return new CryptoPrimitivesSignature(signature);
 	}
+
+	private record Texts(int presentationGroupPosition, Object voteOrElectionTexts) {}
 }

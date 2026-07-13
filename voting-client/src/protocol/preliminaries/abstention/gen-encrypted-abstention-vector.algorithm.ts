@@ -21,6 +21,8 @@ import {GenEncryptedAbstentionVectorContext} from "./gen-encrypted-abstention-ve
 import {getHashContext} from "../agreement-algorithms/get-hash-context.algorithm";
 import {PrimesMappingTable} from "../../../domain/election/primes-mapping-table";
 import {validateUUID} from "../../../domain/validations/validations";
+import {AbstentionGroupsVector} from "../../../domain/election/abstention-groups-vector";
+import { ElectoralModelContext } from "../../../domain/election/electoral-model-context";
 
 const SALT_LENGTH_BYTES: number = 16;
 
@@ -31,13 +33,13 @@ const SALT_LENGTH_BYTES: number = 16;
  * so it can be stored by the server and recovered upon re-login.
  *
  * @param {GenEncryptedAbstentionVectorContext} context - the algorithm context.
- * @param {GroupVector<ZqElement, ZqGroup>} abstentionVector - a = (a_0, ..., a_{&eta;-1}) &isin; &Zopf;_2^&eta;, the abstention vector. Must be not null and non-empty.
+ * @param {AbstentionGroupsVector} selectedAbstentions - a&#770;_id = (a&#770;_{id,0}, ..., a&#770;_{id,&eta;-1}) &isin; &Zopf;_2^&eta;, the selected abstentions. Must be not null and non-empty.
  * @param {ZqElement} verificationCardSecretKey - k_id, the verification card secret key. Must be not null.
  * @returns {Promise<string>} - ct_a_id, the encrypted abstention vector as a base64-encoded string.
  */
 export async function genEncryptedAbstentionVector(
 	context: GenEncryptedAbstentionVectorContext,
-	abstentionVector: GroupVector<ZqElement, ZqGroup>,
+	selectedAbstentions: GroupVector<ZqElement, ZqGroup>,
 	verificationCardSecretKey: ZqElement
 ): Promise<string> {
 	// Context.
@@ -47,16 +49,16 @@ export async function genEncryptedAbstentionVector(
 	const vcs: string = validateUUID(context.verificationCardSetId);
 	const vc_id: string = validateUUID(context.verificationCardId);
 	const pTable: PrimesMappingTable = checkNotNull(context.primesMappingTable);
-	const ag: GroupVector<ZqElement, ZqGroup> = checkNotNull(context.abstentionGroups);
-	const Z_2: ZqGroup = new ZqGroup(ImmutableBigInteger.TWO);
-	checkArgument(ag.group.hasSameOrderAs(Z_2), "The abstention groups' elements must be in Z_2.");
+	const Lambda: ElectoralModelContext = checkNotNull(context.electoralModelContext);
+	const ag: AbstentionGroupsVector = Lambda.abstentionGroupsVector;
 	const EL_pk: ElGamalMultiRecipientPublicKey = checkNotNull(context.electionPublicKey);
 	const pk_CCR: ElGamalMultiRecipientPublicKey = checkNotNull(context.choiceReturnCodesEncryptionPublicKey);
 
 	// Input.
-	const a: GroupVector<ZqElement, ZqGroup> = checkNotNull(abstentionVector);
-	checkArgument(a.size > 0, "The abstention vector must not be empty.");
-	checkArgument(a.group.hasSameOrderAs(Z_2), "The abstention vector's elements must be in Z_2.");
+	const a_id_hat: GroupVector<ZqElement, ZqGroup> = checkNotNull(selectedAbstentions);
+	checkArgument(a_id_hat.size > 0, "The abstention vector must not be empty.");
+	const Z_2: ZqGroup = new ZqGroup(ImmutableBigInteger.TWO);
+	checkArgument(a_id_hat.group.hasSameOrderAs(Z_2), "The abstention vector's elements must be in Z_2.");
 	const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
 
 	const hashService: HashService = new HashService();
@@ -69,19 +71,19 @@ export async function genEncryptedAbstentionVector(
 	checkArgument(p_q_g.hasSameOrderAs(EL_pk.group), "The election public key group must equal the context encryption group.");
 	checkArgument(p_q_g.hasSameOrderAs(pk_CCR.group), "The choice return codes encryption public key group must equal the context encryption group.");
 	checkArgument(p_q_g.hasSameOrderAs(k_id.group), "The order of the verification card secret key must equal the context encryption group.");
-	checkArgument(ag.size === a.size, "The size of the abstention groups must equal the size of the abstention vector.");
+	checkArgument(ag.size === a_id_hat.size, "The size of the abstention groups must equal the size of the abstention vector.");
 
 	// Require.
-	checkArgument(a.elements.every((a_i, i) => a_i.value.compareTo(ag.get(i).value) <= 0), "For all i in [0, eta), a_i must be smaller than or equal to ag_i.");
+	checkArgument(a_id_hat.elements.every((a_i, i) => a_i.value.compareTo(ag.values.get(i).value) <= 0), "For all i in [0, eta), a_i must be smaller than or equal to ag_i.");
 
 	// Operation.
 	// @ts-ignore
-	const i_aux: ImmutableArray<string> = ImmutableArray.of("AbstentionVector", getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR));
+	const i_aux: ImmutableArray<string> = ImmutableArray.of("AbstentionVector", getHashContext(p_q_g, ee, vcs, pTable, Lambda, EL_pk, pk_CCR));
 	const ct_a_id_salt: ImmutableUint8Array = randomService.randomBytes(SALT_LENGTH_BYTES);
 
 	const sk: ImmutableUint8Array = hashService.recursiveHash("AbstentionVector", ee, vcs, vc_id, ct_a_id_salt, k_id.value);
 
-	const b: ImmutableUint8Array = concat(...a.elements.map(
+	const b: ImmutableUint8Array = concat(...a_id_hat.elements.map(
 		a_i => integerToFixedLengthByteArray(a_i.value, 1)
 	));
 

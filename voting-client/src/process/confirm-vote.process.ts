@@ -10,7 +10,7 @@ import {VoterPortalInputError} from "../domain/voter-portal-input-error";
 import {AuthenticationChallengeOutput} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {getAuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
 import {validateBallotCastingKey} from "../domain/validations/validations";
-import {serializeGqGroup, serializeGroupElement, serializeImmutableBigInteger} from "../domain/primitives-serializer";
+import {serializeGqGroup, serializeGroupElement, serializeImmutableBigInteger} from "../domain/request-payload-serializer";
 import {ConfirmVoteRequestPayload, ConfirmVoteResponse, ConfirmVoteResponsePayload} from "../domain/confirm-vote.types";
 import {VoterAuthenticationData} from "../domain/authenticate-voter.types";
 import {PrimitivesParams} from "../domain/primitives-params.types";

@@ -25,7 +25,7 @@ describe("GetWriteInEncodedVotingOptions algorithm", (): void => {
 
 		test("the correct number of write-in encoded voting options", (): void => {
 			const writeInEncodedVotingOptions: GroupVector<PrimeGqElement, GqGroup> = getWriteInEncodedVotingOptions(primitivesParams.primesMappingTable);
-			const numberOfWriteInOptions = 1;
+			const numberOfWriteInOptions = 0;
 
 			expect(writeInEncodedVotingOptions.size).toEqual(numberOfWriteInOptions);
 		});

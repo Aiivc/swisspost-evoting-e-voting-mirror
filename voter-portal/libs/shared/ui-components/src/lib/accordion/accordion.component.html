@@ -3,48 +3,53 @@
   -->
 
 <section [destroyOnHide]="false" ngbAccordion>
-	<div [collapsed]="collapsed()" [ngClass]="containerClass()" ngbAccordionItem>
-		@switch (headingLevel()) {
-			@case (1) {
-				<h1 ngbAccordionHeader>
-					<ng-container [ngTemplateOutlet]="title" />
-				</h1>
+	<div
+		[collapsed]="collapsed()"
+		[disabled]="disabled()"
+		[ngClass]="containerClass()"
+		ngbAccordionItem
+	>
+		<div class="accordion-header-block">
+			@switch (resolvedHeadingLevel()) {
+				@case (1) {
+					<h1 ngbAccordionHeader>
+						<ng-container [ngTemplateOutlet]="title" />
+					</h1>
+				}
+				@case (2) {
+					<h2 ngbAccordionHeader>
+						<ng-container [ngTemplateOutlet]="title" />
+					</h2>
+				}
+				@case (3) {
+					<h3 ngbAccordionHeader>
+						<ng-container [ngTemplateOutlet]="title" />
+					</h3>
+				}
+				@case (4) {
+					<h4 ngbAccordionHeader>
+						<ng-container [ngTemplateOutlet]="title" />
+					</h4>
+				}
+				@case (5) {
+					<h5 ngbAccordionHeader>
+						<ng-container [ngTemplateOutlet]="title" />
+					</h5>
+				}
+				@default {
+					<h6 ngbAccordionHeader>
+						<ng-container [ngTemplateOutlet]="title" />
+					</h6>
+				}
 			}
-			@case (2) {
-				<h2 ngbAccordionHeader>
-					<ng-container [ngTemplateOutlet]="title" />
-				</h2>
-			}
-			@case (3) {
-				<h3 ngbAccordionHeader>
-					<ng-container [ngTemplateOutlet]="title" />
-				</h3>
-			}
-			@case (4) {
-				<h4 ngbAccordionHeader>
-					<ng-container [ngTemplateOutlet]="title" />
-				</h4>
-			}
-			@case (5) {
-				<h5 ngbAccordionHeader>
-					<ng-container [ngTemplateOutlet]="title" />
-				</h5>
-			}
-			@default {
-				<h6 ngbAccordionHeader>
-					<ng-container [ngTemplateOutlet]="title" />
-				</h6>
-			}
-		}
-		<ng-template #title>
-			<button
-				[attr.data-hide]="'common.hide' | translate"
-				[attr.data-show]="'common.show' | translate"
-				ngbAccordionButton
-			>
-				<ng-content select="[title]" />
-			</button>
-		</ng-template>
+			<ng-template #title>
+				<button ngbAccordionButton>
+					<ng-content select="[title]" />
+				</button>
+			</ng-template>
+
+			<ng-content select="[titleSuffix]" />
+		</div>
 
 		<div ngbAccordionCollapse>
 			<div [ngClass]="bodyClass()" ngbAccordionBody>

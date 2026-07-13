@@ -61,6 +61,7 @@ export const MockElectionInformation = (
 		candidates: RandomArray(() => MockCandidate(), 100, 2),
 		lists: options.hasLists ? RandomArray(() => MockList()) : [],
 		emptyList,
+		listUnions: [],
 		writeInPositions: writeInPositions,
 		implicitWriteInCandidates,
 		abstentionPositions: []
@@ -74,6 +75,7 @@ export const MockElection = (options: {
 	electionPosition++;
 	return {
 		electionIdentification: `electionIdentification-${electionPosition}`,
+		typeOfElection: 1,
 		electionDescription: MockTranslatableText({
 			key: 'electionDescription',
 			position: electionPosition,
@@ -156,6 +158,8 @@ export const MockCandidate = (
 
 	const candidate: Candidate = {
 		candidateIdentification: `candidateIdentification-${candidatePosition}`,
+		familyName: 'familyName',
+		callName: 'callName',
 		eligibility: props.eligibility ?? Eligibility.IMPLICIT,
 		displayCandidateLine1: props.displayCandidateLine1
 			? MockTranslatableText({ value: props.displayCandidateLine1 })

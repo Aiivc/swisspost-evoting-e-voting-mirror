@@ -14,6 +14,7 @@ import {
 	AccordionVoteComponent,
 	BackendErrorComponent,
 	FooterComponentComponent,
+	PresentationGroupComponent,
 } from '@vp/voter-portal-ui-components';
 import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
 import {
@@ -55,6 +56,7 @@ describe('ReviewComponent', () => {
 				MockComponent(ReviewElectionGroupComponent),
 				MockComponent(IconComponent),
 				MockComponent(FooterComponentComponent),
+				MockComponent(PresentationGroupComponent),
 				MockDirective(TranslationListDirective),
 				MockDirective(ConditionallyDescribedByDirective),
 				MockPipe(TranslatePipe),

@@ -1,0 +1,32 @@
+<!--
+  ~ (c) Copyright 2026 Swiss Post Ltd.
+  -->
+
+@if (hasTitle()) {
+	<div
+		class="presentation-group-title"
+		[class.rounded]="hasAbstained() && isContentHidden"
+	>
+		<vp-dynamic-heading>
+			{{ group().presentationGroupDescriptions | translateText }}
+		</vp-dynamic-heading>
+
+		@if (abstentionControl(); as ctrl) {
+			<vp-abstention-switch [control]="ctrl" [context]="group()" />
+		}
+	</div>
+
+	<div
+		[ngbCollapse]="hasAbstained()"
+		(hidden)="isContentHidden = true"
+		(shown)="isContentHidden = false"
+	>
+		<ng-container [ngTemplateOutlet]="content"></ng-container>
+	</div>
+} @else {
+	<ng-container [ngTemplateOutlet]="content"></ng-container>
+}
+
+<ng-template #content>
+	<ng-content />
+</ng-template>

@@ -8,12 +8,12 @@ import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
-
-import realValuesJson from "../../../../../target/test-classes/encode-write-ins.json";
 import {EncodeWriteInsContext} from "../../../../../src/protocol/preliminaries/write-ins/creating-vote-with-write-ins/encode-write-ins.types";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
-import {deserializeImmutableBigInteger} from "../../../../../src/domain/primitives-deserializer";
+import {deserializeImmutableBigInteger} from "../../../../../src/domain/response-payload-deserializer";
+
+import realValuesJson from "../../../../../target/test-classes/encode-write-ins.json";
 
 describe("Encode WriteIns algorithm", (): void => {
 	const group: GqGroup = new GqGroup(ImmutableBigInteger.fromNumber(59), ImmutableBigInteger.fromNumber(29), ImmutableBigInteger.fromNumber(3));

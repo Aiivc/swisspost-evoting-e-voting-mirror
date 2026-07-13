@@ -140,7 +140,8 @@ public class VerificationCardSetDataGenerationService {
 
 					final ImmutableList<String> verificationCardIds = encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds();
 					final GenCMTableOutput genCMTableOutput = genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation,
-							verificationCardSetId, verificationCardIds, chunkId, setupSecretKey, combineEncLongCodeSharesOutput);
+							verificationCardSetId, verificationCardIds, primesMappingTable, chunkId, setupSecretKey,
+							combineEncLongCodeSharesOutput);
 					LOGGER.info(
 							"Return codes mapping table successfully generated. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
 							electionEventId, verificationCardSetId, chunkId);
@@ -165,12 +166,14 @@ public class VerificationCardSetDataGenerationService {
 		final List<String> longVoteCastReturnCodesAllowList = new ArrayList<>();
 		final List<String> shortVoteCastReturnCodes = new ArrayList<>();
 		final List<ImmutableList<String>> shortChoiceReturnCodes = new ArrayList<>();
+		final List<ImmutableList<String>> abstentionChoiceReturnCodes = new ArrayList<>();
 		final Map<String, String> returnCodesMappingTable = new TreeMap<>();
 		returnCodesGenerationOutputChunks.forEach(returnCodesGenerationOutputChunk -> {
 			verificationCardIds.addAll(returnCodesGenerationOutputChunk.verificationCardIds().asList());
 			longVoteCastReturnCodesAllowList.addAll(returnCodesGenerationOutputChunk.longVoteCastReturnCodesAllowList().asList());
 			shortChoiceReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortChoiceReturnCodes().asList());
 			shortVoteCastReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortVoteCastReturnCodes().asList());
+			abstentionChoiceReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().abstentionChoiceReturnCodes().asList());
 			returnCodesMappingTable.putAll(returnCodesGenerationOutputChunk.genCMTableOutput().returnCodesMappingTable().asMap());
 		});
 
@@ -182,6 +185,7 @@ public class VerificationCardSetDataGenerationService {
 				.setLongVoteCastReturnCodesAllowList(ImmutableList.from(longVoteCastReturnCodesAllowList))
 				.setReturnCodesMappingTable(ImmutableMap.from(returnCodesMappingTable, TreeMap::new))
 				.setShortChoiceReturnCodes(ImmutableList.from(shortChoiceReturnCodes))
+				.setAbstentionChoiceReturnCodes(ImmutableList.from(abstentionChoiceReturnCodes))
 				.build();
 	}
 

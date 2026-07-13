@@ -2,28 +2,36 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
-import { ChooseComponent } from './choose.component';
-import { ChooseVoteComponent } from '../choose-vote/choose-vote.component';
-import { ChooseElectionGroupComponent } from '../choose-election-group/choose-election-group.component';
-import { By } from '@angular/platform-browser';
 import {
-	mockConcat,
-	MockPresentationGroups,
-	mockSortBy,
-	MockStoreProvider,
-	RandomArray,
+    FormArray,
+    FormControl,
+    FormGroup,
+    ReactiveFormsModule,
+} from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { TranslateModule } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import {
+    mockConcat,
+    MockPresentationGroups,
+    mockSortBy,
+    MockStoreProvider,
+    RandomArray,
 } from '@vp/shared-util-testing';
 import {
-	ConcatPipe,
-	PresentationGroup,
-	SortByPipe,
+    FooterComponentComponent,
+    PresentationGroupComponent,
+} from '@vp/voter-portal-ui-components';
+import {
+    ConcatPipe,
+    PresentationGroup,
+    SortByPipe,
 } from 'e-voting-libraries-ui-kit';
-import { FooterComponentComponent } from '@vp/voter-portal-ui-components';
-import { TranslateModule } from '@ngx-translate/core';
+import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
+import { ChooseElectionGroupComponent } from '../choose-election-group/choose-election-group.component';
 import { ChooseFormService } from '../choose-form.service';
-import { IconComponent } from "@vp/shared-ui-components";
+import { ChooseVoteComponent } from '../choose-vote/choose-vote.component';
+import { ChooseComponent } from './choose.component';
 
 class MockState {
 	presentationGroups: PresentationGroup[];
@@ -34,11 +42,22 @@ class MockState {
 }
 
 const MockChooseFormService = {
-	createVoterAnswersFormGroup: jest.fn().mockReturnValue(
-		new FormGroup({
-			voteAnswers: new FormArray([]),
-			electionAnswers: new FormArray([]),
-		}),
+	buildVoterAnswers: jest.fn().mockImplementation(
+		(groups: PresentationGroup[]) =>
+			new FormGroup({
+				presentationGroupAnswers: new FormArray(
+					groups.map(
+						(g) =>
+							new FormGroup({
+								presentationGroupIdentification: new FormControl(
+									g.presentationGroupIdentification,
+								),
+								voteAnswers: new FormArray([]),
+								electionAnswers: new FormArray([]),
+							}),
+					),
+				),
+			}),
 	),
 };
 
@@ -59,10 +78,25 @@ describe('ChooseComponent', () => {
 				MockPipe(SortByPipe, mockSortBy),
 				MockPipe(ConcatPipe, mockConcat),
 			],
-			imports: [ReactiveFormsModule, MockModule(TranslateModule),
-				MockComponent(IconComponent)],
+			imports: [
+				ReactiveFormsModule,
+				MockModule(TranslateModule),
+				MockComponent(IconComponent),
+			],
 			providers: [MockStoreProvider(initialState)],
 		})
+			.overrideComponent(ChooseComponent, {
+				remove: {
+					imports: [PresentationGroupComponent],
+				},
+				add: {
+					imports: [
+						MockComponent(PresentationGroupComponent),
+						MockPipe(SortByPipe, mockSortBy),
+						MockPipe(ConcatPipe, mockConcat),
+					],
+				},
+			})
 			.overrideComponent(ChooseComponent, {
 				set: {
 					providers: [MockProvider(ChooseFormService, MockChooseFormService)],
@@ -79,23 +113,23 @@ describe('ChooseComponent', () => {
 		expect(component).toBeTruthy();
 	});
 
-	it('should render the vp-choose-vote component when there are votes', () => {
-		const voteComponents = fixture.debugElement.queryAll(
-			By.css('vp-choose-vote'),
+	it('should render a vp-presentation-group for each presentation group', () => {
+		const groupComponents = fixture.debugElement.queryAll(
+			By.css('vp-presentation-group'),
 		);
-		let numberOfVotesTexts = initialState.presentationGroups.reduce((votesTextsLength, presentationGroup) => {
-			return votesTextsLength + presentationGroup.votesTexts.length;
-		}, 0);
-		expect(voteComponents).toHaveLength(numberOfVotesTexts);
+		expect(groupComponents).toHaveLength(
+			initialState.presentationGroups.length,
+		);
 	});
 
-	it('should render the vp-choose-election-group component when there are election groups', () => {
-		const electionGroupComponents = fixture.debugElement.queryAll(
-			By.css('vp-choose-election-group'),
+	it('should pass the group input to each vp-presentation-group', () => {
+		const groupComponents = fixture.debugElement.queryAll(
+			By.directive(MockComponent(PresentationGroupComponent)),
 		);
-		let numberOfElectionsTexts = initialState.presentationGroups.reduce((electionsTextsLength, presentationGroup) => {
-			return electionsTextsLength + presentationGroup.electionsTexts.length;
-		}, 0);
-		expect(electionGroupComponents).toHaveLength(numberOfElectionsTexts);
+		groupComponents.forEach((groupEl, index) => {
+			expect(groupEl.componentInstance.group).toEqual(
+				initialState.presentationGroups[index],
+			);
+		});
 	});
 });

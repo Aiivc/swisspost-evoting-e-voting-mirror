@@ -50,11 +50,11 @@ import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.domain.multitenancy.TenantConstants;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.KeystoreRepository;
@@ -129,7 +129,7 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 
 	@Test
 	@DisplayName("returns 200 with correct response body")
-	void happyPath() throws Exception {
+	void happyPath() {
 		doNothing().when(identifierValidationService).validateCredentialId(electionEventId, credentialId);
 
 		doNothing()
@@ -158,7 +158,7 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 
 	@Test
 	@DisplayName("returns 401 when verification of authentication challenge fails")
-	void verifyAuthenticationChallengeFails() throws Exception {
+	void verifyAuthenticationChallengeFails() {
 		doNothing().when(identifierValidationService).validateCredentialId(electionEventId, credentialId);
 
 		final int attemptsLeft = 3;
@@ -194,7 +194,7 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 
 	@Test
 	@DisplayName("returns 401 when verification corresponding to credential id is not found")
-	void credentialIdNotFound() throws Exception {
+	void credentialIdNotFound() {
 		doNothing().when(identifierValidationService).validateCredentialId(electionEventId, credentialId);
 
 		doThrow(new CredentialIdNotFoundException("Not found"))
@@ -222,7 +222,7 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 
 	@Test
 	@DisplayName("returns 401 when confirmation key is invalid")
-	void invalidConfirmationKey() throws Exception {
+	void invalidConfirmationKey() {
 		doNothing().when(identifierValidationService).validateCredentialId(electionEventId, credentialId);
 
 		final int attemptsLeft = 4;
@@ -261,12 +261,10 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 	}
 
 	private AuthenticateVoterResponsePayload authenticateVoterResponsePayload() {
-		final VoteTexts voteTexts = ElectionEventContextPayloadGenerator.generateVoteTexts();
-		final PresentationGroup presentationGroup = new PresentationGroup("PG1", voteTexts.voteDescription(), 1, false,
-				ImmutableList.of(voteTexts), ImmutableList.emptyList());
+		final ImmutableList<PresentationGroup> presentationGroups = ElectionEventContextPayloadGenerator.generatePresentationGroups();
 		final String abstentionVectorValue = random.genRandomString(ENCRYPTED_ABSTENTION_VECTOR_LENGTH, base64Alphabet);
 		final EncryptedAbstentionVector encryptedAbstentionVector = new EncryptedAbstentionVector(abstentionVectorValue);
-		final VoterMaterial voterMaterial = new VoterMaterial(ImmutableList.of(presentationGroup), ImmutableList.of("1111", "2222", "3333", "4444"),
+		final VoterMaterial voterMaterial = new VoterMaterial(presentationGroups, ImmutableList.of("1111", "2222", "3333", "4444"),
 				encryptedAbstentionVector, "55555555");
 
 		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId,
@@ -286,9 +284,10 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 		final int size = 7;
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(size);
+		final ElectoralModelContext electoralModelContext = ElectionEventContextPayloadGenerator.generateElectoralModelContext(presentationGroups);
 
 		return new AuthenticateVoterResponsePayload(VerificationCardState.INITIAL, voterMaterial, voterAuthenticationData, verificationCardKeystore,
-				votingClientPublicKeys, primesMappingTable);
+				votingClientPublicKeys, primesMappingTable, electoralModelContext);
 	}
 
 	@TestConfiguration

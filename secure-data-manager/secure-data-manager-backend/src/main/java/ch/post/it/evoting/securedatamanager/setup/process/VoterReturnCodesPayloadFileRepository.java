@@ -126,6 +126,7 @@ public class VoterReturnCodesPayloadFileRepository {
 
 		return votingCarSetIdPaths.stream().parallel()
 				.map(votingCarSetIdPath -> votingCarSetIdPath.resolve(Constants.CONFIG_FILE_NAME_VOTER_RETURN_CODES_PAYLOAD))
+				.filter(Files::exists)
 				.map(this::deserializeVoterReturnCodesPayload)
 				.collect(toImmutableList());
 	}

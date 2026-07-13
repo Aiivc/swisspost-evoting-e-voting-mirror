@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.math.BigInteger;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
@@ -34,6 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
@@ -44,9 +46,13 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.election.AbstentionGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
+import ch.post.it.evoting.evotinglibraries.domain.election.PresentationGroupsVector;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 
 @DisplayName("GenCMTableAlgorithm calling genCMTable with")
 class GenCMTableAlgorithmTest {
@@ -85,8 +91,9 @@ class GenCMTableAlgorithmTest {
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
 		final Symmetric symmetric = SymmetricFactory.createSymmetric();
 		final KeyDerivation keyDerivation = KeyDerivationFactory.createKeyDerivation();
+		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 
-		genCMTableAlgorithm = new GenCMTableAlgorithm(hash, base64, random, elGamal, symmetric, keyDerivation);
+		genCMTableAlgorithm = new GenCMTableAlgorithm(hash, base64, random, elGamal, symmetric, keyDerivation, primesMappingTableAlgorithms);
 	}
 
 	@BeforeEach
@@ -95,9 +102,19 @@ class GenCMTableAlgorithmTest {
 
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		final String electionEventId = uuidGenerator.generate();
-		final ImmutableList<CorrectnessInformation> correctnessInformation = new PrimesMappingTableGenerator(gqGroup).generate(n).pTable().stream()
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(n);
+		final ImmutableList<CorrectnessInformation> correctnessInformation = primesMappingTable.pTable().stream()
 				.map(PrimesMappingTableEntry::correctnessInformation)
 				.collect(toImmutableList());
+		final ImmutableList<Integer> presentationGroupsList = IntStream.range(0, n)
+				.mapToObj(i -> 0)
+				.collect(toImmutableList());
+		final PresentationGroupsVector presentationGroups = new PresentationGroupsVector(presentationGroupsList);
+		final ZqGroup zq2 = new ZqGroup(BigInteger.TWO);
+		final GroupVector<ZqElement, ZqGroup> abstentionGroupsList = IntStream.range(0, n)
+				.mapToObj(i -> ZqElement.create(BigInteger.ZERO, zq2))
+				.collect(GroupVector.toGroupVector());
+		final AbstentionGroupsVector abstentionGroups = new AbstentionGroupsVector(abstentionGroupsList);
 		final int N_e = randomService.genRandomInteger(1, 10);
 		final ImmutableList<String> verificationCardIds = IntStream.range(0, N_e)
 				.mapToObj(_ -> uuidGenerator.generate())
@@ -109,6 +126,9 @@ class GenCMTableAlgorithmTest {
 				.setVerificationCardIds(verificationCardIds)
 				.setCorrectnessInformation(correctnessInformation)
 				.setMaximumNumberOfVotingOptions(MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS)
+				.setPresentationGroups(presentationGroups)
+				.setAbstentionGroups(abstentionGroups)
+				.setPrimesMappingTable(primesMappingTable)
 				.build();
 
 		final ElGamalMultiRecipientPrivateKey setupSecretKey = new ElGamalMultiRecipientPrivateKey(

@@ -99,9 +99,7 @@ function createElectionAnswersFormGroup(
 			),
 		}),
 		chosenList: new FormGroup({
-			listIdentification: new FormControl<string | null>(
-				electionInformation.emptyList.listIdentification,
-			),
+			listIdentification: new FormControl<string | null>(''),
 		}),
 	});
 
@@ -205,7 +203,7 @@ describe('ChooseElectionComponent', () => {
 		);
 	});
 
-	it('should select and unselect a list by resetting chosenList and chosenCandidates', () => {
+	it('should select a regular list then switch to the empty list', () => {
 		const list = electionInformation.lists[0] as List;
 
 		component.selectList(list);
@@ -226,11 +224,15 @@ describe('ChooseElectionComponent', () => {
 				candidateListIdentification: null,
 			},
 		]);
+		expect(component.hasSelectedList()).toBe(true);
 
-		component.selectList(undefined);
+		component.selectList(electionInformation.emptyList);
 		expect(
 			electionInformationAnswerFormGroup.controls['chosenList'].value,
-		).toEqual({ listIdentification: null });
+		).toEqual({
+			listIdentification: electionInformation.emptyList.listIdentification,
+		});
+		expect(component.hasSelectedList()).toBe(true);
 		expect(
 			electionInformationAnswerFormGroup.controls['chosenCandidates'].value,
 		).toEqual([

@@ -11,23 +11,11 @@ import {
 	mockTranslateText,
 	RandomItem,
 } from '@vp/shared-util-testing';
+import { IconComponent } from '@vp/shared-ui-components';
 import { AnswerComponent } from '@vp/voter-portal-ui-components';
 import { List, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
-import { ChooseFormService } from '../choose-form.service';
 import { ChooseElectionListComponent } from './choose-election-list.component';
-
-const MockChooseFormService = {
-	buildChosenList: jest.fn().mockImplementation(
-		(electionInformation) =>
-			new FormGroup({
-				listIdentification: new FormControl(
-					electionInformation.emptyList.listIdentification,
-					{ nonNullable: true },
-				),
-			}),
-	),
-};
 
 describe('ChooseElectionListComponent', () => {
 	let component: ChooseElectionListComponent;
@@ -44,10 +32,10 @@ describe('ChooseElectionListComponent', () => {
 					imports: [
 						NgClass,
 						MockComponent(AnswerComponent),
+						MockComponent(IconComponent),
 						MockPipe(TranslateTextPipe, mockTranslateText),
 						MockPipe(TranslatePipe, (value: string) => value),
 					],
-					providers: [MockProvider(ChooseFormService, MockChooseFormService)],
 				},
 			})
 			.compileComponents();
@@ -58,6 +46,12 @@ describe('ChooseElectionListComponent', () => {
 		const electionInformation = MockElectionInformation({ hasLists: true });
 		fixture.componentRef.setInput('electionInformation', electionInformation);
 		fixture.componentRef.setInput('filledPositionCount', 1);
+		fixture.componentRef.setInput(
+			'chosenListFormGroup',
+			new FormGroup({
+				listIdentification: new FormControl('', { nonNullable: true }),
+			}),
+		);
 		list = RandomItem(electionInformation.lists);
 
 		fixture.detectChanges();
@@ -71,28 +65,23 @@ describe('ChooseElectionListComponent', () => {
 		component.selectList(list);
 
 		expect(
-			component.chosenListFormGroup.controls.listIdentification.value,
+			component.chosenListFormGroup().controls.listIdentification.value,
 		).toBe(list.listIdentification);
 	});
 
-	it('should reset chosenListAnswer when unselectList is called', () => {
-		component.selectList(list);
-		component.unselectList();
-
-		expect(
-			component.chosenListFormGroup.controls.listIdentification.value,
-		).toBe(component.electionInformation().emptyList.listIdentification);
-	});
-
 	it('should update chosenList when listIdentification value changes', () => {
-		component.chosenListFormGroup.controls.listIdentification.setValue(
-			list.listIdentification,
-		);
-		expect(component.chosenList).toEqual(list);
+		component
+			.chosenListFormGroup()
+			.controls.listIdentification.setValue(list.listIdentification);
+		expect(component.chosenList()).toEqual(list);
 
-		component.chosenListFormGroup.controls.listIdentification.setValue(
-			component.electionInformation().emptyList.listIdentification,
+		component
+			.chosenListFormGroup()
+			.controls.listIdentification.setValue(
+				component.electionInformation().emptyList.listIdentification,
+			);
+		expect(component.chosenList()).toEqual(
+			component.electionInformation().emptyList,
 		);
-		expect(component.chosenList).toBeUndefined();
 	});
 });

@@ -4,8 +4,9 @@
 import {
 	ChangeDetectionStrategy,
 	Component,
-	computed,
 	ElementRef,
+	computed,
+	effect,
 	inject,
 	input,
 	output,
@@ -34,9 +35,32 @@ export class ChooseElectionCandidateComponent {
 
 	readonly deleted = output<void>();
 	readonly accumulated = output<void>();
+	readonly entryAnimated = output<void>();
 
-	isStrikeAnimating = signal(false);
+	readonly isNew = input<boolean>(false);
+
+	isExitAnimating = signal(false);
+	isEntryAnimating = signal(false);
 	private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+
+	constructor() {
+		effect(() => {
+			if (!this.isNew()) return;
+			this.isEntryAnimating.set(true);
+			requestAnimationFrame(() => {
+				const el = this.elementRef.nativeElement.querySelector<HTMLElement>(
+					'.candidate-entry-animation',
+				);
+				const animations = el?.getAnimations?.({ subtree: true }) ?? [];
+				Promise.allSettled(animations.map((a: Animation) => a.finished)).then(
+					() => {
+						this.isEntryAnimating.set(false);
+						this.entryAnimated.emit();
+					},
+				);
+			});
+		});
+	}
 
 	readonly isAtMandateLimit = computed(() => {
 		return (
@@ -76,18 +100,18 @@ export class ChooseElectionCandidateComponent {
 	});
 
 	unselectCandidate() {
-		this.isStrikeAnimating.set(true);
+		this.isExitAnimating.set(true);
 
 		requestAnimationFrame(() => {
 			const strikable =
 				this.elementRef.nativeElement.querySelector<HTMLElement>(
-					'.strike-animation',
+					'.candidate-exit-animation',
 				);
 			const animations = strikable?.getAnimations?.({ subtree: true }) ?? [];
 
 			Promise.allSettled(animations.map((a: Animation) => a.finished)).then(
 				() => {
-					this.isStrikeAnimating.set(false);
+					this.isExitAnimating.set(false);
 					this.deleted.emit();
 				},
 			);

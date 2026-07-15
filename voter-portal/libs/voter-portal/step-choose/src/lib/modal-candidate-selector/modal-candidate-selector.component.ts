@@ -9,7 +9,6 @@ import {
 	output,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
 import {
 	Candidate,
 	ElectionInformation,
@@ -20,7 +19,7 @@ import {
 	selector: 'vp-modal-candidate-selector',
 	templateUrl: './modal-candidate-selector.component.html',
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	imports: [TranslateTextPipe, TranslatePipe, IconComponent],
+	imports: [TranslateTextPipe, TranslatePipe],
 })
 export class ModalCandidateSelectorComponent {
 	readonly electionInformation = input.required<ElectionInformation>();
@@ -28,6 +27,7 @@ export class ModalCandidateSelectorComponent {
 	readonly accumulationCount = input.required<number>();
 	readonly allowedCandidateIds = input.required<Set<string> | undefined>();
 	readonly isSelectionFull = input.required<boolean>();
+	readonly isAlreadySelected = input<boolean>(false);
 
 	selectedChange = output<void>();
 	accumulateChange = output<void>();
@@ -41,6 +41,9 @@ export class ModalCandidateSelectorComponent {
 	});
 
 	readonly isEnabled = computed(() => {
+		if (this.isAlreadySelected()) {
+			return false;
+		}
 		return this.isEligible() && !(this.isSelectionFull() && !this.isSelected());
 	});
 

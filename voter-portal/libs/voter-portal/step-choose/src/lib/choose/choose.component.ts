@@ -25,6 +25,7 @@ import { focusFirstInvalidControl } from '@vp/voter-portal-util-helpers';
 import { CancelMode, FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
 	ConcatPipe,
+	ElectionInformationAnswers,
 	isElectionTexts,
 	isVoteTexts,
 	PresentationGroup,
@@ -102,8 +103,47 @@ export class ChooseComponent implements AfterViewInit {
 
 		this.store.dispatch(
 			ChooseActions.reviewClicked({
-				voterAnswers: this.voterAnswers().value as VoterAnswers,
+				voterAnswers: this.normalizeNoListSelection(
+					this.voterAnswers().getRawValue(),
+				),
 			}),
 		);
 	}
+
+	private normalizeNoListSelection(voterAnswers: VoterAnswers): VoterAnswers {
+		return {
+			...voterAnswers,
+			presentationGroupAnswers: voterAnswers.presentationGroupAnswers.map(
+				(presentationGroupAnswer) => ({
+					...presentationGroupAnswer,
+					electionAnswers: presentationGroupAnswer.electionAnswers?.map(
+						(electionAnswer) => ({
+							...electionAnswer,
+							electionsInformation: electionAnswer.electionsInformation.map(
+								this.normalizeElectionInformation,
+							),
+						}),
+					),
+				}),
+			),
+		};
+	}
+
+	private readonly normalizeElectionInformation = (
+		electionInfo: ElectionInformationAnswers,
+	): ElectionInformationAnswers => {
+		if (
+			!electionInfo.chosenList ||
+			electionInfo.chosenList.listIdentification
+		) {
+			return electionInfo;
+		}
+
+		return {
+			...electionInfo,
+			chosenList: {
+				listIdentification: electionInfo.emptyListIds.listIdentification,
+			},
+		};
+	};
 }

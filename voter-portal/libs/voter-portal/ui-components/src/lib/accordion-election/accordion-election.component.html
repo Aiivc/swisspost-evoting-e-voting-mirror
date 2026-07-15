@@ -50,50 +50,52 @@
 				</div>
 			}
 
-			<!-- Candidates -->
-			<vp-dynamic-heading class="fw-bold mb-2">
-				<vp-icon name="person-fill" class="me-2" />
-				{{ 'listandcandidates.candidates' | translate }}
-				@if (filledPositionCount() !== undefined) {
-					<span class="fw-normal">
-						({{ filledPositionCount() }}/{{ numberOfMandates() }})
-					</span>
-				}
-			</vp-dynamic-heading>
-
-			@if (candidateHeaderTemplate(); as candidateHeaderTemplate) {
-				<ng-container [ngTemplateOutlet]="candidateHeaderTemplate" />
-			}
-
-			@if (candidateGroups().length > 0) {
-				@for (group of candidateGroups(); track $index; let isLast = $last) {
-					@if (group.items().length > 0) {
-						@if (group.title(); as title) {
-							<p class="bg-body-secondary px-3 py-2 mt-3 mb-2 rounded fs-small">
-								{{ group.title() }}
-							</p>
-						}
-
-						<ng-container
-							[ngTemplateOutlet]="candidateGroupTemplate"
-							[ngTemplateOutletContext]="{
-								items: group.items(),
-								templateRef: group.templateRef,
-								isLastGroup: isLast,
-							}"
-						/>
+			@if (showCandidates()) {
+				<!-- Candidates -->
+				<vp-dynamic-heading class="fw-bold mb-2">
+					<vp-icon name="person-fill" class="me-2" />
+					{{ 'listandcandidates.candidates' | translate }}
+					@if (filledPositionCount() !== undefined) {
+						<span class="fw-normal">
+							({{ filledPositionCount() }}/{{ numberOfMandates() }})
+						</span>
 					}
+				</vp-dynamic-heading>
+
+				@if (candidateHeaderTemplate(); as candidateHeaderTemplate) {
+					<ng-container [ngTemplateOutlet]="candidateHeaderTemplate" />
 				}
-			} @else if (positionTemplate(); as positionTemplate) {
-				<ng-container
-					[ngTemplateOutlet]="candidateGroupTemplate"
-					[ngTemplateOutletContext]="{
-						items:
-							electionInformation().emptyList.emptyPositions
-							| sortBy: 'positionOnList',
-						templateRef: positionTemplate,
-					}"
-				/>
+
+				@if (candidateGroups().length > 0) {
+					@for (group of candidateGroups(); track $index; let isLast = $last) {
+						@if (group.items().length > 0) {
+							@if (group.title(); as title) {
+								<p class="bg-body-secondary px-3 py-2 mt-3 mb-2 rounded fs-small">
+									{{ group.title() }}
+								</p>
+							}
+
+							<ng-container
+								[ngTemplateOutlet]="candidateGroupTemplate"
+								[ngTemplateOutletContext]="{
+									items: group.items(),
+									templateRef: group.templateRef,
+									isLastGroup: isLast,
+								}"
+							/>
+						}
+					}
+				} @else if (positionTemplate(); as positionTemplate) {
+					<ng-container
+						[ngTemplateOutlet]="candidateGroupTemplate"
+						[ngTemplateOutletContext]="{
+							items:
+								electionInformation().emptyList.emptyPositions
+								| sortBy: 'positionOnList',
+							templateRef: positionTemplate,
+						}"
+					/>
+				}
 			}
 
 			<ng-content />

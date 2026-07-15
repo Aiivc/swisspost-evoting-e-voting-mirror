@@ -4,8 +4,9 @@
 
 <vp-answer
 	[isActive]="true"
-	[class.strike-animation]="isStrikeAnimating()"
-	[attr.inert]="isStrikeAnimating() || null"
+	[class.candidate-exit-animation]="isExitAnimating()"
+	[class.candidate-entry-animation]="isEntryAnimating()"
+	[attr.inert]="isExitAnimating() || null"
 	class="d-flex flex-column align-items-start flex-md-row align-items-md-center"
 >
 	<div class="flex-fill">

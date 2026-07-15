@@ -27,14 +27,11 @@ class ElectoralBoardConfigServiceTest {
 			new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
 			new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 
-
 	private static ElectoralBoardConfigService electoralBoardConfigService;
 
 	@BeforeAll
 	static void setUp() {
-		electoralBoardConfigService = new ElectoralBoardConfigService(
-				boardPasswordHashServiceMock,
-				constituteService);
+		electoralBoardConfigService = new ElectoralBoardConfigService(boardPasswordHashServiceMock, constituteService);
 	}
 
 	@Test

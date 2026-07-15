@@ -2,7 +2,7 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
-<vp-answer [isActive]="!!chosenList">
+<vp-answer [isActive]="!!chosenList()">
 	<div class="row g-3 align-items-center justify-content-between">
 		<div class="col-12 col-sm-5">
 			<p class="mb-0 fs-inherit">
@@ -10,49 +10,57 @@
 					'listandcandidates.selectedlist' | translate
 				}}</span>
 
-				@if (chosenList) {
-					{{ chosenList.displayListLine1 | translateText }}
+				@if (chosenListName()) {
+					<span class="fw-bold">
+						{{ chosenListName()! | translateText }}
+					</span>
 				} @else {
-					{{ electionInformation().emptyList.listDescription | translateText }}
+					{{ 'listandcandidates.nolistchosen' | translate }}
 				}
 			</p>
 
-			@if (chosenList) {
+			@if (chosenActualList(); as chosenActualList) {
 				<ul class="list--details list-unstyled mb-0 fs-small">
-					@if (chosenList.displayListLine2) {
-						<li>{{ chosenList.displayListLine2 | translateText }}<br /></li>
+					@if (chosenActualList.displayListLine2) {
+						<li>
+							{{ chosenActualList.displayListLine2 | translateText }}<br />
+						</li>
 					}
-					@if (chosenList.displayListLine3) {
-						<li>{{ chosenList.displayListLine3 | translateText }}<br /></li>
+					@if (chosenActualList.displayListLine3) {
+						<li>
+							{{ chosenActualList.displayListLine3 | translateText }}<br />
+						</li>
 					}
-					@if (chosenList.displayListLine4) {
-						<li>{{ chosenList.displayListLine4 | translateText }}<br /></li>
+					@if (chosenActualList.displayListLine4) {
+						<li>
+							{{ chosenActualList.displayListLine4 | translateText }}<br />
+						</li>
 					}
-					@if (chosenList.displayListLine5) {
-						<li>{{ chosenList.displayListLine5 | translateText }}</li>
+					@if (chosenActualList.displayListLine5) {
+						<li>{{ chosenActualList.displayListLine5 | translateText }}</li>
 					}
 				</ul>
 			}
 		</div>
 
 		<div
-			[ngClass]="chosenList ? 'col-sm-auto' : 'col-sm-6 col-md-5'"
+			[ngClass]="chosenList() ? 'col-sm-auto' : 'col-sm-6 col-md-5'"
 			class="col-12 d-flex flex-wrap align-items-center justify-content-sm-end gap-1"
 		>
 			<button
 				(click)="openListSelectionModal()"
-				[ngClass]="chosenList ? 'btn-link my-n2' : 'btn-outline-dark w-100'"
-				class="btn"
+				class="btn btn-link text-decoration-none"
 				type="button"
 			>
-				@if (chosenList) {
-					<vp-icon name="pencil-fill" />
-					<span>{{ 'listandcandidates.change' | translate }}</span>
+				@if (chosenList()) {
+					<vp-icon name="arrow-left-right" />
+					<span>{{ 'listandcandidates.changelist' | translate }}</span>
 					<span class="visually-hidden">
 						{{ 'listandcandidates.currentlistis' | translate }}
-						{{ chosenList.displayListLine1 | translateText }}
+						{{ chosenListName()! | translateText }}
 					</span>
 				} @else {
+					<vp-icon name="card-list" />
 					<span aria-hidden="true">
 						{{ 'listandcandidates.choose' | translate }}
 					</span>
@@ -61,16 +69,6 @@
 					</span>
 				}
 			</button>
-			@if (chosenList) {
-				<button (click)="clearList()" class="btn btn-link my-n2" type="button">
-					<vp-icon name="x-lg" />
-					<span>{{ 'listandcandidates.list.clear' | translate }}</span>
-					<span class="visually-hidden">
-						{{ 'listandcandidates.currentlistis' | translate }}
-						{{ chosenList.displayListLine1 | translateText }}
-					</span>
-				</button>
-			}
 		</div>
 	</div>
 </vp-answer>

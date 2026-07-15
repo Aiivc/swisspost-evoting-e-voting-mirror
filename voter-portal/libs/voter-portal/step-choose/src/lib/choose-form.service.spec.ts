@@ -7,7 +7,6 @@ import {
 	ControlContainer,
 	FormArray,
 	FormBuilder,
-	FormGroup,
 } from '@angular/forms';
 import {
 	MockElectionInformation,
@@ -21,7 +20,6 @@ import {
 } from '@vp/shared-util-testing';
 import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
-	ChosenList,
 	ElectionAnswers,
 	ElectionInformation,
 	ElectionInformationAnswers,
@@ -321,32 +319,6 @@ describe('ChooseFormService', () => {
 			expect(
 				parentControl.at(electionInformation.election.electionPosition),
 			).toBe(electionInformationAnswerFormGroup);
-		});
-	});
-
-	describe('buildChosenList', () => {
-		let electionInformation: ElectionInformation;
-		let chosenListFormGroup: FormGroupFrom<ChosenList>;
-		let parentControl: FormGroup;
-
-		beforeEach(() => {
-			electionInformation = MockElectionInformation();
-
-			parentControl = new FormGroup<any>({});
-			updateControlContainer(parentControl);
-
-			chosenListFormGroup = service.buildChosenList(electionInformation);
-		});
-
-		it('should initialize chosenListAnswer form group correctly', () => {
-			expect(chosenListFormGroup).toBeDefined();
-			expect(chosenListFormGroup.value).toEqual({
-				listIdentification: electionInformation.emptyList.listIdentification,
-			});
-		});
-
-		it('should add chosenListAnswer form group to the parent FormGroup', () => {
-			expect(parentControl.get('chosenList')).toBeDefined();
 		});
 	});
 });

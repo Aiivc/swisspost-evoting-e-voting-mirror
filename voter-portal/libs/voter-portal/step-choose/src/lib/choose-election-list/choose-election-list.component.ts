@@ -6,10 +6,12 @@ import {
 	AfterContentInit,
 	ChangeDetectionStrategy,
 	Component,
+	computed,
 	DestroyRef,
 	inject,
 	input,
 	output,
+	signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -17,25 +19,22 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { AnswerComponent } from '@vp/voter-portal-ui-components';
 import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
-import {
-	ConfirmationModalConfig,
-	FormGroupFrom,
-} from '@vp/voter-portal-util-types';
+import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
 	ChosenList,
 	ElectionInformation,
 	EmptyList,
 	List,
+	TranslatableText,
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
+import { startWith } from 'rxjs';
 import { filter } from 'rxjs/operators';
-import { ChooseFormService } from '../choose-form.service';
 import { ModalListComponent } from '../modal-list/modal-list.component';
 
 @Component({
 	selector: 'vp-choose-election-list',
 	templateUrl: './choose-election-list.component.html',
-	providers: [ChooseFormService],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [
 		AnswerComponent,
@@ -48,35 +47,40 @@ import { ModalListComponent } from '../modal-list/modal-list.component';
 export class ChooseElectionListComponent implements AfterContentInit {
 	readonly electionInformation = input.required<ElectionInformation>();
 	readonly filledPositionCount = input.required<number>();
-	readonly listSelected = output<List | EmptyList | undefined>();
+	readonly chosenListFormGroup = input.required<FormGroupFrom<ChosenList>>();
+	readonly listSelected = output<List | EmptyList>();
 
-	chosenList?: List;
-	chosenListFormGroup!: FormGroupFrom<ChosenList>;
+	readonly chosenList = signal<List | EmptyList | undefined>(undefined);
+
+	readonly chosenListName = computed((): TranslatableText | undefined => {
+		const chosenList = this.chosenList();
+		if (!chosenList) return undefined;
+		return 'displayListLine1' in chosenList
+			? chosenList.displayListLine1
+			: chosenList.listDescription;
+	});
+
+	readonly chosenActualList = computed((): List | undefined => {
+		const chosenList = this.chosenList();
+		return chosenList && 'displayListLine1' in chosenList
+			? chosenList
+			: undefined;
+	});
 
 	private readonly modalService: NgbModal = inject(NgbModal);
 	private readonly destroyRef: DestroyRef = inject(DestroyRef);
-	private readonly chooseFormService: ChooseFormService =
-		inject(ChooseFormService);
 	private readonly confirmationService: ConfirmationService =
 		inject(ConfirmationService);
 
 	ngAfterContentInit(): void {
-		this.chosenListFormGroup = this.chooseFormService.buildChosenList(
-			this.electionInformation(),
-		);
 		this.observeChosenListChange();
 	}
 
 	selectList(list: List | EmptyList): void {
-		this.chosenListFormGroup.controls.listIdentification.setValue(
+		this.chosenListFormGroup().controls.listIdentification.setValue(
 			list.listIdentification,
 		);
 		this.listSelected.emit(list);
-	}
-
-	unselectList(): void {
-		this.chosenListFormGroup.reset();
-		this.listSelected.emit(undefined);
 	}
 
 	openListSelectionModal(): void {
@@ -89,14 +93,14 @@ export class ChooseElectionListComponent implements AfterContentInit {
 		Object.assign(modalRef.componentInstance, {
 			lists: this.electionInformation().lists,
 			candidates: this.electionInformation().candidates,
-			chosenList: this.chosenList,
+			chosenList: this.chosenList(),
 			emptyList: this.electionInformation().emptyList,
 		});
 
 		modalRef.result
 			.then((chosenList: List | EmptyList) => {
 				const showConfirmModal: boolean =
-					this.chosenList !== undefined || this.filledPositionCount() > 0;
+					this.chosenList() !== undefined || this.filledPositionCount() > 0;
 				if (showConfirmModal) {
 					this.confirmListChange(chosenList);
 				} else {
@@ -106,18 +110,6 @@ export class ChooseElectionListComponent implements AfterContentInit {
 			.catch(() => {
 				/* do nothing when modal is dismissed */
 			});
-	}
-
-	clearList(): void {
-		const deletionModalConfig: ConfirmationModalConfig = {
-			content: 'listandcandidates.clearlistquestion.text',
-			confirmLabel: 'listandcandidates.clearlistquestion.yes',
-		};
-
-		this.confirmationService
-			.confirm(deletionModalConfig)
-			.pipe(filter((deletionConfirmed) => deletionConfirmed))
-			.subscribe(() => this.unselectList());
 	}
 
 	private confirmListChange(newList: List | EmptyList): void {
@@ -135,22 +127,39 @@ export class ChooseElectionListComponent implements AfterContentInit {
 	}
 
 	private observeChosenListChange(): void {
-		const { listIdentification } = this.chosenListFormGroup.controls;
+		const { listIdentification } = this.chosenListFormGroup().controls;
+		let isInitialEmission = true;
 		listIdentification.valueChanges
-			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe((listIdentification) => {
-				const electionInformation = this.electionInformation();
+			.pipe(
+				startWith(listIdentification.value),
+				takeUntilDestroyed(this.destroyRef),
+			)
+			.subscribe((listId) => {
 				if (
-					listIdentification ===
-					electionInformation.emptyList.listIdentification
+					isInitialEmission &&
+					listId === this.electionInformation().emptyList.listIdentification
 				) {
-					this.chosenList = undefined;
-					return;
+					this.chosenList.set(undefined);
+				} else {
+					this.syncChosenListFromId(listId);
 				}
 
-				this.chosenList = electionInformation.lists.find(
-					(list) => list.listIdentification === listIdentification,
-				);
+				isInitialEmission = false;
 			});
+	}
+
+	private syncChosenListFromId(listId: string | null): void {
+		const electionInformation = this.electionInformation();
+		if (!listId) {
+			this.chosenList.set(undefined);
+		} else if (listId === electionInformation.emptyList.listIdentification) {
+			this.chosenList.set(electionInformation.emptyList);
+		} else {
+			this.chosenList.set(
+				electionInformation.lists.find(
+					(list) => list.listIdentification === listId,
+				),
+			);
+		}
 	}
 }

@@ -81,6 +81,7 @@ export class ModalCandidateComponent implements AfterContentInit {
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly translateTextPipe = inject(TranslateTextPipe);
 	private sortedCandidates: Candidate[] = [];
+	alreadySelectedCandidates = new Set<string>();
 	private candidateIdsByList!: ReadonlyMap<
 		List['listIdentification'],
 		ReadonlySet<Candidate['candidateIdentification']>
@@ -146,6 +147,10 @@ export class ModalCandidateComponent implements AfterContentInit {
 	}
 
 	toggleCandidate(candidate: Candidate): void {
+		if (this.alreadySelectedCandidates.has(candidate.candidateIdentification)) {
+			return;
+		}
+
 		const accumulationByCandidate = new Map(this.accumulationByCandidate());
 		const candidateAccumulation = accumulationByCandidate.get(candidate) ?? 0;
 
@@ -185,6 +190,12 @@ export class ModalCandidateComponent implements AfterContentInit {
 		);
 
 		this.activeModal.close(selectedCandidates);
+	}
+
+	isAlreadySelected(candidate: Candidate): boolean {
+		return this.alreadySelectedCandidates.has(
+			candidate.candidateIdentification,
+		);
 	}
 
 	private filterCandidates() {

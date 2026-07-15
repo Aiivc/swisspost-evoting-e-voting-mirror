@@ -55,7 +55,9 @@
 				class="visually-hidden"
 				id="selector-disabled-message-{{ candidate().candidateIdentification }}"
 			>
-				@if (!isEligible()) {
+				@if (isAlreadySelected()) {
+					{{ 'candidateselection.candidateresult.preselected' | translate }}
+				} @else if (!isEligible()) {
 					{{ 'candidateselection.candidateresult.noteligible' | translate }}
 				} @else {
 					{{ 'candidateselection.candidateresult.selectionfull' | translate }}
@@ -74,7 +76,7 @@
 			</span>
 		}
 
-		@if (canBeAccumulated()) {
+		<!-- @if (canBeAccumulated()) {
 			<button
 				(click)="accumulateChange.emit()"
 				[disabled]="isSelectionFull()"
@@ -93,6 +95,6 @@
 					{{ candidate().displayCandidateLine1 | translateText }}
 				</span>
 			</button>
-		}
+		} -->
 	</div>
 </div>

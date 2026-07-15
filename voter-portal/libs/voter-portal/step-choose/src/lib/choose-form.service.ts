@@ -15,7 +15,6 @@ import {
 	AnswerBase,
 	ChosenAnswer,
 	ChosenCandidate,
-	ChosenList,
 	ChosenWriteIn,
 	ElectionAnswers,
 	ElectionInformation,
@@ -152,6 +151,15 @@ export class ChooseFormService {
 			form.addControl('chosenWriteIns', this.fb.array(writeIns));
 		}
 
+		if (election.lists.length > 0) {
+			form.addControl(
+				'chosenList',
+				this.fb.group({
+					listIdentification: election.emptyList.listIdentification,
+				}),
+			);
+		}
+
 		if (
 			election.abstentionPositions &&
 			election.abstentionPositions.length > 0
@@ -164,15 +172,6 @@ export class ChooseFormService {
 
 		this.addToParent(form);
 		return form;
-	}
-
-	buildChosenList(election: ElectionInformation): FormGroupFrom<ChosenList> {
-		const formGroup: FormGroupFrom<ChosenList> = this.fb.group({
-			listIdentification: election.emptyList.listIdentification,
-		});
-
-		this.addToParent(formGroup, 'chosenList');
-		return formGroup;
 	}
 
 	private buildChosenCandidate(

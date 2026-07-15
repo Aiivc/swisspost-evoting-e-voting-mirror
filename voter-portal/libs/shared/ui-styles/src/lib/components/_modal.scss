@@ -40,7 +40,8 @@
 	.modal-content {
 		height: 100%;
 
-		> * {
+		> *,
+		> * > form {
 			height: 100%;
 		}
 
@@ -48,9 +49,11 @@
 			border-bottom-left-radius: 0;
 			border-bottom-right-radius: 0;
 
-			> * {
+			> *,
+			> * > form {
 				display: flex;
 				flex-direction: column;
+				overflow: hidden;
 			}
 		}
 	}

@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.6.0.1</version>
+		<version>1.6.0.1-b1</version>
 	</parent>
 
 	<artifactId>secure-data-manager-backend</artifactId>
@@ -307,6 +307,8 @@
 									<includes>
 										<include>configuration-anonymized.xml</include>
 										<include>electionEventContextPayload.json</include>
+										<include>setupComponentPublicKeysPayload.json</include>
+										<include>verificationCardSets/</include>
 									</includes>
 								</resource>
 								<resource>
@@ -315,7 +317,7 @@
 									</directory>
 									<includes>
 										<include>eCH-0222*.xml</include>
-										<include>ballotBoxes/*/tallyComponentVotesPayload.json</include>
+										<include>ballotBoxes/</include>
 									</includes>
 								</resource>
 								<resource>

@@ -1,6 +1,6 @@
 {
 	"name": "@vp/root",
-	"version": "1.6.0-1",
+	"version": "1.6.0-1-b1",
 	"author": "Swiss Post Ltd.",
 	"license": "(c) Copyright 2026 Swiss Post Ltd.",
 	"scripts": {
@@ -11,9 +11,9 @@
 		"build": "nx run-many --target=build --projects=voter-portal,landing-page --skip-nx-cache",
 		"build:landing-page": "nx build landing-page --skip-nx-cache",
 		"build:voter-portal": "nx build voter-portal --skip-nx-cache",
-		"test": "jest --coverage --colors --logHeapUsage",
-		"test:landing-page": "jest --config=./jest.config.landing-page.ts --coverage --colors --logHeapUsage --passWithNoTests",
-		"test:voter-portal": "jest --config=./jest.config.voter-portal.ts --coverage --colors --logHeapUsage",
+		"test": "node --max-old-space-size=4096 ./node_modules/.bin/jest --coverage --colors --logHeapUsage",
+		"test:landing-page": "node --max-old-space-size=4096 ./node_modules/.bin/jest --config=./jest.config.landing-page.ts --coverage --colors --logHeapUsage --passWithNoTests",
+		"test:voter-portal": "node --max-old-space-size=4096 ./node_modules/.bin/jest --config=./jest.config.voter-portal.ts --coverage --colors --logHeapUsage",
 		"test:with-nx": "nx run-many --target=test --all",
 		"lint": "nx run-many --target=lint --all",
 		"lint:fix": "nx run-many --target=lint --all --fix",

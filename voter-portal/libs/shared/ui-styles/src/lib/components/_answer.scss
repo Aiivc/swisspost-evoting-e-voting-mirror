@@ -47,7 +47,7 @@ vp-answer {
 
 	&.active,
 	&:has(input:checked) {
-		background-color: app.$gray-200;
+		background-color: app.$gray-100;
 	}
 
 	&:has(input:not(.form-control).is-invalid) {

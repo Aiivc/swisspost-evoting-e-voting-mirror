@@ -61,6 +61,7 @@ export class AccordionElectionComponent {
 
 	readonly electionInformation = input.required<ElectionInformation>();
 	readonly filledPositionCount = input<number>();
+	readonly showCandidates = input(true);
 
 	readonly numberOfMandates = computed(
 		() => this.electionInformation().election.numberOfMandates,

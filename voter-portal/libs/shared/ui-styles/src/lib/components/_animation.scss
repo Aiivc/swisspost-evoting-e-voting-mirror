@@ -1,6 +1,7 @@
 /*!
  * (c) Copyright 2026 Swiss Post Ltd.
  */
+@use 'sass:color';
 @use '../bootstrap-overrides' as app;
 
 // Arrow to indicate scrollable content
@@ -50,9 +51,9 @@
 
 // Candidate card removal strikethrough animation
 
-.strike-animation {
+.candidate-exit-animation {
 	position: relative;
-	animation: candidate-card-fade 0.15s ease-in-out forwards;
+	animation: candidate-exit-fade 0.15s ease-in-out forwards;
 	animation-delay: 0.35s;
 
 	&::after {
@@ -66,7 +67,7 @@
 		transform: scaleX(0);
 		transform-origin: left center;
 		pointer-events: none;
-		animation: candidate-strike-through 0.5s ease-in-out forwards;
+		animation: candidate-exit-strike-through 0.5s ease-in-out forwards;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -78,7 +79,7 @@
 	}
 }
 
-@keyframes candidate-strike-through {
+@keyframes candidate-exit-strike-through {
 	0% {
 		transform: scaleX(0);
 	}
@@ -88,12 +89,32 @@
 	}
 }
 
-@keyframes candidate-card-fade {
+@keyframes candidate-exit-fade {
 	0% {
 		opacity: 1;
 	}
 
 	100% {
 		opacity: 0;
+	}
+}
+
+// Candidate card entry highlight animation
+
+.candidate-entry-animation {
+	animation: candidate-entry-fade 0.6s ease-in-out 0.6s both;
+
+	@media (prefers-reduced-motion: reduce) {
+		animation: none;
+	}
+}
+
+@keyframes candidate-entry-fade {
+	from {
+		background-color: color.mix(white, app.$primary, 85%);
+	}
+
+	to {
+		background-color: app.$gray-100;
 	}
 }

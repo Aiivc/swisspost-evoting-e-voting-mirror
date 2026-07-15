@@ -4,7 +4,8 @@
 
 <vp-accordion-election
 	[formGroup]="electionInformationAnswerFormGroup"
-	[filledPositionCount]="filledPositionCount()"
+	[filledPositionCount]="hasSelectedList() ? filledPositionCount() : undefined"
+	[showCandidates]="hasSelectedList()"
 	[electionInformation]="electionInformation()"
 >
 	@if (
@@ -21,66 +22,73 @@
 			(listSelected)="selectList($event)"
 			[electionInformation]="electionInformation()"
 			[filledPositionCount]="filledPositionCount()"
+			[chosenListFormGroup]="
+				electionInformationAnswerFormGroup.controls.chosenList!
+			"
 		/>
 	</ng-template>
 
-	<ng-template #candidateHeaderTemplate>
-		<div class="d-flex justify-content-between">
-			<div>
-				<!-- Placeholder for future "reinitiate to original list" button -->
+	@if (hasSelectedList()) {
+		<ng-template #candidateHeaderTemplate>
+			<div class="d-flex justify-content-between">
+				<div>
+					<!-- Placeholder for future "reinitiate to original list" button -->
+				</div>
+				<button
+					(click)="openCandidateSelectionModal()"
+					class="btn btn-link text-decoration-none"
+					type="button"
+				>
+					<vp-icon name="person-fill"></vp-icon>
+					{{ 'candidateselection.title' | translate }}
+				</button>
 			</div>
-			<button
-				(click)="openCandidateSelectionModal()"
-				class="btn btn-link text-decoration-none"
-				type="button"
-			>
-				<vp-icon name="person-fill"></vp-icon>
-				{{ 'candidateselection.title' | translate }}
-			</button>
-		</div>
-	</ng-template>
+		</ng-template>
 
-	<ng-template
-		vpElectionCandidateGroup
-		[items]="candidates()"
-		let-candidate="item"
-		let-index="index"
-	>
-		<vp-choose-election-candidate
-			[candidate]="candidate"
-			[chosenCandidates]="candidates()"
-			[filledPositionCount]="filledPositionCount()"
-			[electionInformation]="electionInformation()"
-			(deleted)="deleteCandidate(index)"
-			(accumulated)="accumulateCandidate(index)"
-		/>
-	</ng-template>
+		<ng-template
+			vpElectionCandidateGroup
+			[items]="candidates()"
+			let-candidate="item"
+			let-index="index"
+		>
+			<vp-choose-election-candidate
+				[candidate]="candidate"
+				[isNew]="newCandidates().has(candidate) || newAccumulatedIndex() === index"
+				[chosenCandidates]="candidates()"
+				[filledPositionCount]="filledPositionCount()"
+				[electionInformation]="electionInformation()"
+				(deleted)="deleteCandidate(index)"
+				(accumulated)="accumulateCandidate(index)"
+				(entryAnimated)="markCandidateAnimated(candidate, index)"
+			/>
+		</ng-template>
 
-	<ng-template
-		vpElectionCandidateGroup
-		[items]="writeIns()"
-		let-writeIn="item"
-		let-index="index"
-	>
-		<vp-choose-election-write-in
-			[writeInControl]="writeIn"
-			[positionOnList]="index + 1"
-			[electionInformation]="electionInformation()"
-			[allowedWriteIns]="allowedWriteIns()"
-			(deleted)="removeWriteIn(writeIn)"
-		/>
-	</ng-template>
+		<ng-template
+			vpElectionCandidateGroup
+			[items]="writeIns()"
+			let-writeIn="item"
+			let-index="index"
+		>
+			<vp-choose-election-write-in
+				[writeInControl]="writeIn"
+				[positionOnList]="index + 1"
+				[electionInformation]="electionInformation()"
+				[allowedWriteIns]="allowedWriteIns()"
+				(deleted)="removeWriteIn(writeIn)"
+			/>
+		</ng-template>
 
-	<ng-template
-		vpElectionCandidateGroup
-		[title]="'listandcandidates.emptypositions.grouptitle' | translate"
-		[items]="emptyPositions()"
-		let-emptyPosition="item"
-	>
-		<vp-choose-election-empty-position
-			[emptyPosition]="emptyPosition"
-			[electionInformation]="electionInformation()"
-			(selectionRequested)="openCandidateSelectionModal()"
-		/>
-	</ng-template>
+		<ng-template
+			vpElectionCandidateGroup
+			[title]="'listandcandidates.emptypositions.grouptitle' | translate"
+			[items]="emptyPositions()"
+			let-emptyPosition="item"
+		>
+			<vp-choose-election-empty-position
+				[emptyPosition]="emptyPosition"
+				[electionInformation]="electionInformation()"
+				(selectionRequested)="openCandidateSelectionModal()"
+			/>
+		</ng-template>
+	}
 </vp-accordion-election>

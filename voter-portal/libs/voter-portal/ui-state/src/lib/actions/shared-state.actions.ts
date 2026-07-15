@@ -1,9 +1,14 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {createActionGroup, emptyProps, props} from '@ngrx/store';
-import {BackendError, ShortChoiceReturnCode, Voter, VoterPortalConfig,} from '@vp/voter-portal-util-types';
-import {PresentationGroup, VoterAnswers,} from 'e-voting-libraries-ui-kit';
+import { createActionGroup, emptyProps, props } from '@ngrx/store';
+import {
+	BackendError,
+	ShortChoiceReturnCode,
+	Voter,
+	VoterPortalConfig,
+} from '@vp/voter-portal-util-types';
+import { PresentationGroup, VoterAnswers } from 'e-voting-libraries-ui-kit';
 
 export const LanguageSelectorActions = createActionGroup({
 	source: 'Language Selector',
@@ -15,7 +20,11 @@ export const LanguageSelectorActions = createActionGroup({
 export const InitializationActions = createActionGroup({
 	source: 'Initialization Page',
 	events: {
-		'Initialization Loading': props<{ electionEventId: string; requestId?: string; eGovToken?: string }>(),
+		'Initialization Loading': props<{
+			electionEventId: string;
+			requestId?: string;
+			eGovToken?: string;
+		}>(),
 		'Initialization Loaded': props<{ config: VoterPortalConfig }>(),
 		'Initialization Failed': props<{ error: BackendError }>(),
 	},

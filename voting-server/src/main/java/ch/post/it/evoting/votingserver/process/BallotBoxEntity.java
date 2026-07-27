@@ -41,9 +41,6 @@ public class BallotBoxEntity {
 	private LocalDateTime ballotBoxFinishTime;
 
 	@Convert(converter = BooleanConverter.class)
-	private boolean mixed = false;
-
-	@Convert(converter = BooleanConverter.class)
 	private boolean testBallotBox = false;
 
 	// The grace period in seconds.
@@ -94,14 +91,6 @@ public class BallotBoxEntity {
 
 	public LocalDateTime getBallotBoxFinishTime() {
 		return ballotBoxFinishTime;
-	}
-
-	public boolean isMixed() {
-		return mixed;
-	}
-
-	public void setMixed() {
-		this.mixed = true;
 	}
 
 	public boolean isTestBallotBox() {

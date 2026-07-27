@@ -17,11 +17,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsRequestPayload;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
+import ch.post.it.evoting.votingserver.process.BallotBoxStateService;
 
 @Service
 public class GetMixnetInitialCiphertextsService {
@@ -32,21 +34,29 @@ public class GetMixnetInitialCiphertextsService {
 	private final MessageHandler messageHandler;
 	private final MixDecryptOnlinePayloadService mixDecryptOnlinePayloadService;
 	private final MixDecryptService mixDecryptService;
+	private final BallotBoxStateService ballotBoxStateService;
 
 	public GetMixnetInitialCiphertextsService(
 			final Serializer serializer,
 			final MessageHandler messageHandler,
 			final MixDecryptOnlinePayloadService mixDecryptOnlinePayloadService,
-			final MixDecryptService mixDecryptService) {
+			final MixDecryptService mixDecryptService,
+			final BallotBoxStateService ballotBoxStateService) {
 		this.serializer = serializer;
 		this.messageHandler = messageHandler;
 		this.mixDecryptOnlinePayloadService = mixDecryptOnlinePayloadService;
 		this.mixDecryptService = mixDecryptService;
+		this.ballotBoxStateService = ballotBoxStateService;
 	}
 
+	@Transactional // Commits the ballot box status update together with the request dispatch as a single atomic unit.
 	public void onRequest(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
+
+		LOGGER.debug("Saving mixing status for the ballot box... [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+
+		ballotBoxStateService.updateStatus(ballotBoxId, BallotBoxStatus.MIXING);
 
 		LOGGER.info("Starting GetMixnetInitialCiphertexts requests. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
@@ -66,7 +76,10 @@ public class GetMixnetInitialCiphertextsService {
 		final String electionEventId = controlComponentVotesHashPayload.getElectionEventId();
 		final String ballotBoxId = controlComponentVotesHashPayload.getBallotBoxId();
 
-		validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads);
+		if (!controlComponentVotesHashPayloadsAreValid(electionEventId, ballotBoxId, controlComponentVotesHashPayloads)) {
+			ballotBoxStateService.updateStatus(ballotBoxId, BallotBoxStatus.MIXING_ERROR);
+			return;
+		}
 
 		final ImmutableList<ControlComponentVotesHashPayload> savedControlComponentVotesHashPayloads = mixDecryptOnlinePayloadService.getControlComponentVotesHashPayloads(
 				electionEventId, ballotBoxId);
@@ -87,6 +100,27 @@ public class GetMixnetInitialCiphertextsService {
 	public ControlComponentVotesHashPayload deserialize(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
 		return serializer.deserialize(messageBytes, ControlComponentVotesHashPayload.class);
+	}
+
+	/**
+	 * Validates that the control components returned consistent votes hash payloads and that they agree on the list of confirmed votes to mix.
+	 * <p>
+	 * A failed validation is deliberately caught instead of propagated: this response is handled within the transaction that clears the in-progress
+	 * messages and acknowledges the response message, so throwing would roll it back and have the message redelivered and replayed indefinitely. The
+	 * failure is instead logged.
+	 *
+	 * @return {@code true} if the payloads are valid, {@code false} otherwise.
+	 */
+	private boolean controlComponentVotesHashPayloadsAreValid(final String electionEventId, final String ballotBoxId,
+			final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads) {
+		try {
+			validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads);
+			return true;
+		} catch (final RuntimeException e) {
+			LOGGER.error("The control component votes hash payloads failed validation. [electionEventId: {}, ballotBoxId: {}]",
+					electionEventId, ballotBoxId, e);
+			return false;
+		}
 	}
 
 }

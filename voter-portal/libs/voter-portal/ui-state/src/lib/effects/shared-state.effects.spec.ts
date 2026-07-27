@@ -103,11 +103,18 @@ describe('SharedStateEffects', () => {
 					shortChoiceReturnCode: 'mockChoiceReturnCode',
 				},
 			];
+			const mockAbstentionChoiceReturnCodes = [
+				{
+					presentationGroupIdentification: 'mockPresentationGroupIdentification',
+					abstentionChoiceReturnCode: 'mockAbstentionChoiceReturnCode',
+				},
+			];
 			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
 				verificationCardState: VerificationCardState.SENT,
 				presentationGroups: [],
 				writeInAlphabet: '',
 				shortChoiceReturnCodes: mockShortChoiceReturnCodes,
+				abstentionChoiceReturnCodes: mockAbstentionChoiceReturnCodes
 			};
 
 			authenticateVoter.mockReturnValueOnce(
@@ -115,9 +122,10 @@ describe('SharedStateEffects', () => {
 			);
 
 			const expected = hot('---a', {
-				a: StartVotingActions.shortChoiceReturnCodesLoaded({
+				a: StartVotingActions.choiceReturnCodesLoaded({
 					presentationGroups: [],
 					writeInAlphabet: '',
+					abstentionChoiceReturnCodes: mockAbstentionChoiceReturnCodes,
 					shortChoiceReturnCodes: mockShortChoiceReturnCodes,
 				}),
 			});

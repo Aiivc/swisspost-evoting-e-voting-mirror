@@ -13,6 +13,5 @@ export default async () => {
 
 	return {
 		projects: filteredProjects,
-		...(process.env.CI && {maxWorkers: 2}),
 	};
 };

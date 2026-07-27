@@ -6,6 +6,8 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.stream.IntStream;
+
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -80,22 +82,49 @@ public class VerifyCCRExponentiationProofsAlgorithm {
 				"The number of rows of the matrices C_expPCC and C_expCK must be equal to the number of eligible voters.");
 
 		// Operation.
-		return ControlComponentNode.ids().stream()
-				// for j in [1, 4]
-				.allMatch(j -> {
-					final VerifyEncryptedExponentiationProofsContext contextJ = new VerifyEncryptedExponentiationProofsContext(p_q_g, j, ee, vc, n);
+		return IntStream.range(0, N_E)
+				.parallel()
+				// for id in [0, N_E)
+				.allMatch(id -> {
+					final VerifyEncryptedExponentiationProofsContext contextId = new VerifyEncryptedExponentiationProofsContext(p_q_g, ee, vc.get(id), n);
 
-					final VerifyEncryptedPCCExponentiationProofsInput inputPccJ = new VerifyEncryptedPCCExponentiationProofsInput(c_pCC, K.get(j - 1),
-							C_expPCC.get(j - 1), pi_expPCC.get(j - 1)); // Due to zero-indexing.
-					final boolean piExpPccVerif_j = verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(contextJ,
-							inputPccJ, proofVerifiedCallback);
+					final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> K_CC_id = ControlComponentNode.ids().stream()
+							.map(j -> K.get(j - 1).get(id))
+							.collect(GroupVector.toGroupVector()); // Due to zero-indexing.
 
-					final VerifyEncryptedCKExponentiationProofsInput inputCkJ = new VerifyEncryptedCKExponentiationProofsInput(c_ck, Kc.get(j - 1),
-							C_expCK.get(j - 1), pi_expCK.get(j - 1)); // Due to zero-indexing.
-					final boolean piExpCkVerif_j = verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(contextJ,
-							inputCkJ, proofVerifiedCallback);
+					final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expPCC_CC_id = ControlComponentNode.ids().stream()
+							.map(j -> C_expPCC.get(j - 1).get(id))
+							.collect(GroupVector.toGroupVector());
 
-					return piExpPccVerif_j && piExpCkVerif_j;
+					final GroupVector<ExponentiationProof, ZqGroup> pi_expPCC_CC_id = ControlComponentNode.ids().stream()
+							.map(j -> pi_expPCC.get(j - 1).get(id))
+							.collect(GroupVector.toGroupVector());
+
+					final VerifyEncryptedPCCExponentiationProofsInput inputPcc = new VerifyEncryptedPCCExponentiationProofsInput(c_pCC.get(id),
+							K_CC_id, c_expPCC_CC_id, pi_expPCC_CC_id);
+
+					final boolean piExpPccVerif_id = verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(contextId,
+							inputPcc, proofVerifiedCallback);
+
+					final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> Kc_CC_id = ControlComponentNode.ids().stream()
+							.map(j -> Kc.get(j - 1).get(id))
+							.collect(GroupVector.toGroupVector());
+
+					final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expCK_CC_id = ControlComponentNode.ids().stream()
+							.map(j -> C_expCK.get(j - 1).get(id))
+							.collect(GroupVector.toGroupVector());
+
+					final GroupVector<ExponentiationProof, ZqGroup> pi_expCK_CC_id = ControlComponentNode.ids().stream()
+							.map(j -> pi_expCK.get(j - 1).get(id))
+							.collect(GroupVector.toGroupVector());
+
+					final VerifyEncryptedCKExponentiationProofsInput inputCk = new VerifyEncryptedCKExponentiationProofsInput(c_ck.get(id),
+							Kc_CC_id, c_expCK_CC_id, pi_expCK_CC_id);
+
+					final boolean piExpCkVerif_id = verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(contextId,
+							inputCk, proofVerifiedCallback);
+
+					return piExpPccVerif_id && piExpCkVerif_id;
 				});
 	}
 }

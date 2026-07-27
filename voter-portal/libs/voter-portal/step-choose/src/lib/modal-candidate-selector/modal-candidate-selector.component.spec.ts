@@ -7,9 +7,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { MockElectionInformation, RandomItem } from '@vp/shared-util-testing';
 import {
-	Candidate,
-	ElectionInformation,
-	TranslateTextPipe,
+    Candidate,
+    ElectionInformation,
+    TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
 import { MockComponent, MockPipe } from 'ng-mocks';
 import { ModalCandidateSelectorComponent } from './modal-candidate-selector.component';
@@ -39,8 +39,12 @@ describe('ModalCandidateSelectorComponent', () => {
 		component = fixture.componentInstance;
 
 		fixture.componentRef.setInput('electionInformation', electionInformation);
-		fixture.componentRef.setInput('candidate', candidate);
-		fixture.componentRef.setInput('accumulationCount', 0);
+		fixture.componentRef.setInput(
+			'candidateId',
+			candidate.candidateIdentification,
+		);
+		fixture.componentRef.setInput('allChosenCandidates', []);
+		fixture.componentRef.setInput('readonlyCandidates', []);
 		fixture.componentRef.setInput('allowedCandidateIds', undefined);
 		fixture.componentRef.setInput('isSelectionFull', false);
 		fixture.detectChanges();
@@ -74,7 +78,7 @@ describe('ModalCandidateSelectorComponent', () => {
 
 	it('should render a disabled checkbox when the candidate is not eligible and not selected', () => {
 		fixture.componentRef.setInput('allowedCandidateIds', new Set(['other-id']));
-		fixture.componentRef.setInput('accumulationCount', 0);
+		fixture.componentRef.setInput('allChosenCandidates', []);
 		fixture.componentRef.setInput('isSelectionFull', false);
 		fixture.detectChanges();
 
@@ -83,7 +87,7 @@ describe('ModalCandidateSelectorComponent', () => {
 	});
 
 	it('should render a disabled checkbox when selection is full and candidate is not selected', () => {
-		fixture.componentRef.setInput('accumulationCount', 0);
+		fixture.componentRef.setInput('allChosenCandidates', []);
 		fixture.componentRef.setInput('isSelectionFull', true);
 		fixture.detectChanges();
 
@@ -92,7 +96,7 @@ describe('ModalCandidateSelectorComponent', () => {
 
 	it('should render enabled checkbox when candidate is eligible and not at limit', () => {
 		fixture.componentRef.setInput('allowedCandidateIds', undefined);
-		fixture.componentRef.setInput('accumulationCount', 0);
+		fixture.componentRef.setInput('allChosenCandidates', []);
 		fixture.componentRef.setInput('isSelectionFull', false);
 		fixture.detectChanges();
 
@@ -108,7 +112,9 @@ describe('ModalCandidateSelectorComponent', () => {
 
 	it('should render an enabled checked checkbox when the candidate is selected on the current position', () => {
 		fixture.componentRef.setInput('allowedCandidateIds', undefined);
-		fixture.componentRef.setInput('accumulationCount', 1);
+		fixture.componentRef.setInput('allChosenCandidates', [
+			{ candidateIdentification: candidate.candidateIdentification },
+		]);
 		fixture.detectChanges();
 
 		expect(getCheckbox().disabled).toBe(false);
@@ -118,7 +124,7 @@ describe('ModalCandidateSelectorComponent', () => {
 	it('should render a disabled checkbox when selection is full and candidate is not selected on the current position', () => {
 		fixture.componentRef.setInput('allowedCandidateIds', undefined);
 		fixture.componentRef.setInput('isSelectionFull', true);
-		fixture.componentRef.setInput('accumulationCount', 0);
+		fixture.componentRef.setInput('allChosenCandidates', []);
 		fixture.detectChanges();
 
 		expect(getCheckbox().disabled).toBe(true);
@@ -126,7 +132,7 @@ describe('ModalCandidateSelectorComponent', () => {
 
 	it('should emit selectedChange when an enabled checkbox is clicked', () => {
 		fixture.componentRef.setInput('allowedCandidateIds', undefined);
-		fixture.componentRef.setInput('accumulationCount', 0);
+		fixture.componentRef.setInput('allChosenCandidates', []);
 		fixture.componentRef.setInput('isSelectionFull', false);
 		fixture.detectChanges();
 

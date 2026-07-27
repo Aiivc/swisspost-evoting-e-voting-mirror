@@ -2,7 +2,7 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 
-import {PresentationGroup} from "e-voting-libraries-ui-kit";
+import {PresentationGroup, PresentationGroupAnswers} from "e-voting-libraries-ui-kit";
 import {
 	ProcessAbstentionChoiceReturnCodesContext,
 	ProcessAbstentionChoiceReturnCodesInput
@@ -29,7 +29,7 @@ import {ElectoralModelContext} from "./election/electoral-model-context";
  * @returns {AbstentionChoiceReturnCode[]} - the list of abstention choice return codes.
  */
 export function getAbstentionChoiceReturnCodes(
-	presentationGroups: PresentationGroup[],
+	presentationGroups: PresentationGroup[] | PresentationGroupAnswers[],
 	electoralModelContext: ElectoralModelContext,
 	shortChoiceReturnCodes: ImmutableArray<string>,
 	selectedAbstentions: GroupVector<ZqElement, ZqGroup>
@@ -53,6 +53,6 @@ export function getAbstentionChoiceReturnCodes(
 
 	return codes.elements().map((choiceReturnCode, idx) => ({
 		presentationGroupIdentification: presentationGroups[abstainedGroupIndices[idx]].presentationGroupIdentification,
-		choiceReturnCode: choiceReturnCode
+		abstentionChoiceReturnCode: choiceReturnCode
 	}));
 }

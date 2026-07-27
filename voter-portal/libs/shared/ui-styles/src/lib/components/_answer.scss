@@ -6,56 +6,90 @@
 @use '../mixins/outline';
 
 vp-answer {
-	display: block;
-	padding: map.get(app.$spacers, 3);
-	border: app.$input-border-width app.$border-style app.$input-border-color;
-	border-radius: app.$border-radius;
-	line-height: app.$line-height-sm;
-	user-select: none;
+    display: block;
+    padding: map.get(app.$spacers, 3);
+    border: app.$input-border-width app.$border-style app.$input-border-color;
+    border-radius: app.$border-radius;
+    user-select: none;
 
-	&,
-	& input {
-		transition:
-			background-color 250ms,
-			border-color 250ms;
-	}
+    &,
+    & input {
+        transition:
+            background-color 250ms,
+            border-color 250ms;
+    }
 
-	&:has(input) {
-		&,
-		& label {
-			cursor: pointer;
-		}
-	}
+    &:where(:has(input)) {
+        &,
+        & label {
+            cursor: pointer;
+        }
+    }
 
-	&:has(input:not(.disabled)):hover {
-		background-color: app.$gray-100;
-	}
+    &:where(:has(input:not(.disabled):not(:disabled))):hover {
+        background-color: app.$gray-100;
+    }
 
-	&:has(input.disabled) {
-		input {
-			background-color: app.$gray-200;
-		}
-	}
+    &:not(.readonly):where(:has(input:is(.disabled, :disabled))) {
+        input {
+            background-color: app.$gray-200;
+        }
+    }
 
-	&:has(input:not(.form-control):focus) {
-		@include outline.outer;
+    &:where(:has(input:not(.form-control):focus)) {
+        @include outline.outer;
+        position: relative;
+        z-index: 1;
 
-		input:focus {
-			box-shadow: none !important;
-		}
-	}
+        input:focus {
+            box-shadow: none !important;
+        }
+    }
 
-	&.active,
-	&:has(input:checked) {
-		background-color: app.$gray-100;
-	}
+    &.active,
+    &:where(:has(input:checked)) {
+        background-color: app.$gray-100;
+    }
 
-	&:has(input:not(.form-control).is-invalid) {
-		border-color: app.$danger;
-		padding-right: calc(1.5em + 2rem);
-		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
-		background-repeat: no-repeat;
-		background-position: right calc(0.375em + 0.5rem) center;
-		background-size: calc(0.75em + 1rem) calc(0.75em + 1rem);
-	}
+    &:where(:has(input:not(.form-control).is-invalid)) {
+        border-color: app.$danger;
+        padding-right: calc(1.5em + 2rem);
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right calc(0.375em + 0.5rem) center;
+        background-size: calc(0.75em + 1rem) calc(0.75em + 1rem);
+    }
+
+    &.highlighted {
+        background-color: app.$bg-highlight;
+
+        &:where(:has(input:not(.disabled):not(:disabled))):hover {
+            background-color: app.$bg-highlight-hover;
+        }
+    }
+
+    &.readonly {
+        pointer-events: none;
+        background-color: app.$gray-200;
+
+        input:checked {
+            background-color: app.$gray-800;
+            border-color: app.$gray-800;
+        }
+    }
+}
+
+.list-group-item:has(vp-answer) {
+    padding: 0;
+
+    vp-answer {
+        border: none;
+        border-radius: 1px;
+        padding: var(--#{app.$prefix}list-group-item-padding-y)
+            var(--#{app.$prefix}list-group-item-padding-x);
+
+        &:not(.readonly):where(.active, :has(input:checked)) {
+            background-color: app.$bg-primary-subtle;
+        }
+    }
 }

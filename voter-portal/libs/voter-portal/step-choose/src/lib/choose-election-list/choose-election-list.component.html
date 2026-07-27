@@ -2,9 +2,14 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
-<vp-answer [isActive]="!!chosenList()">
-	<div class="row g-3 align-items-center justify-content-between">
-		<div class="col-12 col-sm-5">
+<vp-answer
+	[isActive]="!!chosenList()"
+	[class.border-dashed]="!chosenListName()"
+>
+	<div
+		class="d-flex row-gap-2 column-gap-3 flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between"
+	>
+		<div>
 			<p class="mb-0 fs-inherit">
 				<span class="visually-hidden">{{
 					'listandcandidates.selectedlist' | translate
@@ -43,32 +48,31 @@
 			}
 		</div>
 
-		<div
-			[ngClass]="chosenList() ? 'col-sm-auto' : 'col-sm-6 col-md-5'"
-			class="col-12 d-flex flex-wrap align-items-center justify-content-sm-end gap-1"
+		<button
+			(click)="openListSelectionModal()"
+			class="btn flex-shrink-0"
+			[ngClass]="{
+				'btn-outline-dark': !chosenListName(),
+				'btn-link text-decoration-none': chosenListName(),
+			}"
+			type="button"
 		>
-			<button
-				(click)="openListSelectionModal()"
-				class="btn btn-link text-decoration-none"
-				type="button"
-			>
-				@if (chosenList()) {
-					<vp-icon name="arrow-left-right" />
-					<span>{{ 'listandcandidates.changelist' | translate }}</span>
-					<span class="visually-hidden">
-						{{ 'listandcandidates.currentlistis' | translate }}
-						{{ chosenListName()! | translateText }}
-					</span>
-				} @else {
-					<vp-icon name="card-list" />
-					<span aria-hidden="true">
-						{{ 'listandcandidates.choose' | translate }}
-					</span>
-					<span class="visually-hidden">
-						{{ 'listandcandidates.chooselist.screenreader' | translate }}
-					</span>
-				}
-			</button>
-		</div>
+			@if (chosenList()) {
+				<vp-icon name="arrow-left-right" />
+				<span>{{ 'listandcandidates.changelist' | translate }}</span>
+				<span class="visually-hidden">
+					{{ 'listandcandidates.currentlistis' | translate }}
+					{{ chosenListName()! | translateText }}
+				</span>
+			} @else {
+				<vp-icon name="card-list" />
+				<span aria-hidden="true">
+					{{ 'listandcandidates.choose' | translate }}
+				</span>
+				<span class="visually-hidden">
+					{{ 'listandcandidates.chooselist.screenreader' | translate }}
+				</span>
+			}
+		</button>
 	</div>
 </vp-answer>

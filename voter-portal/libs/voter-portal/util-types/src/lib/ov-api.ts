@@ -3,7 +3,7 @@
  */
 import {AuthenticateVoterResponse} from './authenticate-voter-response';
 import {PresentationGroupAnswers} from 'e-voting-libraries-ui-kit';
-import {ShortChoiceReturnCode} from './short-choice-return-code';
+import {SendVoteResponse} from './send-vote-response';
 import {VoterPortalConfig} from './voter-portal-config';
 
 export interface OvApi {
@@ -15,7 +15,7 @@ export interface OvApi {
 
 	sendVote(
 		presentationGroupsAnswers: PresentationGroupAnswers[],
-	): Promise<{ shortChoiceReturnCodes: ShortChoiceReturnCode[] }>;
+	): Promise<SendVoteResponse>;
 
 	confirmVote(confirmationKey: string): Promise<{ voteCastReturnCode: string }>;
 

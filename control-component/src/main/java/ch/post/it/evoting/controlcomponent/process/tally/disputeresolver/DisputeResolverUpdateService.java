@@ -3,11 +3,13 @@
  */
 package ch.post.it.evoting.controlcomponent.process.tally.disputeresolver;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
+
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.security.SignatureException;
 import java.util.function.Function;
@@ -16,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.process.LVCCAllowListEntryService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
@@ -27,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.disputeresolver.DisputeResolverResolvedConfirmedVotesPayload;
+import ch.post.it.evoting.domain.tally.disputeresolver.ResolvedConfirmedVote;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -44,18 +48,21 @@ public class DisputeResolverUpdateService {
 	private final VerificationCardSetService verificationCardSetService;
 	private final LVCCAllowListEntryService lvccAllowListEntryService;
 	private final UpdateConfirmedVotingCardsService updateConfirmedVotingCardsService;
+	private final DisputeResolverMixnetInitialCiphertextsService disputeResolverMixnetInitialCiphertextsService;
 
 	public DisputeResolverUpdateService(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final DisputeResolverValidationService disputeResolverValidationService,
 			final VerificationCardSetService verificationCardSetService,
 			final LVCCAllowListEntryService lvccAllowListEntryService,
-			final UpdateConfirmedVotingCardsService updateConfirmedVotingCardsService) {
+			final UpdateConfirmedVotingCardsService updateConfirmedVotingCardsService,
+			final DisputeResolverMixnetInitialCiphertextsService disputeResolverMixnetInitialCiphertextsService) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.disputeResolverValidationService = disputeResolverValidationService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.lvccAllowListEntryService = lvccAllowListEntryService;
 		this.updateConfirmedVotingCardsService = updateConfirmedVotingCardsService;
+		this.disputeResolverMixnetInitialCiphertextsService = disputeResolverMixnetInitialCiphertextsService;
 	}
 
 	/**
@@ -65,8 +72,10 @@ public class DisputeResolverUpdateService {
 	 * The dispute resolution process comes into action when control components fail to agree on the list of confirmed votes, a prerequisite for
 	 * initiating the tally process.
 	 * <p>
-	 * The update only modifies the state of the given verification cards from {@link VerificationCardState#SENT} to
-	 * {@link VerificationCardState#CONFIRMED}.
+	 * The update modifies the state of the given verification cards from {@link VerificationCardState#SENT} to
+	 * {@link VerificationCardState#CONFIRMED} and then deletes the exactly-once commands and mix net initial ciphertexts of the ballot boxes
+	 * related to the provided {@link DisputeResolverResolvedConfirmedVotesPayload}, so that the {@code GetMixnetInitialCiphertexts} algorithm can
+	 * be re-run from scratch on their resolved list of confirmed votes.
 	 *
 	 * @param electionEventId                              the election event id. Must be non-null or a valid UUID.
 	 * @param disputeResolverResolvedConfirmedVotesPayload the resolved confirmed votes payload from the dispute resolver. Must be non-null.
@@ -79,6 +88,7 @@ public class DisputeResolverUpdateService {
 	 *                                   </ul>
 	 * @throws IllegalArgumentException  if the dispute resolver resolved confirmed votes payload does not correspond to the given election event id.
 	 */
+	@Transactional // Keeps the confirmed-votes update and the exactly-once command / mix net initial ciphertexts deletion atomic.
 	public void update(final String electionEventId,
 			final DisputeResolverResolvedConfirmedVotesPayload disputeResolverResolvedConfirmedVotesPayload) {
 		validateUUID(electionEventId);
@@ -100,6 +110,16 @@ public class DisputeResolverUpdateService {
 				"The list of confirmed votes' update failed. [electionEventId: %s]", electionEventId);
 
 		LOGGER.info("Updated list of confirmed votes. [electionEventId: {}]", electionEventId);
+
+		final ImmutableList<String> verificationCardSetIds = disputeResolverResolvedConfirmedVotesPayload.getResolvedConfirmedVotes().stream()
+				.map(ResolvedConfirmedVote::verificationCardSetId)
+				.distinct()
+				.collect(toImmutableList());
+		disputeResolverMixnetInitialCiphertextsService.deleteByElectionEventIdAndVerificationCardSetIds(electionEventId, verificationCardSetIds);
+
+		final String verificationCardSetIdsString = String.join(",", verificationCardSetIds);
+		LOGGER.info("Updated exactly-once commands and mix net initial ciphertexts. [electionEventId: {}, verificationCardSetIds: {}]",
+				electionEventId, verificationCardSetIdsString);
 	}
 
 	private void verifyPayloadSignature(final DisputeResolverResolvedConfirmedVotesPayload disputeResolverResolvedConfirmedVotesPayload) {

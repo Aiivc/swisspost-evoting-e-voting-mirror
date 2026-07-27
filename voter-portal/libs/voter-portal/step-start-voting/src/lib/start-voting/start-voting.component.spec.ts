@@ -205,7 +205,7 @@ describe('StartVotingComponent', () => {
 					const leaveMessage = getInfoMessage('leaveMessage');
 					expect(leaveMessage).toBeTruthy();
 					expect(leaveMessage.nativeElement.textContent).toContain(
-						`startvoting.leave.${extendedFactor}`,
+						`startvoting.leave.${extendedFactor.toLowerCase()}`,
 					);
 				},
 			);

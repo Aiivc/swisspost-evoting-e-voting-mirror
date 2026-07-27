@@ -38,6 +38,7 @@ export class ConfigurationService implements VoterPortalConfig {
 	eGovTokenRedirectUrl?: string;
 	maxExtendedFactorAttempts?: number;
 	emptyListPosition?: EmptyListPosition;
+	landingPageRedirectUrl?: string;
 
 	// Additional property to handle the header height, header height + bars height
 	headerHeight: ResponsiveConfig<number> = {

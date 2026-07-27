@@ -72,6 +72,7 @@ export class BackendErrorComponent implements OnInit, OnDestroy {
 			case ErrorStatus.StartVotingKeyInvalid:
 			case ErrorStatus.BallotBoxEnded:
 			case ErrorStatus.BallotBoxNotStarted:
+			case ErrorStatus.BallotBoxMixed:
 			case ErrorStatus.AuthenticationAttemptsExceeded:
 			case ErrorStatus.VotingCardBlocked:
 			case ErrorStatus.ConnectionError:

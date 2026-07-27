@@ -32,6 +32,7 @@ describe('ModalListSelectorComponent', () => {
 		fixture.componentRef.setInput('candidates', []);
 		fixture.componentRef.setInput('isSelected', false);
 		fixture.componentRef.setInput('showDetails', false);
+		fixture.componentRef.setInput('wasPreviouslySelected', false);
 
 		fixture.detectChanges();
 	});
@@ -55,5 +56,38 @@ describe('ModalListSelectorComponent', () => {
 		fixture.detectChanges();
 
 		expect(selectedChangeSpy).toHaveBeenCalled();
+	});
+
+	it('should not add highlighted class when wasPreviouslySelected is false', () => {
+		const answer = fixture.debugElement.query(By.css('vp-answer'));
+		expect(answer.classes['highlighted']).toBeFalsy();
+	});
+
+	it('should add highlighted class when wasPreviouslySelected is true', () => {
+		fixture.componentRef.setInput('wasPreviouslySelected', true);
+		fixture.detectChanges();
+
+		const answer = fixture.debugElement.query(By.css('vp-answer'));
+		expect(answer.classes['highlighted']).toBe(true);
+	});
+
+	it('should not show previously-selected badge when wasPreviouslySelected is false', () => {
+		const badge = fixture.debugElement.query(
+			By.css('.badge-previously-selected'),
+		);
+		expect(badge).toBeNull();
+	});
+
+	it('should show previously-selected badge when wasPreviouslySelected is true', () => {
+		fixture.componentRef.setInput('wasPreviouslySelected', true);
+		fixture.detectChanges();
+
+		const badge = fixture.debugElement.query(
+			By.css('.badge-previously-selected'),
+		);
+		expect(badge).toBeTruthy();
+		expect(badge.nativeElement.textContent.trim()).toBe(
+			'listandcandidates.chooselist.selected',
+		);
 	});
 });

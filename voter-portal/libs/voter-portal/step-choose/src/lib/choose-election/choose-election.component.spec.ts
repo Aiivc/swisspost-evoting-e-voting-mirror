@@ -3,23 +3,25 @@
  */
 import { signal } from '@angular/core';
 import {
-	ComponentFixture,
-	TestBed,
-	fakeAsync,
-	flushMicrotasks,
-	tick,
+    ComponentFixture,
+    TestBed,
+    fakeAsync,
+    flushMicrotasks,
+    tick,
 } from '@angular/core/testing';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { FAQService } from '@vp/voter-portal-feature-faq';
+import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
 import { FAQSection } from '@vp/voter-portal-util-types';
 import {
-	Candidate,
-	ElectionInformation,
-	ElectionInformationAnswers,
-	List,
+    Candidate,
+    ElectionInformation,
+    ElectionInformationAnswers,
+    List,
 } from 'e-voting-libraries-ui-kit';
 import { MockProvider } from 'ng-mocks';
+import { of } from 'rxjs';
 import { ChooseFormService } from '../choose-form.service';
 import { ModalCandidateComponent } from '../modal-candidate/modal-candidate.component';
 import { ChooseElectionComponent } from './choose-election.component';
@@ -55,6 +57,13 @@ function createElectionInformation(): ElectionInformation {
 				listIdentification: 'list-1',
 				candidatePositions: [
 					{ candidateIdentification: 'candidate-1', positionOnList: 1 },
+					{ candidateIdentification: 'candidate-2', positionOnList: 2 },
+				],
+			},
+			{
+				listIdentification: 'list-2',
+				candidatePositions: [
+					{ candidateIdentification: 'candidate-2', positionOnList: 1 },
 					{ candidateIdentification: 'candidate-2', positionOnList: 2 },
 				],
 			},
@@ -129,6 +138,7 @@ describe('ChooseElectionComponent', () => {
 	let electionInformation: ElectionInformation;
 	let electionInformationAnswerFormGroup: FormGroup;
 	let createElectionInformationAnswersFormGroup: jest.Mock;
+	let confirmationService: ConfirmationService;
 	let modalOpen: jest.Mock;
 
 	beforeEach(async () => {
@@ -147,6 +157,7 @@ describe('ChooseElectionComponent', () => {
 			imports: [ChooseElectionComponent],
 			providers: [
 				MockProvider(FAQService, { showFAQ: jest.fn() }),
+				MockProvider(ConfirmationService, { confirm: jest.fn(() => of(true)) }),
 				MockProvider(NgbModal, { open: modalOpen }),
 			],
 		})
@@ -166,6 +177,7 @@ describe('ChooseElectionComponent', () => {
 		fixture = TestBed.createComponent(ChooseElectionComponent);
 		component = fixture.componentInstance;
 		faqService = TestBed.inject(FAQService);
+		confirmationService = TestBed.inject(ConfirmationService);
 
 		fixture.componentRef.setInput('electionInformation', electionInformation);
 		fixture.componentRef.setInput('allowedCandidateIds', undefined);
@@ -237,6 +249,46 @@ describe('ChooseElectionComponent', () => {
 			electionInformationAnswerFormGroup.controls['chosenCandidates'].value,
 		).toEqual([
 			{
+				candidateIdentification: null,
+				candidateListIdentification: null,
+			},
+			{
+				candidateIdentification: null,
+				candidateListIdentification: null,
+			},
+		]);
+	});
+
+	it('should offer restoring the selected list candidates after manual changes', () => {
+		const list = electionInformation.lists[0] as List;
+		const confirmSpy = jest.spyOn(confirmationService, 'confirm');
+
+		component.selectList(list);
+		expect(component.canRestoreOriginalList()).toBe(false);
+
+		electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
+			{ candidateIdentification: 'candidate-2' },
+			{ candidateIdentification: null },
+		]);
+
+		expect(component.selectedActualList()).toEqual(list);
+		expect(component.canRestoreOriginalList()).toBe(true);
+
+		component.restoreOriginalList();
+		expect(confirmSpy).toHaveBeenCalledWith({
+			title: 'listandcandidates.restoreoriginallistquestion.title',
+			content: [
+				'listandcandidates.restoreoriginallistquestion.text',
+				'listandcandidates.restoreoriginallistquestion.confirm',
+			],
+			confirmLabel: 'listandcandidates.restoreoriginallistquestion.yes',
+		});
+
+		expect(component.canRestoreOriginalList()).toBe(false);
+		expect(
+			electionInformationAnswerFormGroup.controls['chosenCandidates'].value,
+		).toEqual([
+			{
 				candidateIdentification:
 					list.candidatePositions[0].candidateIdentification,
 				candidateListIdentification: null,
@@ -247,6 +299,81 @@ describe('ChooseElectionComponent', () => {
 				candidateListIdentification: null,
 			},
 		]);
+	});
+
+	it('should not restore original list when confirmation is rejected', () => {
+		const list = electionInformation.lists[0] as List;
+		jest.spyOn(confirmationService, 'confirm').mockReturnValue(of(false));
+
+		component.selectList(list);
+		electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
+			{ candidateIdentification: 'candidate-2' },
+			{ candidateIdentification: null },
+		]);
+
+		component.restoreOriginalList();
+
+		expect(component.canRestoreOriginalList()).toBe(true);
+		expect(
+			electionInformationAnswerFormGroup.controls['chosenCandidates'].value,
+		).toEqual([
+			{
+				candidateIdentification: 'candidate-2',
+				candidateListIdentification: null,
+			},
+			{
+				candidateIdentification: null,
+				candidateListIdentification: null,
+			},
+		]);
+	});
+
+	it('should allow restoring when empty list is selected and candidates were manually added', () => {
+		component.selectList(electionInformation.emptyList);
+
+		electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
+			{ candidateIdentification: 'candidate-1' },
+			{ candidateIdentification: null },
+		]);
+
+		expect(component.selectedActualList()).toEqual(
+			electionInformation.emptyList,
+		);
+		expect(component.canRestoreOriginalList()).toBe(true);
+	});
+
+	it('should allow restoring when selected list changes but candidates are kept', () => {
+		const firstList = electionInformation.lists[0] as List;
+		const secondList = electionInformation.lists[1] as List;
+
+		component.selectList(firstList);
+		expect(component.canRestoreOriginalList()).toBe(false);
+
+		electionInformationAnswerFormGroup.controls['chosenList'].patchValue({
+			listIdentification: secondList.listIdentification,
+		});
+
+		expect(component.selectedActualList()).toEqual(secondList);
+		expect(component.canRestoreOriginalList()).toBe(true);
+	});
+
+	it('should allow restoring when same candidates are selected in different order', () => {
+		const list = electionInformation.lists[0] as List;
+
+		component.selectList(list);
+		electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
+			{
+				candidateIdentification:
+					list.candidatePositions[1].candidateIdentification,
+			},
+			{
+				candidateIdentification:
+					list.candidatePositions[0].candidateIdentification,
+			},
+		]);
+
+		expect(component.selectedActualList()).toEqual(list);
+		expect(component.canRestoreOriginalList()).toBe(true);
 	});
 
 	it('should remove write-ins from the component state', fakeAsync(() => {
@@ -292,6 +419,55 @@ describe('ChooseElectionComponent', () => {
 			selectedCandidate.candidateIdentification,
 			selectedCandidate.candidateIdentification,
 		]);
+	}));
+
+	it('should reset to empty list when deleting the last candidate', fakeAsync(() => {
+		const selectedCandidate = electionInformation.candidates[0] as Candidate;
+
+		electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
+			{ candidateIdentification: selectedCandidate.candidateIdentification },
+			{ candidateIdentification: null },
+		]);
+		flushMicrotasks();
+
+		component.deleteCandidate(0);
+		flushMicrotasks();
+
+		const chosenList = electionInformationAnswerFormGroup.controls[
+			'chosenList'
+		] as FormGroup;
+		expect(chosenList.controls['listIdentification'].value).toBe(
+			electionInformation.emptyList.listIdentification,
+		);
+		expect(
+			electionInformationAnswerFormGroup.controls[
+				'chosenCandidates'
+			].value.every(
+				(v: { candidateIdentification: string | null }) =>
+					v.candidateIdentification === null,
+			),
+		).toBe(true);
+	}));
+
+	it('should not reset to empty list when other candidates remain after deletion', fakeAsync(() => {
+		const selectedCandidate = electionInformation.candidates[0] as Candidate;
+		const secondCandidate = electionInformation.candidates[1] as Candidate;
+
+		electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
+			{ candidateIdentification: selectedCandidate.candidateIdentification },
+			{ candidateIdentification: secondCandidate.candidateIdentification },
+		]);
+		flushMicrotasks();
+
+		const chosenList = electionInformationAnswerFormGroup.controls[
+			'chosenList'
+		] as FormGroup;
+		const listIdBefore = chosenList.controls['listIdentification'].value;
+
+		component.deleteCandidate(0);
+		flushMicrotasks();
+
+		expect(chosenList.controls['listIdentification'].value).toBe(listIdBefore);
 	}));
 
 	it('should remove disallowed candidates when allowedCandidateIds input changes', fakeAsync(() => {

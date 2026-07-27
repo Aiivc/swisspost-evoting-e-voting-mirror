@@ -1,7 +1,7 @@
 <!--
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<h1 class="mb-4 fs-inherit d-flex align-items-center">
+<h1 class="mb-4 fs-5 d-flex align-items-center">
 	<span aria-hidden="true" class="stepper-indicator">2</span>
 	{{ 'startvoting.title' | translate }}
 </h1>
@@ -34,7 +34,7 @@
 		<vp-icon name="check-lg" />
 		<span
 			[innerHTML]="
-				'startvoting.leave.' + configuration.extendedAuthenticationFactorType
+				'startvoting.leave.' + configuration.extendedAuthenticationFactorType.toLowerCase()
 					| translate
 			"
 		></span>
@@ -51,7 +51,6 @@
 >
 	<!-- start voting key -->
 	<h2>{{ 'startvoting.enterstartvotingkey' | translate }}</h2>
-	<p>{{ 'startvoting.explanation' | translate }}</p>
 	<div class="section-title">
 		<h3 class="m-0">
 			<label class="d-flex align-items-center gap-3" for="startVotingKey">
@@ -89,7 +88,7 @@
 		></textarea>
 	</vp-clearable-input>
 
-	<p class="mt-3 small" id="startVotingKey-charcaseinfo">
+	<p class="form-text my-2" id="startVotingKey-charcaseinfo">
 		{{ 'startvoting.key.charcaseinfo' | translate }}
 	</p>
 
@@ -98,7 +97,7 @@
 		formSubmitted &&
 		!startVotingKeyBackendError.error
 	) {
-		<p class="alert alert-warning mt-3" id="startVotingKey-required">
+		<p class="alert alert-warning" id="startVotingKey-required">
 			{{ 'startvoting.key.required' | translate }}
 		</p>
 	}

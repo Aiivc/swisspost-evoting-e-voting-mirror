@@ -2,69 +2,58 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 @if (questionTemplate(); as questionTemplate) {
-	@let hasUserAbstained = !!abstentionControl?.value;
+    <vp-accordion bodyClass="p-0">
+        <ng-container title>
+            <span>
+                {{ voteTexts().voteDescription | translateText }}
+            </span>
+        </ng-container>
 
-	<vp-accordion
-		bodyClass="p-0"
-		[disabled]="hasUserAbstained"
-		[collapsed]="hasUserAbstained"
-	>
-		<ng-container title>
-			<span class="fs-6 mb-0">
-				{{ voteTexts().voteDescription | translateText }}
-			</span>
-		</ng-container>
+        @if (abstentionInfo; as template) {
+            <div titleSuffix>
+                <ng-container [ngTemplateOutlet]="template" />
+            </div>
+        }
 
-		@if (abstentionControl) {
-			<vp-abstention-switch
-				titleSuffix
-				[control]="abstentionControl"
-				[context]="voteTexts()"
-			/>
-		}
-
-		<ng-container body>
-			<ol class="vote">
-				@for (
-					ballot of voteTexts().ballots | sortBy: 'ballotPosition';
-					track $index
-				) {
-					@if (isVariantBallot(ballot)) {
-						<li>
-							<ol class="variant-ballot">
-								@for (
-									question of ballot.standardQuestions
-										| concat: ballot.tieBreakQuestions
-										| sortBy: 'questionPosition';
-									track $index
-								) {
-									<li>
-										<strong>{{ question.questionNumber }}.</strong>
-										<ng-container
-											[ngTemplateOutlet]="questionTemplate"
-											[ngTemplateOutletContext]="{
-												ballotIdentification: ballot.ballotIdentification,
-												question,
-											}"
-										/>
-									</li>
-								}
-							</ol>
-						</li>
-					} @else {
-						<li class="standard-ballot">
-							<strong>{{ ballot.questionNumber }}.</strong>
-							<ng-container
-								[ngTemplateOutlet]="questionTemplate"
-								[ngTemplateOutletContext]="{
-									ballotIdentification: ballot.ballotIdentification,
-									question: ballot,
-								}"
-							/>
-						</li>
-					}
-				}
-			</ol>
-		</ng-container>
-	</vp-accordion>
+        <ng-container body>
+            <ol class="vote">
+                @for (ballot of voteTexts().ballots | sortBy: 'ballotPosition'; track $index) {
+                    @if (isVariantBallot(ballot)) {
+                        <li>
+                            <ol class="variant-ballot">
+                                @for (
+                                    question of ballot.standardQuestions
+                                        | concat: ballot.tieBreakQuestions
+                                        | sortBy: 'questionPosition';
+                                    track $index
+                                ) {
+                                    <li>
+                                        <strong>{{ question.questionNumber }}.</strong>
+                                        <ng-container
+                                            [ngTemplateOutlet]="questionTemplate"
+                                            [ngTemplateOutletContext]="{
+                                                ballotIdentification: ballot.ballotIdentification,
+                                                question,
+                                            }"
+                                        />
+                                    </li>
+                                }
+                            </ol>
+                        </li>
+                    } @else {
+                        <li class="standard-ballot">
+                            <strong>{{ ballot.questionNumber }}.</strong>
+                            <ng-container
+                                [ngTemplateOutlet]="questionTemplate"
+                                [ngTemplateOutletContext]="{
+                                    ballotIdentification: ballot.ballotIdentification,
+                                    question: ballot,
+                                }"
+                            />
+                        </li>
+                    }
+                }
+            </ol>
+        </ng-container>
+    </vp-accordion>
 }

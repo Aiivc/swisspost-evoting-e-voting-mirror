@@ -72,7 +72,8 @@ class VerificationCardServiceTest {
 		final JsonMapper jsonMapper = DomainJsonMapper.getNewInstance();
 		final BallotBoxRepository ballotBoxRepository = mock(BallotBoxRepository.class);
 		final BallotBoxService ballotBoxService = spy(
-				new BallotBoxService(jsonMapper, ballotBoxRepository, electionEventService, verificationCardSetService));
+				new BallotBoxService(jsonMapper, ballotBoxRepository, electionEventService, verificationCardSetService,
+						mock(BallotBoxStateService.class)));
 
 		verificationCardService = new VerificationCardService(ballotBoxService, verificationCardRepository, verificationCardStateService);
 	}

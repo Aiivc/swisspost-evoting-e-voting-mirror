@@ -3,92 +3,105 @@
   -->
 
 <vp-accordion-election
-	[formGroup]="electionInformationAnswerFormGroup"
-	[filledPositionCount]="hasSelectedList() ? filledPositionCount() : undefined"
-	[showCandidates]="hasSelectedList()"
-	[electionInformation]="electionInformation()"
+    [formGroup]="electionInformationAnswerFormGroup"
+    [filledPositionCount]="hasSelectedList() ? filledPositionCount() : undefined"
+    [showCandidates]="hasSelectedList()"
+    [electionInformation]="electionInformation()"
 >
-	@if (
-		electionInformation().election.electionRulesExplanation;
-		as electionRulesExplanation
-	) {
-		<p>
-			{{ electionRulesExplanation | translateText }}
-		</p>
-	}
+    @if (electionInformation().election.electionRulesExplanation; as electionRulesExplanation) {
+        <p>
+            {{ electionRulesExplanation | translateText }}
+        </p>
+    }
 
-	<ng-template #listTemplate>
-		<vp-choose-election-list
-			(listSelected)="selectList($event)"
-			[electionInformation]="electionInformation()"
-			[filledPositionCount]="filledPositionCount()"
-			[chosenListFormGroup]="
-				electionInformationAnswerFormGroup.controls.chosenList!
-			"
-		/>
-	</ng-template>
+    <ng-template #listTemplate>
+        <vp-choose-election-list
+            (listSelected)="selectList($event)"
+            [electionInformation]="electionInformation()"
+            [filledPositionCount]="filledPositionCount()"
+            [chosenListFormGroup]="electionInformationAnswerFormGroup.controls.chosenList!"
+        />
+    </ng-template>
 
-	@if (hasSelectedList()) {
-		<ng-template #candidateHeaderTemplate>
-			<div class="d-flex justify-content-between">
-				<div>
-					<!-- Placeholder for future "reinitiate to original list" button -->
-				</div>
-				<button
-					(click)="openCandidateSelectionModal()"
-					class="btn btn-link text-decoration-none"
-					type="button"
-				>
-					<vp-icon name="person-fill"></vp-icon>
-					{{ 'candidateselection.title' | translate }}
-				</button>
-			</div>
-		</ng-template>
+    @if (hasSelectedList()) {
+        <ng-template #candidateHeaderTemplate>
+            @if (canRestoreOriginalList() || emptyPositions().length > 0) {
+                <div class="d-flex justify-content-between mb-2">
+                    <div>
+                        @if (canRestoreOriginalList()) {
+                            <button
+                                (click)="restoreOriginalList()"
+                                class="btn btn-link text-decoration-none py-1"
+                                type="button"
+                            >
+                                <vp-icon name="arrow-counterclockwise"></vp-icon>
+                                {{ 'listandcandidates.restoreoriginallist' | translate }}
+                            </button>
+                        }
+                    </div>
+                    @if (emptyPositions().length > 0) {
+                        <button
+                            (click)="openCandidateSelectionModal()"
+                            class="btn btn-link text-decoration-none py-1"
+                            type="button"
+                        >
+                            <vp-icon name="person-fill"></vp-icon>
+                            {{ 'candidateselection.button' | translate }}
+                        </button>
+                    }
+                </div>
+            }
+        </ng-template>
 
-		<ng-template
-			vpElectionCandidateGroup
-			[items]="candidates()"
-			let-candidate="item"
-			let-index="index"
-		>
-			<vp-choose-election-candidate
-				[candidate]="candidate"
-				[isNew]="newCandidates().has(candidate) || newAccumulatedIndex() === index"
-				[chosenCandidates]="candidates()"
-				[filledPositionCount]="filledPositionCount()"
-				[electionInformation]="electionInformation()"
-				(deleted)="deleteCandidate(index)"
-				(accumulated)="accumulateCandidate(index)"
-				(entryAnimated)="markCandidateAnimated(candidate, index)"
-			/>
-		</ng-template>
+        <ng-template
+            vpElectionCandidateGroup
+            [items]="candidates()"
+            let-candidate="item"
+            let-index="index"
+        >
+            <vp-choose-election-candidate
+                [candidate]="candidate"
+                [chosenCandidates]="candidates()"
+                [filledPositionCount]="filledPositionCount()"
+                [electionInformation]="electionInformation()"
+                [animatedEntry]="shouldAnimateCandidateEntry()"
+                (deleted)="deleteCandidate(index)"
+                (accumulated)="accumulateCandidate(index)"
+            />
+        </ng-template>
 
-		<ng-template
-			vpElectionCandidateGroup
-			[items]="writeIns()"
-			let-writeIn="item"
-			let-index="index"
-		>
-			<vp-choose-election-write-in
-				[writeInControl]="writeIn"
-				[positionOnList]="index + 1"
-				[electionInformation]="electionInformation()"
-				[allowedWriteIns]="allowedWriteIns()"
-				(deleted)="removeWriteIn(writeIn)"
-			/>
-		</ng-template>
+        <ng-template
+            vpElectionCandidateGroup
+            [items]="writeIns()"
+            let-writeIn="item"
+            let-index="index"
+        >
+            <vp-choose-election-write-in
+                [writeInControl]="writeIn"
+                [positionOnList]="index + 1"
+                [electionInformation]="electionInformation()"
+                [allowedWriteIns]="allowedWriteIns()"
+                (deleted)="removeWriteIn(writeIn)"
+            />
+        </ng-template>
 
-		<ng-template
-			vpElectionCandidateGroup
-			[title]="'listandcandidates.emptypositions.grouptitle' | translate"
-			[items]="emptyPositions()"
-			let-emptyPosition="item"
-		>
-			<vp-choose-election-empty-position
-				[emptyPosition]="emptyPosition"
-				[electionInformation]="electionInformation()"
-				(selectionRequested)="openCandidateSelectionModal()"
-			/>
-		</ng-template>
-	}
+        @if (emptyPositions().length > 0) {
+            <vp-answer class="d-flex border-dashed flex-row align-items-center">
+                <p class="flex-fill mb-0">
+                    {{
+                        'listandcandidates.emptypositions.availablecount'
+                            | translate: { count: emptyPositions().length }
+                    }}
+                </p>
+                <button
+                    class="btn btn-outline-dark btn-add flex-shrink-0"
+                    (click)="openCandidateSelectionModal()"
+                    type="button"
+                >
+                    <vp-icon name="person-plus-fill" />
+                    {{ 'candidateselection.button' | translate }}
+                </button>
+            </vp-answer>
+        }
+    }
 </vp-accordion-election>

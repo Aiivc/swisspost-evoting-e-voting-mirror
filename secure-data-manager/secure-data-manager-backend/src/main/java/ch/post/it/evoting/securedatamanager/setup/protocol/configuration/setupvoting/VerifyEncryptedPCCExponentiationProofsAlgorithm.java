@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToStr
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
@@ -16,7 +15,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -25,6 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -39,12 +38,12 @@ public class VerifyEncryptedPCCExponentiationProofsAlgorithm {
 	}
 
 	/**
-	 * Verifies the partial Choice Return Codes' exponentiation proofs of a list of verification card IDs.
+	 * Verifies the partial Choice Return Codes' exponentiation proofs of a verification card ID.
 	 *
 	 * @param context               the {@link VerifyEncryptedExponentiationProofsContext}. Must be non-null.
 	 * @param input                 the {@link VerifyEncryptedPCCExponentiationProofsInput}. Must be non-null.
 	 * @param proofVerifiedCallback callback invoked after each individual exponentiation proof is verified. Must be non-null.
-	 * @return true if the proofs are valid for all {@code id}, false otherwise.
+	 * @return true if the proofs are valid for all control components, false otherwise.
 	 */
 	@SuppressWarnings("java:S117")
 	public boolean verifyEncryptedPCCExponentiationProofs(final VerifyEncryptedExponentiationProofsContext context,
@@ -59,47 +58,45 @@ public class VerifyEncryptedPCCExponentiationProofsAlgorithm {
 
 		// Context.
 		final GqGroup p_q_g = context.encryptionGroup();
-		final int j = context.nodeId();
 		final String ee = context.electionEventId();
-		final ImmutableList<String> vc = context.verificationCardIds();
+		final String vc_id = context.verificationCardId();
 		final int n = context.numberOfVotingOptions();
-		final int N_E = vc.size();
 
 		// Input.
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_pCC = input.encryptedHashedPartialChoiceReturnCodes();
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> K_j = input.voterChoiceReturnCodeGenerationPublicKeys();
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expPCC_j = input.exponentiatedEncryptedHashedPartialChoiceReturnCodes();
-		final GroupVector<ExponentiationProof, ZqGroup> pi_expPCC_j = input.proofsOfCorrectExponentiation();
+		final ElGamalMultiRecipientCiphertext c_pCC_id = input.encryptedHashedPartialChoiceReturnCodes();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> K_CC_id = input.voterChoiceReturnCodeGenerationPublicKeys();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expPCC_CC_id = input.exponentiatedEncryptedHashedPartialChoiceReturnCodes();
+		final GroupVector<ExponentiationProof, ZqGroup> pi_expPCC_CC_id = input.proofsOfCorrectExponentiation();
 
-		// Cross-size validations.
-		checkArgument(c_pCC.size() == N_E,
-				"The size of each input must be equal to the number of eligible voters.");
-		checkArgument(c_pCC.getElementSize() == n, "The size of each exponentiated and encrypted, hashed partial "
+		// Cross-size validation.
+		checkArgument(c_pCC_id.size() == n, "The size of the exponentiated and encrypted, hashed partial "
 				+ "Choice Return Codes must be equal to the number of voting options.");
 
 		// Operation.
-		return IntStream.range(0, N_E)
-				.parallel()
-				// for id in [0, NE)
-				.mapToObj(id -> {
-					final GroupVector<GqElement, GqGroup> g = Stream.concat(Stream.of(p_q_g.getGenerator()), c_pCC.get(id).stream())
+		final GroupVector<GqElement, GqGroup> g = Stream.concat(Stream.of(p_q_g.getGenerator()), c_pCC_id.stream())
+				.collect(GroupVector.toGroupVector());
+
+		return ControlComponentNode.ids().stream()
+				// for j in [1, 4]
+				.map(j -> {
+					final ElGamalMultiRecipientPublicKey K_j_id = K_CC_id.get(j - 1); // due to zero-indexing
+					final ElGamalMultiRecipientCiphertext c_expPCC_j_id = c_expPCC_CC_id.get(j - 1); // due to zero-indexing
+					final GroupVector<GqElement, GqGroup> y = Stream.concat(K_j_id.getKeyElements().stream(), c_expPCC_j_id.stream())
 							.collect(GroupVector.toGroupVector());
 
-					final GroupVector<GqElement, GqGroup> y = Stream.concat(K_j.get(id).getKeyElements().stream(), c_expPCC_j.get(id).stream())
-							.collect(GroupVector.toGroupVector());
+					final AuxiliaryInformation i_aux = AuxiliaryInformation.of(ee, vc_id, "GenEncLongCodeShares", integerToString(j));
 
-					final AuxiliaryInformation i_aux = AuxiliaryInformation.of(ee, vc.get(id), "GenEncLongCodeShares", integerToString(j));
-
-					final boolean exponentiationVerif_id = zeroKnowledgeProof.verifyExponentiation(g, y, pi_expPCC_j.get(id), i_aux);
+					final ExponentiationProof pi_expPCC_j_id = pi_expPCC_CC_id.get(j - 1); // due to zero-indexing
+					final boolean exponentiationVerif_j = zeroKnowledgeProof.verifyExponentiation(g, y, pi_expPCC_j_id, i_aux);
 					proofVerifiedCallback.run();
 
-					if (exponentiationVerif_id) {
-						LOGGER.debug("The partial Choice Return Codes' exponentiation proof is valid. [j: {}, ee: {}, vc_id: {}]", j, ee, vc.get(id));
+					if (exponentiationVerif_j) {
+						LOGGER.debug("The partial Choice Return Codes' exponentiation proof is valid. [j: {}, ee: {}, vc_id: {}]", j, ee, vc_id);
 					} else {
 						LOGGER.error("The partial Choice Return Codes' exponentiation proof is invalid. [j: {}, ee: {}, vc_id: {}]", j, ee,
-								vc.get(id));
+								vc_id);
 					}
-					return exponentiationVerif_id;
+					return exponentiationVerif_j;
 				})
 				.reduce(Boolean::logicalAnd)
 				.orElse(Boolean.FALSE);

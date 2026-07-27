@@ -25,7 +25,7 @@
 	type="text"
 />
 
-<output>
+<output [class.d-none]="!hasErrorMessage">
 	@if (hasErrorMessage) {
 		<p
 			class="text-warning fs-small mt-1 mb-0"

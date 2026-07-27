@@ -3,66 +3,66 @@
   -->
 
 <vp-answer
-	[isActive]="true"
-	[class.candidate-exit-animation]="isExitAnimating()"
-	[class.candidate-entry-animation]="isEntryAnimating()"
-	[attr.inert]="isExitAnimating() || null"
-	class="d-flex flex-column align-items-start flex-md-row align-items-md-center"
+    [isActive]="true"
+    [animate.enter]="animatedEntry() ? 'candidate-entry-animated' : ''"
+    class="d-flex flex-column align-items-start flex-sm-row align-items-sm-center row-gap-2 column-gap-3"
 >
-	<div class="flex-fill">
-		@if (candidate().displayCandidateLine4; as displayCandidateLine4) {
-			<p class="fs-small mb-0">
-				<small>{{ displayCandidateLine4 | translateText }}</small>
-			</p>
-		}
+    <div class="flex-fill">
+        @if (candidate().displayCandidateLine4; as displayCandidateLine4) {
+            <p class="text-muted fs-small mb-0">
+                {{ displayCandidateLine4 | translateText }}
+            </p>
+        }
 
-		<p class="fw-bold mb-0">
-			{{ candidate().displayCandidateLine1 | translateText }}
-		</p>
+        <p class="fw-bold mb-0">
+            {{ candidate().displayCandidateLine1 | translateText }}
+        </p>
 
-		<p class="fs-small mb-0">
-			{{ candidate().displayCandidateLine2 | translateText }}
-		</p>
+        <p class="fs-small mb-0">
+            {{ candidate().displayCandidateLine2 | translateText }}
+        </p>
 
-		@if (candidate().displayCandidateLine5; as displayCandidateLine5) {
-			<p class="fs-small mb-0">
-				<small>{{ displayCandidateLine5 | translateText }}</small>
-			</p>
-		}
-	</div>
+        @if (candidate().displayCandidateLine5; as displayCandidateLine5) {
+            <p class="text-muted fs-small mb-0">
+                {{ displayCandidateLine5 | translateText }}
+            </p>
+        }
+    </div>
 
-	<button
-		(click)="accumulated.emit()"
-		[disabled]="!canAccumulateCandidate()"
-		[attr.aria-describedby]="disabledAccumulationFeedback()?.id"
-		class="btn btn-link text-decoration-none btn-accumulate"
-		type="button"
-	>
-		<vp-icon name="plus-lg" />
-		{{ 'listandcandidates.cumulate' | translate }}
-		<span class="visually-hidden">
-			{{ 'listandcandidates.currentcandidateis' | translate }}
-			{{ candidate().displayCandidateLine1 | translateText }}
-		</span>
-	</button>
+    <div class="flex-shrink-0">
+        <button
+            (click)="accumulated.emit()"
+            [disabled]="!canAccumulateCandidate()"
+            [attr.aria-describedby]="disabledAccumulationFeedback()?.id"
+            class="btn btn-link text-decoration-none btn-accumulate"
+            type="button"
+        >
+            <vp-icon name="plus-lg" />
+            {{ 'listandcandidates.cumulate' | translate }}
+            <span class="visually-hidden">
+                {{ 'listandcandidates.currentcandidateis' | translate }}
+                {{ candidate().displayCandidateLine1 | translateText }}
+            </span>
+        </button>
 
-	<button
-		(click)="unselectCandidate()"
-		class="btn btn-link text-decoration-none btn-delete"
-		type="button"
-	>
-		<vp-icon name="x-lg" />
-		{{ 'listandcandidates.clear' | translate }}
+        <button
+            (click)="unselectCandidate()"
+            class="btn btn-link text-decoration-none btn-delete"
+            type="button"
+        >
+            <vp-icon name="x-lg" />
+            {{ 'listandcandidates.clear' | translate }}
 
-		<span class="visually-hidden">
-			{{ 'listandcandidates.currentcandidateis' | translate }}
-			{{ candidate().displayCandidateLine1 | translateText }}
-		</span>
-	</button>
+            <span class="visually-hidden">
+                {{ 'listandcandidates.currentcandidateis' | translate }}
+                {{ candidate().displayCandidateLine1 | translateText }}
+            </span>
+        </button>
+    </div>
 </vp-answer>
 
 <div aria-live="polite" class="visually-hidden">
-	@if (disabledAccumulationFeedback(); as feedback) {
-		<p [id]="feedback.id">{{ feedback.text | translate }}</p>
-	}
+    @if (disabledAccumulationFeedback(); as feedback) {
+        <p [id]="feedback.id">{{ feedback.text | translate }}</p>
+    }
 </div>

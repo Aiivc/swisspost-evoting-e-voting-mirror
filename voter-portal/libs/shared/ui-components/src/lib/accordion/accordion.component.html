@@ -4,8 +4,8 @@
 
 <section [destroyOnHide]="false" ngbAccordion>
 	<div
-		[collapsed]="collapsed()"
-		[disabled]="disabled()"
+		[collapsed]="resolvedState().collapsed"
+		[disabled]="resolvedState().disabled"
 		[ngClass]="containerClass()"
 		ngbAccordionItem
 	>

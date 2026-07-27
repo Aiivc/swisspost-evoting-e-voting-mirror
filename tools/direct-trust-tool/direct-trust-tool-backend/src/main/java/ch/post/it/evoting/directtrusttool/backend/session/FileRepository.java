@@ -55,16 +55,6 @@ public class FileRepository {
 		}
 	}
 
-	public void createDirectory(final Path directory) {
-		checkNotNull(directory);
-
-		try {
-			Files.createDirectories(outputDirectory.resolve(directory));
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
-	}
-
 	public void removeDirectory(final Path directory) {
 		final Path path = outputDirectory.resolve(directory);
 		if (Files.exists(path)) {

@@ -69,10 +69,11 @@ describe('NavigationEffects', () => {
 
 	it('should navigate to the verify page after the short choice return codes have been loaded', () => {
 		actions$ = of(
-			StartVotingActions.shortChoiceReturnCodesLoaded({
+			StartVotingActions.choiceReturnCodesLoaded({
+				abstentionChoiceReturnCodes: [],
 				presentationGroups: [],
-				writeInAlphabet: '',
 				shortChoiceReturnCodes: [],
+				writeInAlphabet: '',
 			}),
 		);
 		effects.navigateToVerify$.subscribe();

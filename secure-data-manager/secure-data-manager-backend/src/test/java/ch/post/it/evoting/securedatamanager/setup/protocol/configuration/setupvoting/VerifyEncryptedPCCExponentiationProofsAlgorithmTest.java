@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,7 +19,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -43,26 +41,22 @@ class VerifyEncryptedPCCExponentiationProofsAlgorithmTest extends TestGroupSetup
 	void setUp() {
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		final String electionEventId = uuidGenerator.generate();
-		final int numberOfEligibleVoters = 5;
-		final ImmutableList<String> verificationCardIds = Stream.generate(uuidGenerator::generate)
-				.limit(numberOfEligibleVoters)
-				.collect(toImmutableList());
+		final String verificationCardId = uuidGenerator.generate();
 		final int numberOfVotingOptions = 3;
-		context = new VerifyEncryptedExponentiationProofsContext(gqGroup, ControlComponentNode.last().id(), electionEventId, verificationCardIds,
-				numberOfVotingOptions);
+		context = new VerifyEncryptedExponentiationProofsContext(gqGroup, electionEventId, verificationCardId, numberOfVotingOptions);
 
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertextVector(
-				numberOfEligibleVoters, numberOfVotingOptions);
+		final int numberOfControlComponents = ControlComponentNode.numberOfIds();
+		final ElGamalMultiRecipientCiphertext encryptedHashedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(numberOfVotingOptions);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> voterChoiceReturnCodeGenerationPublicKeys = Stream.generate(
 						() -> elGamalGenerator.genRandomPublicKey(1))
-				.limit(numberOfEligibleVoters)
+				.limit(numberOfControlComponents)
 				.collect(toGroupVector());
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertextVector(
-				numberOfEligibleVoters,
+				numberOfControlComponents,
 				numberOfVotingOptions);
 		final GroupVector<ExponentiationProof, ZqGroup> proofsOfCorrectExponentiation = Stream.generate(
 						() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
-				.limit(numberOfEligibleVoters)
+				.limit(numberOfControlComponents)
 				.collect(toGroupVector());
 		input = new VerifyEncryptedPCCExponentiationProofsInput(
 				encryptedHashedPartialChoiceReturnCodes,
@@ -108,7 +102,7 @@ class VerifyEncryptedPCCExponentiationProofsAlgorithmTest extends TestGroupSetup
 	@DisplayName("different group throws IllegalArgumentException.")
 	void differentGroupThrows() {
 		final VerifyEncryptedExponentiationProofsContext differentGroupContext = new VerifyEncryptedExponentiationProofsContext(otherGqGroup,
-				context.nodeId(), context.electionEventId(), context.verificationCardIds(), context.numberOfVotingOptions());
+				context.electionEventId(), context.verificationCardId(), context.numberOfVotingOptions());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(differentGroupContext, input, () -> {}));
@@ -118,34 +112,17 @@ class VerifyEncryptedPCCExponentiationProofsAlgorithmTest extends TestGroupSetup
 	}
 
 	@Test
-	@DisplayName("size of input parameters different from number of eligible voters throws IllegalArgumentException.")
-	void sizeOfInputParametersDifferentFromNumberOfEligibleVotersThrows() {
-		final ImmutableList<String> differentSizeVerificationCardIds = context.verificationCardIds()
-				.subList(0, context.verificationCardIds().size() - 1);
-		final VerifyEncryptedExponentiationProofsContext differentNumberOfEligibleVotersContext = new VerifyEncryptedExponentiationProofsContext(
-				gqGroup,
-				context.nodeId(), context.electionEventId(), differentSizeVerificationCardIds, context.numberOfVotingOptions());
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(differentNumberOfEligibleVotersContext,
-						input, () -> {}));
-
-		final String expectedMessage = "The size of each input must be equal to the number of eligible voters.";
-		assertEquals(expectedMessage, exception.getMessage());
-	}
-
-	@Test
 	@DisplayName("ciphertext size different from number of voting options throws IllegalArgumentException.")
 	void ciphertextSizeDifferentFromNumberOfVotingOptionsThrows() {
 		final VerifyEncryptedExponentiationProofsContext differentNumberOfVotingOptionsContext = new VerifyEncryptedExponentiationProofsContext(
 				gqGroup,
-				context.nodeId(), context.electionEventId(), context.verificationCardIds(), context.numberOfVotingOptions() + 1);
+				context.electionEventId(), context.verificationCardId(), context.numberOfVotingOptions() + 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(differentNumberOfVotingOptionsContext,
 						input, () -> {}));
 
-		final String expectedMessage = "The size of each exponentiated and encrypted, hashed partial Choice Return Codes must be equal to the number of voting options.";
+		final String expectedMessage = "The size of the exponentiated and encrypted, hashed partial Choice Return Codes must be equal to the number of voting options.";
 		assertEquals(expectedMessage, exception.getMessage());
 	}
 }

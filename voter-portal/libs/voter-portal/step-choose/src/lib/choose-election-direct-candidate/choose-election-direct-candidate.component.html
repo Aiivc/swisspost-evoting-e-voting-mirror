@@ -12,8 +12,8 @@
 	/>
 	<div class="flex-fill">
 		@if (candidate().displayCandidateLine4; as displayCandidateLine4) {
-			<p class="fs-small mb-0">
-				<small>{{ displayCandidateLine4 | translateText }}</small>
+			<p class="text-muted fs-small mb-0">
+				{{ displayCandidateLine4 | translateText }}
 			</p>
 		}
 
@@ -26,15 +26,15 @@
 		</p>
 
 		@if (candidate().displayCandidateLine5; as displayCandidateLine5) {
-			<p class="fs-small mb-0">
-				<small>{{ displayCandidateLine5 | translateText }}</small>
+			<p class="text-muted fs-small mb-0">
+				{{ displayCandidateLine5 | translateText }}
 			</p>
 		}
 	</div>
 
 	@if (candidate().displayCandidateLine3; as displayCandidateLine3) {
-		<p class="fs-small mb-0">
-			<small>{{ displayCandidateLine3 | translateText }}</small>
+		<p class="text-muted fs-small mb-0">
+			{{ displayCandidateLine3 | translateText }}
 		</p>
 	}
 </vp-answer>

@@ -1,28 +1,41 @@
 [
-	{
-		"presentationGroupIdentification": "presentationGroupIdentification-1",
-		"position": 1,
-		"presentationGroupDescriptions": {
-			"DE": "presentationGroupDescription-DE-1",
-			"FR": "presentationGroupDescription-FR-1",
-			"IT": "presentationGroupDescription-IT-1",
-			"RM": "presentationGroupDescription-RM-1"
-		},
-		"votesTexts": [],
-		"electionsTexts": [],
-		"abstentionAllowed": true
-	},
-	{
-		"presentationGroupIdentification": "presentationGroupIdentification-2",
-		"position": 2,
-		"presentationGroupDescriptions": {
-			"DE": "presentationGroupDescription-DE-2",
-			"FR": "presentationGroupDescription-FR-2",
-			"IT": "presentationGroupDescription-IT-2",
-			"RM": "presentationGroupDescription-RM-2"
-		},
-		"votesTexts": [],
-		"electionsTexts": [],
-		"abstentionAllowed": true
-	}
+    {
+        "presentationGroupIdentification": "presentationGroupIdentification-1",
+        "position": 1,
+        "presentationGroupDescriptions": {
+            "DE": "Presentation Group 1 DE",
+            "FR": "Presentation Group 1 FR",
+            "IT": "Presentation Group 1 IT",
+            "RM": "Presentation Group 1 RM"
+        },
+        "votesTexts": [],
+        "electionsTexts": [],
+        "abstentionAllowed": true
+    },
+    {
+        "presentationGroupIdentification": "presentationGroupIdentification-2",
+        "position": 2,
+        "presentationGroupDescriptions": {
+            "DE": "Presentation Group 2 DE",
+            "FR": "Presentation Group 2 FR",
+            "IT": "Presentation Group 2 IT",
+            "RM": "Presentation Group 2 RM"
+        },
+        "votesTexts": [],
+        "electionsTexts": [],
+        "abstentionAllowed": false
+    },
+    {
+        "presentationGroupIdentification": "presentationGroupIdentification-3",
+        "position": 3,
+        "presentationGroupDescriptions": {
+            "DE": "Presentation Group 3 DE",
+            "FR": "Presentation Group 3 FR",
+            "IT": "Presentation Group 3 IT",
+            "RM": "Presentation Group 3 RM"
+        },
+        "votesTexts": [],
+        "electionsTexts": [],
+        "abstentionAllowed": true
+    }
 ]

@@ -2,194 +2,190 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <div class="modal-header">
-	<h1 class="h4 modal-title">
-		{{ 'listselection.title' | translate }}
-	</h1>
-	<button
-		(click)="activeModal.dismiss()"
-		[attr.aria-label]="'common.close' | translate"
-		class="btn-close"
-		type="button"
-	></button>
+    <h1 class="h4 modal-title">
+        {{ 'listselection.title' | translate }}
+    </h1>
+    <button
+        (click)="activeModal.dismiss()"
+        [attr.aria-label]="'common.close' | translate"
+        class="btn-close me-1"
+        type="button"
+    ></button>
 </div>
 
-<div class="modal-body">
-	<div class="container-fluid h-100">
-		<div class="row selection-modal-content">
-			<div class="col-12 col-lg-4 selection-modal-filter">
-				<form
-					(submit)="displayListLine1.setValue(searchTermInput.value)"
-					aria-controls="resultCount"
-					class="mb-3 w-100"
-					spellcheck="false"
-				>
-					<h2 class="selection-modal-filter-title">
-						<vp-icon name="filter"></vp-icon>
+<form id="list-selection-form" class="modal-body">
+    <div class="container-fluid h-100">
+        <div class="row selection-modal-content">
+            <div
+                class="col-12 col-lg-4 selection-modal-filter align-items-center column-gap-3 pb-3"
+            >
+                <form
+                    (submit)="displayListLine1.setValue(searchTermInput.value)"
+                    aria-controls="resultCount"
+                    class="w-100"
+                    spellcheck="false"
+                >
+                    <h2 class="selection-modal-filter-title">
+                        <vp-icon name="filter"></vp-icon>
 
-						<span class="ps-2">
-							{{ 'common.filter' | translate }}
-						</span>
-					</h2>
+                        <span class="ps-2">
+                            {{ 'common.filter' | translate }}
+                        </span>
+                    </h2>
 
-					<h3 class="selection-modal-filter-subtitle">
-						<vp-icon name="search"></vp-icon>
+                    <h3 class="selection-modal-filter-subtitle">
+                        <vp-icon name="search"></vp-icon>
 
-						<label class="form-label" for="list-search--term">
-							{{ 'listselection.namefilter.search' | translate }}
-						</label>
-					</h3>
+                        <label class="form-label" for="list-search--term">
+                            {{ 'listselection.namefilter.search' | translate }}
+                        </label>
+                    </h3>
 
-					<div class="input-group">
-						<vp-clearable-input buttonLabel="listselection.namefilter.clear">
-							<input
-								#searchTermInput="ngModel"
-								[ngModelOptions]="{ standalone: true }"
-								class="form-control"
-								id="list-search--term"
-								(input)="displayListLine1.setValue(searchTermInput.value)"
-								ngModel
-								placeholder="{{ 'listselection.namefilter.label' | translate }}"
-								type="text"
-							/>
-						</vp-clearable-input>
-					</div>
-				</form>
+                    <vp-clearable-input buttonLabel="listselection.namefilter.clear">
+                        <input
+                            #searchTermInput="ngModel"
+                            [ngModelOptions]="{ standalone: true }"
+                            class="form-control"
+                            id="list-search--term"
+                            (input)="displayListLine1.setValue(searchTermInput.value)"
+                            ngModel
+                            placeholder="{{ 'listselection.namefilter.label' | translate }}"
+                            type="text"
+                        />
+                    </vp-clearable-input>
+                </form>
 
-				<h3 class="selection-modal-filter-subtitle">
-					<vp-icon name="sun"></vp-icon>
-					<span>
-						{{ 'listandcandidates.chooselist.display' | translate }}
-					</span>
-				</h3>
+                <h3 class="selection-modal-filter-subtitle">
+                    <vp-icon name="sun"></vp-icon>
+                    <span>
+                        {{ 'listandcandidates.chooselist.display' | translate }}
+                    </span>
+                </h3>
 
-				<div class="form-check form-switch ms-2 ms-lg-0">
-					<input
-						class="form-check-input"
-						id="list-search--show-connections"
-						role="switch"
-						[attr.aria-checked]="showDetails"
-						[(ngModel)]="showDetails"
-						type="checkbox"
-					/>
-					<h4 class="no-styling selection-modal-switch-label">
-						<label
-							class="form-check-label"
-							for="list-search--show-connections"
-							>{{
-								'listandcandidates.chooselist.displaylistunions' | translate
-							}}</label
-						>
-					</h4>
-				</div>
+                <div class="form-check form-switch m-0">
+                    <input
+                        class="form-check-input"
+                        id="list-search--show-connections"
+                        name="list-search--show-connections"
+                        role="switch"
+                        [attr.aria-checked]="showDetails"
+                        [(ngModel)]="showDetails"
+                        type="checkbox"
+                    />
+                    <label class="form-check-label" for="list-search--show-connections">
+                        {{ 'listandcandidates.chooselist.displaylistunions' | translate }}
+                    </label>
+                </div>
 
-				<p aria-live="polite" class="visually-hidden" id="resultCount">
-					<!-- no search -->
-					@if (!displayListLine1.value) {
-						{{
-							'listselection.searchresults.nosearch'
-								| translate: searchResultsProperties
-						}}
-					}
+                <p aria-live="polite" class="visually-hidden" id="resultCount">
+                    <!-- no search -->
+                    @if (!displayListLine1.value) {
+                        {{
+                            'listselection.searchresults.nosearch'
+                                | translate: searchResultsProperties
+                        }}
+                    }
 
-					<!-- search and results -->
-					@if (displayListLine1.value && filteredLists?.length) {
-						{{
-							'listselection.searchresults.numberofresults'
-								| translate: searchResultsProperties
-						}}
-					}
+                    <!-- search and results -->
+                    @if (displayListLine1.value && filteredLists?.length) {
+                        {{
+                            'listselection.searchresults.numberofresults'
+                                | translate: searchResultsProperties
+                        }}
+                    }
 
-					<!-- search but no results -->
-					@if (displayListLine1.value && !filteredLists?.length) {
-						{{ 'listselection.searchresults.noresults' | translate }}
-					}
-				</p>
-			</div>
+                    <!-- search but no results -->
+                    @if (displayListLine1.value && !filteredLists?.length) {
+                        {{ 'listselection.searchresults.noresults' | translate }}
+                    }
+                </p>
+            </div>
 
-			<div
-				class="col-12 col-lg-8 py-3 selection-modal-scrollbox"
-				#scrollbox
-				(scroll)="setArrowIconsVisibility($event)"
-			>
-				<h2 class="visually-hidden">
-					{{
-						(displayListLine1.value
-							? 'listselection.searchresults.title'
-							: 'listselection.searchresults.title.nosearch'
-						) | translate
-					}}
-				</h2>
+            <div
+                class="col-12 col-lg-8 py-3 selection-modal-scrollbox"
+                #scrollbox
+                (scroll)="setArrowIconsVisibility($event)"
+            >
+                <h2 class="visually-hidden">
+                    {{
+                        (displayListLine1.value
+                            ? 'listselection.searchresults.title'
+                            : 'listselection.searchresults.title.nosearch'
+                        ) | translate
+                    }}
+                </h2>
 
-				<vp-icon
-					class="scroll-arrow scroll-arrow-up"
-					[class.d-none]="!showUpArrow()"
-					name="arrow-up-circle"
-				></vp-icon>
+                <vp-icon
+                    class="scroll-arrow scroll-arrow-up"
+                    [class.d-none]="!showUpArrow()"
+                    name="arrow-up-circle"
+                ></vp-icon>
 
-				<ul class="list-group list-group-flush">
-					@if (effectiveEmptyListPosition === 'START') {
-						<ng-container [ngTemplateOutlet]="emptyListTemplate"></ng-container>
-					}
+                <ul class="list-group list-group-flush">
+                    @if (effectiveEmptyListPosition === 'START') {
+                        <ng-container
+                            [ngTemplateOutlet]="listTemplate"
+                            [ngTemplateOutletContext]="{ list: emptyList }"
+                        />
+                    }
 
-					@for (
-						list of filteredLists | sortBy: 'listOrderOfPrecedence';
-						track list.listIdentification
-					) {
-						<li class="list-group-item">
-							<vp-modal-list-selector
-								[candidates]="candidates"
-								[list]="list"
-								[showDetails]="showDetails"
-								[isSelected]="
-									list.listIdentification === chosenList?.listIdentification
-								"
-								(selectedChange)="changeSelection(list)"
-							/>
-						</li>
-					}
+                    @for (
+                        list of filteredLists | sortBy: 'listOrderOfPrecedence';
+                        track list.listIdentification
+                    ) {
+                        <ng-container
+                            [ngTemplateOutlet]="listTemplate"
+                            [ngTemplateOutletContext]="{ list }"
+                        />
+                    }
 
-					@if (effectiveEmptyListPosition === 'END') {
-						<ng-container [ngTemplateOutlet]="emptyListTemplate"></ng-container>
-					}
-					<ng-template #emptyListTemplate>
-						<li class="list-group-item">
-							<vp-modal-list-selector
-								[candidates]="candidates"
-								[list]="emptyList"
-								[showDetails]="showDetails"
-								[isSelected]="
-									emptyList.listIdentification ===
-									chosenList?.listIdentification
-								"
-								(selectedChange)="changeSelection(emptyList)"
-							/>
-						</li>
-					</ng-template>
-				</ul>
+                    @if (effectiveEmptyListPosition === 'END') {
+                        <ng-container
+                            [ngTemplateOutlet]="listTemplate"
+                            [ngTemplateOutletContext]="{ list: emptyList }"
+                        />
+                    }
 
-				<vp-icon
-					class="scroll-arrow scroll-arrow-down"
-					[class.d-none]="!showDownArrow()"
-					name="arrow-down-circle"
-				></vp-icon>
-			</div>
-		</div>
-	</div>
-</div>
+                    <ng-template #listTemplate let-list="list">
+                        @let isSelected =
+                            list.listIdentification === chosenList?.listIdentification;
+                        @let wasPreviouslySelected =
+                            list.listIdentification === previouslySelectedList?.listIdentification;
 
-<div class="modal-footer">
-	<button
-		(click)="activeModal.dismiss()"
-		class="btn btn-outline-primary"
-		type="button"
-	>
-		{{ 'common.cancel' | translate }}
-	</button>
-	<button
-		(click)="activeModal.close(chosenList)"
-		[disabled]="!chosenList"
-		class="btn btn-dark"
-	>
-		{{ 'listselection.listresult.select' | translate }}
-	</button>
+                        <li class="list-group-item">
+                            <vp-modal-list-selector
+                                [candidates]="candidates"
+                                [list]="list"
+                                [showDetails]="showDetails"
+                                [isSelected]="isSelected"
+                                [wasPreviouslySelected]="wasPreviouslySelected"
+                                (selectedChange)="chosenList = list"
+                            />
+                        </li>
+                    </ng-template>
+                </ul>
+
+                <vp-icon
+                    class="scroll-arrow scroll-arrow-down"
+                    [class.d-none]="!showDownArrow()"
+                    name="arrow-down-circle"
+                ></vp-icon>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="modal-footer flex-row-reverse">
+    <button
+        type="submit"
+        form="list-selection-form"
+        (click)="closeModal()"
+        [disabled]="!chosenList"
+        class="btn btn-dark"
+    >
+        {{ 'listselection.listresult.select' | translate }}
+    </button>
+    <button (click)="activeModal.dismiss()" class="btn btn-outline-dark" type="button">
+        {{ 'common.cancel' | translate }}
+    </button>
 </div>

@@ -21,7 +21,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
-import java.util.stream.StreamSupport;
 
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
@@ -132,7 +131,7 @@ public class BroadcastIntegrationTestService {
 		try (final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1)) {
 			final ScheduledFuture<?> poller = scheduler.scheduleAtFixedRate(() -> {
 				contextHolder.setValue(TENANT_ID, TenantConstants.TEST_TENANT_ID);
-				final long count = StreamSupport.stream(inProgressMessageRepository.findAll().spliterator(), false)
+				final long count = inProgressMessageRepository.findAll().stream()
 						.filter(ipm -> ipm.getCorrelationId().equals(correlationId))
 						.count();
 				if (count == ControlComponentNode.numberOfIds()) {
@@ -147,5 +146,13 @@ public class BroadcastIntegrationTestService {
 				scheduler.shutdown();
 			}
 		}
+	}
+
+	/**
+	 * Clears the queue of pending broadcast correlation ids. Used to isolate tests, as the correlation ids of a test that does not await all its
+	 * broadcasts (for example the mixing test that does not await the mix decrypt online broadcasts) would otherwise leak into the following tests.
+	 */
+	public void clearCorrelationQueue() {
+		correlationQueue.clear();
 	}
 }

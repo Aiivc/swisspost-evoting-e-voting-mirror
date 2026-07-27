@@ -8,37 +8,27 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
-import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
  * Regroups the context values needed by the VerifyEncryptedPCCExponentiationProofs and the VerifyEncryptedCKExponentiationProofs algorithm.
  *
  * <ul>
  *     <li>(p,q,g), the encryption group. Non-null.</li>
- *     <li>j, the CCR's index. In the range [1, 4].</li>
  *     <li>ee, the election event ID. Non-null and a valid UUID.</li>
- *     <li>vc, the vector of verification card IDs. Non-null and contains valid UUIDs.</li>
+ *     <li>vc_id, the verification card ID. Non-null and a valid UUID.</li>
  *     <li>n, the number of voting options. In range [1, n<sub>sup</sub>]. Only needed for VerifyEncryptedPCCExponentiationProofs.</li>
  * </ul>
  */
-public record VerifyEncryptedExponentiationProofsContext(GqGroup encryptionGroup, int nodeId, String electionEventId,
-														 ImmutableList<String> verificationCardIds, int numberOfVotingOptions) {
+public record VerifyEncryptedExponentiationProofsContext(GqGroup encryptionGroup, String electionEventId,
+                                                         String verificationCardId, int numberOfVotingOptions) {
 
-	public VerifyEncryptedExponentiationProofsContext(final GqGroup encryptionGroup, final int nodeId, final String electionEventId,
-			final ImmutableList<String> verificationCardIds, final int numberOfVotingOptions) {
+	public VerifyEncryptedExponentiationProofsContext(final GqGroup encryptionGroup, final String electionEventId,
+			final String verificationCardId, final int numberOfVotingOptions) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.nodeId = nodeId;
 		this.electionEventId = validateUUID(electionEventId);
-		this.verificationCardIds = checkNotNull(verificationCardIds);
+		this.verificationCardId = validateUUID(verificationCardId);
 		this.numberOfVotingOptions = numberOfVotingOptions;
-
-		verificationCardIds.forEach(Validations::validateUUID);
-
-		checkArgument(ControlComponentNode.ids().contains(nodeId), "The CCR's index must be in the range [1, %s]. [j: %s]",
-				ControlComponentNode.numberOfIds(), nodeId);
 
 		checkArgument(numberOfVotingOptions > 0, "The number of voting options must be strictly positive. [n: %s]", numberOfVotingOptions);
 		checkArgument(numberOfVotingOptions <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,

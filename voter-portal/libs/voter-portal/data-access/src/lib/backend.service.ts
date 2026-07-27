@@ -3,7 +3,7 @@
  */
 import {
 	AuthenticateVoterResponse,
-	ShortChoiceReturnCode,
+	SendVoteResponse,
 	Voter,
 	VoterPortalConfig,
 } from '@vp/voter-portal-util-types';
@@ -18,7 +18,7 @@ export abstract class BackendService {
 		config: VoterPortalConfig,
 	): Promise<AuthenticateVoterResponse>;
 
-	abstract sendVote(answers: PresentationGroupAnswers[]): Promise<ShortChoiceReturnCode[]>;
+	abstract sendVote(answers: PresentationGroupAnswers[]): Promise<SendVoteResponse>;
 
 	abstract confirmVote(confirmationKey: string): Promise<string>;
 

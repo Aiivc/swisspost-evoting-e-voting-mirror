@@ -1,99 +1,62 @@
-/*
- * (c) Copyright 2026 Swiss Post Ltd.
- */
-import {
-	Component,
-	computed,
-	inject,
-	input,
-	TemplateRef,
-	viewChild,
-} from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Component, computed, inject, input, TemplateRef, viewChild } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
-	Election,
-	PresentationGroup,
-	TranslatableText,
-	TranslateTextPipe,
-	VoteTexts,
+    ConcatPipe,
+    isElectionTexts,
+    isVoteTexts,
+    PresentationGroup,
+    PresentationGroupAnswers,
+    SortByPipe,
+    TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
+import { FormGroupFrom } from 'libs/voter-portal/util-types/src/lib/forms';
 
 @Component({
-	selector: 'vp-abstention-switch',
-	host: { class: 'form-check form-switch form-check-reverse fs-small mb-0' },
-	imports: [ReactiveFormsModule, TranslatePipe, TranslateTextPipe],
-	templateUrl: './abstention-switch.component.html',
+    selector: 'vp-abstention-switch',
+    host: { class: 'form-check form-switch form-check-reverse m-0' },
+    imports: [ReactiveFormsModule, TranslatePipe, TranslateTextPipe, ConcatPipe, SortByPipe],
+    templateUrl: './abstention-switch.component.html',
 })
 export class AbstentionSwitchComponent {
-	private readonly modalService = inject(NgbModal);
-	private readonly modal = viewChild('modal', { read: TemplateRef });
+    protected readonly isVoteTexts = isVoteTexts;
+    protected readonly isElectionTexts = isElectionTexts;
 
-	readonly control = input.required<FormControl<boolean>>();
-	readonly context = input.required<PresentationGroup | Election | VoteTexts>();
+    private readonly modalService = inject(NgbModal);
+    private readonly modal = viewChild('modal', { read: TemplateRef });
 
-	identification = computed(() => {
-		const context = this.context();
+    readonly presentationGroupAnswers = input.required<FormGroupFrom<PresentationGroupAnswers>>();
+    readonly group = input.required<PresentationGroup>();
 
-		if ('voteIdentification' in context) {
-			return context.voteIdentification;
-		} else if ('electionIdentification' in context) {
-			return context.electionIdentification;
-		} else {
-			return context.presentationGroupIdentification;
-		}
-	});
+    readonly abstentionControl = computed(() => {
+        return this.presentationGroupAnswers().controls.abstention;
+    });
 
-	votationsOrElections = computed(() => {
-		const context = this.context();
+    confirmAbstention(event: Event) {
+        const target = event.target as HTMLInputElement;
 
-		if ('voteDescription' in context) {
-			return [context.voteDescription];
-		} else if ('electionDescription' in context) {
-			return [context.electionDescription];
-		} else {
-			const sortedTexts = [
-				...context.votesTexts,
-				...context.electionsTexts,
-			].sort((a, b) => {
-				const positionA =
-					'votePosition' in a ? a.votePosition : a.electionGroupPosition;
-				const positionB =
-					'votePosition' in b ? b.votePosition : b.electionGroupPosition;
+        if (!target.checked) {
+            this.presentationGroupAnswers().enable();
+            return;
+        }
 
-				return positionA - positionB;
-			});
+        event.preventDefault();
 
-			return sortedTexts.flatMap((text): TranslatableText[] => {
-				if ('electionsInformation' in text) {
-					return [...text.electionsInformation]
-						.map((info) => info.election)
-						.sort((a, b) => a.electionPosition - b.electionPosition)
-						.map((election) => election.electionDescription);
-				}
-				return [text.voteDescription];
-			});
-		}
-	});
+        const modalRef = this.modalService.open(this.modal(), {
+            size: 'lg',
+        });
 
-	confirmAbstention(event: Event) {
-		const target = event.target as HTMLInputElement;
+        modalRef.result
+            .then(() => {
+                this.presentationGroupAnswers().reset();
+                this.presentationGroupAnswers().disable();
 
-		if (!target.checked) return;
-
-		event.preventDefault();
-
-		const modalRef = this.modalService.open(this.modal(), {
-			size: 'lg',
-		});
-
-		modalRef.result
-			.then(() => {
-				this.control().setValue(true);
-			})
-			.catch(() => {
-				/* do nothing when modal is dismissed */
-			});
-	}
+                this.abstentionControl().setValue(true);
+                this.abstentionControl().enable();
+            })
+            .catch(() => {
+                /* do nothing when modal is dismissed */
+            });
+    }
 }

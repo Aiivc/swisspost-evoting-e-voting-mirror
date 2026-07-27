@@ -56,17 +56,20 @@ describe('AnswerComponent', () => {
 
 		beforeEach(() => {
 			formControl = answer.query(By.css('input'));
-			jest.spyOn(formControl.nativeElement, 'click');
 		});
 
 		it('should trigger a click on the radio button when the component is clicked', () => {
+			const clickSpy = jest.fn();
+			formControl.nativeElement.addEventListener('click', clickSpy);
 			answer.nativeElement.click();
-			expect(formControl.nativeElement.click).toHaveBeenCalledTimes(1);
+			expect(clickSpy).toHaveBeenCalledTimes(1);
 		});
 
 		it('should trigger a single click when the form control is clicked', () => {
+			const clickSpy = jest.fn();
+			formControl.nativeElement.addEventListener('click', clickSpy);
 			formControl.nativeElement.click();
-			expect(formControl.nativeElement.click).toHaveBeenCalledTimes(1);
+			expect(clickSpy).toHaveBeenCalledTimes(1);
 		});
 	});
 });

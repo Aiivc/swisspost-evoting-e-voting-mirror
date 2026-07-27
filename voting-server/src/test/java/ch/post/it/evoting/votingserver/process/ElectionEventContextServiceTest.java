@@ -51,11 +51,12 @@ class ElectionEventContextServiceTest {
 		final ElectionEventService electionEventService = mock(ElectionEventService.class);
 		final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
 		final SignatureKeystore<Alias> signatureKeystore = mock(SignatureKeystore.class);
+		final BallotBoxStateService ballotBoxStateService = mock(BallotBoxStateService.class);
 
 		final VerificationCardSetService verificationCardSetService = spy(
 				new VerificationCardSetService(electionEventService, verificationCardSetRepository));
 		final BallotBoxService ballotBoxService = spy(
-				new BallotBoxService(mapper, ballotBoxRepository, electionEventService, verificationCardSetService));
+				new BallotBoxService(mapper, ballotBoxRepository, electionEventService, verificationCardSetService, ballotBoxStateService));
 
 		when(electionEventService.retrieveElectionEventEntity(anyString())).thenReturn(electionEventEntity);
 		when(electionEventContextRepository.save(any()))

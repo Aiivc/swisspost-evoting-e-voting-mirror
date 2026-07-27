@@ -3,30 +3,19 @@
   -->
 
 @if (hasTitle()) {
-	<div
-		class="presentation-group-title"
-		[class.rounded]="hasAbstained() && isContentHidden"
-	>
-		<vp-dynamic-heading>
-			{{ group().presentationGroupDescriptions | translateText }}
-		</vp-dynamic-heading>
+    <div class="presentation-group-title">
+        <vp-dynamic-heading [level]="headingLevel">
+            {{ group().presentationGroupDescriptions | translateText }}
+        </vp-dynamic-heading>
 
-		@if (abstentionControl(); as ctrl) {
-			<vp-abstention-switch [control]="ctrl" [context]="group()" />
-		}
-	</div>
-
-	<div
-		[ngbCollapse]="hasAbstained()"
-		(hidden)="isContentHidden = true"
-		(shown)="isContentHidden = false"
-	>
-		<ng-container [ngTemplateOutlet]="content"></ng-container>
-	</div>
-} @else {
-	<ng-container [ngTemplateOutlet]="content"></ng-container>
+        @if (allowsAbstention()) {
+            <ng-container [ngTemplateOutlet]="abstentionInfo" />
+        }
+    </div>
 }
 
-<ng-template #content>
-	<ng-content />
+<ng-content />
+
+<ng-template #abstentionInfo>
+    <ng-content select="[abstentionInfo]" />
 </ng-template>

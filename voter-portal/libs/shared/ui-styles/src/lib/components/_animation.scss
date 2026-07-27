@@ -49,72 +49,55 @@
 	}
 }
 
-// Candidate card removal strikethrough animation
+// Candidate card entry animation (fade in)
+.candidate-entry-animated {
+	animation: candidate-entry-animation 3s ease-out;
 
-.candidate-exit-animation {
-	position: relative;
-	animation: candidate-exit-fade 0.15s ease-in-out forwards;
-	animation-delay: 0.35s;
+	@media (prefers-reduced-motion: reduce) {
+		animation: none;
+	}
+}
 
-	&::after {
-		content: '';
-		position: absolute;
-		top: 50%;
-		left: 0;
-		right: 0;
-		height: 2px;
-		background-color: app.$danger;
-		transform: scaleX(0);
-		transform-origin: left center;
-		pointer-events: none;
-		animation: candidate-exit-strike-through 0.5s ease-in-out forwards;
+@keyframes candidate-entry-animation {
+	0% {
+		background-color: #{color.mix(white, app.$primary, 80%)};
+	}
+
+	67% {
+		background-color: #{color.mix(white, app.$primary, 80%)};
+	}
+
+	100% {
+		background-color: #{app.$gray-100};
+	}
+}
+
+// Candidate card exit animation (fade out)
+.candidate-exit-animated {
+	display: block;
+	animation: candidate-exit-animation 0.6s ease-out;
+
+	> * {
+		overflow: hidden;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		animation: none;
-
-		&::after {
-			animation: none;
-		}
 	}
 }
 
-@keyframes candidate-exit-strike-through {
+@keyframes candidate-exit-animation {
 	0% {
-		transform: scaleX(0);
+		opacity: 1;
+		max-height: 200px;
 	}
 
-	100% {
-		transform: scaleX(1);
-	}
-}
-
-@keyframes candidate-exit-fade {
-	0% {
+	10% {
 		opacity: 1;
 	}
 
 	100% {
 		opacity: 0;
-	}
-}
-
-// Candidate card entry highlight animation
-
-.candidate-entry-animation {
-	animation: candidate-entry-fade 0.6s ease-in-out 0.6s both;
-
-	@media (prefers-reduced-motion: reduce) {
-		animation: none;
-	}
-}
-
-@keyframes candidate-entry-fade {
-	from {
-		background-color: color.mix(white, app.$primary, 85%);
-	}
-
-	to {
-		background-color: app.$gray-100;
+		max-height: 0;
 	}
 }

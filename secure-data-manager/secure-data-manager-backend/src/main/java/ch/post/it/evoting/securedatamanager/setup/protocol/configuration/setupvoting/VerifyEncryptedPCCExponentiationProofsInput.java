@@ -15,24 +15,25 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 /**
- * Regroups the input values needed by the VerifyEncryptedPCCExponentiationProofs algorithm.
+ * Regroups the input values needed by the VerifyEncryptedPCCExponentiationProofs algorithm for a single voter.
  * <ul>
- *     <li>c<sub>pCC</sub>, the encrypted, hashed partial Choice Return Codes. Non-null.</li>
- *     <li>K<sub>j</sub>, the Voter Choice Return Code Generation public keys. Non-null.</li>
- *     <li>c<sub>expPCC,j</sub>, the exponentiated, encrypted, hashed partial Choice Return Codes. Non-null.</li>
- *     <li>&pi;<sub>expPCC,j</sub>, the proofs of correct exponentiation. Non-null.</li>
+ *     <li>c<sub>pCC,id</sub>, the encrypted, hashed partial Choice Return Codes of the voter. Non-null.</li>
+ *     <li>K<sub>CC,id</sub>, the control components' Voter Choice Return Code Generation public keys. Non-null.</li>
+ *     <li>c<sub>expPCC,CC,id</sub>, the control components' exponentiated, encrypted, hashed partial Choice Return Codes. Non-null.</li>
+ *     <li>&pi;<sub>expPCC,CC,id</sub>, the control components' proofs of correct exponentiation. Non-null.</li>
  * </ul>
  */
 public record VerifyEncryptedPCCExponentiationProofsInput(
-		GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes,
+		ElGamalMultiRecipientCiphertext encryptedHashedPartialChoiceReturnCodes,
 		GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> voterChoiceReturnCodeGenerationPublicKeys,
 		GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodes,
 		GroupVector<ExponentiationProof, ZqGroup> proofsOfCorrectExponentiation) {
 
 	public VerifyEncryptedPCCExponentiationProofsInput(
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes,
+			final ElGamalMultiRecipientCiphertext encryptedHashedPartialChoiceReturnCodes,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> voterChoiceReturnCodeGenerationPublicKeys,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodes,
 			final GroupVector<ExponentiationProof, ZqGroup> proofsOfCorrectExponentiation) {
@@ -48,23 +49,24 @@ public record VerifyEncryptedPCCExponentiationProofsInput(
 		checkArgument(proofsOfCorrectExponentiation.getGroup().hasSameOrderAs(encryptedHashedPartialChoiceReturnCodes.getGroup()),
 				"The group of the proofs of correct exponentiation must have the same order as the input's encryption group.");
 
-		// Size checks.
-		checkArgument(Stream.of(encryptedHashedPartialChoiceReturnCodes.size(), voterChoiceReturnCodeGenerationPublicKeys.size(),
-								exponentiatedEncryptedHashedPartialChoiceReturnCodes.size(), proofsOfCorrectExponentiation.size())
+		// Size checks. The control components' inputs are vectors indexed by the CCR index j in [1, 4].
+		checkArgument(Stream.of(voterChoiceReturnCodeGenerationPublicKeys.size(), exponentiatedEncryptedHashedPartialChoiceReturnCodes.size(),
+								proofsOfCorrectExponentiation.size())
 						.distinct()
 						.count() == 1,
 				"All input elements must have the same size.");
-		checkArgument(!encryptedHashedPartialChoiceReturnCodes.isEmpty(), "The number of eligible voters must be strictly positive. [N_E: %s]",
-				encryptedHashedPartialChoiceReturnCodes.size());
+		checkArgument(voterChoiceReturnCodeGenerationPublicKeys.size() == ControlComponentNode.numberOfIds(),
+				"The size of each input element must be equal to the number of control components. [expected: %s, actual: %s]",
+				ControlComponentNode.numberOfIds(), voterChoiceReturnCodeGenerationPublicKeys.size());
 
 		checkArgument(
-				encryptedHashedPartialChoiceReturnCodes.getElementSize() == exponentiatedEncryptedHashedPartialChoiceReturnCodes.getElementSize(),
+				encryptedHashedPartialChoiceReturnCodes.size() == exponentiatedEncryptedHashedPartialChoiceReturnCodes.getElementSize(),
 				"The encrypted, hashed partial Choice Return Codes must have the same size as the exponentiated, encrypted hashed partial Choice Return Codes.");
-		checkArgument(encryptedHashedPartialChoiceReturnCodes.getElementSize() > 0, "The number of voting options must be strictly positive. [n: %s]",
-				encryptedHashedPartialChoiceReturnCodes.getElementSize());
-		checkArgument(encryptedHashedPartialChoiceReturnCodes.getElementSize() <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+		checkArgument(encryptedHashedPartialChoiceReturnCodes.size() > 0, "The number of voting options must be strictly positive. [n: %s]",
+				encryptedHashedPartialChoiceReturnCodes.size());
+		checkArgument(encryptedHashedPartialChoiceReturnCodes.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
 				"The number of voting options must be smaller or equal to the maximum supported number of voting options. [n: %s, n_sup: %s]",
-				encryptedHashedPartialChoiceReturnCodes.getElementSize(), MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
+				encryptedHashedPartialChoiceReturnCodes.size(), MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
 		checkArgument(voterChoiceReturnCodeGenerationPublicKeys.getElementSize() == 1,
 				"The Voter Choice Return Code Generation public keys must have 1 element.");

@@ -39,10 +39,12 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.BallotBoxEntity;
+import ch.post.it.evoting.votingserver.process.BallotBoxStateService;
 import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardSetEntity;
@@ -61,12 +63,15 @@ class VerifyAuthenticationChallengeServiceTest {
 	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService = mock(
 			SetupComponentVoterAuthenticationDataPayloadService.class);
 	private final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm = mock(VerifyAuthenticationChallengeAlgorithm.class);
+	private final BallotBoxStateService ballotBoxStateService = mock(BallotBoxStateService.class);
 	private final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService = new VerifyAuthenticationChallengeService(
-			verificationCardService, setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm);
+			verificationCardService, setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm,
+			ballotBoxStateService);
 
 	@AfterEach
 	void tearDown() {
-		reset(verificationCardService, setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm);
+		reset(verificationCardService, setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm,
+				ballotBoxStateService);
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
@@ -196,6 +201,29 @@ class VerifyAuthenticationChallengeServiceTest {
 					authenticationChallenge.derivedVoterIdentifier(), ballotBoxEntity.getBallotBoxId());
 			assertEquals(expected, exception.getErrorMessage());
 			assertEquals(VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.BALLOT_BOX_ENDED, exception.getErrorStatus());
+		}
+
+		@Test
+		@DisplayName("ballot box already mixed throws VerifyAuthenticationChallengeException")
+		void verifyAuthenticationChallengeWithBallotBoxAlreadyMixedThrows() {
+			// given
+			final String randomId = uuidGenerator.generate();
+			final AuthenticationStep authenticationStep = AuthenticationStep.AUTHENTICATE_VOTER;
+			final AuthenticationChallenge authenticationChallenge = genAuthenticationChallenge();
+			final BallotBoxEntity ballotBoxEntity = genBallotBoxEntity();
+			when(verificationCardService.getVerificationCardSetEntity(anyString()).getBallotBox()).thenReturn(ballotBoxEntity);
+			when(ballotBoxStateService.getStatus(anyString())).thenReturn(BallotBoxStatus.MIXED);
+
+			// when
+			final VerifyAuthenticationChallengeException exception = assertThrows(VerifyAuthenticationChallengeException.class,
+					() -> verifyAuthenticationChallengeService.verifyAuthenticationChallenge(randomId, authenticationStep,
+							authenticationChallenge));
+
+			// then
+			final String expected = String.format("The ballot box is already mixed. [credentialId: %s, ballotBoxId: %s]",
+					authenticationChallenge.derivedVoterIdentifier(), ballotBoxEntity.getBallotBoxId());
+			assertEquals(expected, exception.getErrorMessage());
+			assertEquals(VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.BALLOT_BOX_MIXED, exception.getErrorStatus());
 		}
 
 		@Test

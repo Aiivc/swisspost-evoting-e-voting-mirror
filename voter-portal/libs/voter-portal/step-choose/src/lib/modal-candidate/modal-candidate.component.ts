@@ -7,231 +7,232 @@ import {
 	ChangeDetectionStrategy,
 	Component,
 	computed,
-	DestroyRef,
 	inject,
 	signal,
 	WritableSignal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-	FormControl,
-	FormGroup,
-	FormsModule,
-	ReactiveFormsModule,
-} from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { ClearableInputComponent } from '@vp/voter-portal-ui-components';
+import { normalizeForSearch } from '@vp/voter-portal-util-helpers';
 import {
 	Candidate,
+	ChosenCandidate,
 	ElectionInformation,
 	Eligibility,
 	List,
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
+import { map } from 'rxjs/operators';
 import { ModalCandidateSelectorComponent } from '../modal-candidate-selector/modal-candidate-selector.component';
 
 @Component({
-	selector: 'vp-modal-candidate',
-	templateUrl: './modal-candidate.component.html',
-	providers: [TranslateTextPipe],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	imports: [
-		CommonModule,
-		ReactiveFormsModule,
-		FormsModule,
-		ClearableInputComponent,
-		IconComponent,
-		ModalCandidateSelectorComponent,
-		TranslatePipe,
-		TranslateTextPipe,
-	],
+    selector: 'vp-modal-candidate',
+    templateUrl: './modal-candidate.component.html',
+    providers: [TranslateTextPipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [
+        CommonModule,
+        ReactiveFormsModule,
+        FormsModule,
+        ClearableInputComponent,
+        IconComponent,
+        ModalCandidateSelectorComponent,
+        TranslatePipe,
+        TranslateTextPipe,
+    ],
 })
 export class ModalCandidateComponent implements AfterContentInit {
-	readonly activeModal = inject(NgbActiveModal);
-	readonly filters = new FormGroup({
-		displayCandidateLine1: new FormControl<string>('', { nonNullable: true }),
-		chosenCandidatesOnly: new FormControl<boolean>(false, {
-			nonNullable: true,
-		}),
-		listIdentification: new FormControl<string | null>(null),
-	});
+    readonly activeModal = inject(NgbActiveModal);
+    readonly filters = new FormGroup({
+        name: new FormControl<string>('', { nonNullable: true }),
+        selectedOnly: new FormControl<boolean>(false, {
+            nonNullable: true,
+        }),
+        list: new FormControl<string | null>(null),
+    });
 
-	electionInformation!: ElectionInformation;
-	allowedCandidateIds!: Set<string> | undefined;
-	filteredCandidates: WritableSignal<Candidate[]> = signal([]);
-	accumulationByCandidate: WritableSignal<Map<Candidate, number>> = signal(
-		new Map<Candidate, number>(),
-	);
+    // modal inputs
+    electionInformation!: ElectionInformation;
+    allowedCandidateIds!: Set<string> | undefined;
+    readonlyCandidates: ChosenCandidate[] = [];
 
-	readonly totalVotesAssigned = computed(() =>
-		Array.from(this.accumulationByCandidate().values()).reduce(
-			(total, accumulationCount) => total + accumulationCount,
-			0,
-		),
-	);
+    addedCandidates: WritableSignal<ChosenCandidate[]> = signal([]);
 
-	readonly isSelectionFull = computed(
-		() =>
-			this.totalVotesAssigned() >=
-			this.electionInformation.election.numberOfMandates,
-	);
+    private candidatesByList?: Map<List, ChosenCandidate[]>;
+    private sortedCandidates: ChosenCandidate[] = [];
 
-	private readonly destroyRef = inject(DestroyRef);
-	private readonly translateTextPipe = inject(TranslateTextPipe);
-	private sortedCandidates: Candidate[] = [];
-	alreadySelectedCandidates = new Set<string>();
-	private candidateIdsByList!: ReadonlyMap<
-		List['listIdentification'],
-		ReadonlySet<Candidate['candidateIdentification']>
-	>;
+    private readonly translateTextPipe = inject(TranslateTextPipe);
+    private readonly filterValues = toSignal(
+        this.filters.valueChanges.pipe(map(() => this.filters.getRawValue())),
+        { initialValue: this.filters.getRawValue() },
+    );
 
-	get displayCandidateLine1() {
-		return this.filters.controls.displayCandidateLine1;
-	}
+    readonly allChosenCandidates = computed(() => {
+        return [...this.readonlyCandidates, ...this.addedCandidates()];
+    });
 
-	get searchResultsProperties(): object {
-		return {
-			resultCount: this.filteredCandidates().length,
-			candidateCount: this.electionInformation.candidates.length,
-			searchTerm: this.displayCandidateLine1.value,
-		};
-	}
+    readonly numberOfMandates = computed(() => {
+        const total = this.electionInformation.election.numberOfMandates;
+        const filled = this.allChosenCandidates().length;
 
-	get filteredCandidatesByList(): Array<{
-		list: List;
-		candidates: Candidate[];
-	}> {
-		return this.electionInformation.lists
-			.map((list) => ({
-				list,
-				candidates: this.filteredCandidates().filter(
-					(candidate) =>
-						this.candidateIdsByList
-							.get(list.listIdentification)
-							?.has(candidate.candidateIdentification) ?? false,
-				),
-			}))
-			.filter((group) => group.candidates.length > 0);
-	}
+        return { total, filled, remaining: total - filled };
+    });
 
-	ngAfterContentInit() {
-		// move implicitly eligible candidates to the top of the list
-		this.sortedCandidates = [
-			...this.electionInformation.candidates.filter(
-				(candidate) => candidate.eligibility !== Eligibility.EXPLICIT,
-			),
-			...this.electionInformation.candidates.filter(
-				(candidate) => candidate.eligibility === Eligibility.EXPLICIT,
-			),
-		];
+    readonly filteredCandidates = computed(() => {
+        const { name, selectedOnly } = this.filterValues();
+        return this.sortedCandidates.filter(
+            c => this.matchesNameFilter(c, name) && this.matchesSelectedOnlyFilter(c, selectedOnly),
+        );
+    });
 
-		this.filterCandidates();
-		this.filters.valueChanges
-			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe(() => {
-				this.filterCandidates();
-			});
+    readonly searchResults = computed(() => ({
+        found: this.filteredCandidates().length,
+        total: this.electionInformation.candidates.length,
+        term: this.filterValues().name,
+    }));
 
-		if (this.electionInformation.lists.length === 0) return;
+    readonly isSelectionFull = computed(() => this.numberOfMandates().remaining === 0);
 
-		this.candidateIdsByList = new Map(
-			this.electionInformation.lists.map((list) => {
-				const candidateIds = list.candidatePositions.map(
-					(candidatePosition) => candidatePosition.candidateIdentification,
-				);
-				return [list.listIdentification, new Set(candidateIds)];
-			}),
-		);
-	}
+    readonly filteredCandidatesByList = computed(() => {
+        const filteredCandidatesByList: {
+            list: List;
+            candidates: ChosenCandidate[];
+        }[] = [];
 
-	toggleCandidate(candidate: Candidate): void {
-		if (this.alreadySelectedCandidates.has(candidate.candidateIdentification)) {
-			return;
-		}
+        if (!this.candidatesByList) return filteredCandidatesByList;
 
-		const accumulationByCandidate = new Map(this.accumulationByCandidate());
-		const candidateAccumulation = accumulationByCandidate.get(candidate) ?? 0;
+        const selectedListId = this.filterValues().list;
+        const filteredSet = new Set(this.filteredCandidates());
 
-		if (candidateAccumulation === 0 && !this.isSelectionFull()) {
-			accumulationByCandidate.set(candidate, 1);
-		} else {
-			accumulationByCandidate.set(candidate, 0);
-		}
+        this.candidatesByList.forEach((candidates, list) => {
+            if (selectedListId && list.listIdentification !== selectedListId) return;
 
-		this.accumulationByCandidate.set(accumulationByCandidate);
-		this.filterCandidates();
-	}
+            const filteredCandidates = candidates.filter(candidate => filteredSet.has(candidate));
 
-	accumulateCandidate(candidate: Candidate): void {
-		if (this.isSelectionFull()) return;
+            if (filteredCandidates.length > 0) {
+                filteredCandidatesByList.push({ list, candidates: filteredCandidates });
+            }
+        });
 
-		const accumulationByCandidate = new Map(this.accumulationByCandidate());
-		const candidateAccumulation = accumulationByCandidate.get(candidate) ?? 0;
-		const maxAccumulation =
-			this.electionInformation.election.candidateAccumulation;
+        return filteredCandidatesByList;
+    });
 
-		if (
-			candidateAccumulation !== 0 &&
-			candidateAccumulation !== maxAccumulation
-		) {
-			accumulationByCandidate.set(candidate, candidateAccumulation + 1);
+    ngAfterContentInit() {
+        this.candidatesByList =
+            this.electionInformation.lists.length > 0 ? this.getCandidatesByList() : undefined;
 
-			this.accumulationByCandidate.set(accumulationByCandidate);
-		}
-	}
+        this.sortedCandidates = this.getSortedCandidates();
+    }
 
-	confirmSelection(): void {
-		const selectedCandidates = Array.from(
-			this.accumulationByCandidate().entries(),
-		).flatMap(([candidate, accumulationCount]) =>
-			Array.from({ length: accumulationCount }, () => candidate),
-		);
+    toggleCandidate(candidate: ChosenCandidate): void {
+        this.addedCandidates.update(candidates => {
+            const candidateId = candidate.candidateIdentification;
+            const selectedCandidateIds = new Set(candidates.map(c => c.candidateIdentification));
 
-		this.activeModal.close(selectedCandidates);
-	}
+            if (selectedCandidateIds.has(candidateId)) {
+                selectedCandidateIds.delete(candidateId);
+            } else {
+                selectedCandidateIds.add(candidateId);
+            }
 
-	isAlreadySelected(candidate: Candidate): boolean {
-		return this.alreadySelectedCandidates.has(
-			candidate.candidateIdentification,
-		);
-	}
+            // use the sorted candidates to maintain the order of candidates in the selection
+            return this.sortedCandidates.filter(c =>
+                selectedCandidateIds.has(c.candidateIdentification),
+            );
+        });
+    }
 
-	private filterCandidates() {
-		const { displayCandidateLine1, chosenCandidatesOnly, listIdentification } =
-			this.filters.getRawValue();
+    accumulateCandidate(candidate: ChosenCandidate): void {
+        this.addedCandidates.update(candidates => {
+            const candidateId = candidate.candidateIdentification;
+            const candidateIndex = candidates.findIndex(
+                c => c.candidateIdentification === candidateId,
+            );
 
-		let candidates = this.sortedCandidates;
+            if (candidateIndex === -1) return candidates;
 
-		const candidateIdsInSelectedList =
-			listIdentification && this.candidateIdsByList.get(listIdentification);
-		if (candidateIdsInSelectedList) {
-			candidates = candidates.filter((candidate) =>
-				candidateIdsInSelectedList.has(candidate.candidateIdentification),
-			);
-		}
+            // duplicate the candidate in the same position to maintain order
+            const newCandidates = Array.from(candidates);
+            newCandidates.splice(candidateIndex, 0, candidate);
+            return newCandidates;
+        });
+    }
 
-		this.filteredCandidates.set(
-			candidates.filter((candidate) => {
-				const candidateText = this.translateTextPipe.transform(
-					candidate.displayCandidateLine1,
-				);
-				const candidateAccumulation =
-					this.accumulationByCandidate().get(candidate) ?? 0;
+    confirmSelection(): void {
+        this.activeModal.close(this.addedCandidates());
+    }
 
-				const matchesDisplayCandidateFilter =
-					!displayCandidateLine1 ||
-					candidateText
-						.toLowerCase()
-						.includes(displayCandidateLine1.toLowerCase());
-				const matchesOnlyChosenCandidatesFilter =
-					!chosenCandidatesOnly || candidateAccumulation > 0;
+    private matchesNameFilter(candidate: ChosenCandidate, name: string): boolean {
+        if (!name.trim()) return true;
 
-				return (
-					matchesDisplayCandidateFilter && matchesOnlyChosenCandidatesFilter
-				);
-			}),
-		);
-	}
+        const candidatesById = new Map<string, Candidate>();
+        this.electionInformation.candidates.forEach(candidate => {
+            candidatesById.set(candidate.candidateIdentification, candidate);
+        });
+
+        const candidateDetails = candidatesById.get(candidate.candidateIdentification!);
+
+        const candidateText = candidateDetails
+            ? this.translateTextPipe.transform(candidateDetails.displayCandidateLine1)
+            : '';
+
+        return normalizeForSearch(candidateText).includes(normalizeForSearch(name));
+    }
+
+    private matchesSelectedOnlyFilter(candidate: ChosenCandidate, selectedOnly: boolean): boolean {
+        if (!selectedOnly) return true;
+
+        return this.allChosenCandidates().some(
+            c => c.candidateIdentification === candidate.candidateIdentification,
+        );
+    }
+
+    private getCandidatesByList(): Map<List, ChosenCandidate[]> {
+        const sortedLists = Array.from(this.electionInformation.lists).sort(
+            (a, b) => a.listOrderOfPrecedence - b.listOrderOfPrecedence,
+        );
+
+        const candidateByList = new Map<List, ChosenCandidate[]>();
+        sortedLists.forEach(list => {
+            const candidates = Array.from(list.candidatePositions)
+                .sort((a, b) => a.positionOnList - b.positionOnList)
+                .map(p => ({
+                    candidateIdentification: p.candidateIdentification,
+                    candidateListIdentification: p.candidateListIdentification,
+                }));
+
+            // Remove duplicates based on candidateIdentification and candidateListIdentification
+            const seen = new Set<string>();
+            const uniqueCandidates = candidates.filter(p => {
+                const key = `${p.candidateIdentification}::${p.candidateListIdentification}`;
+                if (seen.has(key)) return false;
+
+                seen.add(key);
+                return true;
+            });
+
+            candidateByList.set(list, uniqueCandidates);
+        });
+        return candidateByList;
+    }
+
+    private getSortedCandidates(): ChosenCandidate[] {
+        if (this.candidatesByList) {
+            return Array.from(this.candidatesByList.values()).flat();
+        }
+
+        // Sort by position, then move implicitly eligible candidates to the top
+        const candidates = Array.from(this.electionInformation.candidates).sort(
+            (a, b) => a.position! - b.position!,
+        );
+
+        return [
+            ...candidates.filter(c => c.eligibility !== Eligibility.EXPLICIT),
+            ...candidates.filter(c => c.eligibility === Eligibility.EXPLICIT),
+        ].map(c => ({ candidateIdentification: c.candidateIdentification }));
+    }
 }

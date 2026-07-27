@@ -4,117 +4,103 @@
 import {
 	ChangeDetectionStrategy,
 	Component,
-	ElementRef,
 	computed,
-	effect,
+	ElementRef,
 	inject,
 	input,
 	output,
-	signal,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { AnswerComponent } from '@vp/voter-portal-ui-components';
-import {
-	Candidate,
-	ElectionInformation,
-	TranslateTextPipe,
-} from 'e-voting-libraries-ui-kit';
+import { Candidate, ElectionInformation, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import { ConfirmationService } from 'libs/voter-portal/ui-confirmation/src/lib/confirmation.service';
 
 @Component({
-	selector: 'vp-choose-election-candidate',
-	templateUrl: './choose-election-candidate.component.html',
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	imports: [AnswerComponent, TranslateTextPipe, IconComponent, TranslatePipe],
+    selector: 'vp-choose-election-candidate',
+    templateUrl: './choose-election-candidate.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [AnswerComponent, TranslateTextPipe, IconComponent, TranslatePipe],
 })
 export class ChooseElectionCandidateComponent {
-	readonly electionInformation = input.required<ElectionInformation>();
-	readonly filledPositionCount = input.required<number>();
-	readonly chosenCandidates = input.required<Candidate[]>();
-	readonly candidate = input.required<Candidate>();
+    private readonly confirmationService = inject(ConfirmationService);
+    private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef, {
+        self: true,
+    });
 
-	readonly deleted = output<void>();
-	readonly accumulated = output<void>();
-	readonly entryAnimated = output<void>();
+    readonly electionInformation = input.required<ElectionInformation>();
+    readonly filledPositionCount = input.required<number>();
+    readonly chosenCandidates = input.required<Candidate[]>();
+    readonly candidate = input.required<Candidate>();
+    readonly animatedEntry = input.required<boolean>();
 
-	readonly isNew = input<boolean>(false);
+    readonly deleted = output<void>();
+    readonly accumulated = output<void>();
 
-	isExitAnimating = signal(false);
-	isEntryAnimating = signal(false);
-	private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+    readonly isAtMandateLimit = computed(() => {
+        return this.filledPositionCount() >= this.electionInformation().election.numberOfMandates;
+    });
 
-	constructor() {
-		effect(() => {
-			if (!this.isNew()) return;
-			this.isEntryAnimating.set(true);
-			requestAnimationFrame(() => {
-				const el = this.elementRef.nativeElement.querySelector<HTMLElement>(
-					'.candidate-entry-animation',
-				);
-				const animations = el?.getAnimations?.({ subtree: true }) ?? [];
-				Promise.allSettled(animations.map((a: Animation) => a.finished)).then(
-					() => {
-						this.isEntryAnimating.set(false);
-						this.entryAnimated.emit();
-					},
-				);
-			});
-		});
-	}
+    readonly isAtAccumulationLimit = computed(() => {
+        const candidateAccumulation = this.chosenCandidates().filter(
+            candidate =>
+                candidate.candidateIdentification === this.candidate().candidateIdentification,
+        );
 
-	readonly isAtMandateLimit = computed(() => {
-		return (
-			this.filledPositionCount() >=
-			this.electionInformation().election.numberOfMandates
-		);
-	});
+        return (
+            candidateAccumulation.length >=
+            this.electionInformation().election.candidateAccumulation
+        );
+    });
 
-	readonly isAtAccumulationLimit = computed(() => {
-		const candidateAccumulation = this.chosenCandidates().filter(
-			(candidate) =>
-				candidate.candidateIdentification ===
-				this.candidate().candidateIdentification,
-		);
+    readonly canAccumulateCandidate = computed(() => {
+        const isAccumulationAllowed = this.electionInformation().election.candidateAccumulation > 1;
+        return isAccumulationAllowed && !this.isAtMandateLimit() && !this.isAtAccumulationLimit();
+    });
 
-		return (
-			candidateAccumulation.length >=
-			this.electionInformation().election.candidateAccumulation
-		);
-	});
+    readonly disabledAccumulationFeedback = computed(() => {
+        if (this.canAccumulateCandidate()) return null;
+        return {
+            id:
+                this.electionInformation().election.electionIdentification +
+                this.candidate().candidateIdentification +
+                '-accumulation-disabled-feedback',
+            text: this.isAtMandateLimit()
+                ? 'listandcandidates.nomoreavailableseat.screenreader'
+                : 'listandcandidates.maxcumulreached.screenreader',
+        };
+    });
 
-	readonly canAccumulateCandidate = computed(() => {
-		return !this.isAtMandateLimit() && !this.isAtAccumulationLimit();
-	});
+    unselectCandidate() {
+        if (
+            this.filledPositionCount() !==
+            this.electionInformation().election.minimalCandidateSelectionInList
+        ) {
+            this.emitDeletion();
+            return;
+        }
 
-	readonly disabledAccumulationFeedback = computed(() => {
-		if (this.canAccumulateCandidate()) return null;
-		return {
-			id:
-				this.electionInformation().election.electionIdentification +
-				this.candidate().candidateIdentification +
-				'-accumulation-disabled-feedback',
-			text: this.isAtMandateLimit()
-				? 'listandcandidates.nomoreavailableseat.screenreader'
-				: 'listandcandidates.maxcumulreached.screenreader',
-		};
-	});
+        this.confirmationService
+            .confirm({
+                title: 'listandcandidates.clearconfirm.title',
+                content: ['listandcandidates.clearconfirm.message'],
+                confirmLabel: 'listandcandidates.clearconfirm.confirm',
+            })
+            .subscribe(confirmed => {
+                if (confirmed) this.emitDeletion();
+            });
+    }
 
-	unselectCandidate() {
-		this.isExitAnimating.set(true);
+    private emitDeletion() {
+        const el = this.elementRef.nativeElement;
+        el.classList.add('candidate-exit-animated');
+        el.setAttribute('inert', '');
 
-		requestAnimationFrame(() => {
-			const strikable =
-				this.elementRef.nativeElement.querySelector<HTMLElement>(
-					'.candidate-exit-animation',
-				);
-			const animations = strikable?.getAnimations?.({ subtree: true }) ?? [];
-
-			Promise.allSettled(animations.map((a: Animation) => a.finished)).then(
-				() => {
-					this.isExitAnimating.set(false);
-					this.deleted.emit();
-				},
-			);
-		});
-	}
+        const animations = el.getAnimations();
+        Promise.allSettled(animations.map(a => a.finished)).then(() => {
+            el.classList.remove('candidate-exit-animated');
+            el.removeAttribute('inert');
+            this.deleted.emit();
+        });
+    }
 }

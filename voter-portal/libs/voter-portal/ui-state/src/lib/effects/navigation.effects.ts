@@ -81,7 +81,7 @@ export class NavigationEffects {
 			this.actions$.pipe(
 				ofType(
 					ReviewActions.sealedVoteLoaded,
-					StartVotingActions.shortChoiceReturnCodesLoaded,
+					StartVotingActions.choiceReturnCodesLoaded,
 				),
 				tap(() => {
 					this.navigate(['/verify']);

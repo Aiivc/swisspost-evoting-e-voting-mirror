@@ -2,7 +2,7 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
-<h1 class="mb-4 fs-inherit d-flex align-items-center">
+<h1 class="mb-4 fs-5 d-flex align-items-center">
 	<span aria-hidden="true" class="stepper-indicator">1</span>
 	@if (configuration.explanationSection) {
 		{{ configuration.explanationSection.mainTitle | translateText }}
@@ -13,7 +13,7 @@
 
 <form #agreementForm="ngForm" (ngSubmit)="agree()" novalidate>
 	@if (configuration.explanationSection; as explanationSection) {
-		<h2 class="mb-3">{{ explanationSection.sectionTitle | translateText }}</h2>
+		<h2>{{ explanationSection.sectionTitle | translateText }}</h2>
 		<div class="legal-card legal-card-highlight">
 			@for (term of explanationSection.terms; track term) {
 				<p
@@ -39,7 +39,7 @@
 		</div>
 	}
 
-	<h2 class="mb-3">{{ 'legalterms.mainTitle' | translate }}</h2>
+	<h2>{{ 'legalterms.mainTitle' | translate }}</h2>
 
 	<div class="legal-card">
 		<h3 class="h4">{{ 'legalterms.title' | translate }}</h3>

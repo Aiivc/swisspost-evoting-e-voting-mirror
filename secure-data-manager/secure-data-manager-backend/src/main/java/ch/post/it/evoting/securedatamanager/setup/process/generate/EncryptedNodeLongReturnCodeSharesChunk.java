@@ -129,7 +129,7 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 		 * @throws FailedValidationException if
 		 *                                   <ul>
 		 *                                       <li>{@code electionEventId} has an invalid UUID format.</li>
-		 *                                       <li>{@code verificationCardIds} contains an id with an invalid UUID format.</li>
+		 *                                       <li>{@code verificationCardSetId} has an invalid UUID format.</li>
 		 *                                   </ul>
 		 */
 		public EncryptedNodeLongReturnCodeSharesChunk build() {

@@ -2,130 +2,116 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
-@let hasUserAbstained = !!abstentionControl?.value;
-<vp-accordion [disabled]="hasUserAbstained" [collapsed]="hasUserAbstained">
-	<ng-container title>
-		<span data-test="title">
-			<span class="fs-6 mb-1">
-				{{ electionInformation().election.electionDescription | translateText }}
-			</span>
-			@if (filledPositionCount() !== undefined) {
-				<small>
-					{{
-						'choose.candidates.subtitle'
-							| translate
-								: {
-										filledPositionCount: filledPositionCount(),
-										numberOfMandates: numberOfMandates(),
-								  }
-					}}
-				</small>
-			}
-		</span>
-	</ng-container>
+<vp-accordion>
+    <ng-container title>
+        <span data-test="title">
+            <span>
+                {{ electionInformation().election.electionDescription | translateText }}
+            </span>
+            @if (filledPositionCount() !== undefined) {
+                <small class="accordion-subtitle fs-6 fw-normal">
+                    {{
+                        'choose.candidates.subtitle'
+                            | translate
+                                : {
+                                      filledPositionCount: filledPositionCount(),
+                                      numberOfMandates: numberOfMandates(),
+                                  }
+                    }}
+                </small>
+            }
+        </span>
+    </ng-container>
 
-	@if (abstentionControl) {
-		<vp-abstention-switch
-			titleSuffix
-			[control]="abstentionControl"
-			[context]="electionInformation().election"
-		/>
-	}
+    @if (abstentionInfo; as template) {
+        <div titleSuffix>
+            <ng-container [ngTemplateOutlet]="template" />
+        </div>
+    }
 
-	<ng-container body>
-		<ng-content select="[instructions]" />
+    <ng-container body>
+        <ng-content select="[instructions]" />
 
-		<div class="election">
-			<!-- List -->
-			@if (
-				electionInformation().lists.length > 0 && listTemplate();
-				as listTemplate
-			) {
-				<div class="list mb-3">
-					<vp-dynamic-heading class="fw-bold mb-2">
-						<vp-icon name="card-list" class="me-2" />
-						{{ 'listandcandidates.list' | translate }}
-					</vp-dynamic-heading>
-					<ng-container [ngTemplateOutlet]="listTemplate" />
-				</div>
-			}
+        <div class="election">
+            <!-- List -->
+            @if (electionInformation().lists.length > 0 && listTemplate(); as listTemplate) {
+                <div class="list mb-3">
+                    <vp-dynamic-heading class="fw-bold mb-2">
+                        <vp-icon name="card-list" class="me-2" />
+                        {{ 'listandcandidates.list' | translate }}
+                    </vp-dynamic-heading>
+                    <ng-container [ngTemplateOutlet]="listTemplate" />
+                </div>
+            }
 
-			@if (showCandidates()) {
-				<!-- Candidates -->
-				<vp-dynamic-heading class="fw-bold mb-2">
-					<vp-icon name="person-fill" class="me-2" />
-					{{ 'listandcandidates.candidates' | translate }}
-					@if (filledPositionCount() !== undefined) {
-						<span class="fw-normal">
-							({{ filledPositionCount() }}/{{ numberOfMandates() }})
-						</span>
-					}
-				</vp-dynamic-heading>
+            @if (showCandidates()) {
+                <!-- Candidates -->
+                <vp-dynamic-heading class="fw-bold mb-2">
+                    <vp-icon name="person-fill" class="me-2" />
+                    {{ 'listandcandidates.candidates' | translate }}
+                    @if (filledPositionCount() !== undefined) {
+                        <span class="fw-normal">
+                            ({{ filledPositionCount() }}/{{ numberOfMandates() }})
+                        </span>
+                    }
+                </vp-dynamic-heading>
 
-				@if (candidateHeaderTemplate(); as candidateHeaderTemplate) {
-					<ng-container [ngTemplateOutlet]="candidateHeaderTemplate" />
-				}
+                @if (candidateHeaderTemplate(); as candidateHeaderTemplate) {
+                    <ng-container [ngTemplateOutlet]="candidateHeaderTemplate" />
+                }
 
-				@if (candidateGroups().length > 0) {
-					@for (group of candidateGroups(); track $index; let isLast = $last) {
-						@if (group.items().length > 0) {
-							@if (group.title(); as title) {
-								<p class="bg-body-secondary px-3 py-2 mt-3 mb-2 rounded fs-small">
-									{{ group.title() }}
-								</p>
-							}
+                @if (candidateGroups().length > 0) {
+                    @for (group of candidateGroups(); track $index; let isLast = $last) {
+                        @if (group.items().length > 0) {
+                            <ng-container
+                                [ngTemplateOutlet]="candidateGroupTemplate"
+                                [ngTemplateOutletContext]="{
+                                    items: group.items(),
+                                    templateRef: group.templateRef,
+                                    isLastGroup: isLast,
+                                }"
+                            />
+                        }
+                    }
+                } @else if (positionTemplate(); as positionTemplate) {
+                    <ng-container
+                        [ngTemplateOutlet]="candidateGroupTemplate"
+                        [ngTemplateOutletContext]="{
+                            items:
+                                electionInformation().emptyList.emptyPositions
+                                | sortBy: 'positionOnList',
+                            templateRef: positionTemplate,
+                        }"
+                    />
+                }
+            }
 
-							<ng-container
-								[ngTemplateOutlet]="candidateGroupTemplate"
-								[ngTemplateOutletContext]="{
-									items: group.items(),
-									templateRef: group.templateRef,
-									isLastGroup: isLast,
-								}"
-							/>
-						}
-					}
-				} @else if (positionTemplate(); as positionTemplate) {
-					<ng-container
-						[ngTemplateOutlet]="candidateGroupTemplate"
-						[ngTemplateOutletContext]="{
-							items:
-								electionInformation().emptyList.emptyPositions
-								| sortBy: 'positionOnList',
-							templateRef: positionTemplate,
-						}"
-					/>
-				}
-			}
-
-			<ng-content />
-		</div>
-	</ng-container>
+            <ng-content />
+        </div>
+    </ng-container>
 </vp-accordion>
 
 <ng-template
-	#candidateGroupTemplate
-	let-isLastGroup="isLastGroup"
-	let-items="items"
-	let-templateRef="templateRef"
+    #candidateGroupTemplate
+    let-isLastGroup="isLastGroup"
+    let-items="items"
+    let-templateRef="templateRef"
 >
-	@let isGroup = isLastGroup !== undefined;
+    @let isGroup = isLastGroup !== undefined;
 
-	<ol
-		class="candidates list-unstyled mb-0 d-flex flex-column gap-2"
-		[class.mb-2]="isGroup || !isLastGroup"
-	>
-		@for (item of items; track item) {
-			<li class="candidate">
-				<ng-container
-					[ngTemplateOutlet]="templateRef"
-					[ngTemplateOutletContext]="
-						isGroup
-							? { item, index: $index }
-							: { emptyPosition: item, index: $index }
-					"
-				/>
-			</li>
-		}
-	</ol>
+    <ol
+        class="candidates list-unstyled mb-0 d-flex flex-column gap-2"
+        [class.mb-2]="isGroup || !isLastGroup"
+    >
+        @for (item of items; track item) {
+            <li class="candidate">
+                <ng-container
+                    [ngTemplateOutlet]="templateRef"
+                    [ngTemplateOutletContext]="
+                        isGroup ? { item, index: $index } : { emptyPosition: item, index: $index }
+                    "
+                />
+            </li>
+        }
+    </ol>
 </ng-template>

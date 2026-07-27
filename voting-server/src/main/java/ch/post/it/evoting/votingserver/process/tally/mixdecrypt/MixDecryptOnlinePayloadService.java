@@ -97,13 +97,6 @@ public class MixDecryptOnlinePayloadService {
 		controlComponentShufflePayloadRepository.save(controlComponentShufflePayloadEntity);
 	}
 
-	public int countMixDecryptOnlinePayloads(final String electionEventId, final String ballotBoxId) {
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
-
-		return controlComponentShufflePayloadRepository.countByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId);
-	}
-
 	public Optional<MixDecryptOnlineRawPayload> getMixDecryptOnlineRawPayload(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);

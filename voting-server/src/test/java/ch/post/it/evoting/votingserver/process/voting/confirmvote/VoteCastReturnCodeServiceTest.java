@@ -76,6 +76,7 @@ import ch.post.it.evoting.votingserver.process.VerificationCardSetService;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateEntity;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateRepository;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateService;
+import ch.post.it.evoting.votingserver.process.BallotBoxStateService;
 import ch.post.it.evoting.votingserver.process.voting.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTableSupplier;
 import ch.post.it.evoting.votingserver.process.voting.sendvote.EncryptedAbstentionVector;
@@ -120,7 +121,8 @@ class VoteCastReturnCodeServiceTest {
 		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
 				verificationCardSetRepository);
 		final BallotBoxRepository ballotBoxRepository = mock(BallotBoxRepository.class);
-		ballotBoxService = spy(new BallotBoxService(jsonMapper, ballotBoxRepository, electionEventService, verificationCardSetService));
+		ballotBoxService = spy(new BallotBoxService(jsonMapper, ballotBoxRepository, electionEventService, verificationCardSetService,
+				mock(BallotBoxStateService.class)));
 		verificationCardService = new VerificationCardService(ballotBoxService, verificationCardRepository, verificationCardStateService);
 		signatureKeystoreService = mock(SignatureKeystore.class);
 

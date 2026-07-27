@@ -1,7 +1,7 @@
 <!--
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<h1 class="mb-4 fs-inherit d-flex align-items-center">
+<h1 class="mb-4 fs-5 d-flex align-items-center">
 	<span aria-hidden="true" class="stepper-indicator">6</span>
 	{{ 'cast.main.enterverificationcode' | translate }}
 </h1>
@@ -28,7 +28,7 @@
 	spellcheck="false"
 >
 	<div class="section-title">
-		<h3 class="m-0">
+		<h3>
 			<label class="d-flex align-items-center gap-3" for="confirmationKey">
 				<vp-icon class="voting-card-symbol" name="voting-card-pentagon" />
 				<span>{{ 'cast.confirmationkey.label' | translate }}</span>
@@ -104,7 +104,7 @@
 					'cast.main.warning.voteiscast';
 					key as infoParagraph
 				"
-				[innerHTML]="infoParagraph | translate | richText"
+				[innerHTML]="infoParagraph | translate | richText: { allowLinks: true }"
 			></p>
 		</div>
 	</div>

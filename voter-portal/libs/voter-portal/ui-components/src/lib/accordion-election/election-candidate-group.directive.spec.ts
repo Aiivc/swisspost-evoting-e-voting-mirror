@@ -7,12 +7,7 @@ import { ElectionCandidateGroupDirective } from './election-candidate-group.dire
 
 @Component({
 	template: `
-		<ng-template
-			vpElectionCandidateGroup
-			[items]="items"
-			[title]="title"
-			let-item="item"
-		>
+		<ng-template vpElectionCandidateGroup [items]="items" let-item="item">
 			{{ item.name }}
 		</ng-template>
 	`,
@@ -20,7 +15,6 @@ import { ElectionCandidateGroupDirective } from './election-candidate-group.dire
 })
 class TestHost {
 	items: any[] = [];
-	title?: string;
 }
 
 describe('ElectionCandidateGroupDirective', () => {
@@ -46,24 +40,14 @@ describe('ElectionCandidateGroupDirective', () => {
 		expect(testHost.items).toEqual(items);
 	});
 
-	it('should accept optional title input', () => {
-		const testHost = fixture.componentInstance;
-		testHost.title = 'Test Title';
-		fixture.detectChanges();
-		expect(testHost.title).toBe('Test Title');
-	});
-
-	it('should maintain directive with both items and title inputs', () => {
+	it('should maintain directive with items', () => {
 		const testHost = fixture.componentInstance;
 		const items = [{ name: 'Item 1' }, { name: 'Item 2' }];
-		const title = 'Group Title';
 
 		testHost.items = items;
-		testHost.title = title;
 		fixture.detectChanges();
 
 		expect(testHost.items).toEqual(items);
-		expect(testHost.title).toBe(title);
 	});
 
 	it('should work with empty items array', () => {

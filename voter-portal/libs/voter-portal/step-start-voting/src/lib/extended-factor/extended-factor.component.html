@@ -6,9 +6,8 @@
 	configuration.extendedAuthenticationFactorType === ExtendedFactor.BirthDate
 ) {
 	<h2>{{ 'startvoting.enterbirthdate' | translate }}</h2>
-	<p>{{ 'startvoting.pressstart' | translate }}</p>
 
-	<h3 class="m-0">
+	<h3>
 		<label class="section-title" for="dateOfBirth">
 			{{ 'startvoting.birthdate' | translate }}
 		</label>
@@ -61,7 +60,7 @@
 		extendedFactor?.invalid &&
 		!extendedFactorBackendError.error
 	) {
-		<p class="alert alert-warning mt-4" id="dateOfBirth-required">
+		<p class="alert alert-warning mt-3" id="dateOfBirth-required">
 			{{ 'startvoting.validation.birthDate.required' | translate }}
 		</p>
 	}
@@ -69,9 +68,8 @@
 	configuration.extendedAuthenticationFactorType === ExtendedFactor.BirthYear
 ) {
 	<h2>{{ 'startvoting.enterbirthyear' | translate }}</h2>
-	<p>{{ 'startvoting.pressstart' | translate }}</p>
 
-	<h3 class="m-0">
+	<h3>
 		<label class="section-title" for="yearOfBirth">
 			{{ 'startvoting.birthyear' | translate }}
 		</label>

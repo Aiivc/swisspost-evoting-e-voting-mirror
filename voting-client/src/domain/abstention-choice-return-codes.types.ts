@@ -4,5 +4,5 @@
 
 export interface AbstentionChoiceReturnCode {
 	presentationGroupIdentification: string;
-	choiceReturnCode: string;
+	abstentionChoiceReturnCode: string;
 }

@@ -61,8 +61,9 @@ class IdentifierValidationServiceTest {
 		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
 				verificationCardSetRepository);
 		final BallotBoxRepository ballotBoxRepository = mock(BallotBoxRepository.class);
+		final BallotBoxStateService ballotBoxStateService = mock(BallotBoxStateService.class);
 		final BallotBoxService ballotBoxService = spy(
-				new BallotBoxService(mapper, ballotBoxRepository, electionEventService, verificationCardSetService));
+				new BallotBoxService(mapper, ballotBoxRepository, electionEventService, verificationCardSetService, ballotBoxStateService));
 		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
 		final VerificationCardService verificationCardService = new VerificationCardService(ballotBoxService, verificationCardRepository,
 				verificationCardStateService

@@ -12,7 +12,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.util.Optional;
-import java.util.stream.StreamSupport;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -169,7 +168,7 @@ public class ElectionEventContextService {
 	 * Retrieves all election events.
 	 */
 	public ImmutableList<ElectionEventDto> retrieveAll() {
-		return StreamSupport.stream(electionEventContextRepository.findAll().spliterator(), false)
+		return electionEventContextRepository.findAll().stream()
 				.map(electionEventContextEntity -> new ElectionEventDto(
 						electionEventContextEntity.getElectionEventId(),
 						electionEventContextEntity.getElectionEventAlias(),

@@ -16,6 +16,4 @@ public interface ControlComponentShufflePayloadRepository extends CrudRepository
 	List<ControlComponentShufflePayloadEntity> findByElectionEventIdAndBallotBoxIdOrderByNodeId(final String electionEventId,
 			final String ballotBoxId);
 
-	Integer countByElectionEventIdAndBallotBoxId(final String electionEventId, final String ballotBoxId);
-
 }

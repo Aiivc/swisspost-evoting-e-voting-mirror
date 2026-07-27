@@ -57,7 +57,7 @@
 					ngbAccordionBody
 				>
 					<p>
-						{{ 'faq.howtostart.content.' + configuration.extendedAuthenticationFactorType | translate }}
+						{{ 'faq.howtostart.content.' + configuration.extendedAuthenticationFactorType.toLowerCase() | translate }}
 					</p>
 				</div>
 			</div>
@@ -82,7 +82,7 @@
 						<ng-container
 							*vpTranslationList="'faq.whatisvotingcard'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | richText"></p>
+							<p [innerHTML]="paragraph | translate | richText: { allowLinks: true }"></p>
 						</ng-container>
 						<ul>
 							<ng-container
@@ -91,7 +91,7 @@
 									key as listItem
 								"
 							>
-								<li [innerHTML]="listItem | translate | richText"></li>
+								<li [innerHTML]="listItem | translate | richText: { allowLinks: true }"></li>
 							</ng-container>
 						</ul>
 					</ng-template>
@@ -116,7 +116,7 @@
 				>
 					<ng-template>
 						<p
-							[innerHTML]="'faq.whatisstartvotingkey' | translate | richText"
+							[innerHTML]="'faq.whatisstartvotingkey' | translate | richText: { allowLinks: true }"
 						></p>
 					</ng-template>
 				</div>
@@ -142,7 +142,7 @@
 						<ng-container
 							*vpTranslationList="'faq.howtomakeachoice'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | richText"></p>
+							<p [innerHTML]="paragraph | translate | richText: { allowLinks: true }"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -168,7 +168,7 @@
 						<ng-container
 							*vpTranslationList="'faq.canichangeselection'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | richText"></p>
+							<p [innerHTML]="paragraph | translate | richText: { allowLinks: true }"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -197,7 +197,7 @@
 						<ng-container
 							*vpTranslationList="'faq.whatarechoicecodes'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | richText"></p>
+							<p [innerHTML]="paragraph | translate | richText: { allowLinks: true }"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -223,7 +223,7 @@
 						<ng-container
 							*vpTranslationList="'faq.whatisconfirmationkey'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | richText"></p>
+							<p [innerHTML]="paragraph | translate | richText: { allowLinks: true }"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -274,7 +274,7 @@
 						<ng-container
 							*vpTranslationList="'faq.whatifcodesdonotmatch'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | richText"></p>
+							<p [innerHTML]="paragraph | translate | richText: { allowLinks: true }"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -306,7 +306,7 @@
 								key as paragraph
 							"
 						>
-							<p [innerHTML]="paragraph | translate | richText"></p>
+							<p [innerHTML]="paragraph | translate | richText: { allowLinks: true }"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -332,7 +332,7 @@
 						<ng-container
 							*vpTranslationList="'faq.canileaveanytime'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | richText"></p>
+							<p [innerHTML]="paragraph | translate | richText: { allowLinks: true }"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -359,7 +359,7 @@
 							<ng-container
 								*vpTranslationList="'faq.howtousewritins'; key as paragraph"
 							>
-								<p [innerHTML]="paragraph | translate | richText"></p>
+								<p [innerHTML]="paragraph | translate | richText: { allowLinks: true }"></p>
 							</ng-container>
 							<ul>
 								<ng-container
@@ -368,7 +368,7 @@
 										key as listItem
 									"
 								>
-									<li [innerHTML]="listItem | translate | richText"></li>
+									<li [innerHTML]="listItem | translate | richText: { allowLinks: true }"></li>
 								</ng-container>
 								<li>
 									<span>{{

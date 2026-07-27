@@ -2,7 +2,14 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {Injectable} from '@angular/core';
-import {AuthenticateVoterResponse, BackendError, OvApi, ShortChoiceReturnCode, Voter, VoterPortalConfig,} from '@vp/voter-portal-util-types';
+import {
+	AuthenticateVoterResponse,
+	BackendError,
+	OvApi,
+	SendVoteResponse,
+	Voter,
+	VoterPortalConfig,
+} from '@vp/voter-portal-util-types';
 import {BackendService} from '@vp/voter-portal-data-access';
 import {PresentationGroupAnswers,} from 'e-voting-libraries-ui-kit';
 
@@ -37,10 +44,9 @@ export class OvBackendService implements BackendService {
 		}
 	}
 
-	async sendVote(presentationGroupsAnswers: PresentationGroupAnswers[]): Promise<ShortChoiceReturnCode[]> {
+	async sendVote(presentationGroupsAnswers: PresentationGroupAnswers[]): Promise<SendVoteResponse> {
 		try {
-			const { shortChoiceReturnCodes } = await this.ovApi.sendVote(presentationGroupsAnswers);
-			return shortChoiceReturnCodes;
+			return await this.ovApi.sendVote(presentationGroupsAnswers);
 		} catch (error) {
 			throw new BackendError(error);
 		}

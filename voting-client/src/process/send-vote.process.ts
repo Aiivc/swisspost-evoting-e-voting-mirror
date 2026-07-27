@@ -32,6 +32,7 @@ import {ExtendedAuthenticationFactor} from "../domain/extended-authentication-fa
 import {getSelectedAbstentions} from "../domain/election/selected-abstentions-builder";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {ElectoralModelContext} from "../domain/election/electoral-model-context";
+import {getAbstentionChoiceReturnCodes} from "../domain/abstention-choice-return-codes-builder";
 
 export class SendVoteProcess {
 	private readonly sessionService: SessionService;
@@ -102,7 +103,13 @@ export class SendVoteProcess {
 		validateSendVoteResponsePayload(sendVoteResponsePayload);
 
 		return {
-			shortChoiceReturnCodes: getShortChoiceReturnCodes(primesMappingTable, ImmutableArray.from(sendVoteResponsePayload.shortChoiceReturnCodes))
+			shortChoiceReturnCodes: getShortChoiceReturnCodes(primesMappingTable, ImmutableArray.from(sendVoteResponsePayload.shortChoiceReturnCodes)),
+			abstentionChoiceReturnCodes: getAbstentionChoiceReturnCodes(
+				presentationGroupsAnswers,
+				electoralModelContext,
+				ImmutableArray.from(sendVoteResponsePayload.shortChoiceReturnCodes),
+				selectedAbstentions
+			)
 		};
 	}
 

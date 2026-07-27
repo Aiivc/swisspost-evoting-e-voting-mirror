@@ -1,100 +1,77 @@
 <!--
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<div class="d-flex justify-content-between">
-	<div class="form-check d-flex column-gap-2 align-items-start">
-		<input
-			[checked]="isSelected()"
-			[disabled]="!isEnabled()"
-			[attr.aria-describedby]="
-				!isEnabled()
-					? 'selector-disabled-message-' + candidate().candidateIdentification
-					: null
-			"
-			(change)="selectedChange.emit()"
-			class="form-check-input flex-shrink-0 mt-1"
-			id="candidate-item--{{ candidate().candidateIdentification }}"
-			type="checkbox"
-		/>
 
-		<label
-			class="form-check-label"
-			for="candidate-item--{{ candidate().candidateIdentification }}"
-		>
-			@if (candidate().displayCandidateLine4; as displayCandidateLine4) {
-				<span class="d-block text-black mb-0">
-					{{ displayCandidateLine4 | translateText }}
-				</span>
-			}
+<vp-answer class="d-flex gap-3 align-items-center" [class.readonly]="isReadonly()">
+    <input
+        [checked]="isSelected()"
+        [disabled]="!isEnabled()"
+        [attr.aria-describedby]="!isEnabled() ? 'selector-disabled-message-' + candidateId() : null"
+        (change)="selectedChange.emit()"
+        class="form-check-input flex-shrink-0 mt-1"
+        id="candidate-item--{{ candidateId() }}"
+        type="checkbox"
+    />
 
-			<span class="h6 mb-0 fw-normal d-block">
-				{{ candidate().displayCandidateLine1 | translateText }}
-			</span>
+    <div class="flex-fill">
+        <p class="m-0">
+            <label class="form-check-label" for="candidate-item--{{ candidateId() }}">
+                {{ candidate().displayCandidateLine1 | translateText }}
+            </label>
+            @if (candidate().displayCandidateLine3; as displayCandidateLine3) {
+                <span class="text-muted"> ({{ displayCandidateLine3 | translateText }}) </span>
+            }
+            @if (accumulationCount() > 1) {
+                <small
+                    aria-hidden="true"
+                    class="d-inline-block badge lh-sm text-bg-primary rounded-circle mx-2 my-n2"
+                >
+                    {{ accumulationCount() }}
+                </small>
+            }
+        </p>
+        <p class="m-0 text-muted fs-small">
+            {{ candidate().displayCandidateLine2 | translateText }}
+            @if (candidate().displayCandidateLine4; as displayCandidateLine4) {
+                , {{ displayCandidateLine4 | translateText }}
+            }
+            @if (candidate().displayCandidateLine5; as displayCandidateLine5) {
+                , {{ displayCandidateLine5 | translateText }}
+            }
+        </p>
+    </div>
 
-			<span class="d-flex row text-dark text-opacity-75">
-				<span class="col mb-0 candidate--details">
-					{{ candidate().displayCandidateLine2 | translateText }}
-				</span>
+    @if (isReadonly()) {
+        <p class="m-0 text-muted fs-small">
+            {{ 'candidateselection.candidateresult.alreadyselected' | translate }}
+        </p>
+    } @else {
+        @if (!isEnabled()) {
+            <p class="visually-hidden" [id]="'selector-disabled-message-' + candidateId()">
+                @if (!isEligible()) {
+                    {{ 'candidateselection.candidateresult.noteligible' | translate }}
+                } @else {
+                    {{ 'candidateselection.candidateresult.selectionfull' | translate }}
+                }
+            </p>
+        }
 
-				@if (candidate().displayCandidateLine3; as displayCandidateLine3) {
-					<span class="col-auto mb-0">
-						{{ displayCandidateLine3 | translateText }}
-					</span>
-				}
-			</span>
-
-			@if (candidate().displayCandidateLine5; as displayCandidateLine5) {
-				<span class="d-block text-dark text-opacity-75 mb-0">
-					{{ displayCandidateLine5 | translateText }}
-				</span>
-			}
-		</label>
-
-		@if (!isEnabled()) {
-			<p
-				class="visually-hidden"
-				id="selector-disabled-message-{{ candidate().candidateIdentification }}"
-			>
-				@if (isAlreadySelected()) {
-					{{ 'candidateselection.candidateresult.preselected' | translate }}
-				} @else if (!isEligible()) {
-					{{ 'candidateselection.candidateresult.noteligible' | translate }}
-				} @else {
-					{{ 'candidateselection.candidateresult.selectionfull' | translate }}
-				}
-			</p>
-		}
-	</div>
-
-	<div class="d-flex align-items-center">
-		@if (accumulationCount() > 1) {
-			<span class="badge">
-				{{
-					'candidateselection.candidateresult.votes'
-						| translate: { count: accumulationCount() }
-				}}
-			</span>
-		}
-
-		<!-- @if (canBeAccumulated()) {
-			<button
-				(click)="accumulateChange.emit()"
-				[disabled]="isSelectionFull()"
-				class="btn btn-link text-decoration-none"
-				type="button"
-			>
-				<vp-icon name="plus-lg" />
-				<span aria-hidden="true">{{
-					'candidateselection.candidateresult.accumulate' | translate
-				}}</span>
-				<span class="visually-hidden">
-					{{
-						'candidateselection.candidateresult.accumulate.screenreader'
-							| translate
-					}}
-					{{ candidate().displayCandidateLine1 | translateText }}
-				</span>
-			</button>
-		} -->
-	</div>
-</div>
+        @if (canBeAccumulated()) {
+            <button
+                (click)="accumulateChange.emit()"
+                [disabled]="isSelectionFull()"
+                class="btn btn-link text-decoration-none my-n2"
+                type="button"
+            >
+                <vp-icon name="plus-lg" />
+                <span aria-hidden="true">{{
+                    'candidateselection.candidateresult.accumulate' | translate
+                }}</span>
+                <span class="visually-hidden">
+                    {{ 'candidateselection.candidateresult.accumulate.screenreader' | translate }}
+                    {{ candidate().displayCandidateLine1 | translateText }}
+                </span>
+            </button>
+        }
+    }
+</vp-answer>

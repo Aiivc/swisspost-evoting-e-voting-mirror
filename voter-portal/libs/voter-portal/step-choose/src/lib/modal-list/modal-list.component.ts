@@ -1,6 +1,7 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
+import { CommonModule } from '@angular/common';
 import {
 	Component,
 	DestroyRef,
@@ -11,6 +12,7 @@ import {
 	signal,
 	viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
 	FormControl,
 	FormGroup,
@@ -18,6 +20,12 @@ import {
 	ReactiveFormsModule,
 } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import { ClearableInputComponent } from '@vp/voter-portal-ui-components';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import { normalizeForSearch } from '@vp/voter-portal-util-helpers';
+import { EmptyListPosition } from '@vp/voter-portal-util-types';
 import {
 	Candidate,
 	EmptyList,
@@ -25,14 +33,7 @@ import {
 	SortByPipe,
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { IconComponent } from '@vp/shared-ui-components';
 import { ModalListSelectorComponent } from '../modal-list-selector/modal-list-selector.component';
-import { TranslatePipe } from '@ngx-translate/core';
-import { ClearableInputComponent } from '@vp/voter-portal-ui-components';
-import { CommonModule } from '@angular/common';
-import { EmptyListPosition } from '@vp/voter-portal-util-types';
-import { ConfigurationService } from '@vp/voter-portal-ui-services';
 
 @Component({
 	selector: 'vp-modal-list',
@@ -53,6 +54,7 @@ export class ModalListComponent implements OnInit {
 	lists!: List[];
 	candidates!: Candidate[];
 	chosenList!: List | EmptyList | undefined;
+	previouslySelectedList!: List | EmptyList | undefined;
 	emptyList!: EmptyList;
 	emptyListPosition?: EmptyListPosition;
 	readonly activeModal = inject(NgbActiveModal);
@@ -104,6 +106,7 @@ export class ModalListComponent implements OnInit {
 	}
 
 	ngOnInit() {
+		this.previouslySelectedList = this.chosenList;
 		this.filterLists();
 		this.filter.valueChanges
 			.pipe(takeUntilDestroyed(this.destroyRef))
@@ -118,15 +121,10 @@ export class ModalListComponent implements OnInit {
 		this.filteredLists = this.lists.filter(
 			(list) =>
 				!displayListLine1 ||
-				this.translateTextPipe
-					.transform(list.displayListLine1)
-					.toLowerCase()
-					.includes(displayListLine1.toLowerCase()),
+				normalizeForSearch(
+					this.translateTextPipe.transform(list.displayListLine1),
+				).includes(normalizeForSearch(displayListLine1)),
 		);
-	}
-
-	changeSelection(list: List | EmptyList) {
-		this.chosenList = list;
 	}
 
 	setArrowIconsVisibility(event: Event) {
@@ -142,5 +140,13 @@ export class ModalListComponent implements OnInit {
 		this.showDownArrow.set(
 			scrollPos < scrollHeight - containerHeight - distanceToEdge,
 		);
+	}
+
+	closeModal(): void {
+		if (this.chosenList === this.previouslySelectedList) {
+			this.activeModal.dismiss();
+		} else {
+			this.activeModal.close(this.chosenList);
+		}
 	}
 }

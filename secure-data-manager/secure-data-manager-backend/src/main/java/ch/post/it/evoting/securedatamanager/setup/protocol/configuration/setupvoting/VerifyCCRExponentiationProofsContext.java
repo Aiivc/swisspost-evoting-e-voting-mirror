@@ -138,12 +138,9 @@ public class VerifyCCRExponentiationProofsContext {
 		 *
 		 * @return a new VerifyCCRExponentiationProofsContext.
 		 * @throws NullPointerException      if any of the fields is null.
-		 * @throws FailedValidationException if {@code electionEventId}, {@code verificationCardSetId} or any id in {@code verificationCardIds} are
-		 *                                   invalid UUID.
+		 * @throws FailedValidationException if {@code electionEventId}, {@code verificationCardSetId} or {@code verificationCardId} are invalid UUID.
 		 * @throws IllegalArgumentException  if
 		 *                                   <ul>
-		 *                                       <li>the verification card id list has duplicates.</li>
-		 *                                       <li>the verification card id list is empty.</li>
 		 *                                       <li>the maximum number of voting options is smaller or equal to zero.</li>
 		 *                                       <li>the maximum number of voting options is strictly greater than {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS}.</li>
 		 *                                       <li>the number of voting options is smaller or equal to zero.</li>

@@ -4,12 +4,14 @@
 
 import {ShortChoiceReturnCode} from "./short-choice-return-code.types";
 import {AuthenticationChallenge} from "./authenticate-voter.types";
+import {AbstentionChoiceReturnCode} from "./abstention-choice-return-codes.types";
 
 /**
  * @property {ShortChoiceReturnCode[]} shortChoiceReturnCodes - the short choice return codes.
  */
 export interface SendVoteResponse {
 	shortChoiceReturnCodes: ShortChoiceReturnCode[];
+	abstentionChoiceReturnCodes: AbstentionChoiceReturnCode[];
 }
 
 /**

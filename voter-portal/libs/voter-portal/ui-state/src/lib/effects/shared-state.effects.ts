@@ -100,14 +100,15 @@ export class SharedStateEffects {
 			}),
 		);
 
-		const shortChoiceReturnCodesLoaded$ = authenticateVoter$.pipe(
+		const choiceReturnCodesLoaded$ = authenticateVoter$.pipe(
 			filter((response): response is AuthenticateVoterResponseForSentVote => {
 				return response.verificationCardState === VerificationCardState.SENT;
 			}),
-			map(({ shortChoiceReturnCodes, presentationGroups, writeInAlphabet }) => {
-				return StartVotingActions.shortChoiceReturnCodesLoaded({
+			map(({ abstentionChoiceReturnCodes, shortChoiceReturnCodes, presentationGroups, writeInAlphabet }) => {
+				return StartVotingActions.choiceReturnCodesLoaded({
+					abstentionChoiceReturnCodes,
 					shortChoiceReturnCodes,
-					presentationGroups: presentationGroups,
+					presentationGroups,
 					writeInAlphabet,
 				});
 			}),
@@ -128,7 +129,7 @@ export class SharedStateEffects {
 
 		return merge(
 			textsLoaded$,
-			shortChoiceReturnCodesLoaded$,
+			choiceReturnCodesLoaded$,
 			voteCastReturnCodeLoaded$,
 			authenticationFailed$,
 		);
@@ -143,8 +144,8 @@ export class SharedStateEffects {
 				from(
 					this.backendService.sendVote(voterAnswers.presentationGroupAnswers),
 				).pipe(
-					map((shortChoiceReturnCodes) =>
-						ReviewActions.sealedVoteLoaded({ shortChoiceReturnCodes }),
+					map(({ shortChoiceReturnCodes, abstentionChoiceReturnCodes }) =>
+						ReviewActions.sealedVoteLoaded({ shortChoiceReturnCodes, abstentionChoiceReturnCodes }),
 					),
 					catchConnectionError(this.configuration.requestTimeout.sendVote),
 					catchError((error) =>

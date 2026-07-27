@@ -1,7 +1,7 @@
 <!--
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<h4
+<div
 	[id]="'question-' + question().questionIdentification"
 	[innerHTML]="
 		question().ballotQuestion.question
@@ -11,7 +11,7 @@
 	class="d-inline fs-inherit"
 >
 	This content will be replaced.
-</h4>
+</div>
 
 @if (chosenAnswerFormGroup) {
 	<div
@@ -43,7 +43,7 @@
 			chosenAnswerIdentification === emptyAnswer?.answerIdentification
 		"
 		aria-live="polite"
-		class="btn btn-link py-0 px-3 gap-2 justify-content-start"
+		class="btn btn-link p-1 gap-2 justify-content-start"
 		id="btn_clear_{{ question().questionIdentification }}"
 		type="button"
 	>

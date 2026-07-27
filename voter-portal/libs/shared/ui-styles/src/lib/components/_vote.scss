@@ -5,7 +5,8 @@
 @use '../bootstrap-overrides' as app;
 
 .vote,
-.vote ol {
+.vote > ol,
+.vote > li > ol.variant-ballot {
 	@include app.list-unstyled;
 }
 
@@ -14,15 +15,17 @@
 	grid-template-columns: auto 1fr;
 	column-gap: map.get(app.$spacers, 2);
 
-	ol,
-	li {
+	> li,
+	> li > ol.variant-ballot,
+	> li > ol.variant-ballot > li {
 		grid-column: span 2;
 		display: grid;
 		grid-template-columns: subgrid;
 	}
 
-	li {
-		&:not(:has(ol)) {
+	> li,
+	> li > ol.variant-ballot > li {
+		&:not(:has(> ol)) {
 			padding-block: map.get(app.$spacers, 3);
 		}
 

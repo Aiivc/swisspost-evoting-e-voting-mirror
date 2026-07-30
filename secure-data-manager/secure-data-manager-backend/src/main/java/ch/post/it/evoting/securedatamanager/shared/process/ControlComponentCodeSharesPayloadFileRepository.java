@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -24,8 +24,8 @@ import java.util.stream.Stream;
 
 import org.springframework.stereotype.Repository;
 
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -48,13 +48,13 @@ public class ControlComponentCodeSharesPayloadFileRepository {
 		throw new IllegalStateException(String.format("No chunk id found. [path: %s]", chunkFilePath));
 	};
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 
 	public ControlComponentCodeSharesPayloadFileRepository(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final PathResolver pathResolver) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
 	}
 
@@ -103,13 +103,17 @@ public class ControlComponentCodeSharesPayloadFileRepository {
 	public ImmutableList<ControlComponentCodeSharesPayload> load(final Path path) {
 		checkNotNull(path);
 
-		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = jsonMapper.readValue(
-				path.toFile(), new TypeReference<>() {
-				});
-		checkState(getChunkId(path) == controlComponentCodeSharesPayloads.get(0).getChunkId());
-		return controlComponentCodeSharesPayloads.stream()
-				.sorted(Comparator.comparingInt(ControlComponentCodeSharesPayload::getNodeId))
-				.collect(toImmutableList());
+		try {
+			final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = objectMapper.readValue(
+					path.toFile(), new TypeReference<>() {
+					});
+			checkState(getChunkId(path) == controlComponentCodeSharesPayloads.get(0).getChunkId());
+			return controlComponentCodeSharesPayloads.stream()
+					.sorted(Comparator.comparingInt(ControlComponentCodeSharesPayload::getNodeId))
+					.collect(toImmutableList());
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Failed to deserialize the ControlComponentCodeShares payloads. [path: %s]", path), e);
+		}
 	}
 
 	/**
@@ -130,9 +134,8 @@ public class ControlComponentCodeSharesPayloadFileRepository {
 		final String fileName = Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD + "." + chunkId + Constants.JSON;
 		final Path path = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId).resolve(fileName);
 
-		final byte[] bytes = jsonMapper.writeValueAsBytes(controlComponentCodeSharesPayloads);
-
 		try {
+			final byte[] bytes = objectMapper.writeValueAsBytes(controlComponentCodeSharesPayloads);
 			Files.write(path, bytes);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(

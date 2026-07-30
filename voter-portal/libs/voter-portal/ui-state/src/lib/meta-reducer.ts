@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { ActionReducer, INIT, MetaReducer, UPDATE } from '@ngrx/store';
 import { Paths, SHARED_FEATURE_KEY, SharedState } from '@vp/voter-portal-util-types';

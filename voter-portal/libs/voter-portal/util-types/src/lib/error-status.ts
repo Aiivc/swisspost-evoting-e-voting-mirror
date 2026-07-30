@@ -1,11 +1,10 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 export enum ErrorStatus {
 	// return by the OV Api
 	BallotBoxEnded = 'BALLOT_BOX_ENDED',
 	BallotBoxNotStarted = 'BALLOT_BOX_NOT_STARTED',
-	BallotBoxMixed = 'BALLOT_BOX_MIXED',
 	StartVotingKeyInvalid = 'START_VOTING_KEY_INVALID',
 	ExtendedFactorInvalid = 'EXTENDED_FACTOR_INVALID',
 	AuthenticationAttemptsExceeded = 'AUTHENTICATION_ATTEMPTS_EXCEEDED',

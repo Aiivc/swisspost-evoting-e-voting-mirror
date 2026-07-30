@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.shelf;
 
@@ -60,16 +60,4 @@ public class WorkflowShelfService {
 
 		return deserialize;
 	}
-
-	/**
-	 * Removes data from shelf for cleanup purpose.
-	 *
-	 * @param id the key identifying the data to remove from shelf.
-	 */
-	public void removeFromShelf(final String id) {
-		checkNotNull(id);
-
-		repository.deleteById(id);
-	}
-
 }

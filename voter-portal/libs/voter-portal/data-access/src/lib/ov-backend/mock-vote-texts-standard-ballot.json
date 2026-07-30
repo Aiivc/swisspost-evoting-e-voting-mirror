@@ -17,10 +17,10 @@
 				"questionNumber": "1",
 				"ballotQuestion": {
 					"question": {
-						"DE": "Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?",
-						"FR": "Acceptez-vous la première «[b]proposition[/b]» ?",
-						"IT": "accettate la prima «[b]proposta[/b]» ?",
-						"RM": "acceptar l’emprima «[b]proposta[/b]» ?"
+						"DE": "Wollen Sie den ersten «**Vorschlag**» annehmen?",
+						"FR": "Acceptez-vous la première «**proposition**» ?",
+						"IT": "accettate la prima «**proposta**» ?",
+						"RM": "acceptar l’emprima «**proposta**» ?"
 					}
 				},
 				"answers": [
@@ -66,10 +66,10 @@
 				"questionNumber": "1",
 				"ballotQuestion": {
 					"question": {
-						"DE": "Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?",
-						"FR": "Acceptez-vous la première «[b]proposition[/b]» ?",
-						"IT": "accettate la prima «[b]proposta[/b]» ?",
-						"RM": "acceptar l’emprima «[b]proposta[/b]» ?"
+						"DE": "Wollen Sie den ersten «**Vorschlag**» annehmen?",
+						"FR": "Acceptez-vous la première «**proposition**» ?",
+						"IT": "accettate la prima «**proposta**» ?",
+						"RM": "acceptar l’emprima «**proposta**» ?"
 					}
 				},
 				"answers": [

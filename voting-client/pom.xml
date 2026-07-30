@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.6.0.2-RC1</version>
+		<version>1.5.4.3</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -20,7 +20,7 @@
 	<properties>
 		<skipTests>false</skipTests>
 		<sonar.sources>src,test</sonar.sources>
-		<crypto-primitives-ts.version>1.6.0.2-RC1</crypto-primitives-ts.version>
+		<crypto-primitives-ts.version>1.5.3.0</crypto-primitives-ts.version>
 		<hash-generator.skip>true</hash-generator.skip>
 	</properties>
 
@@ -125,36 +125,6 @@
 			</plugin>
 
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-resources-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>copy-resources</id>
-						<phase>generate-test-resources</phase>
-						<goals>
-							<goal>copy-resources</goal>
-						</goals>
-						<configuration>
-							<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
-							<resources>
-								<resource>
-									<directory>
-										${project.parent.build.testOutputDirectory}/testdata/protocol-algorithms/json/system-specification
-									</directory>
-									<includes>
-										<include>encode-write-ins.json</include>
-										<include>get-hash-context.json</include>
-										<include>write-in-to-integer.json</include>
-										<include>write-in-to-quadratic-residue.json</include>
-									</includes>
-								</resource>
-							</resources>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-
-			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>exec-maven-plugin</artifactId>
 				<executions>
@@ -168,6 +138,7 @@
 							<executable>npm</executable>
 							<arguments>
 								<argument>ci</argument>
+								<argument>--omit=optional</argument>
 								<argument>--fund=false</argument>
 							</arguments>
 						</configuration>

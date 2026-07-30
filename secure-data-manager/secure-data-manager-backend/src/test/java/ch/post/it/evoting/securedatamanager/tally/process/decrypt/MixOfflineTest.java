@@ -1,12 +1,11 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -14,21 +13,22 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.SignatureException;
 
-import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.core.io.ClassPathResource;
-import tools.jackson.databind.json.JsonMapper;
+import org.springframework.core.io.Resource;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Throwables;
+import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
@@ -38,21 +38,16 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelInternal;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
-import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
@@ -65,7 +60,6 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wri
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.QuadraticResidueToWriteInAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessInvalidEncodingAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
@@ -91,7 +85,6 @@ class MixOfflineTest {
 	private static final String PASSWORD_ELECTORAL_BOARD_2 = "Password_ElectoralBoard2";
 	private static String electionEventId;
 	private static String ballotBoxId;
-	private static String verificationCardSetId;
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static SetupComponentTallyDataPayload setupComponentTallyDataPayload;
@@ -148,10 +141,6 @@ class MixOfflineTest {
 	@Test
 	@DisplayName("invalid voting client proofs throws IllegalStateException.")
 	void failedVerifyVotingClientProofsThrows() {
-		// There must be at least two confirmed encrypted votes for this test. See method loadTestData().
-		assumeTrue(invalidVotingClientProofsPayloads.getFirst().getConfirmedEncryptedVotes().size() >= 2,
-				"This test assumes at least two confirmed encrypted votes. Choose another ballot box in choseBallotBox().");
-
 		ControlComponentNode.ids().forEach(nodeId -> when(
 				controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotBoxId, nodeId)).thenReturn(
 				invalidVotingClientProofsPayloads.get(nodeId - 1)));
@@ -220,74 +209,47 @@ class MixOfflineTest {
 	}
 
 	private static void loadTestData() throws IOException {
-		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
-		final InputStream electionEventContextInputStream = MixOfflineFacadeTest.class.getResourceAsStream("/electionEventContextPayload.json");
-		electionEventContextPayload = mapper.readValue(electionEventContextInputStream, ElectionEventContextPayload.class);
+		final InputStream electionContextPayloadInputStream = MixOfflineFacadeTest.class.getResourceAsStream(
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/electionEventContextPayload.json");
+		electionEventContextPayload = mapper.readValue(electionContextPayloadInputStream, ElectionEventContextPayload.class);
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts();
-		choseBallotBox(verificationCardSetContexts);
+		// The test files controlComponentBallotBoxPayloads and controlComponentShufflePayloads corresponds to this id.
+		ballotBoxId = verificationCardSetContexts.get(0).getBallotBoxId();
 
-		final InputStream setupComponentPublicKeysInputStream = MixOfflineFacadeTest.class.getResourceAsStream(
-				"/setupComponentPublicKeysPayload.json");
-		setupComponentPublicKeysPayload = mapper.readValue(setupComponentPublicKeysInputStream, SetupComponentPublicKeysPayload.class);
+		final InputStream setupComponentPublicKeysPayloadInputStream = MixOfflineFacadeTest.class.getResourceAsStream(
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/setupComponentPublicKeysPayload.json");
+		setupComponentPublicKeysPayload = mapper.readValue(setupComponentPublicKeysPayloadInputStream, SetupComponentPublicKeysPayload.class);
 
-		controlComponentBallotBoxPayloads = ControlComponentNode.ids().stream()
-				.map(nodeId -> {
-					try {
-						final String path = String.format("/ballotBoxes/%s/controlComponentBallotBoxPayload_%s.json", ballotBoxId, nodeId);
-						return mapper.readValue(new ClassPathResource(path).getFile(), ControlComponentBallotBoxPayload.class);
-					} catch (final IOException e) {
-						throw new RuntimeException(e);
-					}
-				}).collect(toImmutableList());
+		final Resource invalidVotingClientProofsResource = new ClassPathResource(
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/controlComponentBallotBoxPayloads_invalidVotingClientProofs.json");
+		invalidVotingClientProofsPayloads = mapper.readValue(invalidVotingClientProofsResource.getFile(), new TypeReference<>() {
+		});
 
-		invalidVotingClientProofsPayloads = controlComponentBallotBoxPayloads.stream()
-				.map(payload -> {
-					final ImmutableList<EncryptedVerifiableVote> modifiedProofsEncryptedVotes = payload.getConfirmedEncryptedVotes().stream()
-							.map(encryptedVote -> {
-								final GroupVector<ZqElement, ZqGroup> modifiedZ = encryptedVote.plaintextEqualityProof().get_z().stream()
-										.map(z -> z.multiply(z))
-										.collect(toGroupVector());
-								final PlaintextEqualityProof modifiedProof = new PlaintextEqualityProof(
-										encryptedVote.plaintextEqualityProof().get_e(), modifiedZ);
-								return new EncryptedVerifiableVote(encryptedVote.contextIds(), encryptedVote.encryptedVote(),
-										encryptedVote.exponentiatedEncryptedVote(), encryptedVote.encryptedPartialChoiceReturnCodes(),
-										encryptedVote.exponentiationProof(), modifiedProof);
-							}).collect(toImmutableList());
-					return new ControlComponentBallotBoxPayload(payload.getEncryptionGroup(), payload.getElectionEventId(), payload.getBallotBoxId(),
-							payload.getNodeId(), modifiedProofsEncryptedVotes, payload.getSignature());
-				}).collect(toImmutableList());
+		final Resource invalidNodeIdsResource = new ClassPathResource(
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/controlComponentBallotBoxPayloads_invalidNodeIds.json");
+		invalidNodeIdsPayloads = mapper.readValue(invalidNodeIdsResource.getFile(), new TypeReference<>() {
+		});
 
-		invalidNodeIdsPayloads = controlComponentBallotBoxPayloads.stream()
-				.map(payload -> payload.getNodeId() == 2 ?
-						new ControlComponentBallotBoxPayload(payload.getEncryptionGroup(), payload.getElectionEventId(), payload.getBallotBoxId(),
-								1, payload.getConfirmedEncryptedVotes(), payload.getSignature()) :
-						payload)
-				.collect(toImmutableList());
+		final Resource ballotBoxPayloadsResource = new ClassPathResource(
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/controlComponentBallotBoxPayloads.json");
+		controlComponentBallotBoxPayloads = mapper.readValue(ballotBoxPayloadsResource.getFile(), new TypeReference<>() {
+		});
 
-		controlComponentShufflePayloads = ControlComponentNode.ids().stream()
-				.map(nodeId -> {
-					try {
-						final String path = String.format("/ballotBoxes/%s/controlComponentShufflePayload_%s.json", ballotBoxId, nodeId);
-						return mapper.readValue(new ClassPathResource(path).getFile(), ControlComponentShufflePayload.class);
-					} catch (final IOException e) {
-						throw new RuntimeException(e);
-					}
-				}).collect(toImmutableList());
+		final Resource shufflePayloadsResource = new ClassPathResource(
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/controlComponentShufflePayloads.json");
+		controlComponentShufflePayloads = mapper.readValue(shufflePayloadsResource.getFile(), new TypeReference<>() {
+		});
 
-		final String path = String.format("/verificationCardSets/%s/setupComponentTallyDataPayload.json", verificationCardSetId);
-		setupComponentTallyDataPayload = mapper.readValue(new ClassPathResource(path).getFile(), SetupComponentTallyDataPayload.class);
+		final Resource setupComponentTallyDataPayloadResource = new ClassPathResource(
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/setupComponentTallyDataPayload.json");
+		setupComponentTallyDataPayload = mapper.readValue(setupComponentTallyDataPayloadResource.getFile(), SetupComponentTallyDataPayload.class);
 	}
 
-	private static void choseBallotBox(final ImmutableList<VerificationCardSetContext> verificationCardSetContexts) {
-		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(2);
-		verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-		ballotBoxId = verificationCardSetContext.getBallotBoxId();
-	}
-
-	private void setUpVerifyMixOffline() {
+	void setUpVerifyMixOffline() {
 		ControlComponentNode.ids().forEach(nodeId -> when(
 				controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotBoxId, nodeId))
 				.thenReturn(controlComponentBallotBoxPayloads.get(nodeId - 1)));
@@ -307,6 +269,10 @@ class MixOfflineTest {
 				getHashContextAlgorithm, primesMappingTableAlgorithms);
 
 		final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService = mock(SetupComponentTallyDataPayloadService.class);
+		final String verificationCardSetId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream()
+				.filter(verificationCardSetContext -> verificationCardSetContext.getBallotBoxId().equals(ballotBoxId))
+				.collect(MoreCollectors.onlyElement())
+				.getVerificationCardSetId();
 		when(setupComponentTallyDataPayloadService.load(electionEventId, verificationCardSetId)).thenReturn(setupComponentTallyDataPayload);
 
 		final VerifyVotingClientProofsService verifyVotingClientProofsService = new VerifyVotingClientProofsService(
@@ -321,7 +287,8 @@ class MixOfflineTest {
 				BaseEncodingFactory.createBase64(),
 				ElGamalFactory.createElGamal());
 		final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService = new GetMixnetInitialCiphertextsService(
-				identifierValidationService, primesMappingTableAlgorithms, getMixnetInitialCiphertextsAlgorithm);
+				identifierValidationService,
+				primesMappingTableAlgorithms, getMixnetInitialCiphertextsAlgorithm);
 
 		when(electionEventService.exists(electionEventId)).thenReturn(true);
 
@@ -333,17 +300,18 @@ class MixOfflineTest {
 				setupComponentPublicKeysPayloadService, controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository);
 	}
 
-	private void setUpMixDecOffline() {
+	void setUpMixDecOffline() {
 		final Hash hash = HashFactory.createHash();
 		final Mixnet mixnet = MixnetFactory.createMixnet();
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		final MixDecOfflineAlgorithm mixDecOfflineAlgorithm = new MixDecOfflineAlgorithm(hash, mixnet, ballotBoxService, zeroKnowledgeProof);
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 
-		mixDecOfflineService = new MixDecOfflineService(mixDecOfflineAlgorithm, identifierValidationService, primesMappingTableAlgorithms);
+		mixDecOfflineService = new MixDecOfflineService(mixDecOfflineAlgorithm, identifierValidationService,
+				primesMappingTableAlgorithms);
 	}
 
-	private void setUpProcessPlaintexts() {
+	void setUpProcessPlaintexts() {
 		final FactorizeAlgorithm factorizeService = new FactorizeAlgorithm();
 		final IntegerToWriteInAlgorithm integerToWriteInAlgorithm = new IntegerToWriteInAlgorithm();
 		final QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm = new QuadraticResidueToWriteInAlgorithm(
@@ -352,16 +320,15 @@ class MixOfflineTest {
 		final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm = new DecodeWriteInsAlgorithm(new IsWriteInOptionAlgorithm(),
 				quadraticResidueToWriteInAlgorithm);
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
-		final ProcessInvalidEncodingAlgorithm processInvalidEncodingAlgorithm = new ProcessInvalidEncodingAlgorithm(primesMappingTableAlgorithms);
 		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(elGamal, factorizeService,
-				decodeWriteInsAlgorithm, primesMappingTableAlgorithms, processInvalidEncodingAlgorithm);
+				decodeWriteInsAlgorithm, primesMappingTableAlgorithms);
 
 		when(electionEventContextPayloadService.loadEncryptionGroup(electionEventId)).thenReturn(electionEventContextPayload.getEncryptionGroup());
 
 		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm);
 	}
 
-	private void setUpMixOfflineFacade() throws SignatureException {
+	void setUpMixOfflineFacade() throws SignatureException {
 		when(ballotBoxService.isDownloaded(ballotBoxId)).thenReturn(true);
 		when(ballotBoxService.isTestBallotBox(ballotBoxId)).thenReturn(true);
 

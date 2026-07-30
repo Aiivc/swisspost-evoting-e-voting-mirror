@@ -1,8 +1,8 @@
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 @if ((loading$ | async) !== true && error) {
-	<div [id]="alertId()" class="alert alert-danger" role="alert">
+	<div [id]="alertId" class="alert alert-danger" role="alert">
 		<p
 			*vpTranslationList="getErrorMessageKey(error); key as errorParagraph"
 			[innerHTML]="
@@ -14,7 +14,7 @@
 									error.httpStatus ||
 									('backenderror.unknownhttpstatus' | translate),
 						  }
-					| richText: { allowLinks: true }
+					| markdown
 			"
 		></p>
 	</div>

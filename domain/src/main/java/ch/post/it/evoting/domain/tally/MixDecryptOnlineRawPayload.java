@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.tally;
 
@@ -21,9 +21,9 @@ public record MixDecryptOnlineRawPayload(String electionEventId, String ballotBo
 		checkNotNull(controlComponentBallotBoxRawPayloads);
 		checkNotNull(controlComponentShuffleRawPayloads);
 
-		checkArgument(ControlComponentNode.numberOfIds() == controlComponentBallotBoxRawPayloads.size(),
+		checkArgument(ControlComponentNode.ids().size() == controlComponentBallotBoxRawPayloads.size(),
 				"There must be exactly the expected number of control component ballot box payloads.");
-		checkArgument(ControlComponentNode.numberOfIds() == controlComponentShuffleRawPayloads.size(),
+		checkArgument(ControlComponentNode.ids().size() == controlComponentShuffleRawPayloads.size(),
 				"There must be exactly the expected number of control component shuffle payloads.");
 	}
 }

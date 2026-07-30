@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
@@ -98,9 +98,9 @@ public class RequestCcKeysService {
 				electionEventId);
 
 		// Check the consistency of the Control component public keys.
-		checkState(controlComponentPublicKeysPayloads.size() == ControlComponentNode.numberOfIds(),
+		checkState(controlComponentPublicKeysPayloads.size() == ControlComponentNode.ids().size(),
 				"There number of Control Component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
-				controlComponentPublicKeysPayloads.size(), ControlComponentNode.numberOfIds(), electionEventId);
+				controlComponentPublicKeysPayloads.size(), ControlComponentNode.ids().size(), electionEventId);
 
 		final ImmutableSet<Integer> payloadNodeIds = controlComponentPublicKeysPayloads.stream()
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)

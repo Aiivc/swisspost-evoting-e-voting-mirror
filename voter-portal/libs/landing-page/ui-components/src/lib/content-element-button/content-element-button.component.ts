@@ -1,19 +1,23 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, input } from '@angular/core';
-import { ButtonItemContentElement } from '@vp/landing-page-utils-types';
-import { ContentElementLinkComponent } from '../content-element-link/content-element-link.component';
+import {Component, Input} from '@angular/core';
+import {NgTemplateOutlet} from "@angular/common";
+import {ButtonItemContentElement} from "@vp/landing-page-utils-types";
+import {ContentElementLinkComponent} from "../content-element-link/content-element-link.component";
 
 @Component({
 	selector: 'vp-content-element-button',
-	imports: [NgTemplateOutlet, ContentElementLinkComponent],
-	templateUrl: './content-element-button.component.html',
+	standalone: true,
+	imports: [
+		NgTemplateOutlet,
+		ContentElementLinkComponent
+	],
+	templateUrl: './content-element-button.component.html'
 })
 export class ContentElementButtonComponent {
-	readonly element = input.required<ButtonItemContentElement>();
-	readonly secondary = input<boolean>(false);
-	readonly grid = input<boolean>(false);
-	readonly disabled = input<boolean>(false);
+	@Input({ required: true }) element!: ButtonItemContentElement;
+	@Input({ required: false }) secondary: boolean = false;
+	@Input({ required: false }) grid: boolean = false;
+	@Input({ required: false }) disabled: boolean = false;
 }

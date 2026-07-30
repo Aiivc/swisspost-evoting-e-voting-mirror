@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -78,8 +78,7 @@ public class GenVerCardSetKeysAlgorithm {
 				psi_max);
 
 		// Operation.
-		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g,
-				ControlComponentNode.numberOfIds(),
+		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ControlComponentNode.ids().size(),
 				psi_max);
 		final VerifyCCSchnorrProofsInput verifyCCSchnorrProofsInput = new VerifyCCSchnorrProofsInput(pk_CCR, pi_pkCCR,
 				AuxiliaryInformation.of(ee, "GenKeysCCR"));

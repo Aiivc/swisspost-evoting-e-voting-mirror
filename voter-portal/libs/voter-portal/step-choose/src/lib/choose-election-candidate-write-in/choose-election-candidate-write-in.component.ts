@@ -1,68 +1,50 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { NgTemplateOutlet } from '@angular/common';
 import {
 	AfterContentInit,
 	ChangeDetectionStrategy,
 	Component,
 	ElementRef,
 	inject,
-	input,
+	Input,
 	OnChanges,
 	OnDestroy,
 	Signal,
 	SimpleChanges,
-	viewChild,
+	ViewChild,
 } from '@angular/core';
-import {
-	FormControl,
-	FormsModule,
-	ReactiveFormsModule,
-	ValidatorFn,
-} from '@angular/forms';
+import { FormControl, ValidatorFn } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
 import { FAQService } from '@vp/voter-portal-feature-faq';
-import { ConditionallyDescribedByDirective } from '@vp/voter-portal-ui-directives';
-import {
-	getDefinedWriteInAlphabet,
-	getHasSubmittedAnswer,
-} from '@vp/voter-portal-ui-state';
 import { FAQSection } from '@vp/voter-portal-util-types';
 import {
 	ChosenWriteIn,
 	ElectionInformation,
 	EmptyPosition,
 } from 'e-voting-libraries-ui-kit';
-import { take } from 'rxjs/operators';
 import { WriteInValidators } from './choose-election-candidate-write-in.validators';
+import { getDefinedWriteInAlphabet, getHasSubmittedAnswer } from '@vp/voter-portal-ui-state';
+import { take } from 'rxjs/operators';
 
 @Component({
 	selector: 'vp-choose-election-candidate-write-in',
 	templateUrl: './choose-election-candidate-write-in.component.html',
+	standalone: false,
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	imports: [
-		ReactiveFormsModule,
-		ConditionallyDescribedByDirective,
-		FormsModule,
-		NgTemplateOutlet,
-		IconComponent,
-		TranslatePipe,
-	],
 })
 export class ChooseElectionCandidateWriteInComponent
 	implements OnChanges, AfterContentInit, OnDestroy
 {
-	readonly writeInInput = viewChild.required('writeIn', { read: ElementRef });
+	@ViewChild('writeIn', { read: ElementRef })
+	writeInInput!: ElementRef<HTMLInputElement>;
 
-	readonly electionInformation = input.required<ElectionInformation>();
-	readonly emptyPosition = input.required<EmptyPosition>();
-	readonly writeInControl = input.required<FormControl>();
-	readonly writeInsChosenInPrimaryElection = input.required<
-		ChosenWriteIn[] | undefined
-	>();
+	@Input({ required: true }) electionInformation!: ElectionInformation;
+	@Input({ required: true }) emptyPosition!: EmptyPosition;
+	@Input({ required: true }) writeInControl!: FormControl;
+	@Input({ required: true }) writeInsChosenInPrimaryElection!:
+		| ChosenWriteIn[]
+		| undefined;
 
 	initialWriteIn = '';
 
@@ -76,22 +58,22 @@ export class ChooseElectionCandidateWriteInComponent
 	);
 
 	get positionOnList(): number {
-		return this.emptyPosition().positionOnList;
+		return this.emptyPosition.positionOnList;
 	}
 
 	get electionIdentification(): string {
-		return this.electionInformation().election.electionIdentification;
+		return this.electionInformation.election.electionIdentification;
 	}
 
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes['writeInsChosenInPrimaryElection']) {
 			if (this.allowedWriteInValidator)
-				this.writeInControl().removeValidators(this.allowedWriteInValidator);
+				this.writeInControl.removeValidators(this.allowedWriteInValidator);
 
 			const implicitWriteInCandidates: string[] =
-				this.electionInformation().implicitWriteInCandidates ?? [];
+				this.electionInformation.implicitWriteInCandidates ?? [];
 			this.allowedWriteInValidator = WriteInValidators.allowed(
-				this.writeInsChosenInPrimaryElection(),
+				this.writeInsChosenInPrimaryElection,
 				implicitWriteInCandidates,
 			);
 			this.addValidator(this.allowedWriteInValidator);
@@ -99,7 +81,7 @@ export class ChooseElectionCandidateWriteInComponent
 	}
 
 	ngAfterContentInit() {
-		this.initialWriteIn = this.writeInControl().value;
+		this.initialWriteIn = this.writeInControl.value;
 		this.addValidator(WriteInValidators.format);
 
 		this.store
@@ -109,19 +91,19 @@ export class ChooseElectionCandidateWriteInComponent
 			});
 
 		setTimeout(() => {
-			this.writeInControl().updateValueAndValidity();
-			this.writeInInput()?.nativeElement.focus();
+			this.writeInControl.updateValueAndValidity();
+			this.writeInInput?.nativeElement.focus();
 		});
 	}
 
 	ngOnDestroy(): void {
-		this.writeInControl().clearValidators();
-		setTimeout(() => this.writeInControl().updateValueAndValidity());
+		this.writeInControl.clearValidators();
+		setTimeout(() => this.writeInControl.updateValueAndValidity());
 	}
 
 	setWriteIn(writeIn: string): void {
 		const normalizedValue = writeIn.trim().split(/\s+/).join(' ');
-		this.writeInControl().setValue(normalizedValue);
+		this.writeInControl.setValue(normalizedValue);
 	}
 
 	showWriteInsFAQ(): void {
@@ -133,9 +115,9 @@ export class ChooseElectionCandidateWriteInComponent
 	}
 
 	private addValidator(validator: ValidatorFn) {
-		this.writeInControl().addValidators(validator);
+		this.writeInControl.addValidators(validator);
 		setTimeout(() => {
-			this.writeInControl().updateValueAndValidity();
+			this.writeInControl.updateValueAndValidity();
 		});
 	}
 }

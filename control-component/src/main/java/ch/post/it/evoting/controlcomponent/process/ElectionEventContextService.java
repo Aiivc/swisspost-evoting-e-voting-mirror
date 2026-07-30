@@ -1,12 +1,11 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -15,13 +14,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import reactor.core.publisher.Flux;
-import reactor.core.scheduler.Schedulers;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+
+import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
 
 @Service
 public class ElectionEventContextService {
@@ -51,7 +51,7 @@ public class ElectionEventContextService {
 		// Save election event context entity.
 		final String electionEventId = electionEventContext.electionEventId();
 		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
-		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity.Builder()
+		final ElectionContextEntity electionContextEntity = new ElectionContextEntity.Builder()
 				.setElectionEventEntity(electionEventEntity)
 				.setElectionEventAlias(electionEventContext.electionEventAlias())
 				.setElectionEventDescription(electionEventContext.electionEventDescription())
@@ -60,9 +60,10 @@ public class ElectionEventContextService {
 				.setMaxNumberOfVotingOptions(electionEventContext.maximumNumberOfVotingOptions())
 				.setMaxNumberOfSelections(electionEventContext.maximumNumberOfSelections())
 				.setMaxNumberOfWriteInsPlusOne(electionEventContext.maximumNumberOfWriteInsPlusOne())
-				.setPresentationGroups(electionEventContext.presentationGroups())
+				.setVotesTexts(electionEventContext.votesTexts())
+				.setElectionsTexts(electionEventContext.electionsTexts())
 				.build();
-		electionContextRepository.save(electionEventContextEntity);
+		electionContextRepository.save(electionContextEntity);
 		LOGGER.info("Saved election context entity. [electionEventId: {}]", electionEventId);
 
 		verificationCardSetService.saveFromContext(electionEventContext);
@@ -76,7 +77,7 @@ public class ElectionEventContextService {
 	public ElectionEventContext getElectionEventContext(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final ElectionEventContextEntity electionEventContextEntity = getElectionContextEntity(electionEventId);
+		final ElectionContextEntity electionContextEntity = getElectionContextEntity(electionEventId);
 
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = Flux.fromIterable(
 						verificationCardSetService.findAllByElectionEventId(
@@ -98,17 +99,17 @@ public class ElectionEventContextService {
 							.setNumberOfEligibleVoters(ballotBoxEntity.getNumberOfEligibleVoters())
 							.setGracePeriod(ballotBoxEntity.getGracePeriod())
 							.setPrimesMappingTable(primesMappingTable)
-							.setElectoralModelContext(verificationCardSetEntity.getElectoralModelContext())
+							.setDomainsOfInfluence(verificationCardSetEntity.getDomainsOfInfluence())
 							.build();
 				})
 				.collect(toImmutableList())
 				.block();
 
-		return new ElectionEventContext(electionEventId, electionEventContextEntity.getElectionEventAlias(),
-				electionEventContextEntity.getElectionEventDescription(), verificationCardSetContexts, electionEventContextEntity.getStartTime(),
-				electionEventContextEntity.getFinishTime(), electionEventContextEntity.getMaxNumberOfVotingOptions(),
-				electionEventContextEntity.getMaxNumberOfSelections(), electionEventContextEntity.getMaxNumberOfWriteInsPlusOne(),
-				electionEventContextEntity.getPresentationGroups());
+		return new ElectionEventContext(electionEventId, electionContextEntity.getElectionEventAlias(),
+				electionContextEntity.getElectionEventDescription(), verificationCardSetContexts, electionContextEntity.getStartTime(),
+				electionContextEntity.getFinishTime(), electionContextEntity.getMaxNumberOfVotingOptions(),
+				electionContextEntity.getMaxNumberOfSelections(), electionContextEntity.getMaxNumberOfWriteInsPlusOne(),
+				electionContextEntity.getVotesTexts(), electionContextEntity.getElectionsTexts());
 	}
 
 	public LocalDateTime getElectionEventStartTime(final String electionEventId) {
@@ -123,10 +124,10 @@ public class ElectionEventContextService {
 		return getElectionContextEntity(electionEventId).getFinishTime();
 	}
 
-	private ElectionEventContextEntity getElectionContextEntity(final String electionEventId) {
+	private ElectionContextEntity getElectionContextEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Optional<ElectionEventContextEntity> electionContextEntity = electionContextRepository.findById(electionEventId);
+		final Optional<ElectionContextEntity> electionContextEntity = electionContextRepository.findById(electionEventId);
 
 		return electionContextEntity.orElseThrow(
 				() -> new IllegalStateException(String.format("Election context entity not found. [electionEventId: %s]", electionEventId)));

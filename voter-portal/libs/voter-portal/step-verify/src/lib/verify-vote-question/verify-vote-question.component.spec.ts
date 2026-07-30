@@ -1,27 +1,26 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Signal, signal } from '@angular/core';
+import { VerifyVoteQuestionComponent } from './verify-vote-question.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Store } from '@ngrx/store';
-import { TranslateModule } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
 import {
-	MockStandardAnswer,
-	MockStandardQuestion,
-	MockTranslateServiceProvider,
-	mockTranslateText,
-} from '@vp/shared-util-testing';
-import { AnswerComponent } from '@vp/voter-portal-ui-components';
-import {
-	RichTextPipe,
+	MarkdownPipe,
 	QuestionBase,
 	StandardAnswer,
 	TieBreakAnswer,
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
-import { VerifyVoteQuestionComponent } from './verify-vote-question.component';
+import {
+	MockStandardAnswer,
+	MockStandardQuestion,
+	mockTranslateText,
+} from '@vp/shared-util-testing';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import { Store } from '@ngrx/store';
+import { Signal, signal } from '@angular/core';
+import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('VerifyVoteQuestionComponent', () => {
 	type TestAnswerType = StandardAnswer | TieBreakAnswer;
@@ -38,14 +37,13 @@ describe('VerifyVoteQuestionComponent', () => {
 				VerifyVoteQuestionComponent,
 				MockComponent(AnswerComponent),
 				MockPipe(TranslateTextPipe, mockTranslateText),
-				MockPipe(RichTextPipe),
+				MockPipe(MarkdownPipe),
 			],
-			imports: [MockComponent(IconComponent), TranslateModule],
+			imports: [TranslateTestingModule.withTranslations({}), MockComponent(IconComponent)],
 			providers: [
 				MockProvider(Store, {
 					selectSignal: <K>() => signal(<K>null) as Signal<K>,
 				}),
-				MockTranslateServiceProvider({}),
 			],
 		}).compileComponents();
 
@@ -53,9 +51,7 @@ describe('VerifyVoteQuestionComponent', () => {
 		component = fixture.componentInstance;
 
 		component.shortChoiceReturnCode = '1234';
-		fixture.componentRef.setInput('voteIdentification', 'test-vote-id');
-		fixture.componentRef.setInput('ballotIdentification', 'test-ballot-id');
-		fixture.componentRef.setInput('question', MockStandardQuestion());
+		component.question = MockStandardQuestion();
 
 		fixture.detectChanges();
 	});

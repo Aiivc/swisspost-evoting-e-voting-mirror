@@ -1,23 +1,25 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
-import { Component, input } from '@angular/core';
-import { StepContentElement } from '@vp/landing-page-utils-types';
-import { DynamicHeadingComponent } from '@vp/shared-ui-components';
-import { TranslateTextPipe } from 'e-voting-libraries-ui-kit';
-import { ContentElementContainerComponent } from '../content-element-container/content-element-container.component';
+
+import {Component, Input} from "@angular/core";
+import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
+import {StepContentElement} from "@vp/landing-page-utils-types";
+import {DynamicHeadingComponent} from "@vp/shared-ui-components";
+import {ContentElementContainerComponent} from "../content-element-container/content-element-container.component";
 
 @Component({
 	selector: 'vp-content-element-step',
+	standalone: true,
 	imports: [
 		TranslateTextPipe,
 		DynamicHeadingComponent,
-		ContentElementContainerComponent,
+		ContentElementContainerComponent
 	],
-	templateUrl: './content-element-step.component.html',
+	templateUrl: './content-element-step.component.html'
 })
 export class ContentElementStepComponent {
-	readonly index = input.required<number>();
-	readonly element = input.required<StepContentElement>();
+	@Input({ required: true }) index!: number;
+	@Input({ required: true }) element!: StepContentElement;
 }

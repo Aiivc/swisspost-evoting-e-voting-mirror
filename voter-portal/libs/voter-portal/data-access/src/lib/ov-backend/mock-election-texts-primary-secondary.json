@@ -7,7 +7,6 @@
 			{
 				"election": {
 					"electionIdentification": "833341d6-26cb-46e7-9367-2c8353762cc0",
-					"typeOfElection": 1,
 					"electionDescription": {
 						"DE": "Beispiel einer Hauptwahl",
 						"FR": "Exemple d'une élection principale",
@@ -298,7 +297,6 @@
 						}
 					]
 				},
-				"listUnions": [],
 				"writeInPositions": [
 					{
 						"writeInPositionIdentification": "ce7f57f0-b888-3ed0-9bd6-698217cdfa88",
@@ -356,7 +354,6 @@
 			{
 				"election": {
 					"electionIdentification": "833341d6-26cb-46e7-9367-2c8353762cc1",
-					"typeOfElection": 2,
 					"electionDescription": {
 						"DE": "Beispiel einer Nebenwahl",
 						"FR": "Exemple d'une élection secondaire",
@@ -480,7 +477,6 @@
 						}
 					]
 				},
-				"listUnions": [],
 				"writeInPositions": [
 					{
 						"writeInPositionIdentification": "f97317bc-ba1c-37d0-8ddd-59755e1dd4da",

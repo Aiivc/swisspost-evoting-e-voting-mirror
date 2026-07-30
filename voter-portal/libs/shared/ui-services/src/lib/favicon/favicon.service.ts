@@ -1,19 +1,19 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { DOCUMENT } from '@angular/common';
-import { Injectable, Renderer2, RendererFactory2, inject } from '@angular/core';
+import {Inject, Injectable, Renderer2, RendererFactory2} from '@angular/core';
+import {DOCUMENT} from '@angular/common';
 
 @Injectable({
 	providedIn: 'root',
 })
 export class FaviconService {
-	private readonly rendererFactory = inject(RendererFactory2);
-	private readonly document = inject<Document>(DOCUMENT);
-
 	private readonly renderer: Renderer2;
 
-	constructor() {
+	constructor(
+		private readonly rendererFactory: RendererFactory2,
+		@Inject(DOCUMENT) private readonly document: Document,
+	) {
 		this.renderer = this.rendererFactory.createRenderer(null, null);
 	}
 

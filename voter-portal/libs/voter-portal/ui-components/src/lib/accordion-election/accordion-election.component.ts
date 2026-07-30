@@ -1,63 +1,24 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { NgTemplateOutlet } from '@angular/common';
-import {
-	Component,
-	TemplateRef,
-	computed,
-	contentChild,
-	contentChildren,
-	inject,
-	input,
-} from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
-import {
-	AccordionComponent,
-	DynamicHeadingComponent,
-	IconComponent,
-} from '@vp/shared-ui-components';
-import {
-	ElectionInformation,
-	EmptyPosition,
-	SortByPipe,
-	TranslateTextPipe,
-} from 'e-voting-libraries-ui-kit';
-import { ABSTENTION_INFO } from '../presentation-group/abstention-info.token';
-import { ElectionCandidateGroupDirective } from './election-candidate-group.directive';
+import {Component, ContentChild, Input, TemplateRef} from '@angular/core';
+import {ElectionInformation, EmptyPosition} from 'e-voting-libraries-ui-kit';
 
 @Component({
-    selector: 'vp-accordion-election',
-    templateUrl: './accordion-election.component.html',
-    imports: [
-        AccordionComponent,
-        DynamicHeadingComponent,
-        NgTemplateOutlet,
-        ReactiveFormsModule,
-        TranslatePipe,
-        TranslateTextPipe,
-        SortByPipe,
-        IconComponent,
-    ],
+	selector: 'vp-accordion-election',
+	standalone: false,
+	templateUrl: './accordion-election.component.html',
 })
 export class AccordionElectionComponent {
-    protected readonly abstentionInfo = inject(ABSTENTION_INFO, {
-        optional: true,
-    });
+	@ContentChild('listTemplate') listTemplate?: TemplateRef<{}>;
+	@ContentChild('candidateTemplate') candidateTemplate?: TemplateRef<{
+		emptyPosition: EmptyPosition;
+	}>;
+	@Input({ required: true }) electionInformation!: ElectionInformation;
+	@Input() chosenCandidateCount?: number;
+	@Input() headingLevel = 3;
 
-    readonly listTemplate = contentChild<TemplateRef<{}>>('listTemplate');
-    readonly candidateHeaderTemplate = contentChild<TemplateRef<{}>>('candidateHeaderTemplate');
-    readonly positionTemplate =
-        contentChild<TemplateRef<{ emptyPosition: EmptyPosition }>>('positionTemplate');
-
-    readonly candidateGroups = contentChildren(ElectionCandidateGroupDirective);
-
-    readonly electionInformation = input.required<ElectionInformation>();
-    readonly filledPositionCount = input<number>();
-    readonly showCandidates = input(true);
-
-    readonly numberOfMandates = computed(
-        () => this.electionInformation().election.numberOfMandates,
-    );
+	get numberOfMandates(): number {
+		return this.electionInformation.election.numberOfMandates;
+	}
 }

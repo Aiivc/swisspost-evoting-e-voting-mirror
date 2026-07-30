@@ -1,19 +1,17 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting;
 
-import static com.google.common.base.Preconditions.checkArgument;
-
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
+import static com.google.common.base.Preconditions.checkArgument;
 
 import java.math.BigInteger;
 
-import tools.jackson.databind.annotation.JsonDeserialize;
-import tools.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -30,11 +28,11 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * @param authenticationNonce            the authentication nonce. Must be in range [0, 2<sup>256</sup>).
  */
 public record AuthenticationChallenge(String derivedVoterIdentifier, String derivedAuthenticationChallenge,
-                                      @JsonSerialize(using = BigIntegerSerializer.class)
+									  @JsonSerialize(using = BigIntegerSerializer.class)
 									  @JsonDeserialize(using = BigIntegerDeserializer.class)
 									  BigInteger authenticationNonce) implements HashableList {
 
-	private static final int l_HB64 = BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+	private static final int l_HB64 = 44;
 
 	/**
 	 * @throws NullPointerException      if any parameter is null.

@@ -1,6 +1,6 @@
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
-  -->
+~ (c) Copyright 2025 Swiss Post Ltd.
+-->
 
 <sdm-page-title [instructions]="'manageSettings.instruction' | translate" [title]="'manageSettings.title' | translate">
 	@if (startingSDM) {
@@ -259,6 +259,26 @@
 							   formControlName="directTrustPwdLocation"
 							   id="directTrustPwdLocationInput"
 							   type="text"/>
+					</div>
+				</div>
+			</div>
+		}
+
+		@if (mode.value === 'SETUP') {
+			<div class="card mb-3">
+				<div class="card-header">
+					{{ 'manageSettings.properties.chunksSection.title' | translate }}
+				</div>
+				<div class="card-body">
+					<div class="mb-3">
+						<label class="form-label"
+							   for="choiceCodeGenerationChunkSizeInput">{{ 'manageSettings.properties.chunksSection.choiceCodeGenerationChunkSize' | translate }}</label>
+						<select class="form-select" formControlName="choiceCodeGenerationChunkSize" id="choiceCodeGenerationChunkSizeInput">
+							@for (chunkSize of chunkSizes; track chunkSize) {
+								<option [ngValue]="chunkSize.value">{{ 'manageSettings.properties.chunksSection.' + chunkSize.label | translate }}
+								</option>
+							}
+						</select>
 					</div>
 				</div>
 			</div>

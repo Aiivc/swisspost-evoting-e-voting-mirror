@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.process;
 
@@ -30,8 +30,8 @@ import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.Extract
 import ch.post.it.evoting.tools.disputeresolver.process.input.DisputeResolverInput;
 import ch.post.it.evoting.tools.disputeresolver.process.input.DisputeResolverInputService;
 import ch.post.it.evoting.tools.disputeresolver.process.output.DisputeResolverOutputService;
-import ch.post.it.evoting.tools.disputeresolver.protocol.GetResolvedConfirmedVotesService;
 import ch.post.it.evoting.tools.disputeresolver.protocol.CheckExtractedElectionEventConsistencyService;
+import ch.post.it.evoting.tools.disputeresolver.protocol.CheckVoteConfirmationConsistencyService;
 import ch.post.it.evoting.tools.disputeresolver.protocol.CheckVoteConsistencyService;
 
 @DisplayName("DisputeResolverService calling run")
@@ -40,8 +40,8 @@ class DisputeResolverServiceTest {
 	private final DisputeResolverInputService disputeResolverInputService = mock(DisputeResolverInputService.class);
 	private final DisputeResolverOutputService disputeResolverOutputService = mock(DisputeResolverOutputService.class);
 	private final CheckVoteConsistencyService checkVoteConsistencyService = mock(CheckVoteConsistencyService.class);
-	private final GetResolvedConfirmedVotesService getResolvedConfirmedVotesService = mock(
-			GetResolvedConfirmedVotesService.class);
+	private final CheckVoteConfirmationConsistencyService checkVoteConfirmationConsistencyService = mock(
+			CheckVoteConfirmationConsistencyService.class);
 	private final CheckExtractedElectionEventConsistencyService checkExtractedElectionEventConsistencyService = mock(
 			CheckExtractedElectionEventConsistencyService.class);
 
@@ -51,7 +51,7 @@ class DisputeResolverServiceTest {
 			disputeResolverInputService,
 			checkVoteConsistencyService,
 			disputeResolverOutputService,
-			getResolvedConfirmedVotesService,
+			checkVoteConfirmationConsistencyService,
 			checkExtractedElectionEventConsistencyService);
 	private ImmutableList<ResolvedConfirmedVote> resolvedConfirmedVotes;
 	private long numberOfExtractedVerificationCards;
@@ -98,7 +98,7 @@ class DisputeResolverServiceTest {
 		when(disputeResolverInputService.read()).thenReturn(disputeResolverInput);
 		when(checkExtractedElectionEventConsistencyService.checkExtractedElectionEventConsistency(disputeResolverInput)).thenReturn(true);
 		when(checkVoteConsistencyService.checkVoteConsistency(disputeResolverInput)).thenReturn(true);
-		when(getResolvedConfirmedVotesService.getResolvedConfirmedVotes(any())).thenReturn(resolvedConfirmedVotes);
+		when(checkVoteConfirmationConsistencyService.checkVoteConfirmationConsistency(any())).thenReturn(resolvedConfirmedVotes);
 		doNothing().when(disputeResolverOutputService).save(any());
 
 		assertDoesNotThrow(disputeResolverService::run);
@@ -129,14 +129,14 @@ class DisputeResolverServiceTest {
 	}
 
 	@Test
-	@DisplayName("throws an IllegalStateException when GetResolvedConfirmedVotes returns more resolved confirmed votes than extracted verification cards.")
-	void runThrowsWhenGetResolvedConfirmedVotesReturnsMoreResolvedConfirmedVotesThanExtractedVerificationCards() {
+	@DisplayName("throws an IllegalStateException when CheckVoteConfirmationConsistency returns more resolved confirmed votes than extracted verification cards.")
+	void runThrowsWhenCheckVoteConfirmationConsistencyReturnsMoreResolvedConfirmedVotesThanExtractedVerificationCards() {
 		when(disputeResolverInputService.read()).thenReturn(disputeResolverInput);
 		when(checkExtractedElectionEventConsistencyService.checkExtractedElectionEventConsistency(disputeResolverInput)).thenReturn(true);
 		when(checkVoteConsistencyService.checkVoteConsistency(disputeResolverInput)).thenReturn(true);
 
 		final ImmutableList<String> hashedLongVoteCastReturnCodeShares = resolvedConfirmedVotes.getFirst().hashedLongVoteCastReturnCodeShares();
-		when(getResolvedConfirmedVotesService.getResolvedConfirmedVotes(any())).thenReturn(
+		when(checkVoteConfirmationConsistencyService.checkVoteConfirmationConsistency(any())).thenReturn(
 				IntStream.rangeClosed(0, (int) numberOfExtractedVerificationCards)
 						.mapToObj(i -> new ResolvedConfirmedVote(
 								UUIDGenerator.getInstance().generate(),

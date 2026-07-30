@@ -1,36 +1,23 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
-import { AsyncPipe, UpperCasePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
-import { Store } from '@ngrx/store';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
-import { FaviconService } from '@vp/shared-ui-services';
-import { environment } from '@vp/voter-portal-data-access';
-import { FAQService } from '@vp/voter-portal-feature-faq';
-import { ConfigurationService } from '@vp/voter-portal-ui-services';
-import {
-	getCurrentLanguage,
-	LanguageSelectorActions,
-} from '@vp/voter-portal-ui-state';
-import { Observable } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import {Component, inject} from '@angular/core';
+import {ActivatedRoute, Router} from '@angular/router';
+import {Store} from '@ngrx/store';
+import {TranslateService} from '@ngx-translate/core';
+import {environment} from '@vp/voter-portal-data-access';
+import {FAQService} from '@vp/voter-portal-feature-faq';
+import {ConfigurationService} from '@vp/voter-portal-ui-services';
+import {getCurrentLanguage, LanguageSelectorActions} from '@vp/voter-portal-ui-state';
+import {Observable} from 'rxjs';
+import {map, tap} from 'rxjs/operators';
+import {FaviconService} from "@vp/shared-ui-services";
 
 @Component({
 	selector: 'vp-header',
 	templateUrl: './header.component.html',
-	imports: [
-		RouterLink,
-		IconComponent,
-		NgbCollapse,
-		AsyncPipe,
-		UpperCasePipe,
-		TranslatePipe,
-	],
+	standalone: false
 })
 export class HeaderComponent {
 	readonly configuration = inject(ConfigurationService);
@@ -50,14 +37,10 @@ export class HeaderComponent {
 		const translate = this.translate;
 
 		this.currentLang$ = this.store.select(getCurrentLanguage).pipe(
-			map((currentLanguage) =>
-				currentLanguage && currentLanguage.trim() !== ''
-					? currentLanguage
-					: translate.getFallbackLang() || translate.getLangs()[0],
-			),
+			map((currentLanguage) => currentLanguage && currentLanguage.trim() !== "" ? currentLanguage : translate.defaultLang),
 			tap((lang) => translate.reloadLang(lang)),
 			tap((lang) => translate.use(lang)),
-			tap((lang) => (document.documentElement.lang = lang)),
+			tap((lang) => (document.documentElement.lang = lang))
 		);
 
 		if (this.configuration.favicon) {
@@ -66,13 +49,13 @@ export class HeaderComponent {
 
 		this.skipLink$ = this.route.fragment.pipe(
 			map((fragment) =>
-				this.router.url.replace(new RegExp(`#${fragment}$`), ''),
-			),
+				this.router.url.replace(new RegExp(`#${fragment}$`), '')
+			)
 		);
 	}
 
 	translateApp(lang: string) {
-		this.store.dispatch(LanguageSelectorActions.languageSelected({ lang }));
+		this.store.dispatch(LanguageSelectorActions.languageSelected({lang}));
 	}
 
 	showFAQ(): void {

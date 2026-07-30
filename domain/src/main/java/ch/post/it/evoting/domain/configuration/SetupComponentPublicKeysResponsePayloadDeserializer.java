@@ -1,19 +1,26 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
-import tools.jackson.core.JsonParser;
-import tools.jackson.databind.DeserializationContext;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ValueDeserializer;
+import java.io.IOException;
 
-public class SetupComponentPublicKeysResponsePayloadDeserializer extends ValueDeserializer<SetupComponentPublicKeysResponsePayload> {
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+
+public class SetupComponentPublicKeysResponsePayloadDeserializer extends JsonDeserializer<SetupComponentPublicKeysResponsePayload> {
 	@Override
-	public SetupComponentPublicKeysResponsePayload deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) {
-		final JsonNode node = jsonParser.readValueAsTree();
+	public SetupComponentPublicKeysResponsePayload deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) throws IOException {
+		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
+
+		final JsonNode node = mapper.readTree(jsonParser);
 		final int nodeId = node.get("nodeId").asInt();
-		final String electionEventId = node.get("electionEventId").asString();
+		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
 
 		return new SetupComponentPublicKeysResponsePayload(nodeId, electionEventId);
 	}

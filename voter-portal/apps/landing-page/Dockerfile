@@ -1,6 +1,6 @@
 ARG DOCKER_REGISTRY
 ARG PROJECT_VERSION
-FROM ${DOCKER_REGISTRY}e-voting/e-voting-base-apache:${PROJECT_VERSION}
+FROM ${DOCKER_REGISTRY}e-voting/base-apache:${PROJECT_VERSION}
 
 # The context is assumed to be target/dist/apps/landing-page
 COPY . ./htdocs/

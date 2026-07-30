@@ -1,6 +1,6 @@
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
-  -->
+~ (c) Copyright 2025 Swiss Post Ltd.
+-->
 @if (workflowState$ && (workflowState$ | async); as workflowState) {
 	@if (workflowState.startTimestamp) {
 		<div class="alert alert-light mt-2">
@@ -18,30 +18,6 @@
 					}
 				</div>
 			</div>
-			@if (taskProgress && taskProgress.totalItems > 1) {
-				<div class="row mt-1">
-					<div class="col-3 d-flex align-items-center gap-2">
-						<i aria-hidden="true" class="bi bi-list-check fs-5"></i>
-						<span>{{ taskProgress.completedItems }} / {{ taskProgress.totalItems }}</span>
-					</div>
-					<div class="col-9">
-						<ngb-progressbar [animated]="!workflowState.endTimestamp"
-						                 [showValue]="true"
-						                 [striped]="!workflowState.endTimestamp"
-						                 [value]="taskProgress.percentComplete"/>
-					</div>
-				</div>
-				@if (estimatedMinutesRemaining !== null && taskProgress.percentComplete != 100) {
-					<div class="row mt-1">
-						<div class="col-3"></div>
-						<div class="col-9">
-							<small class="text-muted">
-								{{ 'progress.estimatedRemaining' | translate:{minutes: estimatedMinutesRemaining} }}
-							</small>
-						</div>
-					</div>
-				}
-			}
 			@if (displayMetrics && workflowState.startTimestamp && !workflowState.endTimestamp) {
 				<div class="row mt-1">
 					<div class="col-3 d-flex align-items-center gap-2">

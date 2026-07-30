@@ -1,48 +1,5 @@
 # Changelog
 
-## Release 1.6.0
-
-Release 1.6.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
-We want to thank the experts for their high-quality, constructive remarks:
-
-* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
-* Aleksander Essex (Western University Canada)
-* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
-* Johannes Müller (University of Luxembourg)
-* Orange Cyberdefense
-
-Release 1.6.0 includes the following functionalities and improvements:
-
-* [Voter Portal, Secure Data Manager] Improved sanitization of HTML tags (feedback from Orange Cyberdefense).
-* [Voter Portal] Support formatted popular vote questions.
-* [Voter Portal] New UI for elections and abstentions.
-* [Voter Portal] Refactored the legal terms page for better readability and understandability.
-* [Voter Portal] Refactored the voter portal configuration.
-* [Voting Client] Adapted the CreateVote algorithm to encrypt selected abstentions.
-* [Voting Client] Adapted the GetHashContext and GetKey algorithm.
-* [Voting Client] Added GenEncryptedAbstentionVector and GetDecryptedAbstentionVector algorithms and adapted the corresponding protocol messages.
-* [Voting Client] Handled the decryption of the abstention vector upon relogin. 
-* [Voting Client] Used the GetSymmetricCiphertextParts in the GetKey algorithm (feedback from Rolf Haenni, Reto Koenig and Philipp Locher).
-* [Voting Client] Added processing and merging Choice Return Codes in case of abstentions.
-* [Voting Client] Added ProcessAbstentionChoiceReturnCodes and indices algorithms.
-* [Secure Data Manager] Added the VerifyCCRExponentiationProofs algorithm and modified the CombineEncLongCodeShares algorithm to allow two-step verification of zero-knowledge proofs.
-* [Secure Data Manager] Improved resource usage metrics with smoothing for CPU and memory percentage calculations.
-* [Secure Data Manager] Improved validation of ballot box opening and closing dates.
-* [Secure Data Manager] Optimized table sizes for fixed-base exponentiation (feedback from Rolf Haenni, Reto Koenig and Philipp Locher).
-* [Secure Data Manager] Added dynamic genVerDat chunk size derivation.
-* [Secure Data Manager] Fixed an incorrect prime factors check in GetElectionEventEncryptionParameters. Reported in [GitLab #79](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/work_items/79).
-* [Secure Data Manager] Corrected input arguments of the CombineEncLongCodeShares algorithm (feedback from Rolf Haenni, Reto Koenig and Philipp Locher).
-* [Voting Server] Replaced String.equals() with constant-time comparison in VerifyAuthenticationChallengeAlgorithm.
-* [Voting Server] Fixed a quadratic time and memory overhead in the ExtractCRC algorithm related to immutable lists.
-* [Voting Server] Improved Signature Verification on UploadLongVoteCastReturnCodesAllowListController. Reported in [GitLab #79](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/work_items/79).
-* [Voting Server] Improved alignment to specification in ExtractVCCAlgorithm.
-* [Voting Server, Control Components] Added ElectoralModelContext persistence in the database and adapted the corresponding schemas.
-* [Dispute Resolver] Renamed CheckVoteConfirmationConsistency Algorithm to GetResolvedConfirmedVotes (feedback from Rolf Haenni, Reto Koenig and Philipp Locher).
-* [Dispute Resolver] Aligned the boolean verification in CheckExtractedElectionEventConsistency and CheckVoteConsistency (feedback from Rolf Haenni, Reto Koenig and Philipp Locher).
-* [Dispute Resolver] Enforce correct ordering during file reading (feedback from Rolf Haenni, Reto Koenig and Philipp Locher).
-* Various small improvements and bug fixes.
-* Updated dependencies and third-party libraries.
-
 ## Release 1.5.4.2
 
 Release 1.5.4.2 contains the following bug fixes (Release 1.5.4.1 was an internal release for deployment reasons):
@@ -126,8 +83,14 @@ Release 1.5.2 incorporates the following improvements:
 
 ## Release 1.5.1
 
-Release 1.5.1 includes some feedback from the Federal Chancellery's mandated experts (see above) and other experts of the community.
+Release 1.5.1 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+We want to thank the experts for their high-quality, constructive remarks:
 
+* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
+* Aleksander Essex (Western University Canada)
+* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+* Johannes Müller (University of Luxembourg)
+* Orange Cyberdefense
 
 Release 1.5.1 includes the following functionalities and improvements:
 

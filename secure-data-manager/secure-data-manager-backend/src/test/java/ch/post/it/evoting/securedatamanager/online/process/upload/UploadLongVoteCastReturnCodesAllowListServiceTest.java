@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
@@ -25,9 +25,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.domain.generators.SetupComponentLVCCAllowListPayloadGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.online.process.OnlinePathResolver;
@@ -36,7 +38,6 @@ import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAll
 
 import reactor.core.publisher.Mono;
 import reactor.util.retry.RetryBackoffSpec;
-import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("A UploadLongVoteCastReturnCodesAllowListService")
 @ExtendWith(MockitoExtension.class)
@@ -53,9 +54,9 @@ class UploadLongVoteCastReturnCodesAllowListServiceTest {
 			@TempDir
 			final Path tempDir) throws IOException {
 		final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""), Path.of(""));
-		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepository = new SetupComponentLVCCAllowListPayloadFileRepository(
-				mapper, pathResolver);
+				objectMapper, pathResolver);
 
 		setupComponentLVCCAllowListPayloadService =
 				new SetupComponentLVCCAllowListPayloadService(setupComponentLVCCAllowListPayloadFileRepository);

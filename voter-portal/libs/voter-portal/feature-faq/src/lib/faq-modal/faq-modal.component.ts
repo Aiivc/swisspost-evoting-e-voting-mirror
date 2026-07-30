@@ -1,46 +1,17 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { AfterViewInit, Component, inject } from '@angular/core';
-import {
-	NgbAccordionBody,
-	NgbAccordionButton,
-	NgbAccordionCollapse,
-	NgbAccordionDirective,
-	NgbAccordionHeader,
-	NgbAccordionItem,
-	NgbAccordionToggle,
-	NgbActiveModal,
-	NgbCollapse,
-} from '@ng-bootstrap/ng-bootstrap';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { TranslationListDirective } from '@vp/voter-portal-ui-directives';
+import { AfterViewInit, Component, inject, Input } from '@angular/core';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslateService } from '@ngx-translate/core';
 import { ConfigurationService } from '@vp/voter-portal-ui-services';
-import {
-	ExtendedAuthenticationFactorType,
-	FAQSection,
-	FAQSectionContent,
-} from '@vp/voter-portal-util-types';
-import { RichTextPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import { ExtendedFactor, FAQSection, FAQSectionContent } from '@vp/voter-portal-util-types';
 import { Observable } from 'rxjs';
 
 @Component({
 	selector: 'vp-faq',
 	templateUrl: './faq-modal.component.html',
-	imports: [
-		NgbAccordionDirective,
-		NgbAccordionItem,
-		NgbAccordionHeader,
-		NgbAccordionToggle,
-		NgbAccordionButton,
-		NgbCollapse,
-		NgbAccordionCollapse,
-		NgbAccordionBody,
-		TranslationListDirective,
-		TranslatePipe,
-		RichTextPipe,
-		TranslateTextPipe,
-	],
+	standalone: false,
 })
 export class FAQModalComponent implements AfterViewInit {
 	readonly configuration = inject(ConfigurationService);
@@ -48,10 +19,10 @@ export class FAQModalComponent implements AfterViewInit {
 	private readonly translate = inject(TranslateService);
 
 	additionalFAQs$!: Observable<FAQSectionContent[]>;
-	activeFAQSection: FAQSection | undefined;
+	@Input() activeFAQSection: FAQSection | undefined;
 
 	readonly FAQSection = FAQSection;
-	readonly ExtendedFactor = ExtendedAuthenticationFactorType;
+	readonly ExtendedFactor = ExtendedFactor;
 	readonly allowedCharacters =
 		"ÀÁÂÃÄÅ àáâãäå ÈÉÊË èéêë ÌÍÎÏ ìíîï ÒÓÔÕÖ òóôõö ÙÚÛÜ ùúûü Ææ Çç Œœ Þþ Ññ Øø Šš Ýý Ÿÿ Žž ¢ () ð Ð ß ' , - . /";
 

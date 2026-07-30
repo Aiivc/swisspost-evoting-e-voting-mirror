@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -16,8 +16,12 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -108,20 +112,50 @@ public class CombineEncLongCodeSharesService {
 	private static CombineEncLongCodeSharesInput prepareCombineEncLongCodeSharesInput(
 			final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk,
 			final ElGamalMultiRecipientPrivateKey setupSecretKey) {
+		// Prepare the vectors of Voter Choice Return Code Generation Public Keys.
 		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> controlComponentCodeSharesChunks = encryptedNodeLongReturnCodeSharesChunk.getControlComponentCodeSharesChunks();
+		final GroupVector<GroupVector<ElGamalMultiRecipientPublicKey, GqGroup>, GqGroup> voterChoiceReturnCodeGenerationPublicKeysVectors = controlComponentCodeSharesChunks.stream()
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getVoterChoiceReturnCodeGenerationPublicKeys)
+				.collect(toGroupVector());
 
-		// Prepare the exponentiated, encrypted, hashed partial Choice Return Codes.
-		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> partialChoiceReturnCodes = controlComponentCodeSharesChunks.stream()
+		// Prepare the vectors of Voter Vote Cast Return Code Generation Public Keys.
+		final GroupVector<GroupVector<ElGamalMultiRecipientPublicKey, GqGroup>, GqGroup> voterVoteCastReturnCodeGenerationPublicKeysVectors = controlComponentCodeSharesChunks.stream()
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getVoterVoteCastReturnCodeGenerationPublicKeys)
+				.collect(toGroupVector());
+
+		// Prepare the Matrix of exponentiated, encrypted, hashed partial Choice Return Codes.
+		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> partialChoiceReturnCodesColumns = controlComponentCodeSharesChunks.stream()
 				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getExponentiatedEncryptedHashedPartialChoiceReturnCodes)
 				.map(GroupVector::from)
 				.collect(toGroupVector());
+		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> partialChoiceReturnCodesMatrix = GroupMatrix.fromColumns(
+				partialChoiceReturnCodesColumns);
 
-		// Prepare the exponentiated, encrypted, hashed Confirmation Keys.
-		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> confirmationKeys = controlComponentCodeSharesChunks.stream()
+		// Prepare the Matrix of exponentiated, encrypted, hashed Confirmation Keys.
+		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> confirmationKeysColumns = controlComponentCodeSharesChunks.stream()
 				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getExponentiatedEncryptedHashedConfirmationKey)
 				.map(GroupVector::from)
 				.collect(toGroupVector());
+		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> confirmationKeysMatrix = GroupMatrix.fromColumns(confirmationKeysColumns);
 
-		return new CombineEncLongCodeSharesInput(setupSecretKey, partialChoiceReturnCodes, confirmationKeys);
+		// Prepare the exponentiation proofs.
+		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> partialChoiceReturnCodesExponentiationProofs = controlComponentCodeSharesChunks.stream()
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getProofsOfCorrectPartialChoiceReturnCodesExponentiation)
+				.collect(toGroupVector());
+		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> confirmationKeyExponentiationProofs = controlComponentCodeSharesChunks.stream()
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getProofsOfCorrectConfirmationKeyExponentiation)
+				.collect(toGroupVector());
+
+		return new CombineEncLongCodeSharesInput.Builder()
+				.setSetupSecretKey(setupSecretKey)
+				.setEncryptedHashedPartialChoiceReturnCodes(encryptedNodeLongReturnCodeSharesChunk.getEncryptedHashedPartialChoiceReturnCodes())
+				.setEncryptedHashedConfirmationKeys(encryptedNodeLongReturnCodeSharesChunk.getEncryptedHashedConfirmationKeys())
+				.setVoterChoiceReturnCodeGenerationPublicKeysVectors(voterChoiceReturnCodeGenerationPublicKeysVectors)
+				.setVoterVoteCastReturnCodeGenerationPublicKeysVectors(voterVoteCastReturnCodeGenerationPublicKeysVectors)
+				.setExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix(partialChoiceReturnCodesMatrix)
+				.setProofsOfCorrectPartialChoiceReturnCodesExponentiation(partialChoiceReturnCodesExponentiationProofs)
+				.setExponentiatedEncryptedHashedConfirmationKeysMatrix(confirmationKeysMatrix)
+				.setProofsOfCorrectConfirmationKeysExponentiation(confirmationKeyExponentiationProofs)
+				.build();
 	}
 }

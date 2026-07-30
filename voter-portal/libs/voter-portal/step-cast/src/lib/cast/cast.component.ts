@@ -1,67 +1,36 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Component, inject, Signal } from '@angular/core';
+import {
+	Component,
+	ElementRef,
+	inject,
+	Signal,
+	ViewChild,
+} from '@angular/core';
+import { Store } from '@ngrx/store';
+import {CancelMode, ErrorStatus, FAQSection} from '@vp/voter-portal-util-types';
+import { getBackendError, getLoading, VerifyActions } from '@vp/voter-portal-ui-state';
 import {
 	FormBuilder,
 	FormControl,
 	FormGroup,
-	ReactiveFormsModule,
 	Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { Store } from '@ngrx/store';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
-import { FAQService } from '@vp/voter-portal-feature-faq';
-import {
-	BackendErrorComponent,
-	ClearableInputComponent,
-	FooterComponentComponent,
-} from '@vp/voter-portal-ui-components';
-import {
-	ConditionallyDescribedByDirective,
-	MultilineInputDirective,
-	TranslationListDirective,
-} from '@vp/voter-portal-ui-directives';
-import {
-	getBackendError,
-	getLoading,
-	VerifyActions,
-} from '@vp/voter-portal-ui-state';
-import {
-	CancelMode,
-	ErrorStatus,
-	FAQSection,
-} from '@vp/voter-portal-util-types';
-import {
-	isElectionTexts,
-	isVoteTexts,
-	RichTextPipe,
-} from 'e-voting-libraries-ui-kit';
-import { NgxMaskDirective } from 'ngx-mask';
+import { isElectionTexts, isVoteTexts } from 'e-voting-libraries-ui-kit';
 import { take } from 'rxjs/operators';
+import { FAQService } from '@vp/voter-portal-feature-faq';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
 	selector: 'vp-cast',
+	standalone: false,
 	templateUrl: './cast.component.html',
-	imports: [
-		BackendErrorComponent,
-		ReactiveFormsModule,
-		IconComponent,
-		ClearableInputComponent,
-		NgxMaskDirective,
-		MultilineInputDirective,
-		ConditionallyDescribedByDirective,
-		TranslationListDirective,
-		FooterComponentComponent,
-		RouterLink,
-		TranslatePipe,
-		RichTextPipe,
-	],
 })
 export class CastComponent {
 	readonly translate = inject(TranslateService);
+	@ViewChild('confirmationKeyInput')
+	confirmationKeyInput: ElementRef<HTMLInputElement> | null = null;
 	confirmationKeyForm: FormGroup<{
 		confirmationKey: FormControl<string>;
 	}>;

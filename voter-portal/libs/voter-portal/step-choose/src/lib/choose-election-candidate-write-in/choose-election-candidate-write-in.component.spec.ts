@@ -1,17 +1,14 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl } from '@angular/forms';
+import { FormControl, FormsModule } from '@angular/forms';
 import { provideMockStore } from '@ngrx/store/testing';
-import {
-	MockElectionInformation,
-	MockTranslateServiceProvider,
-	RandomItem,
-} from '@vp/shared-util-testing';
 import { FAQService } from '@vp/voter-portal-feature-faq';
 import { MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 import { ChooseElectionCandidateWriteInComponent } from './choose-election-candidate-write-in.component';
+import { MockElectionInformation, RandomItem } from '@vp/shared-util-testing';
 
 describe('ChooseElectionCandidateWriteInComponent', () => {
 	let component: ChooseElectionCandidateWriteInComponent;
@@ -19,28 +16,22 @@ describe('ChooseElectionCandidateWriteInComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [ChooseElectionCandidateWriteInComponent],
-			providers: [
-				provideMockStore({}),
-				MockProvider(FAQService),
-				MockTranslateServiceProvider({}),
-			],
+			declarations: [ChooseElectionCandidateWriteInComponent],
+			providers: [provideMockStore({}), MockProvider(FAQService)],
+			imports: [TranslateTestingModule.withTranslations({}), FormsModule],
 		}).compileComponents();
 	});
 
 	beforeEach(() => {
 		fixture = TestBed.createComponent(ChooseElectionCandidateWriteInComponent);
 		component = fixture.componentInstance;
-		const electionInformation = MockElectionInformation({
+		component.electionInformation = MockElectionInformation({
 			writeInsAllowed: true,
 		});
-		fixture.componentRef.setInput('electionInformation', electionInformation);
-		fixture.componentRef.setInput(
-			'emptyPosition',
-			RandomItem(electionInformation.emptyList.emptyPositions),
+		component.emptyPosition = RandomItem(
+			component.electionInformation.emptyList.emptyPositions,
 		);
-		fixture.componentRef.setInput('writeInControl', new FormControl());
-		fixture.componentRef.setInput('writeInsChosenInPrimaryElection', undefined);
+		component.writeInControl = new FormControl();
 		fixture.detectChanges();
 	});
 

@@ -1,22 +1,21 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.tally.mixdecrypt;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.google.common.collect.MoreCollectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.common.collect.MoreCollectors;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
@@ -25,7 +24,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHa
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
-import ch.post.it.evoting.votingserver.process.BallotBoxStateService;
 
 @Service
 public class MixDecryptService {
@@ -34,17 +32,14 @@ public class MixDecryptService {
 	private final Serializer serializer;
 	private final MessageHandler messageHandler;
 	private final MixDecryptOnlinePayloadService mixDecryptOnlinePayloadService;
-	private final BallotBoxStateService ballotBoxStateService;
 
 	public MixDecryptService(
 			final Serializer serializer,
 			final MessageHandler messageHandler,
-			final MixDecryptOnlinePayloadService mixDecryptOnlinePayloadService,
-			final BallotBoxStateService ballotBoxStateService) {
+			final MixDecryptOnlinePayloadService mixDecryptOnlinePayloadService) {
 		this.serializer = serializer;
 		this.messageHandler = messageHandler;
 		this.mixDecryptOnlinePayloadService = mixDecryptOnlinePayloadService;
-		this.ballotBoxStateService = ballotBoxStateService;
 	}
 
 	public void onRequest(final String electionEventId, final String ballotBoxId,
@@ -88,7 +83,7 @@ public class MixDecryptService {
 				nodeId, electionEventId, ballotBoxId, correlationId);
 
 		// Check mixing progress
-		if (nodeId < ControlComponentNode.numberOfIds()) {
+		if (nodeId < ControlComponentNode.ids().size()) {
 
 			// Prepare request for the next node
 			final ImmutableList<ControlComponentShufflePayload> shufflePayloads = mixDecryptOnlinePayloadService.getControlComponentShufflePayloadsOrderByNodeId(
@@ -107,7 +102,6 @@ public class MixDecryptService {
 		} else {
 
 			// All nodes have sent a response, process is completed
-			ballotBoxStateService.updateStatus(ballotBoxId, BallotBoxStatus.MIXED);
 			LOGGER.info("Successfully mixed the ballot box. [electionEventId:{}, ballotBoxId:{}, correlationId:{}]", electionEventId, ballotBoxId,
 					correlationId);
 

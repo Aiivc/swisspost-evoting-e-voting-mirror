@@ -1,16 +1,15 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
-import {Component, DestroyRef, Input} from '@angular/core';
+import {Component, Input} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {NgbProgressbar} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule} from '@ngx-translate/core';
-import {TaskProgressService, WorkflowStateService} from '@sdm/shared-ui-services';
-import {TaskProgress, WorkflowState, WorkflowStatus} from '@sdm/shared-util-types';
+import {WorkflowStateService} from '@sdm/shared-ui-services';
+import {WorkflowState, WorkflowStatus} from '@sdm/shared-util-types';
 import {filter, Observable, switchMap, take, takeUntil, tap, timer} from 'rxjs';
 import {MetricService} from './metric.service';
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 @Component({
 	selector: 'sdm-progress',
@@ -25,14 +24,11 @@ export class ProgressComponent {
 	usedMemoryPercentage = 0;
 	usedCpuPercentage = 0;
 	runTime = 0;
-	taskProgress: TaskProgress | null = null;
 
 	constructor(
 		readonly metricService: MetricService,
 		readonly workflowStates: WorkflowStateService,
 		readonly route: ActivatedRoute,
-		private readonly destroyRef: DestroyRef,
-		private readonly taskProgressService: TaskProgressService,
 	) {
 		this.processorName$ = metricService.getProcessorName();
 
@@ -86,21 +82,6 @@ export class ProgressComponent {
 				this.usedCpuPercentage = usedCpuPercentage;
 			});
 
-		// Subscribe to task progress when step is in progress.
-		progressStart$.pipe(
-			switchMap(() => this.taskProgressService.subscribeProgress(step).pipe(
-				takeUntil(progressEnd$),
-				takeUntilDestroyed(destroyRef)
-			)),
-		).subscribe({
-			next: (progress) => {
-				console.log('Received progress: ', progress);
-				this.taskProgress = progress;
-				return progress;
-			},
-			error: () => this.taskProgress = null,
-		});
-
 		// reset everything when the step is complete
 		progressEnd$.subscribe((state) => {
 			this.usedMemoryPercentage = 0;
@@ -110,13 +91,6 @@ export class ProgressComponent {
 
 			this.runTime = this.getRunTime(state);
 		});
-	}
-
-	get estimatedMinutesRemaining(): number | null {
-		if (!this.taskProgress || this.taskProgress.estimatedRemainingMillis < 0 || this.taskProgress.percentComplete < 10) {
-			return null;
-		}
-		return Math.max(1, Math.round(this.taskProgress.estimatedRemainingMillis / 60000));
 	}
 
 	private getRunTime(state: WorkflowState): number {

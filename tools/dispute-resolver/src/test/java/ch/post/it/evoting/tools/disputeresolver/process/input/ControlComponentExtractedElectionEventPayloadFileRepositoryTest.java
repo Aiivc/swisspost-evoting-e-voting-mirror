@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.process.input;
 
@@ -24,19 +24,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.internal.math.RandomService;
 import ch.post.it.evoting.domain.generators.ControlComponentExtractedElectionEventPayloadGenerator;
 import ch.post.it.evoting.domain.tally.disputeresolver.ControlComponentExtractedElectionEventPayload;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.tools.disputeresolver.process.PathService;
-
-import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("ControlComponentExtractedElectionEventPayloadFileRepository calling findAll")
 class ControlComponentExtractedElectionEventPayloadFileRepositoryTest {
-	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final RandomService randomService = new RandomService();
 
 	private final PathService pathService = mock(PathService.class);
@@ -79,10 +79,10 @@ class ControlComponentExtractedElectionEventPayloadFileRepositoryTest {
 	@DisplayName("throws an exception when the payload file name node id is invalid.")
 	void findAllThrowsWhenPayloadFileNameNodeIdIsInvalid() {
 		// Save all control component extracted election event payloads to the file system and intentionally use an invalid file name node id for some payloads.
-		final int firstNodeIndexToSwap = randomService.genRandomInteger(ControlComponentNode.numberOfIds());
+		final int firstNodeIndexToSwap = randomService.genRandomInteger(ControlComponentNode.ids().size());
 		int secondNodeIndexToSwap;
 		do {
-			secondNodeIndexToSwap = randomService.genRandomInteger(ControlComponentNode.numberOfIds());
+			secondNodeIndexToSwap = randomService.genRandomInteger(ControlComponentNode.ids().size());
 		} while (secondNodeIndexToSwap == firstNodeIndexToSwap);
 
 		final int firstNodeId = firstNodeIndexToSwap + 1;
@@ -90,7 +90,7 @@ class ControlComponentExtractedElectionEventPayloadFileRepositoryTest {
 
 		Path firstNodePayloadPath = null;
 		Path secondNodePayloadPath = null;
-		final List<Path> controlComponentExtractedElectionEventPayloadsPaths = new ArrayList<>(ControlComponentNode.numberOfIds());
+		final List<Path> controlComponentExtractedElectionEventPayloadsPaths = new ArrayList<>(ControlComponentNode.ids().size());
 		for (final ControlComponentExtractedElectionEventPayload controlComponentExtractedElectionEventPayload : controlComponentExtractedElectionEventPayloads) {
 			final int nodeId = controlComponentExtractedElectionEventPayload.getNodeId();
 

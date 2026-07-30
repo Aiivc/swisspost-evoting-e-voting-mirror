@@ -1,15 +1,19 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Component, input } from '@angular/core';
-import { ParagraphContentElement } from '@vp/landing-page-utils-types';
-import { RichTextPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import { Component, Input } from '@angular/core';
+import {ParagraphContentElement} from "@vp/landing-page-utils-types";
+import {MarkdownPipe, TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
 @Component({
 	selector: 'vp-content-element-paragraph',
-	imports: [TranslateTextPipe, RichTextPipe],
-	templateUrl: './content-element-paragraph.component.html',
+	standalone: true,
+	imports: [
+		TranslateTextPipe,
+		MarkdownPipe
+	],
+	templateUrl: './content-element-paragraph.component.html'
 })
 export class ContentElementParagraphComponent {
-	readonly element = input.required<ParagraphContentElement>();
+	@Input({ required: true }) element!: ParagraphContentElement;
 }

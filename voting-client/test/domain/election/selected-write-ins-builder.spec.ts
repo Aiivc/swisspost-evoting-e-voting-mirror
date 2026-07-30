@@ -1,20 +1,20 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {ElectionAnswers, ElectionTexts, PresentationGroupAnswers} from "e-voting-libraries-ui-kit";
+import {ElectionAnswers, ElectionTexts, VoterAnswers} from "e-voting-libraries-ui-kit";
 import {getSelectedWriteIns} from "../../../src/domain/election/selected-write-ins-builder";
 
 import authenticateVoterResponseJson from "../../tools/data/authenticate-voter-response.json";
-import presentationGroupAnswersJson from "../../tools/data/presentation-group-answers.json";
+import voterAnswersJson from "../../tools/data/voter-answers.json";
 
 describe('Selected write-ins builder', function (): void {
 
 	test('with valid voter answers file should not throw', function (): void {
-		expect(() => getSelectedWriteIns(presentationGroupAnswersJson)).not.toThrow();
+		expect(() => getSelectedWriteIns(voterAnswersJson)).not.toThrow();
 	});
 
 	test('with valid voter answers should build the correct list of write-ins', function (): void {
-		const electionsTexts: ElectionTexts[] = authenticateVoterResponseJson.voterMaterial.presentationGroups.flatMap(presentationGroup => presentationGroup.electionsTexts) as ElectionTexts[];
+		const electionsTexts: ElectionTexts[] = authenticateVoterResponseJson.voterMaterial.electionsTexts as ElectionTexts[];
 		const electionAnswers: ElectionAnswers[] = electionsTexts.map(electionText => ({
 			electionGroupIdentification: electionText.electionGroupIdentification,
 			electionGroupPosition: electionText.electionGroupPosition,
@@ -35,23 +35,20 @@ describe('Selected write-ins builder', function (): void {
 			}))
 		}));
 
-		const presentationGroupAnswers: PresentationGroupAnswers[] = [{
-			presentationGroupIdentification: "presentationGroupIdentification",
-			position: 1,
-			abstention: false,
+		const voterAnswers: VoterAnswers = {
 			voteAnswers: [],
-			electionAnswers: electionAnswers
-		}];
+			electionAnswers
+		};
 
 		const expectedWriteIns: string[] = electionsTexts.flatMap(electionsTexts => electionsTexts.electionsInformation)
 			.filter(electionInformation => electionInformation.election.writeInsAllowed)
 			.map((_, electionIndex) => `WriteIn ${electionIndex}`);
 
-		expect(getSelectedWriteIns(presentationGroupAnswers).elements()).toStrictEqual(expectedWriteIns);
+		expect(getSelectedWriteIns(voterAnswers).elements()).toStrictEqual(expectedWriteIns);
 	});
 
 	test('with no selected write-ins returns an empty list', function (): void {
-		const electionsTexts: ElectionTexts[] = authenticateVoterResponseJson.voterMaterial.presentationGroups.flatMap(presentationGroup => presentationGroup.electionsTexts) as ElectionTexts[];
+		const electionsTexts: ElectionTexts[] = authenticateVoterResponseJson.voterMaterial.electionsTexts as ElectionTexts[];
 		const electionAnswers: ElectionAnswers[] = electionsTexts.map(electionText => ({
 			electionGroupIdentification: electionText.electionGroupIdentification,
 			electionGroupPosition: electionText.electionGroupPosition,
@@ -72,14 +69,11 @@ describe('Selected write-ins builder', function (): void {
 			}))
 		}));
 
-		const presentationGroupAnswers: PresentationGroupAnswers[] = [{
-			presentationGroupIdentification: "presentationGroupIdentification",
-			position: 1,
-			abstention: false,
+		const voterAnswers: VoterAnswers = {
 			voteAnswers: [],
-			electionAnswers: electionAnswers
-		}];
+			electionAnswers
+		};
 
-		expect(getSelectedWriteIns(presentationGroupAnswers).length).toBe(0);
+		expect(getSelectedWriteIns(voterAnswers).length).toBe(0);
 	});
 });

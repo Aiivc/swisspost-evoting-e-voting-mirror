@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {SHORT_VOTE_CAST_RETURN_CODE_LENGTH} from "../constants";
+import {CHARACTER_LENGTH_SHORT_VOTE_CAST_RETURN_CODE} from "../voting-options-constants";
 import {validateInAlphabet} from "./validations";
 
 /**
@@ -18,5 +18,5 @@ import {validateInAlphabet} from "./validations";
  */
 export function validateShortVoteCastReturnCodes(toValidate: string): void {
 	checkNotNull(toValidate);
-	validateInAlphabet(toValidate, `^.{${SHORT_VOTE_CAST_RETURN_CODE_LENGTH}}$`)
+	validateInAlphabet(toValidate, `^.{${CHARACTER_LENGTH_SHORT_VOTE_CAST_RETURN_CODE}}$`)
 }

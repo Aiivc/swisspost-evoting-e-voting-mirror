@@ -1,15 +1,20 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -19,22 +24,20 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 
-import tools.jackson.databind.json.JsonMapper;
-
 @Service
 public class SetupComponentPublicKeysService {
 
 	private static final String GROUP = "group";
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final ElectionEventService electionEventService;
 	private final SetupComponentPublicKeysRepository setupComponentPublicKeysRepository;
 
 	public SetupComponentPublicKeysService(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final ElectionEventService electionEventService,
 			final SetupComponentPublicKeysRepository setupComponentPublicKeysRepository) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.electionEventService = electionEventService;
 		this.setupComponentPublicKeysRepository = setupComponentPublicKeysRepository;
 	}
@@ -47,16 +50,25 @@ public class SetupComponentPublicKeysService {
 		// Save setup component public keys entity.
 		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
 
-		final ImmutableByteArray serializedCombinedControlComponentPublicKeys = new ImmutableByteArray(jsonMapper.writeValueAsBytes(
-				setupComponentPublicKeys.combinedControlComponentPublicKeys()));
-		final ImmutableByteArray serializedElectoralBoardPublicKey = new ImmutableByteArray(
-				jsonMapper.writeValueAsBytes(setupComponentPublicKeys.electoralBoardPublicKey()));
-		final ImmutableByteArray serializedElectoralBoardSchnorrProofs = new ImmutableByteArray(
-				jsonMapper.writeValueAsBytes(setupComponentPublicKeys.electoralBoardSchnorrProofs()));
-		final ImmutableByteArray serializedElectionPublicKey = new ImmutableByteArray(
-				jsonMapper.writeValueAsBytes(setupComponentPublicKeys.electionPublicKey()));
-		final ImmutableByteArray serializedChoiceReturnCodesPublicKey = new ImmutableByteArray(
-				jsonMapper.writeValueAsBytes(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey()));
+		final ImmutableByteArray serializedCombinedControlComponentPublicKeys;
+		final ImmutableByteArray serializedElectoralBoardPublicKey;
+		final ImmutableByteArray serializedElectoralBoardSchnorrProofs;
+		final ImmutableByteArray serializedElectionPublicKey;
+		final ImmutableByteArray serializedChoiceReturnCodesPublicKey;
+		try {
+			serializedCombinedControlComponentPublicKeys = new ImmutableByteArray(objectMapper.writeValueAsBytes(
+					setupComponentPublicKeys.combinedControlComponentPublicKeys()));
+			serializedElectoralBoardPublicKey = new ImmutableByteArray(
+					objectMapper.writeValueAsBytes(setupComponentPublicKeys.electoralBoardPublicKey()));
+			serializedElectoralBoardSchnorrProofs = new ImmutableByteArray(
+					objectMapper.writeValueAsBytes(setupComponentPublicKeys.electoralBoardSchnorrProofs()));
+			serializedElectionPublicKey = new ImmutableByteArray(objectMapper.writeValueAsBytes(setupComponentPublicKeys.electionPublicKey()));
+			serializedChoiceReturnCodesPublicKey = new ImmutableByteArray(
+					objectMapper.writeValueAsBytes(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey()));
+
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to serialize setup component public keys.", e);
+		}
 
 		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = new SetupComponentPublicKeysEntity.Builder()
 				.setElectionEventEntity(electionEventEntity)
@@ -84,10 +96,15 @@ public class SetupComponentPublicKeysService {
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = getSetupComponentPublicKeysEntity(electionEventId);
 		final ImmutableByteArray controlComponentsPublicKeysBytes = setupComponentPublicKeysEntity.getCombinedControlComponentPublicKeys();
-		final ControlComponentPublicKeys[] controlComponentsPublicKeys = jsonMapper
-				.readerForArrayOf(ControlComponentPublicKeys.class).withAttribute(GROUP, encryptionGroup)
-				.readValue(controlComponentsPublicKeysBytes.elements());
-
+		final ControlComponentPublicKeys[] controlComponentsPublicKeys;
+		try {
+			controlComponentsPublicKeys = objectMapper
+					.reader().withAttribute(GROUP, encryptionGroup)
+					.readValue(controlComponentsPublicKeysBytes.elements(), ControlComponentPublicKeys[].class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to deserialize combined control component public keys. [electionEventId: %s]", electionEventId), e);
+		}
 		return ImmutableList.of(controlComponentsPublicKeys);
 	}
 
@@ -97,10 +114,16 @@ public class SetupComponentPublicKeysService {
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = getSetupComponentPublicKeysEntity(electionEventId);
 		final ImmutableByteArray electoralBoardPublicKeyBytes = setupComponentPublicKeysEntity.getElectoralBoardPublicKey();
-
-		return jsonMapper.readerFor(ElGamalMultiRecipientPublicKey.class)
-				.withAttribute(GROUP, encryptionGroup)
-				.readValue(electoralBoardPublicKeyBytes.elements());
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey;
+		try {
+			electoralBoardPublicKey = objectMapper.reader()
+					.withAttribute(GROUP, encryptionGroup)
+					.readValue(electoralBoardPublicKeyBytes.elements(), ElGamalMultiRecipientPublicKey.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Failed to deserialize electoral board public key. [electionEventId: %s]", electionEventId),
+					e);
+		}
+		return electoralBoardPublicKey;
 	}
 
 	public ElGamalMultiRecipientPublicKey getElectionPublicKey(final String electionEventId) {
@@ -109,10 +132,15 @@ public class SetupComponentPublicKeysService {
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = getSetupComponentPublicKeysEntity(electionEventId);
 		final ImmutableByteArray electionPublicKeyBytes = setupComponentPublicKeysEntity.getElectionPublicKey();
-
-		return jsonMapper.readerFor(ElGamalMultiRecipientPublicKey.class)
-				.withAttribute(GROUP, encryptionGroup)
-				.readValue(electionPublicKeyBytes.elements());
+		final ElGamalMultiRecipientPublicKey electionPublicKey;
+		try {
+			electionPublicKey = objectMapper.reader()
+					.withAttribute(GROUP, encryptionGroup)
+					.readValue(electionPublicKeyBytes.elements(), ElGamalMultiRecipientPublicKey.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Failed to deserialize election public key. [electionEventId: %s]", electionEventId), e);
+		}
+		return electionPublicKey;
 	}
 
 	public ElGamalMultiRecipientPublicKey getChoiceReturnCodesEncryptionPublicKey(final String electionEventId) {
@@ -121,10 +149,16 @@ public class SetupComponentPublicKeysService {
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = getSetupComponentPublicKeysEntity(electionEventId);
 		final ImmutableByteArray choiceReturnCodesEncryptionPublicKeyBytes = setupComponentPublicKeysEntity.getChoiceReturnCodesEncryptionPublicKey();
-
-		return jsonMapper.readerFor(ElGamalMultiRecipientPublicKey.class)
-				.withAttribute(GROUP, encryptionGroup)
-				.readValue(choiceReturnCodesEncryptionPublicKeyBytes.elements());
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
+		try {
+			choiceReturnCodesEncryptionPublicKey = objectMapper.reader()
+					.withAttribute(GROUP, encryptionGroup)
+					.readValue(choiceReturnCodesEncryptionPublicKeyBytes.elements(), ElGamalMultiRecipientPublicKey.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to deserialize choice return codes encryption public key. [electionEventId: %s]", electionEventId), e);
+		}
+		return choiceReturnCodesEncryptionPublicKey;
 	}
 
 	SetupComponentPublicKeysEntity getSetupComponentPublicKeysEntity(final String electionEventId) {

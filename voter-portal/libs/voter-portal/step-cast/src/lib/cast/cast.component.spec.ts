@@ -1,32 +1,25 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
-import { By } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
-import { MockStore } from '@ngrx/store/testing';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
-import { MockStoreProvider, setState } from '@vp/shared-util-testing';
-import { FAQService } from '@vp/voter-portal-feature-faq';
-import {
-	BackendErrorComponent,
-	ClearableInputComponent,
-	FooterComponentComponent,
-} from '@vp/voter-portal-ui-components';
-import {
-	ConditionallyDescribedByDirective,
-	MultilineInputDirective,
-	TranslationListDirective,
-} from '@vp/voter-portal-ui-directives';
-import { VerifyActions } from '@vp/voter-portal-ui-state';
-import { RichTextPipe } from 'e-voting-libraries-ui-kit';
-import { MockComponent, MockDirective, MockPipe, MockProvider } from 'ng-mocks';
-import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { CastComponent } from './cast.component';
+import {MockComponent, MockDirective, MockModule, MockPipe, MockProvider} from 'ng-mocks';
+import { UiComponentsModule } from '@vp/voter-portal-ui-components';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FAQService } from '@vp/voter-portal-feature-faq';
+import { ReactiveFormsModule } from '@angular/forms';
+import {
+	MockStoreProvider,
+	setState,
+	TranslationListTestingDirective,
+} from '@vp/shared-util-testing';
+import { By } from '@angular/platform-browser';
+import { DebugElement } from '@angular/core';
+import { MockStore } from '@ngrx/store/testing';
+import { VerifyActions } from '@vp/voter-portal-ui-state';
+import { RouterTestingModule } from '@angular/router/testing';
+import {IconComponent} from "@vp/shared-ui-components";
+import {NgxMaskDirective, provideNgxMask} from "ngx-mask";
 
 describe('CastComponent', () => {
 	let component: CastComponent;
@@ -35,21 +28,17 @@ describe('CastComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
+			declarations: [
+				CastComponent,
+				MockPipe(TranslatePipe),
+				MockDirective(TranslationListTestingDirective),
+			],
 			imports: [
 				ReactiveFormsModule,
 				RouterTestingModule,
-				NgxMaskDirective,
-				RouterLink,
-				CastComponent,
-				MockComponent(BackendErrorComponent),
+				MockModule(UiComponentsModule),
 				MockComponent(IconComponent),
-				MockComponent(ClearableInputComponent),
-				MockComponent(FooterComponentComponent),
-				MockDirective(MultilineInputDirective),
-				MockDirective(ConditionallyDescribedByDirective),
-				MockDirective(TranslationListDirective),
-				MockPipe(TranslatePipe),
-				MockPipe(RichTextPipe),
+				NgxMaskDirective,
 			],
 			providers: [
 				MockStoreProvider({ loading: false }),

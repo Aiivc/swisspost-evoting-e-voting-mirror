@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process;
 
@@ -23,6 +23,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -30,13 +32,10 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-
-import tools.jackson.databind.json.JsonMapper;
 
 class TallyComponentVoteFileRepositoryTest {
 
@@ -51,15 +50,15 @@ class TallyComponentVoteFileRepositoryTest {
 	private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8)));
 
 	private GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes;
-	private ImmutableList<ImmutableList<ActualVotingOption>> decodedVotes;
+	private ImmutableList<ImmutableList<String>> decodedVotes;
 
 	private TallyComponentVotesPayload tallyComponentVotesPayload;
 
 	@BeforeAll
 	static void setUpAll() {
-		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
-		tallyComponentVotesFileRepository = new TallyComponentVotesFileRepository(pathResolverMock, mapper);
+		tallyComponentVotesFileRepository = new TallyComponentVotesFileRepository(pathResolverMock, objectMapper);
 	}
 
 	@BeforeEach
@@ -71,7 +70,7 @@ class TallyComponentVoteFileRepositoryTest {
 		decryptedVotes = GroupVector.of(GroupVector.from(primeGroupMembers), GroupVector.from(primeGroupMembers));
 		decodedVotes = decryptedVotes.stream()
 				.map(decryptedVote -> decryptedVote.stream()
-						.map(v -> new ActualVotingOption("124124aa|154153"))
+						.map(v -> "124124aa|154153")
 						.collect(toImmutableList()))
 				.collect(toImmutableList());
 

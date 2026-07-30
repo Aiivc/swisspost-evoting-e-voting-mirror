@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
@@ -22,15 +22,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-
-import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("A VerificationCardSecretKeyService")
 class VerificationCardSecretKeyPayloadServiceTest {
@@ -43,7 +42,7 @@ class VerificationCardSecretKeyPayloadServiceTest {
 	private static final String VERIFICATION_CARD_ID = uuidGenerator.generate();
 	private static final String INVALID_ID = "invalidId";
 
-	private static JsonMapper jsonMapper;
+	private static ObjectMapper objectMapper;
 	private static SetupPathResolver pathResolver;
 	private static VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService;
 
@@ -51,12 +50,12 @@ class VerificationCardSecretKeyPayloadServiceTest {
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-		jsonMapper = DomainJsonMapper.getNewInstance();
+		objectMapper = DomainObjectMapper.getNewInstance();
 
 		final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final VerificationCardSecretKeyPayloadFileRepository verificationCardSecretKeyPayloadFileRepository =
-				new VerificationCardSecretKeyPayloadFileRepository(jsonMapper, pathResolver);
+				new VerificationCardSecretKeyPayloadFileRepository(objectMapper, pathResolver);
 
 		final VerificationCardSecretKeyPayload verificationCardSecretKeyPayload = validVerificationCardSecretKeyPayload(ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
@@ -90,7 +89,7 @@ class VerificationCardSecretKeyPayloadServiceTest {
 			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 			final VerificationCardSecretKeyPayloadFileRepository verificationCardSecretKeyPayloadFileRepositoryTemp =
-					new VerificationCardSecretKeyPayloadFileRepository(jsonMapper, pathResolver);
+					new VerificationCardSecretKeyPayloadFileRepository(objectMapper, pathResolver);
 
 			verificationCardSecretKeyPayloadServiceTemp = new VerificationCardSecretKeyPayloadService(
 					verificationCardSecretKeyPayloadFileRepositoryTemp);

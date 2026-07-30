@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.configuration.generateenclongcodeshares;
 
@@ -10,6 +10,8 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.security.SignatureException;
 
 import org.slf4j.Logger;
@@ -17,6 +19,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
@@ -43,14 +47,12 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
-import tools.jackson.databind.json.JsonMapper;
-
 @Service
 public class GenerateEncryptedLongReturnCodeSharesProcessor {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenerateEncryptedLongReturnCodeSharesProcessor.class);
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final BallotBoxService ballotBoxService;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardService verificationCardService;
@@ -66,7 +68,7 @@ public class GenerateEncryptedLongReturnCodeSharesProcessor {
 	private int nodeId;
 
 	public GenerateEncryptedLongReturnCodeSharesProcessor(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final BallotBoxService ballotBoxService,
 			final ElectionEventService electionEventService,
 			final VerificationCardService verificationCardService,
@@ -77,7 +79,7 @@ public class GenerateEncryptedLongReturnCodeSharesProcessor {
 			final IdentifierValidationService identifierValidationService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
 			final GenerateEncryptedLongReturnCodeSharesService generateEncryptedLongReturnCodeSharesService) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.ballotBoxService = ballotBoxService;
 		this.electionEventService = electionEventService;
 		this.verificationCardService = verificationCardService;
@@ -204,14 +206,21 @@ public class GenerateEncryptedLongReturnCodeSharesProcessor {
 
 	public SetupComponentVerificationDataPayload deserializeRequest(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-
-		return jsonMapper.readValue(messageBytes.elements(), SetupComponentVerificationDataPayload.class);
+		try {
+			return objectMapper.readValue(messageBytes.elements(), SetupComponentVerificationDataPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Unable to deserialize Setup Component Verification Data Payload", e);
+		}
 	}
 
 	public ImmutableByteArray serializeResponse(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
 		checkNotNull(controlComponentCodeSharesPayload);
 
-		return new ImmutableByteArray(jsonMapper.writeValueAsBytes(controlComponentCodeSharesPayload));
+		try {
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload));
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Unable to serialize Control Component Code Shares Payload", e);
+		}
 	}
 
 	private ImmutableList<String> getVerificationCardIds(final SetupComponentVerificationDataPayload payload) {

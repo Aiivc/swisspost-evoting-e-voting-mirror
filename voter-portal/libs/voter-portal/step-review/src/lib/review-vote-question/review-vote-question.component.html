@@ -1,11 +1,11 @@
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <h4
 	[innerHTML]="
-		question().ballotQuestion.question
+		question.ballotQuestion.question
 			| translateText
-			| richText: { allowBlocks: true }
+			| markdown: { allowLinks: false, allowBlock: false }
 	"
 	class="d-inline fs-inherit"
 >

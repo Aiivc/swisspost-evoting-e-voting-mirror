@@ -1,15 +1,16 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Store } from '@ngrx/store';
+import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
+import { CandidateShortChoiceReturnCode } from '@vp/voter-portal-util-types';
 import {
-	DynamicHeadingComponent,
-	IconComponent,
-	provideHeadingLevel,
-} from '@vp/shared-ui-components';
+	ElectionInformationAnswers,
+	TranslateTextPipe,
+} from 'e-voting-libraries-ui-kit';
 import {
 	MockCandidate,
 	MockElectionInformation,
@@ -22,12 +23,8 @@ import {
 	AnswerCandidateComponent,
 	AnswerComponent,
 } from '@vp/voter-portal-ui-components';
-import { CandidateShortChoiceReturnCode } from '@vp/voter-portal-util-types';
-import {
-	ElectionInformationAnswers,
-	TranslateTextPipe,
-} from 'e-voting-libraries-ui-kit';
-import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
+import {DynamicHeadingComponent, IconComponent} from "@vp/shared-ui-components";
+
 
 describe('AnswerCandidateComponent', () => {
 	let component: AnswerCandidateComponent;
@@ -44,7 +41,6 @@ describe('AnswerCandidateComponent', () => {
 				MockPipe(TranslatePipe, (value) => value),
 			],
 			providers: [
-				provideHeadingLevel(3),
 				MockProvider(Store, {
 					selectSignal: jest.fn().mockReturnValue(signal(undefined)),
 				} as unknown as Store),
@@ -55,24 +51,19 @@ describe('AnswerCandidateComponent', () => {
 		component = fixture.componentInstance;
 
 		const mockElectionInformation = MockElectionInformation();
-		fixture.componentRef.setInput(
-			'electionInformation',
-			mockElectionInformation,
+		component.electionInformation = mockElectionInformation;
+		component.emptyPosition = RandomItem(
+			mockElectionInformation.emptyList.emptyPositions,
 		);
-		fixture.componentRef.setInput(
-			'emptyPosition',
-			RandomItem(mockElectionInformation.emptyList.emptyPositions),
-		);
-		fixture.componentRef.setInput('electionInformationAnswers', undefined);
 
 		fixture.detectChanges();
 	});
 
 	function setElectionInformationAnswers(value?: object) {
-		fixture.componentRef.setInput('electionInformationAnswers', {
+		component.electionInformationAnswers = {
 			chosenCandidates: [],
 			...value,
-		} as unknown as ElectionInformationAnswers);
+		} as unknown as ElectionInformationAnswers;
 	}
 
 	it('should create', () => {
@@ -94,7 +85,7 @@ describe('AnswerCandidateComponent', () => {
 	});
 
 	it('should initialize writeIn in ngAfterContentInit', () => {
-		const positionOnList = component.emptyPosition().positionOnList;
+		const positionOnList = component.emptyPosition.positionOnList;
 		const writeIns = RandomArray(
 			(i) => `writeIn-${i}`,
 			positionOnList,
@@ -111,9 +102,9 @@ describe('AnswerCandidateComponent', () => {
 	});
 
 	it('should initialize candidate in ngAfterContentInit', () => {
-		const positionOnList = component.emptyPosition().positionOnList;
+		const positionOnList = component.emptyPosition.positionOnList;
 		const candidates = RandomArray(
-			() => RandomItem(component.electionInformation().candidates),
+			() => RandomItem(component.electionInformation.candidates),
 			positionOnList,
 			positionOnList,
 		);
@@ -190,7 +181,7 @@ describe('AnswerCandidateComponent', () => {
 			const candidateTitleElement =
 				fixture.nativeElement.querySelector('vp-dynamic-heading');
 			expect(candidateTitleElement.textContent).toContain(
-				component.emptyPosition().emptyPositionText.DE,
+				component.emptyPosition.emptyPositionText.DE,
 			);
 		});
 	});

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
@@ -103,14 +103,15 @@ public class PreConfigureService {
 	/**
 	 * Implements the preconfigure process:
 	 * <ul>
-	 *     <li>creates database entities,</li>
-	 *     <li>creates the election event context.</li>
+	 *     <li>creates the election_config.json file,</li>
+	 *     <li>loads the database from the election_config,</li>
+	 *     <li>creates the election event.</li>
 	 * </ul>
 	 */
 	private void performPreconfigure() {
 		final String electionEventId;
 		LOGGER.debug("Creating the database entities...");
-		electionEventId = preConfigureRepository.createDatabaseEntities();
+		electionEventId = preConfigureRepository.createElectionsConfig();
 		LOGGER.info("Successfully created the database entities. [electionEventId: {}]", electionEventId);
 
 		LOGGER.debug("Creating the election event context...");

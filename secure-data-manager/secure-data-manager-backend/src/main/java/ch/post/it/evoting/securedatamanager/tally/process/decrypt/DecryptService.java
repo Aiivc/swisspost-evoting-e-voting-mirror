@@ -1,43 +1,30 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
-
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DECRYPT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DECRYPT_BALLOT_BOX;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.time.Duration;
-import java.time.Instant;
-import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizationsCacheKey;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
-import ch.post.it.evoting.evotinglibraries.toolbox.BigIntegerExponentiationOptimizer;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHandler;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
@@ -54,10 +41,7 @@ public class DecryptService {
 	private final BallotBoxService ballotBoxService;
 	private final MixOfflineFacade mixOfflineFacade;
 	private final WorkflowExceptionHandler workflowExceptionHandler;
-	private final BigIntegersOptimizations.BlockWidth desiredBlockWidth;
-	private final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer;
 	private final VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService;
-	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 
 	public DecryptService(
 			final ExecutorService fixedThreadExecutorService,
@@ -65,20 +49,13 @@ public class DecryptService {
 			final BallotBoxService ballotBoxService,
 			final MixOfflineFacade mixOfflineFacade,
 			final WorkflowExceptionHandler workflowExceptionHandler,
-			@Value("${sdm.process.decrypt.fixed-based-optimisation.block-width}")
-			final BigIntegersOptimizations.BlockWidth desiredBlockWidth,
-			final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer,
-			final VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService,
-			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService) {
+			final VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService) {
 		this.executorService = fixedThreadExecutorService;
 		this.workflowService = workflowService;
 		this.ballotBoxService = ballotBoxService;
 		this.mixOfflineFacade = mixOfflineFacade;
 		this.workflowExceptionHandler = workflowExceptionHandler;
-		this.desiredBlockWidth = desiredBlockWidth;
-		this.bigIntegerExponentiationOptimizer = bigIntegerExponentiationOptimizer;
 		this.verifyElectoralBoardPasswordService = verifyElectoralBoardPasswordService;
-		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
 	}
 
 	public void decrypt(final String electionEventId, final ImmutableList<String> ballotBoxIds,
@@ -87,9 +64,6 @@ public class DecryptService {
 		checkNotNull(ballotBoxIds).forEach(Validations::validateUUID);
 		checkNotNull(electoralBoardPasswords);
 		checkArgument(electoralBoardPasswords.size() >= 2, "There must be at least two passwords.");
-
-		final String formattedBallotBoxIds = ballotBoxIds.stream().collect(Collectors.joining(", "));
-		LOGGER.debug("Decrypting... [electionEventId: {}, ballotBoxIds: {}]", electionEventId, formattedBallotBoxIds);
 
 		// Create a safe copy of the passwords for validations.
 		final ImmutableList<SafePasswordHolder> electoralBoardPasswordsCopyForValidation = electoralBoardPasswords.stream()
@@ -104,11 +78,7 @@ public class DecryptService {
 		// Wipe the passwords after usage.
 		electoralBoardPasswords.forEach(SafePasswordHolder::clear);
 
-		// Get values for fixed-base optimizations.
-		final DecryptCacheKeys decryptCacheKeys = getDecryptCacheKeys(electionEventId, desiredBlockWidth);
-
 		validatePasswords(electionEventId, electoralBoardPasswordsCopyForValidation)
-				.thenRun(() -> prepareCache(decryptCacheKeys, desiredBlockWidth))
 				.thenRun(() -> performDecrypt(electionEventId, ballotBoxIds, electoralBoardPasswordsCopyForDecryption));
 	}
 
@@ -159,26 +129,6 @@ public class DecryptService {
 						LOGGER.info("Verification of electoral board passwords successful. [electionEventId: {}]", electionEventId);
 					}
 				});
-	}
-
-	private void prepareCache(final DecryptCacheKeys decryptCacheKeys, final BigIntegersOptimizations.BlockWidth desiredBlockWidth) {
-
-		if (Objects.isNull(decryptCacheKeys)) {
-			return;
-		}
-
-		final Duration duration = Duration.ofMinutes(120);
-
-		final Instant startTime = Instant.now();
-		bigIntegerExponentiationOptimizer.putInCache(decryptCacheKeys.firstElementElectionPublicKey, duration, desiredBlockWidth);
-		bigIntegerExponentiationOptimizer.putInCache(decryptCacheKeys.choiceReturnCodesEncryptionPublicKeyTilde, duration, desiredBlockWidth);
-		decryptCacheKeys.electoralBoardPublicKey.stream()
-				.forEach(electoralBoardPublicKey -> bigIntegerExponentiationOptimizer.putInCache(electoralBoardPublicKey, duration,
-						desiredBlockWidth));
-		final Instant endTime = Instant.now();
-
-		LOGGER.info("Prepared decrypt fixed-base optimizations if supported. [durationInMilliseconds: {}]",
-				Duration.between(startTime, endTime).toMillis());
 	}
 
 	/**
@@ -237,40 +187,6 @@ public class DecryptService {
 						LOGGER.info("The workflow step [{}] has been successfully processed.", DECRYPT.name());
 					}
 				});
-	}
-
-	private DecryptCacheKeys getDecryptCacheKeys(final String electionEventId, final BigIntegersOptimizations.BlockWidth desiredBlockWidth) {
-
-		final long possibleNumberOfCacheKeys = bigIntegerExponentiationOptimizer.calculatePossibleNumberOfCacheKeys(desiredBlockWidth);
-		if (possibleNumberOfCacheKeys == 0) {
-			return null;
-		}
-
-		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadService.load(electionEventId);
-		final GqGroup encryptionGroup = setupComponentPublicKeysPayload.getEncryptionGroup();
-
-		final GqElement choiceReturnCodesEncryptionPublicKeyTilde = setupComponentPublicKeysPayload.getSetupComponentPublicKeys()
-				.choiceReturnCodesEncryptionPublicKey()
-				.stream()
-				.reduce(encryptionGroup.getIdentity(), GqElement::multiply);
-
-		LOGGER.debug("Preparing decrypt fixed-base optimizations if supported...");
-
-		return new DecryptCacheKeys(
-				new BigIntegersOptimizationsCacheKey(
-						setupComponentPublicKeysPayload.getSetupComponentPublicKeys().electionPublicKey().get(0).getValue(),
-						encryptionGroup.getP()),
-				new BigIntegersOptimizationsCacheKey(choiceReturnCodesEncryptionPublicKeyTilde.getValue(), encryptionGroup.getP()),
-				setupComponentPublicKeysPayload.getSetupComponentPublicKeys().electoralBoardPublicKey().stream()
-						.map(electoralBoardPublicKey -> new BigIntegersOptimizationsCacheKey(electoralBoardPublicKey.getValue(),
-								encryptionGroup.getP()))
-						.collect(toImmutableList())
-		);
-	}
-
-	private record DecryptCacheKeys(BigIntegersOptimizationsCacheKey firstElementElectionPublicKey,
-	                                BigIntegersOptimizationsCacheKey choiceReturnCodesEncryptionPublicKeyTilde,
-	                                ImmutableList<BigIntegersOptimizationsCacheKey> electoralBoardPublicKey) {
 	}
 
 }

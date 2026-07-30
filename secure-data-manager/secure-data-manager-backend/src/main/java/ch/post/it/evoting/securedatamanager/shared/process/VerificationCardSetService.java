@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -33,7 +33,7 @@ public class VerificationCardSetService {
 
 	public ImmutableList<VerificationCardSetEntity> getVerificationCardSets(final String electionEventId) {
 		validateUUID(electionEventId);
-		return ImmutableList.from(verificationCardSetRepository.findByElectionEventId(electionEventId));
+		return  ImmutableList.from(verificationCardSetRepository.findByElectionEventId(electionEventId));
 	}
 
 	public ImmutableList<VerificationCardSetEntity> getVerificationCardSets(final Status status) {

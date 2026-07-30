@@ -1,13 +1,12 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {
 	Directive,
+	Input,
 	TemplateRef,
 	ViewContainerRef,
-	effect,
 	inject,
-	input,
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { merge } from 'rxjs';
@@ -21,7 +20,10 @@ function translationExists(translationObject: object): boolean {
 	);
 }
 
-@Directive({ selector: '[vpTranslationList]' })
+@Directive({
+	selector: '[vpTranslationList]',
+	standalone: false,
+})
 export class TranslationListDirective {
 	private readonly templateRef = inject<
 		TemplateRef<{
@@ -31,35 +33,28 @@ export class TranslationListDirective {
 	private readonly viewContainer = inject(ViewContainerRef);
 	private readonly translate = inject(TranslateService);
 
-	readonly vpTranslationListInput = input<string | undefined>(undefined, {
-		alias: 'vpTranslationList',
-	});
-
 	translationKey: string | undefined;
 
-	constructor() {
-		effect(() => {
-			const translationKey = this.vpTranslationListInput();
-			if (!translationKey) {
-				return;
-			}
+	@Input() set vpTranslationList(translationKey: string | undefined) {
+		if (!translationKey) {
+			return;
+		}
 
-			this.translationKey = translationKey;
+		this.translationKey = translationKey;
 
-			const singleParagraph$ = this.translate.get([translationKey]).pipe(
+		const singleParagraph$ = this.translate.get([translationKey]).pipe(
+			filter(translationExists),
+			tap(() => this.showSingleParagraph()),
+		);
+
+		const multipleParagraphs$ = this.translate
+			.get([`${translationKey}.1`])
+			.pipe(
 				filter(translationExists),
-				tap(() => this.showSingleParagraph()),
+				tap(() => this.showMultipleParagraphs()),
 			);
 
-			const multipleParagraphs$ = this.translate
-				.get([`${translationKey}.1`])
-				.pipe(
-					filter(translationExists),
-					tap(() => this.showMultipleParagraphs()),
-				);
-
-			merge(singleParagraph$, multipleParagraphs$).pipe(take(1)).subscribe();
-		});
+		merge(singleParagraph$, multipleParagraphs$).pipe(take(1)).subscribe();
 	}
 
 	private showSingleParagraph(): void {

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
-import tools.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
@@ -33,10 +33,10 @@ public class VerificationCardSecretKeyPayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSecretKeyPayloadFileRepository.class);
 	final PathResolver pathResolver;
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 
-	public VerificationCardSecretKeyPayloadFileRepository(final JsonMapper jsonMapper, final PathResolver pathResolver) {
-		this.jsonMapper = jsonMapper;
+	public VerificationCardSecretKeyPayloadFileRepository(final ObjectMapper objectMapper, final PathResolver pathResolver) {
+		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
 	}
 
@@ -55,7 +55,7 @@ public class VerificationCardSecretKeyPayloadFileRepository {
 
 		final Path payloadPath = getPayloadPath(electionEventId, verificationCardSetId);
 		try {
-			final byte[] payloadBytes = jsonMapper.writeValueAsBytes(verificationCardSecretKeyPayload);
+			final byte[] payloadBytes = objectMapper.writeValueAsBytes(verificationCardSecretKeyPayload);
 
 			final Path writePath = Files.write(payloadPath, payloadBytes);
 			LOGGER.debug(
@@ -92,7 +92,14 @@ public class VerificationCardSecretKeyPayloadFileRepository {
 			return Optional.empty();
 		}
 
-		return Optional.of(jsonMapper.readValue(payloadPath.toFile(), VerificationCardSecretKeyPayload.class));
+		try {
+			return Optional.of(objectMapper.readValue(payloadPath.toFile(), VerificationCardSecretKeyPayload.class));
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format(
+							"Failed to deserialize verification card secret key. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
+							electionEventId, verificationCardSetId, payloadPath), e);
+		}
 	}
 
 	private Path getPayloadPath(final String electionEventId, final String verificationCardSetId) {

@@ -1,5 +1,5 @@
 #
-# (c) Copyright 2026 Swiss Post Ltd.
+# (c) Copyright 2025 Swiss Post Ltd.
 #
 
 build:
@@ -38,6 +38,7 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: update
+    show-sql: false
 
 # Enables exposing metrics of the Actuator.
 management:
@@ -152,18 +153,13 @@ sdm:
     # Defines where the voter-portal config files are located. Default is empty and must be set.
     voter-portal-configuration:
 
-  fixed-based-optimisation:
-    # The desired block width for the BigIntegerExponentiationOptimizer for the Gq groups.
-    block-width: BIG
-
   process:
     precompute:
       fixed-based-optimisation:
-        # The desired block width for the BigIntegerExponentiationOptimizer.
-        block-width: TINY
-      # Maximum number of voting cards for each chunk during pre-computation.
-      # Set to 0 to auto-calculate based on the maximum number of voting options. Default is 0.
-      genVerDat-chunk-size: 0
+        # Maximum number of elements to save in the GMP cache before GenVerDat algorithm. Default is 200.
+        max-cache-size: 200
+      # Maximum number voting cards for each chunk to be computed. Default is 100.
+      genVerDat-chunk-size: 100
 
     generate:
       # Maximum number of CMTable entries in each SetupComponentCMTablePayload chunk. Default is 20000.
@@ -207,7 +203,3 @@ sdm:
         max-request-size: 26214400
         # Defines the split concurrency applied to the flux when downloading. Default is 3.
         split-concurrency: 3
-    decrypt:
-      fixed-based-optimisation:
-        # The desired block width for the BigIntegerExponentiationOptimizer.
-        block-width: STANDARD

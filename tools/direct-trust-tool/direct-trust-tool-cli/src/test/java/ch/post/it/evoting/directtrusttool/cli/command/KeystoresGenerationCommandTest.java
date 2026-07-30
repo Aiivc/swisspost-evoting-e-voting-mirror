@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.cli.command;
 
@@ -151,7 +151,7 @@ class KeystoresGenerationCommandTest {
 
 	static class KeystorePropertiesDtoBuilder {
 		private final LocalDate date = LocalDateUtils.now();
-		private final String country = "CH";
+		private final String country = "testCountry";
 		private final String state = "Aargau";
 		private final String locality = "testLocality";
 		private final String organization = "DT_CT_20001212_TT01";

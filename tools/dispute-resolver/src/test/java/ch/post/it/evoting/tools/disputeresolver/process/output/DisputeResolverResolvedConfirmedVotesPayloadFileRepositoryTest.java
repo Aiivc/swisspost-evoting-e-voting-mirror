@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.process.output;
 
@@ -20,17 +20,17 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.domain.generators.DisputeResolverResolvedConfirmedVotesPayloadGenerator;
 import ch.post.it.evoting.domain.tally.disputeresolver.DisputeResolverResolvedConfirmedVotesPayload;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.tools.disputeresolver.process.PathService;
-
-import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("DisputeResolverResolvedConfirmedVotesPayloadFileRepository calling save")
 class DisputeResolverResolvedConfirmedVotesPayloadFileRepositoryTest {
 
-	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 	private Path output;
 	private final PathService pathService = mock(PathService.class);

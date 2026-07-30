@@ -8,7 +8,7 @@ import {ConfirmVoteProcess} from "./process/confirm-vote.process";
 import {ConfirmVoteResponse} from "./domain/confirm-vote.types";
 import {AuthenticateVoterProcess} from "./process/authenticate-voter.process";
 import {AuthenticateVoterResponse} from "./domain/authenticate-voter.types";
-import {PresentationGroupAnswers} from "e-voting-libraries-ui-kit";
+import {VoterAnswers} from "e-voting-libraries-ui-kit";
 import {CompatibilityCheckProcess} from "./process/compatibility-check.process";
 import {ConfigureVoterPortalProcess} from "./process/configure-voter-portal.process";
 import {SessionService} from "./session.service";
@@ -17,14 +17,14 @@ import {SessionService} from "./session.service";
  * Provides an api for the worker calls.
  */
 class WorkerApi {
-	public static authenticateVoter(electionEventId: string, startVotingKey: string, extendedAuthenticationFactorValue?: string): Promise<AuthenticateVoterResponse> {
+	public static authenticateVoter(startVotingKey: string, electionEventId: string, identification: string, extendedAuthenticationFactor?: string): Promise<AuthenticateVoterResponse> {
 		const authenticateVoterProcess: AuthenticateVoterProcess = new AuthenticateVoterProcess();
-		return authenticateVoterProcess.authenticateVoter(electionEventId, startVotingKey, extendedAuthenticationFactorValue);
+		return authenticateVoterProcess.authenticateVoter(startVotingKey, electionEventId, identification, extendedAuthenticationFactor);
 	}
 
-	public static sendVote(presentationGroupAnswers: PresentationGroupAnswers[]): Promise<SendVoteResponse> {
+	public static sendVote(voterAnswers: VoterAnswers): Promise<SendVoteResponse> {
 		const sendVoteProcess: SendVoteProcess = new SendVoteProcess();
-		return sendVoteProcess.sendVote(presentationGroupAnswers);
+		return sendVoteProcess.sendVote(voterAnswers);
 	}
 
 	public static confirmVote(ballotCastingKey: string): Promise<ConfirmVoteResponse> {
@@ -89,12 +89,12 @@ self.onmessage = function handleRequestFromApi(workerMessage: MessageEvent): voi
 			// Prepare log error
 			let loggedMessage: string;
 			let loggedCause: string;
-			if (promiseError.cause) {
-				loggedMessage = promiseError.message;
-				loggedCause = promiseError.cause;
-			} else {
+			if (!promiseError.cause) {
 				loggedMessage = "Unexpected error.";
 				loggedCause = (promiseError.message ? promiseError.message : promiseError.name);
+			} else {
+				loggedMessage = promiseError.message;
+				loggedCause = promiseError.cause;
 			}
 
 			const consoleError: ConsoleError = {

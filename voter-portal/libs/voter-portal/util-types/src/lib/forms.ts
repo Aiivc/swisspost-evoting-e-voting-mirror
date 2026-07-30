@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 
@@ -14,5 +14,5 @@ export type FormGroupFrom<T extends object> = FormGroup<{
 		? FormArrayFrom<Defined<T[K]>[number]>
 		: Defined<T[K]> extends object
 			? FormGroupFrom<Defined<T[K]>>
-			: FormControl<Defined<T[K]>>;
+			: FormControl<T[K]>;
 }>;

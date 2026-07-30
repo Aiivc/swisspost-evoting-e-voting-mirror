@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
@@ -38,7 +38,7 @@ class VerifyLVCCHashInputTest {
 	void setup() {
 		final String hlVCC1 = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
-				.limit(ControlComponentNode.numberOfIds() - 1)
+				.limit(ControlComponentNode.ids().size() - 1)
 				.collect(toImmutableList());
 		inputBuilder = new VerifyLVCCHashInput.Builder()
 				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCode -> true)
@@ -49,7 +49,7 @@ class VerifyLVCCHashInputTest {
 	private static Stream<Arguments> nullArgumentProvider() {
 		final String hlVCC1 = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		final ImmutableList<String> otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
-				.limit(ControlComponentNode.numberOfIds() - 1)
+				.limit(ControlComponentNode.ids().size() - 1)
 				.collect(toImmutableList());
 		final LongVoteCastReturnCodesAllowList longVoteCastReturnCodesAllowList = longVoteCastReturnCode -> true;
 		return Stream.of(
@@ -76,7 +76,7 @@ class VerifyLVCCHashInputTest {
 	@DisplayName("too few other CCRs hashed Long Vote Cast Return Codes throws an IllegalArgumentException")
 	void buildVerifyLVCCHashInputWithTooFewOtherCCRsHashedLongVoteCastReturnCodesThrows() {
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
-				.limit(ControlComponentNode.numberOfIds() - 2)
+				.limit(ControlComponentNode.ids().size() - 2)
 				.collect(toImmutableList());
 		final VerifyLVCCHashInput.Builder otherInput = inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 
@@ -89,7 +89,7 @@ class VerifyLVCCHashInputTest {
 	@DisplayName("too many other CCRs hashed Long Vote Cast Return Codes throws an IllegalArgumentException")
 	void buildVerifyLVCCHashInputWithTooManyOtherCCRsHashedLongVoteCastReturnCodesThrows() {
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
-				.limit(ControlComponentNode.numberOfIds())
+				.limit(ControlComponentNode.ids().size())
 				.collect(toImmutableList());
 		final VerifyLVCCHashInput.Builder otherInput = inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 
@@ -36,6 +36,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
@@ -66,8 +68,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
-import tools.jackson.databind.json.JsonMapper;
-
 @DisplayName("PartialDecryptProcessor consuming")
 class PartialDecryptProcessorIT extends ArtemisSupport {
 
@@ -75,7 +75,7 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 	private ContextIds contextIds;
 
 	@Autowired
-	private JsonMapper jsonMapper;
+	private ObjectMapper objectMapper;
 
 	@Autowired
 	private ElectionEventService electionEventService;
@@ -139,7 +139,7 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 		votingServerSigner.sign(votingServerEncryptedVotePayload,
 				ChannelSecurityContextData.votingServerEncryptedVote(electionEventId, verificationCardSetId, verificationCardId));
 
-		encryptedVotePayloadBytes = jsonMapper.writeValueAsBytes(votingServerEncryptedVotePayload);
+		encryptedVotePayloadBytes = objectMapper.writeValueAsBytes(votingServerEncryptedVotePayload);
 
 		// For now still mock the PartialDecrypt response.
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),

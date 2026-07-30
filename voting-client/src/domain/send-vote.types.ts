@@ -1,17 +1,15 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {ShortChoiceReturnCode} from "./short-choice-return-code.types";
 import {AuthenticationChallenge} from "./authenticate-voter.types";
-import {AbstentionChoiceReturnCode} from "./abstention-choice-return-codes.types";
 
 /**
  * @property {ShortChoiceReturnCode[]} shortChoiceReturnCodes - the short choice return codes.
  */
 export interface SendVoteResponse {
 	shortChoiceReturnCodes: ShortChoiceReturnCode[];
-	abstentionChoiceReturnCodes: AbstentionChoiceReturnCode[];
 }
 
 /**
@@ -53,13 +51,11 @@ export interface EncryptedVerifiableVote {
  * @property {ContextIds} contextIds - the context identifiers.
  * @property {string} encryptionGroup - the serialized encryption group.
  * @property {EncryptedVerifiableVote} encryptedVerifiableVote - the encrypted verifiable vote.
- * @property {string} encryptedAbstentionVector - the encrypted abstention vector.
  * @property {AuthenticationChallenge} authenticationChallenge - the authentication challenge.
  */
 export interface SendVoteRequestPayload {
 	contextIds: ContextIds;
 	encryptionGroup: string;
 	encryptedVerifiableVote: EncryptedVerifiableVote;
-	encryptedAbstentionVector: string
 	authenticationChallenge: AuthenticationChallenge;
 }

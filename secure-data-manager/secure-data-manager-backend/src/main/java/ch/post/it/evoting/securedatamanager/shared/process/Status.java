@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -15,9 +15,8 @@ public enum Status {
 	COMPUTED(5),
 	VCS_DOWNLOADED(6),
 	GENERATED(7),
-	VERIFIED(8),
-	CONSTITUTED(9),
-	UPLOADED(10);
+	CONSTITUTED(8),
+	UPLOADED(9);
 
 	private final int index;
 

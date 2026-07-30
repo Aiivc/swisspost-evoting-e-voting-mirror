@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.tally.mixdecrypt;
 
@@ -11,12 +11,9 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +22,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
@@ -38,11 +34,8 @@ import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.MixDecOnline
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.VerifyMixDecOnlineService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizationsCacheKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
@@ -54,58 +47,47 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.evotinglibraries.toolbox.BigIntegerExponentiationOptimizer;
 
 @Service
 class MixDecryptService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptService.class);
 
-	private final ElGamal elGamal;
-	private final BallotBoxService ballotBoxService;
-	private final MixDecOnlineService mixDecOnlineService;
 	private final ElectionEventService electionEventService;
-	private final MixDecryptResultService mixDecryptResultService;
-	private final VerifyMixDecOnlineService verifyMixDecOnlineService;
-	private final BigIntegersOptimizations.BlockWidth desiredBlockWidth;
+	private final BallotBoxService ballotBoxService;
 	private final ElectionEventContextService electionEventContextService;
-	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
-	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
+	private final MixDecOnlineService mixDecOnlineService;
+	private final VerifyMixDecOnlineService verifyMixDecOnlineService;
+	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final MixnetInitialCiphertextsService mixnetInitialCiphertextsService;
-	private final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer;
+	private final MixDecryptResultService mixDecryptResultService;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
 	MixDecryptService(
-			final ElGamal elGamal,
-			final BallotBoxService ballotBoxService,
-			final MixDecOnlineService mixDecOnlineService,
 			final ElectionEventService electionEventService,
-			final MixDecryptResultService mixDecryptResultService,
-			final VerifyMixDecOnlineService verifyMixDecOnlineService,
-			@Value("${control-component.process.mix-decrypt.fixed-based-optimisation.block-width}")
-			final BigIntegersOptimizations.BlockWidth desiredBlockWidth,
+			final BallotBoxService ballotBoxService,
 			final ElectionEventContextService electionEventContextService,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
-			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
+			final MixDecOnlineService mixDecOnlineService,
+			final VerifyMixDecOnlineService verifyMixDecOnlineService,
+			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final MixnetInitialCiphertextsService mixnetInitialCiphertextsService,
-			final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer) {
-		this.elGamal = elGamal;
-		this.ballotBoxService = ballotBoxService;
-		this.desiredBlockWidth = desiredBlockWidth;
-		this.mixDecOnlineService = mixDecOnlineService;
+			final MixDecryptResultService mixDecryptResultService) {
 		this.electionEventService = electionEventService;
-		this.mixDecryptResultService = mixDecryptResultService;
-		this.verifyMixDecOnlineService = verifyMixDecOnlineService;
+		this.ballotBoxService = ballotBoxService;
 		this.electionEventContextService = electionEventContextService;
-		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
-		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
+		this.mixDecOnlineService = mixDecOnlineService;
+		this.verifyMixDecOnlineService = verifyMixDecOnlineService;
+		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.mixnetInitialCiphertextsService = mixnetInitialCiphertextsService;
-		this.bigIntegerExponentiationOptimizer = bigIntegerExponentiationOptimizer;
+		this.mixDecryptResultService = mixDecryptResultService;
 	}
 
 	public void performVerifyMixDecOnline(final String electionEventId, final String ballotBoxId,
@@ -169,8 +151,6 @@ class MixDecryptService {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeysService.getCcmElectionPublicKeys(
 				electionEventId);
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeysService.getElectoralBoardPublicKey(electionEventId);
-
-		prepareFixedBaseOptimizations(ccmElectionPublicKeys, electoralBoardPublicKey, numberOfWriteInsPlusOne);
 
 		final MixDecOnlineOutput mixDecOnlineOutput;
 		if (nodeId == ControlComponentNode.first().id()) {
@@ -289,37 +269,8 @@ class MixDecryptService {
 				ballotBoxEntity.isTestBallotBox(), electionEndTime, electionEventId, ballotBoxId);
 	}
 
-	private void prepareFixedBaseOptimizations(final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
-			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey, final int numberOfWriteInsPlusOne) {
-
-		final long possibleNumberOfCacheKeys = bigIntegerExponentiationOptimizer.calculatePossibleNumberOfCacheKeys(desiredBlockWidth);
-		if (possibleNumberOfCacheKeys == 0) {
-			return;
-		}
-
-		final GqGroup encryptionGroup = ccmElectionPublicKeys.getGroup();
-
-		final ElGamalMultiRecipientPublicKey electionPublicKeyBar = elGamal.combinePublicKeys(
-				Streams.concat(ccmElectionPublicKeys.subList(nodeId - 1, ccmElectionPublicKeys.size()).stream(), Stream.of(electoralBoardPublicKey))
-						.collect(GroupVector.toGroupVector()));
-
-		LOGGER.debug("Preparing mix decrypt fixed-base optimizations if supported...");
-
-		final Duration duration = Duration.ofMinutes(120);
-
-		final Instant startTime = Instant.now();
-		electionPublicKeyBar.stream()
-				.limit(numberOfWriteInsPlusOne)
-				.map(element -> new BigIntegersOptimizationsCacheKey(element.getValue(), encryptionGroup.getP()))
-				.forEach(cacheKey -> bigIntegerExponentiationOptimizer.putInCache(cacheKey, duration, desiredBlockWidth));
-		final Instant endTime = Instant.now();
-
-		LOGGER.info("Prepared mix decrypt fixed-base optimizations if supported. [durationInMilliseconds: {}]",
-				Duration.between(startTime, endTime).toMillis());
-	}
-
 	record MixDecryptServiceOutput(ControlComponentBallotBoxPayload controlComponentBallotBoxPayload,
-	                               ControlComponentShufflePayload controlComponentShufflePayload) {
+								   ControlComponentShufflePayload controlComponentShufflePayload) {
 
 		MixDecryptServiceOutput {
 			checkNotNull(controlComponentBallotBoxPayload);

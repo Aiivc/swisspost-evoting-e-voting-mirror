@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RandomKey } from '@vp/shared-util-testing';
@@ -13,12 +13,12 @@ describe('IconComponent', () => {
 	let fixture: ComponentFixture<IconComponent>;
 
 	const setComponentLabel = (label: string): void => {
-		fixture.componentRef.setInput('label', label);
+		component.label = label;
 		fixture.detectChanges();
 	};
 
 	const setComponentName = (name: string): void => {
-		fixture.componentRef.setInput('name', name);
+		component.name = name as typeof component.name;
 		fixture.detectChanges();
 	};
 
@@ -32,7 +32,6 @@ describe('IconComponent', () => {
 		fixture = TestBed.createComponent(IconComponent);
 		component = fixture.componentInstance;
 		hostElement = fixture.nativeElement;
-		fixture.componentRef.setInput('name', 'alarm');
 		fixture.detectChanges();
 	});
 
@@ -47,7 +46,7 @@ describe('IconComponent', () => {
 	it('should not be aria-hidden if a label is set', () => {
 		setComponentLabel('Testing label.');
 
-		expect(hostElement.getAttribute('aria-hidden')).toBeNull();
+		expect(hostElement.getAttribute('aria-hidden')).toBe('false');
 	});
 
 	it('should not have an aria-label if no label is set', () => {

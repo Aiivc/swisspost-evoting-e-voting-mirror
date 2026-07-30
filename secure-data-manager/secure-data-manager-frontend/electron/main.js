@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 const {BrowserWindow, app, screen, ipcMain, Menu} = require('electron');
 const {dirname, join} = require('path');

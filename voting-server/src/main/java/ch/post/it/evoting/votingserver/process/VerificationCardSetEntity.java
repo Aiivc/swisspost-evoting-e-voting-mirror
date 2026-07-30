@@ -1,13 +1,13 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
-
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Objects;
 
@@ -22,8 +22,8 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-import ch.post.it.evoting.domain.converters.ElectoralModelContextConverter;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.domain.converters.ImmutableListConverter;
 
 @Entity
 @Table(name = "VERIFICATION_CARD_SET")
@@ -37,15 +37,15 @@ public class VerificationCardSetEntity {
 	@JoinColumn(name = "ELECTION_EVENT_FK_ID", referencedColumnName = "ELECTION_EVENT_ID")
 	private ElectionEventEntity electionEventEntity;
 
-	@OneToOne(fetch = FetchType.LAZY, mappedBy = "verificationCardSetEntity")
+	@OneToOne(fetch= FetchType.LAZY, mappedBy = "verificationCardSetEntity")
 	private BallotBoxEntity ballotBoxEntity;
 
 	private String verificationCardSetAlias;
 
 	private String verificationCardSetDescription;
 
-	@Convert(converter = ElectoralModelContextConverter.class)
-	private ElectoralModelContext electoralModelContext;
+	@Convert(converter = ImmutableListConverter.class)
+	private ImmutableList<String> domainsOfInfluence;
 
 	@Version
 	private Integer changeControlId;
@@ -54,14 +54,16 @@ public class VerificationCardSetEntity {
 	}
 
 	private VerificationCardSetEntity(final String verificationCardSetId, final String verificationCardSetAlias,
-			final String verificationCardSetDescription, final ElectoralModelContext electoralModelContext,
+			final String verificationCardSetDescription, final ImmutableList<String> domainsOfInfluence,
 			final ElectionEventEntity electionEventEntity) {
 
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.verificationCardSetAlias = validateXsToken(verificationCardSetAlias);
 		this.verificationCardSetDescription = validateNonBlankUCS(verificationCardSetDescription);
-		this.electoralModelContext = checkNotNull(electoralModelContext);
+		this.domainsOfInfluence = checkNotNull(domainsOfInfluence);
 		this.electionEventEntity = checkNotNull(electionEventEntity);
+
+		checkArgument(!domainsOfInfluence.isEmpty(), "The list of domains of influence cannot be empty.");
 	}
 
 	public String getVerificationCardSetId() {
@@ -80,8 +82,8 @@ public class VerificationCardSetEntity {
 		return electionEventEntity;
 	}
 
-	public ElectoralModelContext getElectoralModelContext() {
-		return electoralModelContext;
+	public ImmutableList<String> getDomainsOfInfluence() {
+		return domainsOfInfluence;
 	}
 
 	public BallotBoxEntity getBallotBox() {
@@ -90,21 +92,23 @@ public class VerificationCardSetEntity {
 
 	@Override
 	public boolean equals(final Object o) {
+		if (this == o) {
+			return true;
+		}
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
 		final VerificationCardSetEntity that = (VerificationCardSetEntity) o;
 		return Objects.equals(verificationCardSetId, that.verificationCardSetId) && Objects.equals(electionEventEntity,
-				that.electionEventEntity) && Objects.equals(ballotBoxEntity, that.ballotBoxEntity) && Objects.equals(
-				verificationCardSetAlias, that.verificationCardSetAlias) && Objects.equals(verificationCardSetDescription,
-				that.verificationCardSetDescription) && Objects.equals(electoralModelContext, that.electoralModelContext)
-				&& Objects.equals(changeControlId, that.changeControlId);
+				that.electionEventEntity) && Objects.equals(verificationCardSetAlias, that.verificationCardSetAlias)
+				&& Objects.equals(verificationCardSetDescription, that.verificationCardSetDescription) && Objects.equals(
+				domainsOfInfluence, that.domainsOfInfluence) && Objects.equals(changeControlId, that.changeControlId);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(verificationCardSetId, electionEventEntity, ballotBoxEntity, verificationCardSetAlias, verificationCardSetDescription,
-				electoralModelContext, changeControlId);
+		return Objects.hash(verificationCardSetId, electionEventEntity, verificationCardSetAlias, verificationCardSetDescription, domainsOfInfluence,
+				changeControlId);
 	}
 
 	public static class Builder {
@@ -112,7 +116,7 @@ public class VerificationCardSetEntity {
 		private String verificationCardSetId;
 		private String verificationCardSetAlias;
 		private String verificationCardSetDescription;
-		private ElectoralModelContext electoralModelContext;
+		private ImmutableList<String> domainsOfInfluence;
 		private ElectionEventEntity electionEventEntity;
 
 		public Builder() {
@@ -139,14 +143,14 @@ public class VerificationCardSetEntity {
 			return this;
 		}
 
-		public Builder setElectoralModelContext(final ElectoralModelContext electoralModelContext) {
-			this.electoralModelContext = electoralModelContext;
+		public Builder setDomainsOfInfluence(final ImmutableList<String> domainsOfInfluence) {
+			this.domainsOfInfluence = domainsOfInfluence;
 			return this;
 		}
 
 		public VerificationCardSetEntity build() {
-			return new VerificationCardSetEntity(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription,
-					electoralModelContext, electionEventEntity);
+			return new VerificationCardSetEntity(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, domainsOfInfluence,
+					electionEventEntity);
 		}
 	}
 }

@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -11,8 +12,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 
 import java.math.BigInteger;
 
@@ -53,8 +52,6 @@ class SendVoteControllerTest extends TestGroupSetup {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final String TWO_POW_256 = "115792089237316195423570985008687907853269984665640564039457584007913129639936";
-	// Must be a multiple of 4 to be a valid base64 string when generating a random string.
-	private static final int ENCRYPTED_ABSTENTION_VECTOR_LENGTH = 52;
 
 	private static SendVotePayload sendVotePayload;
 	private static SendVoteController sendVoteController;
@@ -99,16 +96,15 @@ class SendVoteControllerTest extends TestGroupSetup {
 		/* Expectations */
 		final ResponseCompletionCompletableFuture<ImmutableList<String>> future = new ResponseCompletionCompletableFuture<>(120);
 		future.complete(shotChoiceReturnCodes.shortChoiceReturnCodes());
-		when(mockChoiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), anyString(), any(EncryptedVerifiableVote.class),
-				any(EncryptedAbstentionVector.class))).thenReturn(future);
+		when(mockChoiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), anyString(), any(EncryptedVerifiableVote.class)))
+				.thenReturn(future);
 
 		/* Execution */
 		final SendVoteResponsePayload response = sendVoteController.retrieveShortChoiceReturnCodes(electionEventId, verificationCardSetId,
 				credentialId, verificationCardId, sendVotePayload).block();
 
 		/* Verification */
-		verify(mockChoiceReturnCodesService).retrieveShortChoiceReturnCodes(any(ContextIds.class), anyString(), any(EncryptedVerifiableVote.class),
-				any(EncryptedAbstentionVector.class));
+		verify(mockChoiceReturnCodesService).retrieveShortChoiceReturnCodes(any(ContextIds.class), anyString(), any(EncryptedVerifiableVote.class));
 
 		assertNotNull(response);
 		assertEquals(shotChoiceReturnCodes, response);
@@ -152,12 +148,10 @@ class SendVoteControllerTest extends TestGroupSetup {
 
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final EncryptedVerifiableVote encryptedVerifiableVote = genEncryptedVerifiableVote(contextIds);
-		final String abstentionVectorValue = random.genRandomString(ENCRYPTED_ABSTENTION_VECTOR_LENGTH, base64Alphabet);
-		final EncryptedAbstentionVector encryptedAbstentionVector = new EncryptedAbstentionVector(abstentionVectorValue);
 		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge,
 				authenticationNonce);
 
-		return new SendVotePayload(contextIds, gqGroup, encryptedVerifiableVote, encryptedAbstentionVector, authenticationChallenge);
+		return new SendVotePayload(contextIds, gqGroup, encryptedVerifiableVote, authenticationChallenge);
 	}
 
 	private static EncryptedVerifiableVote genEncryptedVerifiableVote(final ContextIds contextIds) {

@@ -1,66 +1,56 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public class ElectionSummary {
 
-	private final String electionIdentification;
+	private final String electionId;
 	private final int electionPosition;
-	private final ImmutableMap<String, String> electionDescription;
 	private final int electionType;
 	private final int primarySecondaryType;
+	private final ImmutableList<DescriptionSummary> electionDescription;
 	private final int numberOfMandates;
 	private final boolean writeInsAllowed;
 	private final int candidateAccumulation;
-	private final int numberOfCandidates;
-	private final int numberOfNonEmptyLists;
-	private final int numberOfUnionLists;
+	private final ImmutableList<CandidateSummary> candidates;
+	private final ImmutableList<ListSummary> lists;
+	private final ImmutableList<ListUnionSummary> listUnions;
 
-	private ElectionSummary(final String electionIdentification, final int electionPosition, final ImmutableMap<String, String> electionDescription,
-			final int electionType, final int primarySecondaryType, final int numberOfMandates, final boolean writeInsAllowed,
-			final int candidateAccumulation, final int numberOfCandidates, final int numberOfNonEmptyLists, final int numberOfUnionLists) {
-		this.electionIdentification = validateXsToken(electionIdentification);
+	private ElectionSummary(final String electionId, final int electionPosition, final int electionType, final int primarySecondaryType,
+			final ImmutableList<DescriptionSummary> electionDescription, final int numberOfMandates, final boolean writeInsAllowed,
+			final int candidateAccumulation, final ImmutableList<CandidateSummary> candidates, final ImmutableList<ListSummary> lists,
+			final ImmutableList<ListUnionSummary> listUnions) {
+		this.electionId = validateXsToken(electionId);
 		checkArgument(electionPosition >= 0, "The election position must be positive.");
 		this.electionPosition = electionPosition;
-		this.electionDescription = checkNotNull(electionDescription);
-		validateLanguageMap(electionDescription.entrySet().stream()
-				.collect(ImmutableMap.toImmutableMap(entry -> Language.valueOfInsensitive(entry.key()), ImmutableMap.Entry::value)));
-		checkArgument(electionType == 1 || electionType == 2, "The election type must be either 1 or 2.");
+		checkArgument(electionType >= 0, "The election type must be positive.");
 		this.electionType = electionType;
 		checkArgument(0 <= primarySecondaryType && primarySecondaryType <= 2, "The primary secondary type must be equal to 0, 1 or 2.");
 		this.primarySecondaryType = primarySecondaryType;
+		this.electionDescription = checkNotNull(electionDescription);
 		checkArgument(numberOfMandates > 0, "The number of mandates must be strictly positive.");
 		this.numberOfMandates = numberOfMandates;
 		this.writeInsAllowed = writeInsAllowed;
 		checkArgument(candidateAccumulation >= 0, "The candidate accumulation must be positive.");
 		this.candidateAccumulation = candidateAccumulation;
-		checkArgument(numberOfCandidates >= 1, "The number of candidates must be greater or equal to 1.");
-		this.numberOfCandidates = numberOfCandidates;
-		checkArgument(numberOfNonEmptyLists >= 0, "The number of non-empty lists must be positive.");
-		this.numberOfNonEmptyLists = numberOfNonEmptyLists;
-		checkArgument(numberOfUnionLists >= 0, "The number of union lists must be positive.");
-		this.numberOfUnionLists = numberOfUnionLists;
+		this.candidates = checkNotNull(candidates);
+		this.lists = checkNotNull(lists);
+		this.listUnions = checkNotNull(listUnions);
 	}
 
-	public String getElectionIdentification() {
-		return electionIdentification;
+	public String getElectionId() {
+		return electionId;
 	}
 
 	public int getElectionPosition() {
 		return electionPosition;
-	}
-
-	public ImmutableMap<String, String> getElectionDescription() {
-		return electionDescription;
 	}
 
 	public int getElectionType() {
@@ -69,6 +59,10 @@ public class ElectionSummary {
 
 	public int getPrimarySecondaryType() {
 		return primarySecondaryType;
+	}
+
+	public ImmutableList<DescriptionSummary> getElectionDescription() {
+		return electionDescription;
 	}
 
 	public int getNumberOfMandates() {
@@ -83,48 +77,43 @@ public class ElectionSummary {
 		return candidateAccumulation;
 	}
 
-	public int getNumberOfCandidates() {
-		return numberOfCandidates;
+	public ImmutableList<CandidateSummary> getCandidates() {
+		return candidates;
 	}
 
-	public int getNumberOfNonEmptyLists() {
-		return numberOfNonEmptyLists;
+	public ImmutableList<ListSummary> getLists() {
+		return lists;
 	}
 
-	public int getNumberOfUnionLists() {
-		return numberOfUnionLists;
+	public ImmutableList<ListUnionSummary> getListUnions() {
+		return listUnions;
 	}
 
 	public static class Builder {
 
-		private String electionIdentification;
+		private String electionId;
 		private int electionPosition;
-		private ImmutableMap<String, String> electionDescription;
 		private int electionType;
 		private int primarySecondaryType;
+		private ImmutableList<DescriptionSummary> electionDescription;
 		private int numberOfMandates;
 		private boolean writeInsAllowed;
 		private int candidateAccumulation;
-		private int numberOfCandidates;
-		private int numberOfNonEmptyLists;
-		private int numberOfUnionLists;
+		private ImmutableList<CandidateSummary> candidates;
+		private ImmutableList<ListSummary> lists;
+		private ImmutableList<ListUnionSummary> listUnions;
 
-		public Builder setElectionIdentification(final String electionIdentification) {
-			this.electionIdentification = electionIdentification;
+		public Builder electionId(final String electionId) {
+			this.electionId = electionId;
 			return this;
 		}
 
-		public Builder setElectionPosition(final int position) {
+		public Builder electionPosition(final int position) {
 			this.electionPosition = position;
 			return this;
 		}
 
-		public Builder setElectionDescription(final ImmutableMap<String, String> electionDescription) {
-			this.electionDescription = electionDescription;
-			return this;
-		}
-
-		public Builder setElectionType(final int electionType) {
+		public Builder electionType(final int electionType) {
 			this.electionType = electionType;
 			return this;
 		}
@@ -134,44 +123,49 @@ public class ElectionSummary {
 		 *
 		 * @param primarySecondaryType the primary secondary type. 1 if primary, 2 if secondary, 0 if none.
 		 */
-		public Builder setPrimarySecondaryType(final int primarySecondaryType) {
+		public Builder primarySecondaryType(final int primarySecondaryType) {
 			this.primarySecondaryType = primarySecondaryType;
 			return this;
 		}
 
-		public Builder setNumberOfMandates(final int numberOfMandates) {
+		public Builder electionDescription(final ImmutableList<DescriptionSummary> electionDescription) {
+			this.electionDescription = electionDescription;
+			return this;
+		}
+
+		public Builder numberOfMandates(final int numberOfMandates) {
 			this.numberOfMandates = numberOfMandates;
 			return this;
 		}
 
-		public Builder setWriteInsAllowed(final boolean writeInsAllowed) {
+		public Builder writeInsAllowed(final boolean writeInsAllowed) {
 			this.writeInsAllowed = writeInsAllowed;
 			return this;
 		}
 
-		public Builder setCandidateAccumulation(final int candidateAccumulation) {
+		public Builder candidateAccumulation(final int candidateAccumulation) {
 			this.candidateAccumulation = candidateAccumulation;
 			return this;
 		}
 
-		public Builder setNumberOfCandidates(final int numberOfCandidates) {
-			this.numberOfCandidates = numberOfCandidates;
+		public Builder candidates(final ImmutableList<CandidateSummary> candidates) {
+			this.candidates = candidates;
 			return this;
 		}
 
-		public Builder setNumberOfNonEmptyLists(final int numberOfNonEmptyLists) {
-			this.numberOfNonEmptyLists = numberOfNonEmptyLists;
+		public Builder lists(final ImmutableList<ListSummary> lists) {
+			this.lists = lists;
 			return this;
 		}
 
-		public Builder setNumberOfUnionLists(final int numberOfUnionLists) {
-			this.numberOfUnionLists = numberOfUnionLists;
+		public Builder listUnions(final ImmutableList<ListUnionSummary> listUnions) {
+			this.listUnions = listUnions;
 			return this;
 		}
 
 		public ElectionSummary build() {
-			return new ElectionSummary(electionIdentification, electionPosition, electionDescription, electionType, primarySecondaryType,
-					numberOfMandates, writeInsAllowed, candidateAccumulation, numberOfCandidates, numberOfNonEmptyLists, numberOfUnionLists);
+			return new ElectionSummary(electionId, electionPosition, electionType, primarySecondaryType, electionDescription, numberOfMandates,
+					writeInsAllowed, candidateAccumulation, candidates, lists, listUnions);
 		}
 	}
 }

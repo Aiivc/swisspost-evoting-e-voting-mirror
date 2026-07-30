@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
@@ -112,7 +112,7 @@ public class VerifyMixDecOfflineService {
 		final ImmutableList<Integer> shufflePayloadsNodeIds = controlComponentShufflePayloads.stream()
 				.map(ControlComponentShufflePayload::getNodeId)
 				.collect(toImmutableList());
-		checkState(ControlComponentNode.numberOfIds() == shufflePayloadsNodeIds.size() && ControlComponentNode.ids()
+		checkState(ControlComponentNode.ids().size() == shufflePayloadsNodeIds.size() && ControlComponentNode.ids()
 						.equals(shufflePayloadsNodeIds.toImmutableSet()),
 				"Wrong number of control component shuffle payloads.");
 

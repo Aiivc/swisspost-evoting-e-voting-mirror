@@ -8,8 +8,6 @@ import {VotingServerService} from "./voting-server.service";
 import {ConfigureVoterPortalResponsePayload} from "../domain/configure-voter-portal.types";
 import {VotingClientTimeError} from "../domain/voting-client-time-error";
 import {SessionService} from "../session.service";
-import {ExtendedAuthenticationFactorType} from "../domain/extended-authentication-factor-type";
-import {ExtendedAuthenticationFactor} from "../domain/extended-authentication-factor";
 
 export class ConfigureVoterPortalProcess {
 
@@ -43,16 +41,17 @@ export class ConfigureVoterPortalProcess {
 		checkArgument(electionEventId === configureVoterPortalResponsePayload.electionEventId,
 			`The election event id in the response does not match the request. [expected: ${electionEventId}, received: ${configureVoterPortalResponsePayload.electionEventId}]`);
 
-		const extendedAuthenticationFactorType = ExtendedAuthenticationFactorType.from(config.extendedAuthenticationFactorType);
-		this.sessionService.extendedAuthenticationFactorType(extendedAuthenticationFactorType);
+		this.sessionService.extendedAuthenticationFactorType(config.identification);
+		config.extendedAuthenticationFactorType = config.identification;
 
-		if (ExtendedAuthenticationFactorType.E_GOV_TOKEN.equals(extendedAuthenticationFactorType)) {
-			if (eGovToken) {
-				// Save extended authentication factor in session.
-				this.sessionService.extendedAuthenticationFactor(new ExtendedAuthenticationFactor(eGovToken, extendedAuthenticationFactorType));
-			} else {
-				// In eGov token mode, on first call (before redirect) no eGoToken is available yet: return config as-is.
+		// In eGov token mode, on first call (before redirect) no eGovToken is available yet: return config as-is.
+		if (config.identification === 'egovtoken') {
+			if (!eGovToken) {
+				// In eGov token mode, on first call (before redirect) no eGovToken is available yet: return config as-is.
 				return config;
+			} else {
+				// Save extended authentication factor in session.
+				this.sessionService.extendedAuthenticationFactor(eGovToken);
 			}
 		}
 
@@ -69,7 +68,7 @@ export class ConfigureVoterPortalProcess {
 		const utf8data = new Uint8Array(decodedData.length);
 		const decoder = new TextDecoder("utf-8");
 		for (let i = 0; i < decodedData.length; i++) {
-			utf8data[i] = decodedData.codePointAt(i);
+			utf8data[i] = decodedData.charCodeAt(i);
 		}
 		return decoder.decode(utf8data);
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
@@ -68,7 +68,7 @@ class VerifyLVCCHashAlgorithmTest {
 	void setup() {
 		hlVCC1 = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
-				.limit(ControlComponentNode.numberOfIds() - 1)
+				.limit(ControlComponentNode.ids().size() - 1)
 				.collect(toImmutableList());
 
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
@@ -98,7 +98,7 @@ class VerifyLVCCHashAlgorithmTest {
 	@DisplayName("verifyLVCCHash with too few other CCRs hashed Long Vote Cast Return Codes throws an IllegalArgumentException")
 	void verifyLVCCHashWithTooFewOtherCCRsHashedLongVoteCastReturnCodesThrows() {
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
-				.limit(ControlComponentNode.numberOfIds() - 2)
+				.limit(ControlComponentNode.ids().size() - 2)
 				.collect(toImmutableList());
 		final VerifyLVCCHashInput.Builder otherInput = inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 
@@ -111,7 +111,7 @@ class VerifyLVCCHashAlgorithmTest {
 	@DisplayName("verifyLVCCHash with too many other CCRs hashed Long Vote Cast Return Codes throws an IllegalArgumentException")
 	void verifyLVCCHashWithTooManyOtherCCRsHashedLongVoteCastReturnCodesThrows() {
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
-				.limit(ControlComponentNode.numberOfIds())
+				.limit(ControlComponentNode.ids().size())
 				.collect(toImmutableList());
 		final VerifyLVCCHashInput.Builder otherInput = inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 

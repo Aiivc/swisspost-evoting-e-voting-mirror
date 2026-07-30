@@ -1,11 +1,10 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
 import static ch.post.it.evoting.evotinglibraries.domain.JarHashLogger.getFingerprintLogMessage;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.security.NoSuchAlgorithmException;
@@ -16,7 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.persistence.autoconfigure.EntityScan;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.system.ApplicationHome;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
@@ -38,19 +37,14 @@ public class ControlComponentsApplication {
 		logJarHash();
 	}
 
-	@Scheduled(cron = "${control-component.heartbeat.cron}")
+	@Scheduled(cron = "${heartbeat.cron}")
 	public void heartbeat() {
 		LOGGER.info("Control Component is running.");
 		logJarHash();
 	}
 
 	private static void logJarHash() {
-		final File source = new ApplicationHome(ControlComponentsApplication.class).getSource();
-		if (source == null || source.isDirectory()) {
-			LOGGER.warn("Unable to determine application source location. JAR fingerprint will not be logged.");
-			return;
-		}
-		final Path jarPath = source.toPath();
+		final Path jarPath = new ApplicationHome(ControlComponentsApplication.class).getSource().toPath();
 
 		try {
 			final String fingerprintLogMessage = getFingerprintLogMessage(jarPath);

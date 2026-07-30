@@ -1,12 +1,11 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import org.springframework.stereotype.Service;
 
@@ -36,7 +35,7 @@ public class IdentifierValidationService {
 		final VerificationCardEntity verificationCardEntity;
 		try {
 			verificationCardEntity = verificationCardService.getVerificationCardEntityByCredentialId(credentialId);
-		} catch (final IllegalStateException _) {
+		} catch (final IllegalStateException e) {
 			throw new CredentialIdNotFoundException(
 					String.format("No verification card found for given credentialId. [electionEventId: %s, credentialId: %s]", electionEventId,
 							credentialId));

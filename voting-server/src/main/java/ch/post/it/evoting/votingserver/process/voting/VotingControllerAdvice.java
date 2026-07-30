@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting;
 
@@ -12,8 +12,9 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ObjectNode;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.votingserver.process.voting.authenticatevoter.AuthenticateVoterController;
 import ch.post.it.evoting.votingserver.process.voting.confirmvote.ConfirmVoteController;
@@ -28,10 +29,10 @@ public class VotingControllerAdvice {
 	private static final String START_VOTING_KEY_INVALID = "START_VOTING_KEY_INVALID";
 	private static final String CONFIRMATION_KEY_INVALID = "CONFIRMATION_KEY_INVALID";
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 
-	public VotingControllerAdvice(final JsonMapper jsonMapper) {
-		this.jsonMapper = jsonMapper;
+	public VotingControllerAdvice(final ObjectMapper objectMapper) {
+		this.objectMapper = objectMapper;
 	}
 
 	@ExceptionHandler(VerifyAuthenticationChallengeException.class)
@@ -45,7 +46,7 @@ public class VotingControllerAdvice {
 			LOGGER.warn("Authentication failed. {}", e.getErrorMessage());
 		}
 
-		final ObjectNode responseNode = jsonMapper.createObjectNode();
+		final ObjectNode responseNode = objectMapper.createObjectNode();
 		final String name = errorStatus.name();
 		responseNode.put(ERROR_STATUS, name);
 
@@ -72,7 +73,7 @@ public class VotingControllerAdvice {
 
 		LOGGER.info("Invalid start voting key. {}", e.getMessage());
 
-		final ObjectNode responseNode = jsonMapper.createObjectNode();
+		final ObjectNode responseNode = objectMapper.createObjectNode();
 		responseNode.put(ERROR_STATUS, START_VOTING_KEY_INVALID);
 
 		return ResponseEntity
@@ -86,7 +87,7 @@ public class VotingControllerAdvice {
 
 		LOGGER.info("Invalid confirmation key. {}", e.getMessage());
 
-		final ObjectNode responseNode = jsonMapper.createObjectNode();
+		final ObjectNode responseNode = objectMapper.createObjectNode();
 		responseNode.put(ERROR_STATUS, CONFIRMATION_KEY_INVALID);
 
 		// Add the number of attempts left in case of invalid confirmation key error.

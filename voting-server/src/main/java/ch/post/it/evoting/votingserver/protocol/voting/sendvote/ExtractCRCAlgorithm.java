@@ -1,16 +1,13 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.byteArrayToString;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DERIVATION_BYTES_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.byteArrayToString;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DERIVATION_BYTES_LENGTH;
-
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -25,7 +22,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTable;
 
 /**
@@ -76,7 +72,7 @@ public class ExtractCRCAlgorithm {
 		final GqGroup p_q_g = context.encryptionGroup();
 		final String ee = context.electionEventId();
 		final String vc_id = context.verificationCardId();
-		final ImmutableList<CorrectnessInformation> tau_hat = context.blankCorrectnessInformation();
+		final ImmutableList<String> tau_hat = context.blankCorrectnessInformation();
 
 		// Input.
 		final ImmutableList<GroupVector<GqElement, GqGroup>> lCC_j_id_vector = input.longChoiceReturnCodeShares();
@@ -88,7 +84,7 @@ public class ExtractCRCAlgorithm {
 				"The blank correctness information and long Choice Return Code shares must have the same size psi.");
 
 		// Operation.
-		final List<String> CC_id = new ArrayList<>(psi);
+		ImmutableList<String> CC_id = ImmutableList.emptyList();
 		for (int i = 0; i < psi; i++) {
 			final int final_i = i;
 			final GqElement identity = p_q_g.getIdentity();
@@ -96,7 +92,8 @@ public class ExtractCRCAlgorithm {
 					.map(lCC_j_id -> lCC_j_id.get(final_i))
 					.reduce(identity, GqElement::multiply);
 
-			final ImmutableByteArray lCC_id_i = hash.recursiveHash(pC_id_i, HashableString.from(vc_id), HashableString.from(ee), tau_hat.get(i));
+			final ImmutableByteArray lCC_id_i = hash.recursiveHash(pC_id_i, HashableString.from(vc_id), HashableString.from(ee),
+					HashableString.from(tau_hat.get(i)));
 
 			final String key = base64.base64Encode(hash.recursiveHash(lCC_id_i));
 
@@ -126,11 +123,11 @@ public class ExtractCRCAlgorithm {
 						ImmutableList.emptyList());
 
 				final String CC_id_i = byteArrayToString(CC_id_i_bytes);
-				CC_id.add(CC_id_i);
+				CC_id = CC_id.append(CC_id_i);
 			}
 		}
 
-		return new ExtractCRCOutput(ImmutableList.from(CC_id));
+		return new ExtractCRCOutput(CC_id);
 	}
 
 }

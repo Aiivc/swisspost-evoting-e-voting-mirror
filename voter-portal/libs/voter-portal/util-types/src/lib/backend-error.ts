@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { ErrorStatus } from './error-status';
 
@@ -78,7 +78,7 @@ export class BackendError extends Error {
 			this.errorStatus === ErrorStatus.ConfirmationKeyInvalid &&
 			errorArgs?.length
 		) {
-			this.numberOfRemainingAttempts = Number.parseInt(errorArgs[0]);
+			this.numberOfRemainingAttempts = parseInt(errorArgs[0]);
 		}
 	}
 }

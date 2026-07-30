@@ -1,13 +1,12 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.precompute;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BALLOT_CASTING_KEY_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactorType.BIRTH_YEAR;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -244,13 +243,13 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 
 			final ExtendedAuthenticationKeyType extendedAuthenticationKeyTypeBirthDate = new ExtendedAuthenticationKeyType();
 			extendedAuthenticationKeyTypeBirthDate.setValue("1970");
-			extendedAuthenticationKeyTypeBirthDate.setName(BIRTH_YEAR.getName());
+			extendedAuthenticationKeyTypeBirthDate.setName(BIRTH_YEAR);
 			final ExtendedAuthenticationKeysType extendedAuthenticationKeysTypeBirthDate = new ExtendedAuthenticationKeysType();
 			extendedAuthenticationKeysTypeBirthDate.setExtendedAuthenticationKey(List.of(extendedAuthenticationKeyTypeBirthDate));
 
 			final ExtendedAuthenticationKeyType extendedAuthenticationKeyTypeBirthYear = new ExtendedAuthenticationKeyType();
 			extendedAuthenticationKeyTypeBirthYear.setValue("1970");
-			extendedAuthenticationKeyTypeBirthYear.setName(BIRTH_YEAR.getName());
+			extendedAuthenticationKeyTypeBirthYear.setName(BIRTH_YEAR);
 			final ExtendedAuthenticationKeysType extendedAuthenticationKeysTypeBirthYear = new ExtendedAuthenticationKeysType();
 			extendedAuthenticationKeysTypeBirthYear.setExtendedAuthenticationKey(List.of(extendedAuthenticationKeyTypeBirthYear));
 
@@ -276,8 +275,7 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 			configuration.setAuthorizations(authorizationsType);
 			configuration.setRegister(registerType);
 			configuration.setContest(
-					new ContestType().withExtendedAuthenticationKeys(
-							new ExtendedAuthenticationKeysDefinitionType().withKeyName(BIRTH_YEAR.getName())));
+					new ContestType().withExtendedAuthenticationKeys(new ExtendedAuthenticationKeysDefinitionType().withKeyName(BIRTH_YEAR)));
 
 			return configuration;
 		}
@@ -289,7 +287,7 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 					ElectionSetupUtils.genStartVotingKey(),
 					ElectionSetupUtils.genStartVotingKey(),
 					ElectionSetupUtils.genStartVotingKey());
-			final ImmutableList<String> ballotCastingKeys = random.genUniqueDecimalStrings(BALLOT_CASTING_KEY_LENGTH, 3);
+			final ImmutableList<String> ballotCastingKeys = random.genUniqueDecimalStrings(9, 3);
 			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, RandomFactory.createRandom());
 			final ImmutableList<ElGamalMultiRecipientKeyPair> keyPairs = Stream.generate(() -> keyPair).limit(3).collect(toImmutableList());
 			final ImmutableList<String> allowList = ImmutableList.of("+ivmzla8ALXHkq4ssfQU9wlE8GvwUOHFDik3MYW5D4I=",

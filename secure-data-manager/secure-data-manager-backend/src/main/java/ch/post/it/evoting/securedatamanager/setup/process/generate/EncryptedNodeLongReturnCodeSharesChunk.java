@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
@@ -129,7 +129,7 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 		 * @throws FailedValidationException if
 		 *                                   <ul>
 		 *                                       <li>{@code electionEventId} has an invalid UUID format.</li>
-		 *                                       <li>{@code verificationCardSetId} has an invalid UUID format.</li>
+		 *                                       <li>{@code verificationCardIds} contains an id with an invalid UUID format.</li>
 		 *                                   </ul>
 		 */
 		public EncryptedNodeLongReturnCodeSharesChunk build() {
@@ -145,14 +145,14 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 			final ImmutableList<Integer> controlComponentCodeSharesPayloadsNodeIds = controlComponentCodeSharesChunks.stream()
 					.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getNodeId)
 					.collect(toImmutableList());
-			checkArgument(ControlComponentNode.numberOfIds() == controlComponentCodeSharesPayloadsNodeIds.size()
+			checkArgument(ControlComponentNode.ids().size() == controlComponentCodeSharesPayloadsNodeIds.size()
 							&& controlComponentCodeSharesPayloadsNodeIds.containsAll(ControlComponentNode.ids()),
 					"Wrong number or invalid values of control component code shares payload's node ids. [required node ids: %s, found: %s]",
 					ControlComponentNode.ids(), controlComponentCodeSharesPayloadsNodeIds);
 
 			checkArgument(controlComponentCodeSharesChunks.stream().map(EncryptedSingleNodeLongReturnCodeSharesChunk::getVerificationCardIds)
 							.collect(Collectors.groupingBy(Function.identity(), Collectors.counting())).values().stream()
-							.allMatch(i -> i == ControlComponentNode.numberOfIds()),
+							.allMatch(i -> i == ControlComponentNode.ids().size()),
 					"All nodes must return the same verification card ids. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 					verificationCardSetId);
 

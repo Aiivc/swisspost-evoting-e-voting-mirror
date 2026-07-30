@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
@@ -25,6 +25,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
@@ -33,7 +35,7 @@ import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRawPayload;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
@@ -43,7 +45,6 @@ import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShuff
 
 import reactor.core.publisher.Mono;
 import reactor.util.retry.RetryBackoffSpec;
-import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Use MixDecryptOnlineService to ")
@@ -56,7 +57,7 @@ class DownloadBallotBoxServiceTest extends TestGroupSetup {
 	private final String ballotBoxId = "64EA41B3881E4BEF81A2CDDAB7597ECB";
 	private final int l = RANDOM.nextInt(5) + 1;
 
-	private final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository = mock(
 			ControlComponentShufflePayloadFileRepository.class);
@@ -65,7 +66,7 @@ class DownloadBallotBoxServiceTest extends TestGroupSetup {
 
 	private final WebClientFactory webClientFactory = mock(WebClientFactory.class);
 	private final RetryBackoffSpec retryBackoffSpecMock = mock(RetryBackoffSpec.class);
-	private final DownloadBallotBoxService sut = new DownloadBallotBoxService(mapper, ballotBoxService, webClientFactory, retryBackoffSpecMock,
+	private final DownloadBallotBoxService sut = new DownloadBallotBoxService(objectMapper, ballotBoxService, webClientFactory, retryBackoffSpecMock,
 			controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository);
 
 	@Nested
@@ -143,7 +144,7 @@ class DownloadBallotBoxServiceTest extends TestGroupSetup {
 			sut.download(electionEventId, ballotBoxId);
 
 			verify(ballotBoxService).hasStatus(any(), any());
-			final int n_NODE_IDS = ControlComponentNode.numberOfIds();
+			final int n_NODE_IDS = ControlComponentNode.ids().size();
 			verify(controlComponentShufflePayloadFileRepository, times(n_NODE_IDS)).savePayload(any());
 			verify(ballotBoxService).updateStatus(any(), any());
 		}

@@ -1,170 +1,19 @@
 /*!
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-@use 'sass:map';
-@use '../bootstrap-overrides' as app;
-@import 'bootstrap/scss/functions';
+@use "../bootstrap-overrides" as app;
 
 @each $breakpoint in map-keys(app.$grid-breakpoints) {
-    $infix: app.breakpoint-infix($breakpoint, app.$grid-breakpoints);
-    $postfix: if($infix != '', $infix + '-down', '');
+  $infix: app.breakpoint-infix($breakpoint, app.$grid-breakpoints);
+  $postfix: if($infix != "", $infix + "-down", "");
 
-    @include app.media-breakpoint-down($breakpoint) {
-        .modal-fullscreen#{$postfix} {
-            .modal-content > *:only-child:not(.modal-body) {
-                display: flex;
-                flex-direction: column;
-                overflow: hidden;
-            }
-        }
-    }
-}
-
-.modal-footer {
-    border-top: 1px solid app.$gray-300;
-}
-
-.modal-header {
-    background-color: app.$bg-primary-subtle;
-}
-
-.selection-modal {
-    max-width: 1700px;
-
-    @include app.media-breakpoint-up(lg) {
-        --ev-modal-margin: 1.5rem;
-        --ev-modal-width: calc(100vw - (2 * (var(--ev-modal-margin))));
-        height: calc(100vh - var(--ev-modal-margin));
-        margin-inline: var(--ev-modal-margin);
-        margin-block-end: 0;
-    }
-
-    .modal-subtitle {
-        margin: 0;
-        font-weight: 400;
-        font-size: 1rem;
-    }
-
-    .modal-content {
-        height: 100%;
-
-        > *,
-        > * > form {
-            height: 100%;
-        }
-
-        @include app.media-breakpoint-up(lg) {
-            border-bottom-left-radius: 0;
-            border-bottom-right-radius: 0;
-
-            > *,
-            > * > form {
-                display: flex;
-                flex-direction: column;
-                overflow: hidden;
-            }
-        }
-    }
-
-    .modal-body {
-        overflow-y: hidden;
-        padding: 0;
-    }
-
-    .modal-footer {
-        justify-content: space-between;
-    }
-
-    .selection-modal-filter-title {
+  @include app.media-breakpoint-down($breakpoint) {
+    .modal-fullscreen#{$postfix} {
+      .modal-content > *:only-child:not(.modal-body) {
         display: flex;
-        align-items: center;
-        padding-block: 0.5rem;
-        font-size: 1rem;
-        margin-block: 0.5rem 1.25rem;
-        border-block-end: 1px solid app.$gray-300;
-        color: app.$primary;
-        font-weight: app.$font-weight-normal;
-
-        vp-icon {
-            font-size: 1.25rem;
-        }
-
-        @include app.media-breakpoint-down(lg) {
-            display: none;
-        }
-
-        @include app.media-breakpoint-up(lg) {
-            margin-bottom: 1rem;
-        }
+        flex-direction: column;
+        overflow: hidden;
+      }
     }
-
-    .selection-modal-filter-subtitle {
-        margin-block: 1.5rem 0.75rem;
-        font-weight: app.$font-weight-bold;
-        font-size: 0.875rem;
-        display: flex;
-        align-items: center;
-
-        vp-icon {
-            margin-inline-end: 0.5rem;
-        }
-
-        label {
-            margin: 0;
-        }
-    }
-
-    .selection-modal-filter-subtitle,
-    .selection-modal-switch-label {
-        @include app.media-breakpoint-down(lg) {
-            @include app.visually-hidden;
-        }
-    }
-
-    .selection-modal-content {
-        height: 100%;
-
-        @include app.media-breakpoint-down(lg) {
-            flex-direction: column;
-            flex-wrap: nowrap;
-        }
-    }
-
-    .selection-modal-filter {
-        padding-block-start: 1rem;
-        overflow-y: auto;
-
-        @include app.media-breakpoint-up(lg) {
-            border-inline-end: 1px solid app.$gray-300;
-            height: 100%;
-            padding: 1.5rem;
-        }
-
-        @include app.media-breakpoint-down(lg) {
-            display: flex;
-            border-block-end: 1px solid app.$gray-300;
-        }
-    }
-
-    .selection-modal-scrollbox {
-        overflow-y: auto;
-        height: 100%;
-        position: relative;
-
-        @include app.media-breakpoint-up(lg) {
-            padding: 1.5rem;
-        }
-
-        @include app.media-breakpoint-down(lg) {
-            flex: 1 1 auto;
-            height: auto;
-            min-height: 0;
-        }
-
-        h3 {
-            font-size: map.get(app.$font-sizes, 5);
-            font-weight: app.$font-weight-normal;
-            margin-block-start: app.$spacer;
-        }
-    }
+  }
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
 import java.security.SecureRandom;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -14,23 +15,24 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("A VerificationCardSecretKey")
 class VerificationCardSecretKeyPayloadTest {
 
 	private static final int BOUND = 12;
 
-	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final SecureRandom srand = new SecureRandom();
 	private static final int SIZE = srand.nextInt(BOUND) + 1;
@@ -42,7 +44,7 @@ class VerificationCardSecretKeyPayloadTest {
 	private static ObjectNode rootNode;
 
 	@BeforeAll
-	static void setupAll() {
+	static void setupAll() throws JsonProcessingException {
 		final ImmutableList<VerificationCardSecretKey> verificationCardSecretKeys = ImmutableList.of(
 				new VerificationCardSecretKey(VERIFICATION_CARD_ID, SerializationUtils.getPrivateKey()));
 		verificationCardSecretKeyPayload = new VerificationCardSecretKeyPayload(SerializationUtils.getGqGroup(), ELECTION_EVENT_ID,
@@ -65,21 +67,21 @@ class VerificationCardSecretKeyPayloadTest {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() {
+	void serializePayload() throws JsonProcessingException {
 		final String serializedPayload = mapper.writeValueAsString(verificationCardSecretKeyPayload);
 		assertEquals(rootNode.toString(), serializedPayload);
 	}
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
-	void deserializePayload() {
+	void deserializePayload() throws IOException {
 		final VerificationCardSecretKeyPayload deserializedPayload = mapper.readValue(rootNode.toString(), VerificationCardSecretKeyPayload.class);
 		assertEquals(verificationCardSecretKeyPayload, deserializedPayload);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
-	void cycle() {
+	void cycle() throws IOException {
 		final VerificationCardSecretKeyPayload deserializedPayload = mapper
 				.readValue(mapper.writeValueAsString(verificationCardSecretKeyPayload), VerificationCardSecretKeyPayload.class);
 

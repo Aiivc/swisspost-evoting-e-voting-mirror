@@ -1,15 +1,21 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
@@ -18,22 +24,20 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
-import tools.jackson.databind.json.JsonMapper;
-
 @Service
 public class PartiallyDecryptedPCCService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PartiallyDecryptedPCCService.class);
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final VerificationCardService verificationCardService;
 	private final PartiallyDecryptedPCCRepository partiallyDecryptedPCCRepository;
 
 	public PartiallyDecryptedPCCService(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final VerificationCardService verificationCardService,
 			final PartiallyDecryptedPCCRepository partiallyDecryptedPCCRepository) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.verificationCardService = verificationCardService;
 		this.partiallyDecryptedPCCRepository = partiallyDecryptedPCCRepository;
 	}
@@ -46,8 +50,12 @@ public class PartiallyDecryptedPCCService {
 
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.verificationCardId());
 
-		final ImmutableByteArray partiallyDecryptedEncryptedPCCBytes = new ImmutableByteArray(
-				jsonMapper.writeValueAsBytes(partiallyDecryptedEncryptedPCC));
+		final ImmutableByteArray partiallyDecryptedEncryptedPCCBytes;
+		try {
+			partiallyDecryptedEncryptedPCCBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(partiallyDecryptedEncryptedPCC));
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException(String.format("Failed to serialize partially decrypted encrypted PCC. [contextId: %s]", contextIds), e);
+		}
 
 		final PartiallyDecryptedPCCEntity partiallyDecryptedPCCEntity = new PartiallyDecryptedPCCEntity(verificationCardEntity,
 				partiallyDecryptedEncryptedPCCBytes);
@@ -68,9 +76,14 @@ public class PartiallyDecryptedPCCService {
 
 		LOGGER.debug("Partially decrypted encrypted PCC retrieved. [contextIds: {}]", verificationCardId);
 
-		return jsonMapper.readerFor(PartiallyDecryptedEncryptedPCC.class)
-				.withAttribute("group", encryptionGroup)
-				.readValue(partiallyDecryptedPCCEntity.getPartiallyDecryptedEncryptedPCC().elements());
+		try {
+			return objectMapper.reader()
+					.withAttribute("group", encryptionGroup)
+					.readValue(partiallyDecryptedPCCEntity.getPartiallyDecryptedEncryptedPCC().elements(), PartiallyDecryptedEncryptedPCC.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to deserialize partially decrypted encrypted PCC. [verificationCardId: %s]", verificationCardId), e);
+		}
 	}
 
 }

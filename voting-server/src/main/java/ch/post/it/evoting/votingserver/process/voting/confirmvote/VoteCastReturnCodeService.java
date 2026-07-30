@@ -1,22 +1,22 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
+import static ch.post.it.evoting.domain.Constants.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import static ch.post.it.evoting.domain.Constants.MAX_CONFIRMATION_ATTEMPTS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
-
 import java.security.SignatureException;
 
-import com.google.common.annotations.VisibleForTesting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -121,17 +121,9 @@ public class VoteCastReturnCodeService {
 		workflowShelfService.pushToShelf(correlationId, shelfElement);
 
 		// Ask the control components to compute the long vote cast return code shares lCC_j_id.
-		final String inProgressCorrelationId = messageHandler.sendMessage(votingServerConfirmPayload, correlationId);
+		messageHandler.sendMessage(votingServerConfirmPayload, correlationId);
 
-		if (!correlationId.equals(inProgressCorrelationId)) {
-			// No message has been sent. It is safe to do other operations after the sendMessage call.
-			workflowShelfService.removeFromShelf(correlationId);
-		}
-
-		// Do not wait on the inProgressCorrelationId if a confirmation is already in progress.
-		// Waiting would cause a voter confirming a second vote with a wrong ballot casting key to receive the response from the first vote.
-		// This would misleadingly appear as a successful confirmation despite the incorrect ballot casting key.
-		return responseCompletionService.registerForResponseCompletion(inProgressCorrelationId, String.class);
+		return responseCompletionService.registerForResponseCompletion(correlationId, String.class);
 	}
 
 	@Transactional
@@ -290,7 +282,7 @@ public class VoteCastReturnCodeService {
 			try {
 				isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId), payload, additionalContextData,
 						signature.signatureContents());
-			} catch (final SignatureException _) {
+			} catch (final SignatureException e) {
 				throw new IllegalStateException(
 						String.format("Could not verify the signature of the Control Component lVCC Share payload. [nodeId: %s, contextIds: %s]",
 								nodeId, contextIds));

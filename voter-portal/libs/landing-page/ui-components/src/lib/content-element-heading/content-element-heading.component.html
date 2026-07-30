@@ -1,12 +1,6 @@
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
-<vp-dynamic-heading [level]="element().level">
-	<span
-		[innerHTML]="
-			element().text
-				| translateText
-				| richText: { allowLinks: true }
-		"
-	></span>
+<vp-dynamic-heading [level]="element.level">
+	<span [innerHTML]="element.text | translateText | markdown: { allowLinks: true, allowBlock: false }"></span>
 </vp-dynamic-heading>

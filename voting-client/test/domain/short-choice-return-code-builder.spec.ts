@@ -1,21 +1,19 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {parsePrimitivesParams} from "../../src/domain/primitives-params-parser";
 
 import {PrimesMappingTable} from "../../src/domain/election/primes-mapping-table";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
-import {
-	getBlankCorrectnessInformation
-} from "../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-blank-correctness-information.algorithm";
+import {getBlankCorrectnessInformation} from "../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-blank-correctness-information.algorithm";
 import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 import {getShortChoiceReturnCodes} from "../../src/domain/short-choice-return-code-builder";
 import {
 	CORRECTNESS_INFORMATION_CANDIDATE_PREFIX,
 	CORRECTNESS_INFORMATION_DELIMITER,
 	CORRECTNESS_INFORMATION_LIST_PREFIX
-} from "../../src/domain/constants";
+} from "../../src/domain/voting-options-constants";
 
 import authenticateVoterResponseJson from "../tools/data/authenticate-voter-response.json";
 

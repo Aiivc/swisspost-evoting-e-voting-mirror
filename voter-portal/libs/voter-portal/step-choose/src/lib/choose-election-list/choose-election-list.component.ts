@@ -1,211 +1,137 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { NgClass } from '@angular/common';
 import {
 	AfterContentInit,
 	ChangeDetectionStrategy,
 	Component,
-	computed,
 	DestroyRef,
+	EventEmitter,
 	inject,
-	input,
-	output,
-	signal,
+	Input,
+	Output,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { Store } from '@ngrx/store';
-import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
-import { AnswerComponent } from '@vp/voter-portal-ui-components';
-import { ChooseActions, isListPristine } from '@vp/voter-portal-ui-state';
-import { FormGroupFrom, ListSelectionMode } from '@vp/voter-portal-util-types';
+import { ConfirmationModalConfig, FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
 	ChosenList,
 	ElectionInformation,
-	EmptyList,
 	List,
-	TranslatableText,
-	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { startWith } from 'rxjs';
-import { ModalListChangeConfirmComponent } from '../modal-list-change-confirm/modal-list-change-confirm.component';
-import { ModalListSelectionModeComponent } from '../modal-list-selection-mode/modal-list-selection-mode.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChooseFormService } from '../choose-form.service';
+import { filter } from 'rxjs/operators';
 import { ModalListComponent } from '../modal-list/modal-list.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
 
 @Component({
-    selector: 'vp-choose-election-list',
-    templateUrl: './choose-election-list.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [AnswerComponent, NgClass, IconComponent, TranslatePipe, TranslateTextPipe],
+	selector: 'vp-choose-election-list',
+	templateUrl: './choose-election-list.component.html',
+	providers: [ChooseFormService],
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChooseElectionListComponent implements AfterContentInit {
-    readonly electionInformation = input.required<ElectionInformation>();
-    readonly filledPositionCount = input.required<number>();
-    readonly chosenListFormGroup = input.required<FormGroupFrom<ChosenList>>();
-    readonly listSelected = output<List | EmptyList>();
+	@Input({ required: true }) electionInformation!: ElectionInformation;
+	@Input({ required: true }) chosenCandidateCount!: number;
+	@Output() listSelected: EventEmitter<List> = new EventEmitter();
 
-    readonly chosenList = signal<List | EmptyList | undefined>(undefined);
+	chosenList?: List;
+	chosenListFormGroup!: FormGroupFrom<ChosenList>;
 
-    readonly chosenListName = computed((): TranslatableText | undefined => {
-        const chosenList = this.chosenList();
-        if (!chosenList) return undefined;
-        return 'displayListLine1' in chosenList
-            ? chosenList.displayListLine1
-            : chosenList.listDescription;
-    });
+	private readonly modalService: NgbModal = inject(NgbModal);
+	private readonly destroyRef: DestroyRef = inject(DestroyRef);
+	private readonly chooseFormService: ChooseFormService =
+		inject(ChooseFormService);
+	private readonly confirmationService: ConfirmationService =
+		inject(ConfirmationService);
 
-    readonly chosenActualList = computed((): List | undefined => {
-        const chosenList = this.chosenList();
-        return chosenList && 'displayListLine1' in chosenList ? chosenList : undefined;
-    });
+	ngAfterContentInit(): void {
+		this.chosenListFormGroup = this.chooseFormService.createChosenListFormGroup(
+			this.electionInformation,
+		);
+		this.observeChosenListChange();
+	}
 
-    private readonly modalService: NgbModal = inject(NgbModal);
-    private readonly destroyRef: DestroyRef = inject(DestroyRef);
-    private readonly store = inject(Store);
+	selectList(list: List): void {
+		this.chosenListFormGroup.controls.listIdentification.setValue(
+			list.listIdentification,
+		);
+		this.listSelected.emit(list);
+	}
 
-    ngAfterContentInit(): void {
-        this.restoreDirtyState();
-        this.observeChosenListChange();
-    }
+	unselectList(): void {
+		this.chosenListFormGroup.reset();
+		this.listSelected.emit(undefined);
+	}
 
-    selectList(list: List | EmptyList, listSelectionMode?: ListSelectionMode): void {
-        const { listIdentification } = this.chosenListFormGroup().controls;
-        listIdentification.setValue(list.listIdentification);
-        listIdentification.markAsDirty();
+	openListSelectionModal(): void {
+		const modalOptions = { fullscreen: 'xl', size: 'xl' };
+		const modalRef = this.modalService.open(ModalListComponent, modalOptions);
 
-        this.store.dispatch(
-            ChooseActions.listSelected({ electionInformation: this.electionInformation() }),
-        );
+		Object.assign(modalRef.componentInstance, {
+			lists: this.electionInformation.lists,
+			candidates: this.electionInformation.candidates,
+			chosenList: this.chosenList,
+		});
 
-        const preserveCandidates = listSelectionMode === ListSelectionMode.AssignEmptyVotes;
-        if (!preserveCandidates) {
-            this.listSelected.emit(list);
-        }
-    }
+		modalRef.result
+			.then((chosenList: List) => {
+				const showConfirmModal: boolean =
+					this.chosenList !== undefined || this.chosenCandidateCount > 0;
+				if (showConfirmModal) {
+					this.confirmListChange(chosenList);
+				} else {
+					this.selectList(chosenList);
+				}
+			})
+			.catch(() => {
+				/* do nothing when modal is dismissed */
+			});
+	}
 
-    openListSelectionModal(): void {
-        if (this.shouldOpenListSelectionModeModal()) {
-            this.openListSelectionModeModal();
-            return;
-        }
+	clearList(): void {
+		const deletionModalConfig: ConfirmationModalConfig = {
+			content: 'listandcandidates.clearlistquestion.text',
+			confirmLabel: 'listandcandidates.clearlistquestion.yes',
+		};
 
-        this.openListModal(undefined);
-    }
+		this.confirmationService
+			.confirm(deletionModalConfig)
+			.pipe(filter((deletionConfirmed) => deletionConfirmed))
+			.subscribe(() => this.unselectList());
+	}
 
-    private openListSelectionModeModal(): void {
-        const modalRef = this.modalService.open(ModalListSelectionModeComponent, {
-            centered: true,
-            size: 'md',
-        });
+	private confirmListChange(newList: List): void {
+		const changeModalConfig = {
+			content: 'listandcandidates.changelistquestion.text',
+			confirmLabel: 'listandcandidates.changelistquestion.yes',
+		};
 
-        modalRef.result
-            .then((listSelectionMode: ListSelectionMode) => {
-                this.openListModal(listSelectionMode);
-            })
-            .catch(() => {
-                /* do nothing when modal is dismissed */
-            });
-    }
+		this.confirmationService
+			.confirm(changeModalConfig)
+			.pipe(filter((changeConfirmed) => changeConfirmed))
+			.subscribe(() => {
+				this.selectList(newList);
+			});
+	}
 
-    private openListModal(listSelectionMode: ListSelectionMode | undefined): void {
-        const modalOptions = {
-            fullscreen: 'lg',
-            size: 'lg',
-            modalDialogClass: 'selection-modal',
-        };
-        const modalRef = this.modalService.open(ModalListComponent, modalOptions);
-        Object.assign(modalRef.componentInstance, {
-            lists: this.electionInformation().lists,
-            candidates: this.electionInformation().candidates,
-            chosenList: this.chosenList(),
-            emptyList: this.electionInformation().emptyList,
-        });
+	private observeChosenListChange(): void {
+		const { listIdentification } = this.chosenListFormGroup.controls;
+		listIdentification.valueChanges
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe((listIdentification) => {
+				if (
+					listIdentification ===
+					this.electionInformation.emptyList.listIdentification
+				) {
+					this.chosenList = undefined;
+					return;
+				}
 
-        modalRef.result
-            .then((chosenList: List | EmptyList) => {
-                const skipConfirmModal = listSelectionMode === ListSelectionMode.AssignEmptyVotes;
-                const showConfirmModal: boolean =
-                    !skipConfirmModal &&
-                    (this.chosenList() !== undefined || this.filledPositionCount() > 0);
-                if (showConfirmModal) {
-                    this.confirmListChange(chosenList);
-                } else {
-                    this.selectList(chosenList, listSelectionMode);
-                }
-            })
-            .catch(() => {
-                /* do nothing when modal is dismissed */
-            });
-    }
-
-    private shouldOpenListSelectionModeModal(): boolean {
-        const { election } = this.electionInformation();
-        const hasSelectedList = this.chosenList() !== undefined;
-        // List selection mode should only appear if candidate spots open + election is proportional
-        return (
-            hasSelectedList &&
-            election.typeOfElection === 1 &&
-            this.filledPositionCount() < election.numberOfMandates
-        );
-    }
-
-    private confirmListChange(newList: List | EmptyList): void {
-        const modalRef = this.modalService.open(ModalListChangeConfirmComponent, {
-            centered: true,
-            size: 'md',
-        });
-
-        const listName =
-            'displayListLine1' in newList ? newList.displayListLine1 : newList.listDescription;
-
-        modalRef.componentInstance.listName = listName;
-
-        modalRef.result
-            .then((changeConfirmed: boolean) => {
-                if (changeConfirmed) {
-                    this.selectList(newList);
-                }
-            })
-            .catch(() => {
-                /* do nothing when modal is dismissed */
-            });
-    }
-
-    private restoreDirtyState(): void {
-        const isPristine = this.store.selectSignal(isListPristine(this.electionInformation()))();
-        if (!isPristine) {
-            this.chosenListFormGroup().controls.listIdentification.markAsDirty();
-        }
-    }
-
-    private observeChosenListChange(): void {
-        const { listIdentification } = this.chosenListFormGroup().controls;
-        listIdentification.valueChanges
-            .pipe(startWith(listIdentification.value), takeUntilDestroyed(this.destroyRef))
-            .subscribe(listId => {
-                if (
-                    listIdentification.pristine &&
-                    listId === this.electionInformation().emptyList.listIdentification
-                ) {
-                    this.chosenList.set(undefined);
-                } else {
-                    this.syncChosenListFromId(listId);
-                }
-            });
-    }
-
-    private syncChosenListFromId(listId: string | null): void {
-        const electionInformation = this.electionInformation();
-        if (!listId) {
-            this.chosenList.set(undefined);
-        } else if (listId === electionInformation.emptyList.listIdentification) {
-            this.chosenList.set(electionInformation.emptyList);
-        } else {
-            this.chosenList.set(
-                electionInformation.lists.find(list => list.listIdentification === listId),
-            );
-        }
-    }
+				this.chosenList = this.electionInformation.lists.find(
+					(list) => list.listIdentification === listIdentification,
+				);
+			});
+	}
 }

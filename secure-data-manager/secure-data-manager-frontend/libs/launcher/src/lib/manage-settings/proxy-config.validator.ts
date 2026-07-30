@@ -29,7 +29,7 @@ const validatePort: ValueValidator = (value) => {
 	if (!PORT_PATTERN.test(value)) {
 		return 'invalid_port';
 	}
-	const port = Number.parseInt(value, 10);
+	const port = parseInt(value, 10);
 	return (port >= 1 && port <= 65535) ? null : 'invalid_port';
 };
 

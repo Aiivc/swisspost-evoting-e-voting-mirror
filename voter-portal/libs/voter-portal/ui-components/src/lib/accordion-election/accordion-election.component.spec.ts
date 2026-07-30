@@ -1,39 +1,27 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { NgTemplateOutlet } from '@angular/common';
-import { Component } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { TranslatePipe } from '@ngx-translate/core';
-import {
-	AccordionComponent,
-	DynamicHeadingComponent,
-} from '@vp/shared-ui-components';
-import {
-	MockElectionInformation,
-	mockSortBy,
-	mockTranslateText,
-	RandomInt,
-} from '@vp/shared-util-testing';
-import {
-	ElectionInformation,
-	SortByPipe,
-	TranslateTextPipe,
-} from 'e-voting-libraries-ui-kit';
-import { MockComponent, MockPipe } from 'ng-mocks';
-import { AccordionElectionComponent } from './accordion-election.component';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {MockComponent, MockPipe} from 'ng-mocks';
+import {Component} from '@angular/core';
+import {MockElectionInformation, mockSortBy, mockTranslateText, RandomInt,} from '@vp/shared-util-testing';
+import {AccordionElectionComponent} from './accordion-election.component';
+import {By} from '@angular/platform-browser';
+import {TranslatePipe} from '@ngx-translate/core';
+import {ElectionInformation, SortByPipe, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
+import {AccordionComponent, DynamicHeadingComponent} from "@vp/shared-ui-components";
+import {NgTemplateOutlet} from "@angular/common";
 
 @Component({
 	template: `
 		<vp-accordion-election
-			[electionInformation]="electionInformation"
-			[filledPositionCount]="filledPositionCount"
+				[electionInformation]="electionInformation"
+				[chosenCandidateCount]="chosenCandidateCount"
 		>
 			<ng-template #listTemplate>
 				<span data-test="list-template"></span>
 			</ng-template>
-			<ng-template #positionTemplate let-emptyPosition="emptyPosition">
+			<ng-template #candidateTemplate let-emptyPosition="emptyPosition">
 				<div data-test="candidate-template">
 					{{ emptyPosition.emptyPositionIdentification }}
 				</div>
@@ -43,10 +31,8 @@ import { AccordionElectionComponent } from './accordion-election.component';
 	standalone: false,
 })
 class TestingHost {
-	electionInformation: ElectionInformation = MockElectionInformation({
-		hasLists: true,
-	});
-	filledPositionCount?: number;
+	electionInformation: ElectionInformation = MockElectionInformation({hasLists: true});
+	chosenCandidateCount?: number;
 }
 
 describe('AccordionElectionComponent', () => {
@@ -68,7 +54,7 @@ describe('AccordionElectionComponent', () => {
 				MockPipe(TranslateTextPipe, mockTranslateText),
 				MockPipe(SortByPipe, mockSortBy),
 			],
-			imports: [NgTemplateOutlet],
+			imports: [NgTemplateOutlet]
 		}).compileComponents();
 
 		fixture = TestBed.createComponent(TestingHost);
@@ -83,17 +69,17 @@ describe('AccordionElectionComponent', () => {
 
 	it('should show the election description', () => {
 		const heading: HTMLElement = fixture.debugElement.query(
-			By.css('[data-test="title"]'),
+			By.css('.h6'),
 		).nativeElement;
 		const electionDescription =
 			component.electionInformation.election.electionDescription.DE;
 		expect(heading.textContent).toContain(electionDescription);
 	});
 
-	it('should show the filled position count when provided', () => {
+	it('should show the chosen candidate count when provided', () => {
 		const numberOfMandates =
 			component.electionInformation.election.numberOfMandates;
-		component.filledPositionCount = RandomInt(numberOfMandates);
+		component.chosenCandidateCount = RandomInt(numberOfMandates);
 
 		fixture.detectChanges();
 
@@ -101,7 +87,7 @@ describe('AccordionElectionComponent', () => {
 			By.css('[data-test="title"]'),
 		).nativeElement;
 		expect(title.textContent).toContain(String(numberOfMandates));
-		expect(title.textContent).toContain(String(component.filledPositionCount));
+		expect(title.textContent).toContain(String(component.chosenCandidateCount));
 	});
 
 	it('should render an ordered list of candidates', () => {
@@ -125,7 +111,7 @@ describe('AccordionElectionComponent', () => {
 	});
 
 	it('should render a list when the election has some', () => {
-		component.electionInformation = MockElectionInformation({ hasLists: true });
+		component.electionInformation = MockElectionInformation({hasLists: true});
 
 		fixture.detectChanges();
 
@@ -136,15 +122,14 @@ describe('AccordionElectionComponent', () => {
 	});
 
 	it('should correctly display the candidate templates', () => {
-		const emptyPositions =
-			component.electionInformation.emptyList.emptyPositions;
-		const positionTemplates = fixture.debugElement.queryAll(
+		const emptyPositions = component.electionInformation.emptyList.emptyPositions;
+		const candidateTemplates = fixture.debugElement.queryAll(
 			By.css('[data-test="candidate-template"]'),
 		);
 
-		expect(positionTemplates.length).toBe(emptyPositions.length);
+		expect(candidateTemplates.length).toBe(emptyPositions.length);
 
-		positionTemplates.forEach((candidate, i) => {
+		candidateTemplates.forEach((candidate, i) => {
 			const emptyPosition =
 				component.electionInformation.emptyList.emptyPositions[i];
 			expect(candidate.nativeElement.textContent).toContain(

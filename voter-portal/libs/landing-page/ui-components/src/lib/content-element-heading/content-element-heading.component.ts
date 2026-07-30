@@ -1,16 +1,21 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Component, input } from '@angular/core';
-import { HeadingContentElement } from '@vp/landing-page-utils-types';
-import { DynamicHeadingComponent } from '@vp/shared-ui-components';
-import { RichTextPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import {Component, Input} from '@angular/core';
+import {HeadingContentElement} from "@vp/landing-page-utils-types";
+import {DynamicHeadingComponent} from "@vp/shared-ui-components";
+import {MarkdownPipe, TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
 @Component({
 	selector: 'vp-content-element-heading',
-	imports: [TranslateTextPipe, DynamicHeadingComponent, RichTextPipe],
-	templateUrl: './content-element-heading.component.html',
+	standalone: true,
+	imports: [
+		TranslateTextPipe,
+		DynamicHeadingComponent,
+		MarkdownPipe
+	],
+	templateUrl: './content-element-heading.component.html'
 })
 export class ContentElementHeadingComponent {
-	readonly element = input.required<HeadingContentElement>();
+	@Input({ required: true }) element!: HeadingContentElement;
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -16,11 +16,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-
-import tools.jackson.databind.json.JsonMapper;
 
 @Repository
 public class SetupComponentVoterAuthenticationPayloadFileRepository {
@@ -29,13 +29,13 @@ public class SetupComponentVoterAuthenticationPayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVoterAuthenticationPayloadFileRepository.class);
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 
 	public SetupComponentVoterAuthenticationPayloadFileRepository(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final PathResolver pathResolver) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
 	}
 
@@ -57,7 +57,7 @@ public class SetupComponentVoterAuthenticationPayloadFileRepository {
 		final Path payloadPath = verificationCardSetPath.resolve(PAYLOAD_FILE_NAME);
 
 		try {
-			final byte[] payloadBytes = jsonMapper.writeValueAsBytes(setupComponentVoterAuthenticationDataPayload);
+			final byte[] payloadBytes = objectMapper.writeValueAsBytes(setupComponentVoterAuthenticationDataPayload);
 
 			final Path writePath = Files.write(payloadPath, payloadBytes);
 			LOGGER.debug("Successfully persisted setup component voter authentication payload. [electionEventId: {}, path: {}]", electionEventId,
@@ -96,7 +96,14 @@ public class SetupComponentVoterAuthenticationPayloadFileRepository {
 			return Optional.empty();
 		}
 
-		return Optional.of(jsonMapper.readValue(payloadPath.toFile(), SetupComponentVoterAuthenticationDataPayload.class));
+		try {
+			return Optional.of(objectMapper.readValue(payloadPath.toFile(), SetupComponentVoterAuthenticationDataPayload.class));
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format(
+							"Failed to deserialize setup component voter authentication payload. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
+							electionEventId, verificationCardSetId, payloadPath), e);
+		}
 	}
 
 }

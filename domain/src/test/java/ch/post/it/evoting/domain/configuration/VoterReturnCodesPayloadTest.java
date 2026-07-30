@@ -1,17 +1,15 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ABSTENTION_CHOICE_RETURN_CODE_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
-
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -19,14 +17,14 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base10Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -35,17 +33,16 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 class VoterReturnCodesPayloadTest {
 
-	private static final Alphabet BASE10_ALPHABET = Base10Alphabet.getInstance();
 	private static final Random random = RandomFactory.createRandom();
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static ObjectNode rootNode;
 
-	private final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+	private final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private final String electionEventId = uuidGenerator.generate();
 	private final String verificationCardSetId = uuidGenerator.generate();
 
@@ -61,7 +58,7 @@ class VoterReturnCodesPayloadTest {
 
 		for (int i = 0; i < voterReturnCodesSize; i++) {
 			final String verificationCardId = uuidGenerator.generate();
-			final String voteCastReturnCode = random.genRandomString(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, BASE10_ALPHABET);
+			final String voteCastReturnCode = uuidGenerator.generate();
 			final GroupVector<PrimeGqElement, GqGroup> primesGqElements =
 					PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup, primeSize);
 
@@ -75,14 +72,7 @@ class VoterReturnCodesPayloadTest {
 			final GroupVector<ChoiceReturnCodeToEncodedVotingOptionEntry, GqGroup> choiceReturnCodesToEncodedVotingOptions =
 					GroupVector.from(entries);
 
-			final ImmutableList<AbstentionChoiceReturnCodeToPresentationGroup> abstentionChoiceReturnCodeToPresentationGroups = IntStream.range(0, 2)
-					.mapToObj(idx -> new AbstentionChoiceReturnCodeToPresentationGroup(
-							random.genRandomString(ABSTENTION_CHOICE_RETURN_CODE_LENGTH, BASE10_ALPHABET),
-							"presentationGroupIdentifier-" + idx))
-					.collect(toImmutableList());
-
-			voterReturnCodesList.add(new VoterReturnCodes(verificationCardId, voteCastReturnCode, choiceReturnCodesToEncodedVotingOptions,
-					abstentionChoiceReturnCodeToPresentationGroups));
+			voterReturnCodesList.add(new VoterReturnCodes(verificationCardId, voteCastReturnCode, choiceReturnCodesToEncodedVotingOptions));
 		}
 
 		payload = new VoterReturnCodesPayload(encryptionGroup, electionEventId, verificationCardSetId, ImmutableList.from(voterReturnCodesList));
@@ -112,15 +102,6 @@ class VoterReturnCodesPayloadTest {
 			}
 			voterReturnCodesNode.set("choiceReturnCodesToEncodedVotingOptions", choiceReturnCodesToEncodedVotingOptionsNodes);
 
-			final ArrayNode abstentionChoiceReturnCodesToPresentationGroupNodes = mapper.createArrayNode();
-			for (final AbstentionChoiceReturnCodeToPresentationGroup entry : voterReturnCodes.abstentionChoiceReturnCodeToPresentationGroups()) {
-				final ObjectNode abstentionChoiceReturnCodeToPresentationGroupEntryNode = mapper.createObjectNode();
-				abstentionChoiceReturnCodeToPresentationGroupEntryNode.put("abstentionChoiceReturnCode", entry.abstentionChoiceReturnCode());
-				abstentionChoiceReturnCodeToPresentationGroupEntryNode.put("presentationGroupIdentifier", entry.presentationGroupIdentifier());
-				abstentionChoiceReturnCodesToPresentationGroupNodes.add(abstentionChoiceReturnCodeToPresentationGroupEntryNode);
-			}
-			voterReturnCodesNode.set("abstentionChoiceReturnCodeToPresentationGroups", abstentionChoiceReturnCodesToPresentationGroupNodes);
-
 			voterReturnCodesNodes.add(voterReturnCodesNode);
 		}
 		rootNode.set("voterReturnCodes", voterReturnCodesNodes);
@@ -128,21 +109,21 @@ class VoterReturnCodesPayloadTest {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() {
+	void serializePayload() throws JsonProcessingException {
 		final String serializedPayload = mapper.writeValueAsString(payload);
 		assertEquals(rootNode.toString(), serializedPayload);
 	}
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
-	void deserializePayload() {
+	void deserializePayload() throws IOException {
 		final VoterReturnCodesPayload deserializedPayload = mapper.readValue(rootNode.toString(), VoterReturnCodesPayload.class);
 		assertEquals(payload, deserializedPayload);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
-	void cycle() {
+	void cycle() throws IOException {
 
 		// Serialize
 		final String payloadSerialized = mapper.writeValueAsString(payload);
@@ -161,7 +142,10 @@ class VoterReturnCodesPayloadTest {
 	private boolean areEqual(final VoterReturnCodes v1, final VoterReturnCodes v2) {
 		return v1.verificationCardId().equals(v2.verificationCardId()) &&
 				v1.voteCastReturnCode().equals(v2.voteCastReturnCode()) &&
-				v1.choiceReturnCodesToEncodedVotingOptions().equals(v2.choiceReturnCodesToEncodedVotingOptions()) &&
-				v1.abstentionChoiceReturnCodeToPresentationGroups().equals(v2.abstentionChoiceReturnCodeToPresentationGroups());
+				v1.choiceReturnCodesToEncodedVotingOptions().stream().allMatch(
+						e1 -> v2.choiceReturnCodesToEncodedVotingOptions().stream()
+								.anyMatch(e2 -> e1.choiceReturnCode().equals(e2.choiceReturnCode()) &&
+										e1.encodedVotingOption().equals(e2.encodedVotingOption()))
+				);
 	}
 }

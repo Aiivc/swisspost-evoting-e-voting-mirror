@@ -115,11 +115,11 @@
 				{
 					"paragraph": {
 						"text": {
-							"DE": "@ 2026 Post CH Kommunikation AG",
-							"FR": "@ 2026 Poste CH Communication SA",
-							"IT": "@ 2026 Posta CH Comunicazione SA",
-							"RM": "@ 2026 Posta CH Comunicazione SA",
-							"EN": "@ 2026 Post CH Communication Ltd"
+							"DE": "@ 2025 Post CH Kommunikation AG",
+							"FR": "@ 2025 Poste CH Communication SA",
+							"IT": "@ 2025 Posta CH Comunicazione SA",
+							"RM": "@ 2025 Posta CH Comunicazione SA",
+							"EN": "@ 2025 Post CH Communication Ltd"
 						}
 					}
 				}
@@ -136,7 +136,7 @@
 										"FR": "Lors d’une élection ou d’une votation réelle, les électeurs reçoivent la carte de vote pour le vote électronique avec les autres documents électoraux par courrier. Les cartes de vote diffèrent selon les cantons. Selon le canton, les électeurs peuvent se connecter avec leur date ou année de naissance et le code d’initialisation.",
 										"IT": "In caso di elezione o votazione reale, gli aventi diritto di voto ricevono il certificato elettorale per l’e-voting insieme agli altri documenti per la votazione per posta. I certificati elettorali di voto variano da cantone a cantone. A seconda del cantone, gli elettori possono accedere con la loro data o anno di nascita e il codice di inizializzazione. ",
 										"RM": "Tar ina elecziun u votaziun reala, survegnan ils votants l’attestat da votar per e-voting cun ils ulteriurs documents da votaziun tras posta. Ils attestats da votar èn differents en mintga chantun. Tenor chantun pon ils votants s’annunziar cun lur data u onn da naschientscha ed il code d’inizialisaziun.",
-										"EN": "In a real election or vote, eligible voters receive the voting cards for e-voting along with the other voting documents by mail. The design of the voting card differs from canton to canton. Depending on the canton, voters can log in using their date or year of birth and the initialization code.[br][br]The portal used for casting votes, as well as the voting cards, are available in Switzerland’s national languages: German, French, Italian, and Romansh."
+										"EN": "In a real election or vote, eligible voters receive the voting cards for e-voting along with the other voting documents by mail. The design of the voting card differs from canton to canton. Depending on the canton, voters can log in using their date or year of birth and the initialization code.<br><br>The portal used for casting votes, as well as the voting cards, are available in Switzerland’s national languages: German, French, Italian, and Romansh."
 									}
 								}
 							}
@@ -158,11 +158,11 @@
 				{
 					"paragraph": {
 						"text": {
-							"DE": "Montag bis Freitag[br]07.30 – 18.00 Uhr",
-							"FR": "Lundi à vendredi[br]07h30 – 18h00",
-							"IT": "Lunedì a venerdì[br]07.30 – 18.00",
-							"RM": "Glindesdi fin venderdi[br]07.30 – 18.00",
-							"EN": "Monday to Friday[br]07:30 – 18:00"
+							"DE": "Montag bis Freitag<br>07.30 – 18.00 Uhr",
+							"FR": "Lundi à vendredi<br>07h30 – 18h00",
+							"IT": "Lunedì a venerdì<br>07.30 – 18.00",
+							"RM": "Glindesdi fin venderdi<br>07.30 – 18.00",
+							"EN": "Monday to Friday<br>07:30 – 18:00"
 						}
 
 					}

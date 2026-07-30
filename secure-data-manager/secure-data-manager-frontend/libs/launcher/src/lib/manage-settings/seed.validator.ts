@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {AbstractControl, ValidationErrors, ValidatorFn} from '@angular/forms';
 
@@ -29,23 +29,23 @@ export class SeedValidator {
         isValidSuffix &&
         isValidDelimiter;
 
-      return isSeedValid
-          ? null
-          : {
+      return !isSeedValid
+        ? {
             seed: {
               prefix: !isValidPrefix,
               date: !isNumericDate || !isValidDate,
               suffix: !isValidSuffix,
               delimiter: !isValidDelimiter,
             },
-          };
+          }
+        : null;
     };
   }
 
   private static validateDate(date: string) {
-    const year = Number.parseInt(date.substring(0, 4), 10);
-    const month = Number.parseInt(date.substring(4, 6), 10);
-    const day = Number.parseInt(date.substring(6), 10);
+    const year = parseInt(date.substring(0, 4), 10);
+    const month = parseInt(date.substring(4, 6), 10);
+    const day = parseInt(date.substring(6), 10);
 
     return (
       month > 0 &&

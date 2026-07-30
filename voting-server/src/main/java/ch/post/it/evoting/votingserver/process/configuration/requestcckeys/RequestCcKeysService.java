@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.configuration.requestcckeys;
 
@@ -10,7 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import tools.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -88,7 +88,7 @@ public class RequestCcKeysService {
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentPublicKeysPayloads);
 
-		checkArgument(controlComponentPublicKeysPayloads.size() == ControlComponentNode.numberOfIds());
+		checkArgument(controlComponentPublicKeysPayloads.size() == ControlComponentNode.ids().size());
 
 		responseCompletionService.notifyResponseCompleted(correlationId, controlComponentPublicKeysPayloads);
 

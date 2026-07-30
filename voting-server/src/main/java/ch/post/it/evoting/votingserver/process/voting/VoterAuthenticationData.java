@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting;
 
@@ -11,7 +11,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
 public record VoterAuthenticationData(String electionEventId, String verificationCardSetId, String ballotBoxId, String verificationCardId,
-                                      String votingCardId, String credentialId) implements HashableList {
+									  String votingCardId, String credentialId) implements HashableList {
 
 	public VoterAuthenticationData {
 		validateUUID(electionEventId);

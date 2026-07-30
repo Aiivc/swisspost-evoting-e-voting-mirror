@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
@@ -9,7 +9,7 @@ import {HashService} from "crypto-primitives-ts/lib/esm/hashing/hash_service";
 import {stringToInteger} from "crypto-primitives-ts/lib/esm/conversions";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {CreateConfirmMessageContext} from "./create-confirm-message.types";
-import {BALLOT_CASTING_KEY_LENGTH} from "../../../domain/constants";
+import {CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY} from "../../../domain/voting-options-constants";
 
 /**
  * Implements the CreateConfirmMessage algorithm described in the cryptographic protocol.
@@ -34,7 +34,7 @@ export function createConfirmMessage(
 	const BCK_id: string = checkNotNull(ballotCastingKey);
 	const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
 
-	const l_BCK: number = BALLOT_CASTING_KEY_LENGTH;
+	const l_BCK: number = CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY;
 	checkArgument(BCK_id.length === l_BCK, `The ballot casting key length must be ${l_BCK}`);
 	checkArgument(BCK_id.match("^\\d+$") != null, "The ballot casting key must be a numeric value");
 	checkArgument(BCK_id.match("^0+$") == null, "The ballot casting key must contain at least one non-zero element");

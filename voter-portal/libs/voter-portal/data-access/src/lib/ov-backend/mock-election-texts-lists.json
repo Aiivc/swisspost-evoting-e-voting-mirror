@@ -7,7 +7,6 @@
 			{
 				"election": {
 					"electionIdentification": "nrw_test",
-					"typeOfElection": 1,
 					"electionDescription": {
 						"DE": "Beispielwahl mit Listen",
 						"FR": "Election d'exemple avec listes",
@@ -681,7 +680,6 @@
 						}
 					]
 				},
-				"listUnions": [],
 				"writeInPositions": [],
 				"implicitWriteInCandidates": []
 			}

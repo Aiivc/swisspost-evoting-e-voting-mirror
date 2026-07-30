@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
@@ -107,7 +107,7 @@ function validateTieBreakAnswer(tieBreakAnswer: TieBreakAnswer): TieBreakAnswer 
 	return tieBreakAnswer;
 }
 
-export function isStandardBallot(ballot: Ballot): ballot is StandardBallot {
+function isStandardBallot(ballot: Ballot): ballot is StandardBallot {
 	return !!(ballot as StandardBallot).questionIdentification;
 }
 

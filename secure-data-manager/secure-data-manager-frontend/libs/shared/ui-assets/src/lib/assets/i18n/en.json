@@ -20,9 +20,6 @@
 		"TIME_OUT": "The operation has timed out. Please try again.",
 		"CONNECTION_ERROR": "The connection to the server has failed. Please check the connection and try again."
 	},
-	"progress": {
-		"estimatedRemaining": "~{{minutes}} min remaining"
-	},
 	"header": {
 		"votingServerConnection": {
 			"title": "Voting Server Connection",
@@ -51,7 +48,6 @@
 		"EXPORT_TO_ONLINE_3": "Export [3]",
 		"IMPORT_FROM_SETUP_3": "Import [3]",
 		"UPLOAD_CONFIGURATION_1": "Upload Configuration 1",
-		"VERIFY_CCR_EXPONENTIATION_PROOFS": "Verify CCR Proofs",
 		"CONSTITUTE_ELECTORAL_BOARD": "Electoral Board",
 		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Export [4]",
@@ -105,6 +101,78 @@
 		"title": "Preconfiguration of Election Event",
 		"instruction": "Please validate the election event configuration and start the preconfiguration.",
 		"encryptionGroupSeed": "Encryption parameter seed",
+		"eventSummary": {
+			"electionEvent": {
+				"title": "Election Event",
+				"alias": "Alias",
+				"name": "Name",
+				"seed": "Seed Value",
+				"contestDate": "Contest Date",
+				"electionDate": "Contest period",
+				"gracePeriod": "Grace Period",
+				"totalVoters": "Total Number of Voters",
+				"extendedFactor": {
+					"title": "Extended Authentication Factor",
+					"birthDate": "Date of Birth",
+					"birthYear": "Year of Birth"
+				}
+			},
+			"electoralBoard": {
+				"title": "Electoral Board",
+				"id": "Id",
+				"name": "Name",
+				"description": "Description",
+				"boardMembers": "Board Members"
+			},
+			"authorizations": {
+				"emptyRegular": "There are no regular ballot boxes configured.",
+				"emptyTest": "There are no test ballot boxes configured.",
+				"titleRegular": "Regular Ballot Boxes",
+				"titleTest": "Test Ballot Boxes",
+				"name": "Name",
+				"type": "Type",
+				"date": "Date",
+				"numberOfVoters": "Number of Voters"
+			},
+			"elections": {
+				"empty": "There are no elections configured.",
+				"title": "Election",
+				"id": "Id",
+				"position": "Position",
+				"description": "Description",
+				"type": {
+					"title": "Type",
+					"1": "Proportional election",
+					"2": "Majority election"
+				},
+				"primarySecondary": {
+					"title": "Primary/Secondary election",
+					"0": "No",
+					"1": "Primary election",
+					"2": "Secondary election"
+				},
+				"numberOfMandates": "Number of Mandates",
+				"candidateAccumulation": "Candidate Accumulation",
+				"writeInsAllowed": "Write-ins Allowed",
+				"testAuthorizations": "Test Ballot Boxes",
+				"regularAuthorizations": "Regular Ballot Boxes",
+				"emptyTestAuthorizations": "No test ballot boxes",
+				"emptyRegularAuthorizations": "No regular ballot boxes"
+			},
+			"votes": {
+				"empty": "There are no votes configured.",
+				"title": "Vote",
+				"id": "Id",
+				"position": "Position",
+				"testAuthorizations": "Test Ballot Boxes",
+				"regularAuthorizations": "Regular Ballot Boxes",
+				"emptyTestAuthorizations": "No test ballot boxes",
+				"emptyRegularAuthorizations": "No regular ballot boxes",
+				"questions": "Questions"
+			},
+			"dateFrom": "From",
+			"dateTo": "to"
+		},
 		"confirmation": "I confirm that all the information is correct.",
 		"pageActions": {
 			"instruction": "Please validate the Election event and start the preconfiguration.",
@@ -254,19 +322,6 @@
 			"copy": "Copy URL"
 		}
 	},
-	"verifyCcrExponentiationProofs": {
-		"title": "Verification of CCR Exponentiation Proofs",
-		"instruction": "Please start the verification of the CCR exponentiation proofs.",
-		"pageActions": {
-			"verify": "Verify",
-			"instruction": "Please start the verification.",
-			"inProgress": "Verification in progress...",
-			"processCompleted": "CCR exponentiation proofs have been successfully verified!",
-			"error": {
-				"DEFAULT": "The verification of the CCR exponentiation proofs has failed. Please try again."
-			}
-		}
-	},
 	"constituteElectoralBoard": {
 		"title": "Constitution of the Electoral Board",
 		"instruction": "Please set your electoral board password.",
@@ -388,18 +443,18 @@
 			"NOT_SYNCHRONIZED": "Not synchronized",
 			"SYNCHRONIZED": "Synchronized"
 		},
-		"information": "Configuration file",
+		"information" : "Configuration file",
 		"displayWriteInFAQ": {
 			"label": "Write-in FAQ",
 			"show": "Displayed",
 			"showNot": "Not displayed",
 			"unknown": "Unknown"
 		},
-		"extendedAuthenticationFactorType": {
+		"extendedAuthenticationFactor": {
 			"label": "Extended Authentication Factor",
-			"birthDate": "Date of Birth",
-			"birthYear": "Year of Birth",
-			"eGovToken": "eGovernment Token",
+			"yob": "Year of Birth",
+			"dob": "Date of Birth",
+			"egovtoken": "eGov Token",
 			"unknown": "Unknown"
 		}
 	},
@@ -557,6 +612,12 @@
 				"title": "Direct Trust",
 				"directTrustLocation": "Direct Trust keystore location (.p12 file)",
 				"directTrustPwdLocation": "Direct Trust password location (.txt file)"
+			},
+			"chunksSection": {
+				"title": "Chunks",
+				"choiceCodeGenerationChunkSize": "Maximum number of voting cards for each chunk to be computed",
+				"normalElectionEvent": "100 (Normal election event size)",
+				"bigElectionEvent": "20 (Big election event size)"
 			}
 		}
 	},

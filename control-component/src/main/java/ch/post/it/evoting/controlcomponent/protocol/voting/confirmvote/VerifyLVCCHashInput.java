@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
@@ -75,7 +75,7 @@ public class VerifyLVCCHashInput {
 			checkNotNull(otherCCRsHashedLongVoteCastReturnCodes);
 
 			// Size checks.
-			checkArgument(this.otherCCRsHashedLongVoteCastReturnCodes.size() == ControlComponentNode.numberOfIds() - 1,
+			checkArgument(this.otherCCRsHashedLongVoteCastReturnCodes.size() == ControlComponentNode.ids().size() - 1,
 					"The number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.");
 			final int l_HB64 = BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 			checkArgument(ccrjHashedLongVoteCastReturnCode.length() == l_HB64,

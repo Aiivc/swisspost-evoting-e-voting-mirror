@@ -1,16 +1,21 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Component, input } from '@angular/core';
-import { AccordionContentElement } from '@vp/landing-page-utils-types';
-import { AccordionComponent, IconComponent } from '@vp/shared-ui-components';
-import { TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import {Component, Input} from '@angular/core';
+import {AccordionContentElement} from "@vp/landing-page-utils-types";
+import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
+import {AccordionComponent, IconComponent} from "@vp/shared-ui-components";
 
 @Component({
 	selector: 'vp-content-element-accordion',
-	imports: [TranslateTextPipe, AccordionComponent, IconComponent],
-	templateUrl: './content-element-accordion.component.html',
+	standalone: true,
+	imports: [
+		TranslateTextPipe,
+		AccordionComponent,
+		IconComponent
+	],
+	templateUrl: './content-element-accordion.component.html'
 })
 export class ContentElementAccordionComponent {
-	readonly element = input.required<AccordionContentElement>();
+	@Input({ required: true }) element!: AccordionContentElement;
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
@@ -8,12 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
 import java.security.SecureRandom;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -26,9 +30,6 @@ import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("VotingServerConfirmPayload")
 class VotingServerConfirmPayloadTest extends MapperSetUp {
@@ -104,14 +105,14 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serializing a ConfirmationKey gives the expected json")
-	void serializeConfirmationKey() {
+	void serializeConfirmationKey() throws JsonProcessingException {
 		final String serializedVotingServerConfirmPayload = mapper.writeValueAsString(votingServerConfirmPayload);
 		assertEquals(rootNode.toString(), serializedVotingServerConfirmPayload);
 	}
 
 	@Test
 	@DisplayName("deserializing a ConfirmationKey gives the expected ConfirmationKey")
-	void deserializeConfirmationKey() {
+	void deserializeConfirmationKey() throws IOException {
 		final VotingServerConfirmPayload deserializedVotingServerConfirmPayload = mapper.readValue(rootNode.toString(),
 				VotingServerConfirmPayload.class);
 		assertEquals(votingServerConfirmPayload, deserializedVotingServerConfirmPayload);
@@ -119,7 +120,7 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serializing then deserializing a ConfirmationKey gives the original ConfirmationKey")
-	void cycle() {
+	void cycle() throws IOException {
 		final String serializedVotingServerConfirmPayload = mapper.writeValueAsString(votingServerConfirmPayload);
 		final VotingServerConfirmPayload deserializedVotingServerConfirmPayload = mapper.readValue(serializedVotingServerConfirmPayload,
 				VotingServerConfirmPayload.class);

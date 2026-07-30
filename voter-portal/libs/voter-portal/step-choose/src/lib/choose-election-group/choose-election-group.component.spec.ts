@@ -1,19 +1,18 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
+import { ChooseElectionGroupComponent } from './choose-election-group.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
+import { ChooseElectionComponent } from '../choose-election/choose-election.component';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { mockSortBy } from '@vp/shared-util-testing';
-import { ElectionTexts, SortByPipe } from 'e-voting-libraries-ui-kit';
-import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
-import { ChooseElectionDirect } from '../choose-election-direct/choose-election-direct.component';
-import { ChooseElectionComponent } from '../choose-election/choose-election.component';
 import { ChooseFormService } from '../choose-form.service';
-import { ChooseElectionGroupComponent } from './choose-election-group.component';
+import { ElectionTexts, SortByPipe } from 'e-voting-libraries-ui-kit';
 
 const MockChooseFormService = {
-	buildElectionAnswers: jest.fn().mockReturnValue(new FormGroup({})),
+	createElectionAnswersFormGroup: jest.fn().mockReturnValue(new FormGroup({})),
 };
 
 describe('ChooseElectionGroupComponent', () => {
@@ -22,17 +21,16 @@ describe('ChooseElectionGroupComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [ChooseElectionGroupComponent],
-			providers: [MockProvider(ChooseFormService, MockChooseFormService)],
+			declarations: [
+				ChooseElectionGroupComponent,
+				MockComponent(ChooseElectionComponent),
+				MockPipe(SortByPipe, mockSortBy),
+			],
+			imports: [MockModule(ReactiveFormsModule)],
 		})
-			.overrideComponent(ChooseElectionGroupComponent, {
+			.overrideComponent(ChooseElectionComponent, {
 				set: {
-					imports: [
-						ReactiveFormsModule,
-						MockPipe(SortByPipe, mockSortBy),
-						MockComponent(ChooseElectionComponent),
-						MockComponent(ChooseElectionDirect),
-					],
+					providers: [MockProvider(ChooseFormService, MockChooseFormService)],
 				},
 			})
 			.compileComponents();
@@ -40,20 +38,14 @@ describe('ChooseElectionGroupComponent', () => {
 		fixture = TestBed.createComponent(ChooseElectionGroupComponent);
 		component = fixture.componentInstance;
 
-		fixture.componentRef.setInput('electionTexts', {
+		component.electionTexts = {
 			electionGroupIdentification: 'test-election-group-id',
 			electionGroupPosition: 1,
 			electionsInformation: [
-				{
-					election: { electionPosition: 1 },
-					lists: [{ listIdentification: 'list-1' }],
-				},
-				{
-					election: { electionPosition: 2 },
-					lists: [{ listIdentification: 'list-2' }],
-				},
+				{ election: { electionPosition: 1 } },
+				{ election: { electionPosition: 2 } },
 			],
-		} as unknown as ElectionTexts);
+		} as ElectionTexts;
 
 		fixture.detectChanges();
 	});
@@ -67,7 +59,7 @@ describe('ChooseElectionGroupComponent', () => {
 			By.css('vp-choose-election'),
 		);
 		expect(chooseElectionComponents.length).toBe(
-			component.electionTexts().electionsInformation.length,
+			component.electionTexts.electionsInformation.length,
 		);
 	});
 });

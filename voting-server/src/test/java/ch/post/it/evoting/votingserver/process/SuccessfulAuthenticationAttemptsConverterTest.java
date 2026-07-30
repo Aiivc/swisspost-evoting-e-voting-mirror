@@ -1,30 +1,30 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-
+import java.io.UncheckedIOException;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 class SuccessfulAuthenticationAttemptsConverterTest {
 
@@ -36,8 +36,8 @@ class SuccessfulAuthenticationAttemptsConverterTest {
 
 	@BeforeAll
 	static void setupAll() {
-		final JsonMapper jsonMapper = DomainJsonMapper.getNewInstance();
-		converter = new SuccessfulAuthenticationAttemptsConverter(jsonMapper);
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		converter = new SuccessfulAuthenticationAttemptsConverter(objectMapper);
 	}
 
 	@BeforeEach
@@ -61,7 +61,7 @@ class SuccessfulAuthenticationAttemptsConverterTest {
 
 	@Test
 	void convertToEntityAttributeWhenByteArrayCannotBeConvertedThenThrows() {
-		assertThrows(JacksonException.class, () -> converter.convertToEntityAttribute(new byte[] { 0b0 }));
+		assertThrows(UncheckedIOException.class, () -> converter.convertToEntityAttribute(new byte[] { 0b0 }));
 	}
 
 	@RepeatedTest(100)

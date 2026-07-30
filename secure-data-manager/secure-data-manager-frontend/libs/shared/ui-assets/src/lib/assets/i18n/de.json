@@ -20,9 +20,6 @@
 		"TIME_OUT": "Zeitüberschreitung. Bitte versuchen Sie es erneut.",
 		"CONNECTION_ERROR": "Verbindungsfehler. Bitte versuchen Sie es erneut."
 	},
-	"progress": {
-		"estimatedRemaining": "~{{minutes}} Min. verbleibend"
-	},
 	"header": {
 		"votingServerConnection": {
 			"title": "Verbindung zum Voting Server",
@@ -51,7 +48,6 @@
 		"EXPORT_TO_ONLINE_3": "Exportieren [3]",
 		"IMPORT_FROM_SETUP_3": "Importieren [3]",
 		"UPLOAD_CONFIGURATION_1": "Konfiguration 1 hochladen",
-		"VERIFY_CCR_EXPONENTIATION_PROOFS": "CCR-Beweise prüfen",
 		"CONSTITUTE_ELECTORAL_BOARD": "Wahlbehörde",
 		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Exportieren [4]",
@@ -105,6 +101,78 @@
 		"title": "Vorkonfiguration des Urnengangs",
 		"instruction": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration.",
 		"encryptionGroupSeed": "Verschlüsselungsparameter-Seed",
+		"eventSummary": {
+			"electionEvent": {
+				"title": "Urnengang",
+				"alias": "Alias",
+				"name": "Name",
+				"seed": "Seed-Wert",
+				"contestDate": "Datum des Urnengangs",
+				"electionDate": "Periode des Urnengangs",
+				"gracePeriod": "Karenzfrist",
+				"totalVoters": "Gesamtzahl Stimmberechtigte",
+				"extendedFactor": {
+					"title": "Erweitertes Authentifizierungsmerkmal",
+					"birthDate": "Geburtsdatum",
+					"birthYear": "Geburtsjahr"
+				}
+			},
+			"electoralBoard": {
+				"title": "Wahlbehörde",
+				"id": "Id",
+				"name": "Name",
+				"description": "Beschreibung",
+				"boardMembers": "Mitglieder der Wahlbehörde"
+			},
+			"authorizations": {
+				"emptyRegular": "Es sind keine regulären Urnen konfiguriert.",
+				"emptyTest": "Es sind keine Test-Urnen konfiguriert.",
+				"titleRegular": "Reguläre Urnen",
+				"titleTest": "Test-Urnen",
+				"name": "Name",
+				"type": "Typ",
+				"date": "Datum",
+				"numberOfVoters": "Anzahl Wähler"
+			},
+			"elections": {
+				"empty": "Es sind keine Wahlen konfiguriert.",
+				"title": "Wahl",
+				"id": "Id",
+				"position": "Position",
+				"description": "Beschreibung",
+				"type": {
+					"title": "Typ",
+					"1": "Proporzwahl",
+					"2": "Majorzwahl"
+				},
+				"primarySecondary": {
+					"title": "Haupt- / Nebenwahl",
+					"0": "Nein",
+					"1": "Hauptwahl",
+					"2": "Nebenwahl"
+				},
+				"numberOfMandates": "Anzahl der Mandate",
+				"candidateAccumulation": "Kumulieren",
+				"writeInsAllowed": "WriteIns erlaubt",
+				"testAuthorizations": "Test-Urnen",
+				"regularAuthorizations": "Reguläre Urnen",
+				"emptyTestAuthorizations": "Keine Test-Urnen",
+				"emptyRegularAuthorizations": "Keine regulären Urnen"
+			},
+			"votes": {
+				"empty": "Es sind keine Abstimmungen konfiguriert.",
+				"title": "Abstimmung",
+				"id": "Id",
+				"position": "Position",
+				"testAuthorizations": "Test-Urnen",
+				"regularAuthorizations": "Reguläre Urnen",
+				"emptyTestAuthorizations": "Keine Test-Urnen",
+				"emptyRegularAuthorizations": "Keine regulären Urnen",
+				"questions": "Abstimmungsfragen"
+			},
+			"dateFrom": "Von",
+			"dateTo": "bis"
+		},
 		"confirmation": "Ich bestätige, dass alle Informationen korrekt sind.",
 		"pageActions": {
 			"instruction": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration.",
@@ -254,30 +322,17 @@
 			"copy": "URL kopieren"
 		}
 	},
-	"verifyCcrExponentiationProofs": {
-		"title": "Überprüfung der CCR-Exponentiationsbeweise",
-		"instruction": "Bitte starten Sie die Überprüfung der CCR-Exponentiationsbeweise.",
-		"pageActions": {
-			"verify": "Überprüfen",
-			"instruction": "Bitte starten Sie die Überprüfung.",
-			"inProgress": "Überprüfung läuft...",
-			"processCompleted": "Die CCR-Exponentiationsbeweise wurden erfolgreich überprüft!",
-			"error": {
-				"DEFAULT": "Die Überprüfung der CCR-Exponentiationsbeweise ist fehlgeschlagen. Bitte versuchen Sie es erneut."
-			}
-		}
-	},
 	"constituteElectoralBoard": {
-		"title": "Konstituierung der Wahlbehörde",
+		"title": "Konstitution der Wahlbehörde",
 		"instruction": "Bitte setzen Sie Ihr Passwort für die Wahlbehörde.",
 		"pageActions": {
 			"setAllPasswords": "Bitte setzen Sie alle Passwörter.",
 			"allPasswordsSet": "Sie können die Wahlbehörde konstituieren.",
 			"constitute": "Konstituieren",
 			"instruction": "Bitte beginnen Sie mit der Bildung des Wahlvorstands.",
-			"inProgress": "Konstituierung läuft...",
+			"inProgress": "Konstitution läuft...",
 			"complete": "Die Wahlbehörde wurde erfolgreich konstituiert.",
-			"error": "Die Konstituierung ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+			"error": "Die Konstitution ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
 	},
 	"compute": {
@@ -395,11 +450,11 @@
 			"showNot": "Nicht angezeigt",
 			"unknown": "Unbekannt"
 		},
-		"extendedAuthenticationFactorType": {
+		"extendedAuthenticationFactor": {
 			"label": "Erweitertes Authentifizierungsmerkmal",
-			"birthDate": "Geburtsdatum",
-			"birthYear": "Geburtsjahr",
-			"eGovToken": "eGovernment-Token",
+			"yob": "Geburtsjahr",
+			"dob": "Geburtsdatum",
+			"egovtoken": "eGov-Token",
 			"unknown": "Unbekannt"
 		}
 	},
@@ -561,6 +616,12 @@
 				"title": "Direct Trust",
 				"directTrustLocation": "Speicherort des Direct-Trust-Keystores (.p12-Datei)",
 				"directTrustPwdLocation": "Speicherort des Direct-Trust-Passworts (.txt-Datei)"
+			},
+			"chunksSection": {
+				"title": "Chunks",
+				"choiceCodeGenerationChunkSize": "Maximale Anzahl Stimmrechtsausweise, die für jeden Chunk berechnet werden sollen",
+				"normalElectionEvent": "100 (Normaler Urnengang)",
+				"bigElectionEvent": "20 (Grosser Urnengang)"
 			}
 		}
 	},

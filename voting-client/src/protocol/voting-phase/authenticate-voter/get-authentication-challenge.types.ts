@@ -1,14 +1,16 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 
 /**
  * @property {string} electionEventId - ee, the election event id.
+ * @property {string} extendedAuthenticationFactorLength - l_EA, the extended authentication factor length.
  */
 export interface AuthenticationChallengeContext {
 	electionEventId: string;
+	extendedAuthenticationFactorLength: number;
 }
 
 /**

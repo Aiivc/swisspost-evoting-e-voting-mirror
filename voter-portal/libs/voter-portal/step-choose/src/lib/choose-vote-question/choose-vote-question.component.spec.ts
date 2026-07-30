@@ -1,25 +1,26 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ChooseVoteQuestionComponent } from './choose-vote-question.component';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
-import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
 import {
+	MarkdownPipe,
 	QuestionBase,
-	RichTextPipe,
 	SortByPipe,
 	StandardAnswer,
 	TieBreakAnswer,
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
+import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import { TranslateModule } from '@ngx-translate/core';
+import { ChooseElectionComponent } from '../choose-election/choose-election.component';
 import { ChooseFormService } from '../choose-form.service';
-import { ChooseVoteQuestionComponent } from './choose-vote-question.component';
+import {IconComponent} from "@vp/shared-ui-components";
 
 const MockChooseFormService = {
-	buildChosenAnswer: jest.fn().mockReturnValue(
+	createChosenAnswerFormGroup: jest.fn().mockReturnValue(
 		new FormGroup({
 			answerIdentification: new FormControl(),
 		}),
@@ -37,19 +38,17 @@ describe('ChooseVoteQuestionComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [ChooseVoteQuestionComponent],
+			declarations: [
+				ChooseVoteQuestionComponent,
+				MockComponent(AnswerComponent),
+				MockPipe(MarkdownPipe),
+				MockPipe(SortByPipe),
+				MockPipe(TranslateTextPipe),
+			],
+			imports: [ReactiveFormsModule, MockModule(TranslateModule), MockComponent(IconComponent),],
 		})
-			.overrideComponent(ChooseVoteQuestionComponent, {
+			.overrideComponent(ChooseElectionComponent, {
 				set: {
-					imports: [
-						ReactiveFormsModule,
-						MockComponent(AnswerComponent),
-						MockComponent(IconComponent),
-						MockPipe(RichTextPipe),
-						MockPipe(SortByPipe),
-						MockPipe(TranslateTextPipe),
-						MockPipe(TranslatePipe, (v: string) => v),
-					],
 					providers: [MockProvider(ChooseFormService, MockChooseFormService)],
 				},
 			})
@@ -60,13 +59,13 @@ describe('ChooseVoteQuestionComponent', () => {
 		);
 		component = fixture.componentInstance;
 
-		fixture.componentRef.setInput('voteIdentification', 'test-vote-id');
-		fixture.componentRef.setInput('ballotIdentification', 'test-ballot-id');
-		fixture.componentRef.setInput('question', {
+		component.voteIdentification = 'test-vote-id';
+		component.ballotIdentification = 'test-ballot-id';
+		component.question = {
 			questionIdentification: 'test-question-id',
 			ballotQuestion: {},
 			answers: [],
-		} as unknown as TestQuestionType);
+		} as unknown as TestQuestionType;
 
 		fixture.detectChanges();
 	});

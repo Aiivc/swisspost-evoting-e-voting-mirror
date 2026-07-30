@@ -1,18 +1,15 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
-
 import java.time.LocalDateTime;
-import java.util.Objects;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -24,9 +21,9 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.domain.converters.PresentationGroupsConverter;
+import ch.post.it.evoting.domain.converters.ElectionsTextsConverter;
+import ch.post.it.evoting.domain.converters.VotesTextsConverter;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 
 @Entity
@@ -49,18 +46,21 @@ public class ElectionEventContextEntity {
 
 	private String electionEventDescription;
 
-	@Convert(converter = PresentationGroupsConverter.class)
-	private ImmutableList<PresentationGroup> presentationGroups;
+	@Convert(converter = VotesTextsConverter.class)
+	private ImmutableList<VoteTexts> votesTexts;
+
+	@Convert(converter = ElectionsTextsConverter.class)
+	private ImmutableList<ElectionTexts> electionsTexts;
 
 	@Version
-	@Column(name = "CHANGE_CONTROL_ID")
 	private Integer changeControlId;
 
 	public ElectionEventContextEntity() {
 	}
 
 	public ElectionEventContextEntity(final ElectionEventEntity electionEventEntity, final LocalDateTime startTime, final LocalDateTime finishTime,
-			final String electionEventAlias, final String electionEventDescription, final ImmutableList<PresentationGroup> presentationGroups) {
+			final String electionEventAlias, final String electionEventDescription, final ImmutableList<VoteTexts> votesTexts,
+			final ImmutableList<ElectionTexts> electionsTexts) {
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.startTime = checkNotNull(startTime);
 		this.finishTime = checkNotNull(finishTime);
@@ -69,9 +69,11 @@ public class ElectionEventContextEntity {
 		this.electionEventAlias = validateXsToken(electionEventAlias);
 		this.electionEventDescription = validateNonBlankUCS(electionEventDescription);
 
-		checkNotNull(presentationGroups);
-		checkArgument(!presentationGroups.isEmpty(), "There must be at least one presentation group.");
-		this.presentationGroups = presentationGroups;
+		checkNotNull(votesTexts);
+		checkNotNull(electionsTexts);
+		checkArgument(!votesTexts.isEmpty() || !electionsTexts.isEmpty(), "There must be at least one vote texts or election texts.");
+		this.votesTexts = votesTexts;
+		this.electionsTexts = electionsTexts;
 	}
 
 	public String getElectionEventId() {
@@ -98,39 +100,12 @@ public class ElectionEventContextEntity {
 		return electionEventDescription;
 	}
 
-	public ImmutableList<PresentationGroup> getPresentationGroups() {
-		return presentationGroups;
-	}
-
 	public ImmutableList<VoteTexts> getVotesTexts() {
-		return presentationGroups.stream()
-				.flatMap(presentationGroup -> presentationGroup.votesTexts().stream())
-				.collect(ImmutableList.toImmutableList());
+		return votesTexts;
 	}
 
 	public ImmutableList<ElectionTexts> getElectionsTexts() {
-		return presentationGroups.stream()
-				.flatMap(presentationGroup -> presentationGroup.electionsTexts().stream())
-				.collect(ImmutableList.toImmutableList());
-	}
-
-	@Override
-	public boolean equals(final Object o) {
-		if (o == null || getClass() != o.getClass()) {
-			return false;
-		}
-		final ElectionEventContextEntity that = (ElectionEventContextEntity) o;
-		return Objects.equals(electionEventId, that.electionEventId) && Objects.equals(electionEventEntity, that.electionEventEntity)
-				&& Objects.equals(startTime, that.startTime) && Objects.equals(finishTime, that.finishTime)
-				&& Objects.equals(electionEventAlias, that.electionEventAlias) && Objects.equals(electionEventDescription,
-				that.electionEventDescription) && Objects.equals(presentationGroups, that.presentationGroups) && Objects.equals(
-				changeControlId, that.changeControlId);
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(electionEventId, electionEventEntity, startTime, finishTime, electionEventAlias, electionEventDescription,
-				presentationGroups, changeControlId);
+		return electionsTexts;
 	}
 
 }

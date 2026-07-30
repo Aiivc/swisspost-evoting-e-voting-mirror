@@ -1,13 +1,16 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardHashesPayloadFileRepository.PAYLOAD_FILE_NAME;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,17 +23,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
-
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("An ElectoralBoardHashesPayloadFileRepository")
 class ElectoralBoardHashesPayloadFileRepositoryTest {
@@ -43,7 +45,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 			new ImmutableByteArray("Password_ElectoralBoard2_2".getBytes(StandardCharsets.UTF_8)));
 
 	private static PathResolver pathResolver;
-	private static JsonMapper mapper;
+	private static ObjectMapper objectMapper;
 	private static ElectoralBoardHashesPayloadFileRepository electoralBoardHashesPayloadFileRepository;
 
 	@BeforeAll
@@ -51,13 +53,13 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 			@TempDir
 			final Path tempDir) throws IOException {
 
-		mapper = DomainJsonMapper.getNewInstance();
+		objectMapper = DomainObjectMapper.getNewInstance();
 
 		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
-		electoralBoardHashesPayloadFileRepository = new ElectoralBoardHashesPayloadFileRepository(mapper, pathResolver);
+		electoralBoardHashesPayloadFileRepository = new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
 
-		final ElectoralBoardHashesPayloadFileRepository repository = new ElectoralBoardHashesPayloadFileRepository(mapper, pathResolver);
+		final ElectoralBoardHashesPayloadFileRepository repository = new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
 
 		repository.save(validElectoralBoardHashesPayload());
 		repository.save(unsignedElectoralBoardHashesPayload());
@@ -93,7 +95,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 				final Path tempDir) throws IOException {
 
 			final PathResolver setupPathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-			electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(mapper, setupPathResolver);
+			electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(objectMapper, setupPathResolver);
 		}
 
 		@BeforeEach
@@ -172,8 +174,15 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for corrupted electoral board hashes payload throws UncheckedIOException")
 		void corruptedElectionEventContext() {
-			assertThrows(JacksonException.class,
+			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
 					() -> electoralBoardHashesPayloadFileRepository.findById(CORRUPTED_ELECTION_EVENT_ID));
+
+			final Path electionEventPath = pathResolver.resolveElectionEventPath(CORRUPTED_ELECTION_EVENT_ID);
+			final Path electionEventContextPath = electionEventPath.resolve(PAYLOAD_FILE_NAME);
+			final String errorMessage = String.format("Failed to deserialize electoral board hashes payload. [electionEventId: %s, path: %s]",
+					CORRUPTED_ELECTION_EVENT_ID, electionEventContextPath);
+
+			assertEquals(errorMessage, exception.getMessage());
 		}
 
 	}

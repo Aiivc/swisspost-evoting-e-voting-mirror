@@ -1,0 +1,308 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/domain/setup/voter-portal-config.schema.json",
+	"title": "Voter Portal Configuration",
+	"description": "The configuration of the Voter Portal.",
+	"type": "object",
+	"properties": {
+		"identification": {
+			"type": "string",
+			"enum": [
+				"dob",
+				"yob",
+				"egovtoken"
+			],
+			"description": "The type of the extended authentication. Can be 'dob' (Date Of Birth), 'yob' (Year Of Birth), or 'egovtoken' (eGov Token)."
+		},
+		"eGovTokenRedirectUrl": {
+			"type": "string",
+			"description": "Url of the e-government portal. Used only for the eGovToken extended authentication factor type."
+		},
+		"maxExtendedFactorAttempts": {
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 5,
+			"default": 3,
+			"description": "Maximum number of consecutive failed extended authentication factor attempts before the start button is blocked. Default is 3. Used only for birthDate and birthYear authentication factor types."
+		},
+		"contestsCapabilities": {
+			"type": "object",
+			"properties": {
+				"writeIns": {
+					"type": "boolean",
+					"description": "Whether the voter portal supports write-ins."
+				}
+			},
+			"required": [
+				"writeIns"
+			],
+			"additionalProperties": false,
+			"description": "Capabilities specific to the contests."
+		},
+		"requestTimeout": {
+			"type": "object",
+			"properties": {
+				"authenticateVoter": {
+					"type": "number",
+					"minimum": 0,
+					"description": "The timeout duration of the authentication request in milliseconds."
+				},
+				"sendVote": {
+					"type": "number",
+					"minimum": 0,
+					"description": "The timeout duration of the send vote request in milliseconds."
+				},
+				"confirmVote": {
+					"type": "number",
+					"minimum": 0,
+					"description": "The timeout duration of the confirm vote request in milliseconds."
+				}
+			},
+			"required": [
+				"authenticateVoter",
+				"sendVote",
+				"confirmVote"
+			],
+			"additionalProperties": false,
+			"description": "The timeout durations of the different requests sent by the voter portal. Each duration should be equal to or smaller than the 'responseCompletion.defaultTimeout' value defined in the Voting Server."
+		},
+		"header": {
+			"type": "object",
+			"properties": {
+				"logoHeight": {
+					"$ref": "#/$defs/height",
+					"description": "The height of the logo in pixels."
+				},
+			"reverse": {
+				"type": "boolean",
+				"description": "If true the header is reversed, the logo appears on the right. Default is false."
+				},
+				"background": {
+					"type": "string",
+					"description": "CSS background definition. Default is 'none'."
+				},
+				"bars": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"height": {
+								"$ref": "#/$defs/height",
+								"description": "The height of the bar in pixels."
+							},
+							"color": {
+								"type": "string",
+								"pattern": "^#[0-9a-f]{6}$",
+								"description": "The hexadecimal value of the color of the bar."
+							}
+						},
+						"required": [
+							"height",
+							"color"
+						],
+						"additionalProperties": false,
+						"description": "A line displayed below the navigation bar."
+					}
+				}
+			},
+			"required": [
+				"logoHeight"
+			],
+			"additionalProperties": false,
+			"description": "Header related settings."
+		},
+		"translatePlaceholders": {
+			"type": "object",
+			"properties": {
+				"logo_title": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_1": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_2": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_3": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_4": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_5": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_6": {
+					"$ref": "#/$defs/text"
+				},
+				"support": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_remark_1": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_remark_2": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_remark_3": {
+					"$ref": "#/$defs/text"
+				}
+			},
+			"required": [
+				"logo_title",
+				"voting_card_1",
+				"voting_card_2",
+				"voting_card_3",
+				"voting_card_4",
+				"voting_card_5",
+				"voting_card_6",
+				"support",
+				"voting_card_remark_1",
+				"voting_card_remark_2",
+				"voting_card_remark_3"
+			],
+			"additionalProperties": false,
+			"description": "The translations of the placeholders in the voter portal."
+		},
+		"additionalLegalTerms": {
+			"type": "object",
+			"properties": {
+				"mainTitle": {
+					"$ref": "#/$defs/text"
+				},
+				"sections": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"sectionTitle": {
+								"$ref": "#/$defs/text"
+							},
+							"terms": {
+								"type": "array",
+								"items": {
+									"$ref": "#/$defs/text"
+								},
+								"minItems": 1,
+								"description": "Array of legal terms for the section. Each term is displayed on a new line and can optionally be supplemented with the help of Markdown."
+							},
+							"confirm": {
+								"$ref": "#/$defs/text"
+							}
+						},
+						"required": [
+							"sectionTitle",
+							"terms",
+							"confirm"
+						],
+						"additionalProperties": false,
+						"description": "A section of the legal terms containing a title, the terms and a confirm text"
+					},
+					"minItems": 1,
+					"description": "The sections of the legal terms."
+				}
+			},
+			"required": [
+				"mainTitle",
+				"sections"
+			],
+			"additionalProperties": false,
+			"description": "The legal terms of the landing page."
+		},
+		"additionalFAQs": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"faqTitle": {
+						"$ref": "#/$defs/text"
+					},
+					"content": {
+						"type": "array",
+						"items": {
+							"$ref": "#/$defs/text"
+						},
+						"minItems": 1,
+						"description": "Array of additional FAQ section content. Each content is displayed on a new line and can optionally be supplemented with the help of Markdown"
+					}
+				},
+				"required": [
+					"faqTitle",
+					"content"
+				],
+				"additionalProperties": false
+			},
+			"description": "Additional FAQ sections to add to the Help page. These additional FAQ sections are added at the top of the FAQ sections list in the order defined in this configuration."
+		}
+	},
+	"required": [
+		"identification",
+		"contestsCapabilities",
+		"requestTimeout",
+		"translatePlaceholders"
+	],
+	"additionalProperties": false,
+	"$defs": {
+		"text": {
+			"type": "object",
+			"properties": {
+				"DE": {
+					"$ref": "#/$defs/safeString",
+					"description": "The text in German."
+				},
+				"FR": {
+					"$ref": "#/$defs/safeString",
+					"description": "The text in French."
+				},
+				"IT": {
+					"$ref": "#/$defs/safeString",
+					"description": "The text in Italian."
+				},
+				"RM": {
+					"$ref": "#/$defs/safeString",
+					"description": "The text in Rumantsch."
+				},
+				"EN": {
+					"$ref": "#/$defs/safeString",
+					"description": "The text in English."
+				}
+			},
+			"required": [
+				"DE",
+				"FR",
+				"IT",
+				"RM"
+			],
+			"additionalProperties": false,
+			"description": "The text in all official languages."
+		},
+		"height": {
+			"type": "object",
+			"properties": {
+				"desktop": {
+					"type": "number",
+					"minimum": 0,
+					"description": "The value of the desktop version."
+				},
+				"mobile": {
+					"type": "number",
+					"minimum": 0,
+					"description": "The value of the mobile version."
+				}
+			},
+			"required": [
+				"desktop",
+				"mobile"
+			],
+			"additionalProperties": false,
+			"description": "The height in pixels."
+		},
+		"safeString": {
+			"type": "string",
+			"not": {
+				"pattern": "<[iI][mM]([gG]|[aA][gG][eE])[\\s>/]|\\b[dD][aA][tT][aA]:[iI][mM][aA][gG][eE][/;,]"
+			},
+			"description": "A string that must not contain image tags (<img>, <image>) or data:image URLs."
+		}
+	}
+}

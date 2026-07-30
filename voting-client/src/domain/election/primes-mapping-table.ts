@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
@@ -7,7 +7,7 @@ import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {PrimesMappingTableEntry} from "./primes-mapping-table-entry";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS} from "../constants";
+import {MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS} from "../voting-options-constants";
 
 /**
  * Represents the primes mapping table - pTable = ((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,

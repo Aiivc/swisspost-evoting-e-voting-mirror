@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -33,12 +34,10 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
-
-import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("A ControlComponentPublicKeysConfigService")
 class ControlComponentPublicKeysConfigServiceTest {
@@ -53,13 +52,13 @@ class ControlComponentPublicKeysConfigServiceTest {
 
 	@BeforeAll
 	static void setUpAll() throws URISyntaxException, IOException {
-		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysConfigServiceTest.class.getResource("/controlComponentPublicKeysTest/")).toURI());
 		final SetupPathResolver pathResolver = new SetupPathResolver(path, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(
-				mapper, pathResolver);
+				objectMapper, pathResolver);
 
 		signatureKeystore = mock(SignatureKeystore.class);
 
@@ -87,7 +86,7 @@ class ControlComponentPublicKeysConfigServiceTest {
 					.map(ControlComponentPublicKeys::nodeId)
 					.collect(toImmutableList());
 
-			assertEquals(ControlComponentNode.numberOfIds(), controlComponentPublicKeys.size());
+			assertEquals(ControlComponentNode.ids().size(), controlComponentPublicKeys.size());
 			assertTrue(payloadsNodeIds.containsAll(ControlComponentNode.ids()));
 		}
 

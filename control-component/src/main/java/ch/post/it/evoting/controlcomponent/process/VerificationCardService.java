@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process;
 
@@ -8,9 +8,14 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmu
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -20,22 +25,20 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
-import tools.jackson.databind.json.JsonMapper;
-
 @Service
 public class VerificationCardService {
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardRepository verificationCardRepository;
 
 	public VerificationCardService(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final ElectionEventService electionEventService,
 			final VerificationCardSetService verificationCardSetService,
 			final VerificationCardRepository verificationCardRepository) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.verificationCardRepository = verificationCardRepository;
@@ -88,9 +91,14 @@ public class VerificationCardService {
 		final String electionEventId = verificationCardEntity.getVerificationCardSetEntity().getElectionEventEntity().getElectionEventId();
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
-		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = jsonMapper.readerFor(ElGamalMultiRecipientPublicKey.class)
-				.withAttribute("group", encryptionGroup)
-				.readValue(verificationCardEntity.getVerificationCardPublicKey().elements());
+		final ElGamalMultiRecipientPublicKey verificationCardPublicKey;
+		try {
+			verificationCardPublicKey = objectMapper.reader()
+					.withAttribute("group", encryptionGroup)
+					.readValue(verificationCardEntity.getVerificationCardPublicKey().elements(), ElGamalMultiRecipientPublicKey.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Failed to deserialize verification card. [verificationCardId: %s]", verificationCardId), e);
+		}
 
 		final String verificationCardSetId = verificationCardEntity.getVerificationCardSetEntity().getVerificationCardSetId();
 
@@ -108,8 +116,13 @@ public class VerificationCardService {
 		final String verificationCardId = verificationCard.verificationCardId();
 		final String verificationCardSetId = verificationCard.verificationCardSetId();
 
-		final ImmutableByteArray publicKeyBytes = new ImmutableByteArray(
-				jsonMapper.writeValueAsBytes(verificationCard.verificationCardPublicKey()));
+		final ImmutableByteArray publicKeyBytes;
+		try {
+			publicKeyBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(verificationCard.verificationCardPublicKey()));
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to serialize verification card public key. [verificationCardId: %s]", verificationCardId), e);
+		}
 
 		// Retrieve verification card set associated to this verification card.
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);

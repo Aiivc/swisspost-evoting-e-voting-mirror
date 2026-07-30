@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process;
 
@@ -8,10 +8,16 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Arrays;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectReader;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -19,23 +25,20 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePayload;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.ObjectReader;
-
 @Service
 public class HashedLVCCSharesService {
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardService verificationCardService;
 	private final HashedLVCCSharesRepository hashedLVCCSharesRepository;
 
 	public HashedLVCCSharesService(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final ElectionEventService electionEventService,
 			final VerificationCardService verificationCardService,
 			final HashedLVCCSharesRepository hashedLVCCSharesRepository) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.electionEventService = electionEventService;
 		this.verificationCardService = verificationCardService;
 		this.hashedLVCCSharesRepository = hashedLVCCSharesRepository;
@@ -46,14 +49,19 @@ public class HashedLVCCSharesService {
 			final boolean isVerified) {
 		validateUUID(verificationCardId);
 		checkNotNull(controlComponenthlVCCPayloads);
-		checkArgument(controlComponenthlVCCPayloads.size() == ControlComponentNode.numberOfIds(),
-				"There must be %s hashed Long Vote Cast Return Code shares.", ControlComponentNode.numberOfIds());
+		checkArgument(controlComponenthlVCCPayloads.size() == ControlComponentNode.ids().size(),
+				"There must be %s hashed Long Vote Cast Return Code shares.", ControlComponentNode.ids().size());
 
 		final ImmutableList<String> hashedLVCCShares = controlComponenthlVCCPayloads.stream()
 				.map(ControlComponenthlVCCSharePayload::getHashLongVoteCastReturnCodeShare)
 				.collect(toImmutableList());
 
-		final ImmutableByteArray serializedHashedLVCCShares = new ImmutableByteArray(jsonMapper.writeValueAsBytes(hashedLVCCShares));
+		final ImmutableByteArray serializedHashedLVCCShares;
+		try {
+			serializedHashedLVCCShares = new ImmutableByteArray(objectMapper.writeValueAsBytes(hashedLVCCShares));
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to serialize hashed Long Vote Cast Return Code shares.", e);
+		}
 
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(verificationCardId);
 		final HashedLVCCSharesEntity hashedLVCCSharesEntity = hashedLVCCSharesRepository.findById(verificationCardId)
@@ -99,9 +107,15 @@ public class HashedLVCCSharesService {
 	}
 
 	private ImmutableList<String> deserializeHashedLVCCShares(final GqGroup encryptionGroup, final ImmutableByteArray serializedHashedLVCCShares) {
-		final ObjectReader reader = jsonMapper.readerForArrayOf(String.class).withAttribute("group", encryptionGroup);
+		final ObjectReader reader = objectMapper.reader().withAttribute("group", encryptionGroup);
 
-		return Arrays.stream((String[]) reader.readValue(serializedHashedLVCCShares.elements())).collect(toImmutableList());
+		final ImmutableList<String> hashedLVCCShares;
+		try {
+			hashedLVCCShares = Arrays.stream(reader.readValue(serializedHashedLVCCShares.elements(), String[].class)).collect(toImmutableList());
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to deserialize hashed Long Vote Cast Return Code shares.", e);
+		}
+		return hashedLVCCShares;
 	}
 
 }

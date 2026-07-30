@@ -1,11 +1,10 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.securedatamanager.setup.Constants.VERIFICATION_CARD_SET_PREFIX;
 
 import com.google.common.collect.MoreCollectors;
 
@@ -16,6 +15,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSet;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
@@ -31,7 +31,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetEntity;
 
 /**
- * Creates the election event entity from the configuration-anonymized.xml and generates the election ids.
+ * Creates the elections_config.json from the configuration-anonymized.xml and generates the election ids.
  */
 public class ElectionFactory {
 
@@ -106,8 +106,8 @@ public class ElectionFactory {
 				.collect(toImmutableList());
 
 		return new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
-				ballotBoxEntity, VERIFICATION_CARD_SET_PREFIX + authorizationType.getAuthorizationName(), authorizationType.getAuthorizationName(),
-				VERIFICATION_CARD_SET_PREFIX + authorizationType.getAuthorizationIdentification(), numberOfEligibleVoters, domainsOfInfluence);
+				ballotBoxEntity, VerificationCardSet.PREFIX + authorizationType.getAuthorizationName(), authorizationType.getAuthorizationName(),
+				VerificationCardSet.PREFIX + authorizationType.getAuthorizationIdentification(), numberOfEligibleVoters, domainsOfInfluence);
 	}
 
 	public static ElectoralBoardEntity createElectoralBoard(final Configuration configuration) {

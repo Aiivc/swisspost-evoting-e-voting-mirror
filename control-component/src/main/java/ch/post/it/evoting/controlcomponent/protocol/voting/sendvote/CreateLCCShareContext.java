@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -11,8 +11,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
-import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -24,7 +22,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  *     <li>ee, the election event id. Not null and a valid UUID.</li>
  *     <li>vcs, the verification card set id. Not null and a valid UUID.</li>
  *     <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
- *     <li>&tau;&#770;, the list of blank correctness information. Not null and size smaller than or equal to {@value Constants#MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS}.</li>
+ *     <li>&tau;&#770;, the list of blank correctness information. Not null, non-empty and size smaller than or equal to {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS}.</li>
  * </ul>
  */
 public record CreateLCCShareContext(GqGroup encryptionGroup,
@@ -32,14 +30,15 @@ public record CreateLCCShareContext(GqGroup encryptionGroup,
 									String electionEventId,
 									String verificationCardSetId,
 									String verificationCardId,
-									ImmutableList<CorrectnessInformation> blankCorrectnessInformation
+									ImmutableList<String> blankCorrectnessInformation
 ) {
 
 	/**
 	 * @throws NullPointerException      if any of the fields is null or {@code blankCorrectnessInformation} contains any null.
 	 * @throws FailedValidationException if {@code electionEventId}, {@code verificationCardSetId} or {@code verificationCardId} is not a valid UUID.
-	 * @throws IllegalArgumentException  if the {@code blankCorrectnessInformation} size is not in range [1,
-	 *                                   {@value Constants#MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS}].
+	 * @throws IllegalArgumentException  if {@code blankCorrectnessInformation} is not in range [1,
+	 *                                   {@value
+	 *                                   ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS}].
 	 */
 	public CreateLCCShareContext {
 		checkNotNull(encryptionGroup);

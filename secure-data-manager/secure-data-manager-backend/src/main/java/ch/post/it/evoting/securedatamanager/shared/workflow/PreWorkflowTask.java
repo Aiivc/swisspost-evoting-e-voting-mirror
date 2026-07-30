@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
@@ -21,10 +21,10 @@ public final class PreWorkflowTask<T> {
 	private T result;
 
 	/**
-	 * Constructs a pre-task with the given supplier.
+	 * Constructs a pre-preTask with the given supplier.
 	 *
-	 * @param preTask the pre-task to execute.
-	 * @throws NullPointerException if the pre-task is null.
+	 * @param preTask the preTask to execute.
+	 * @throws NullPointerException if the preTask is null.
 	 */
 	public PreWorkflowTask(final Supplier<T> preTask) {
 		checkNotNull(preTask);
@@ -32,18 +32,18 @@ public final class PreWorkflowTask<T> {
 	}
 
 	/**
-	 * Executes the pre-task and stores the result.
+	 * Executes the pre-preTask and stores the result.
 	 */
 	public void run() {
 		result = preTask.get();
 	}
 
 	/**
-	 * Gets the result of the pre-task. Can be {@code null} if the pre-task does not return a result. Note that this method should only be called
-	 * after the #run method has been executed.
+	 * Gets the result of the pre-preTask. Can be {@code null} if the pre-preTask does not return a result. Note that this method should only be
+	 * called after the #run method has been executed.
 	 *
-	 * @return the result of the pre-task.
-	 * @throws IllegalStateException if the pre-task has not been executed yet or is not configured to have a result.
+	 * @return the result of the pre-preTask.
+	 * @throws IllegalStateException if the pre-preTask has not been executed yet or is not configured to have a result.
 	 */
 	public T get() {
 		checkState(result != null, "Pre-preTask has not been executed yet or is not configured to have a result.");

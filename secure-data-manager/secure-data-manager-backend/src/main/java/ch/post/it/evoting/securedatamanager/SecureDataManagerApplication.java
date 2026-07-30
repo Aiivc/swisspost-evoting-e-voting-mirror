@@ -1,11 +1,10 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager;
 
 import static ch.post.it.evoting.evotinglibraries.domain.JarHashLogger.getFingerprintLogMessage;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.security.NoSuchAlgorithmException;
@@ -40,12 +39,7 @@ public class SecureDataManagerApplication {
 	}
 
 	private static void logJarHash() {
-		final File source = new ApplicationHome(SecureDataManagerApplication.class).getSource();
-		if (source == null || source.isDirectory()) {
-			LOGGER.warn("Unable to determine application source location. JAR fingerprint will not be logged.");
-			return;
-		}
-		final Path jarPath = source.toPath();
+		final Path jarPath = new ApplicationHome(SecureDataManagerApplication.class).getSource().toPath();
 
 		try {
 			final String fingerprintLogMessage = getFingerprintLogMessage(jarPath);

@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {SHORT_CHOICE_RETURN_CODE_LENGTH} from "../constants";
+import {CHARACTER_LENGTH_SHORT_CHOICE_RETURN_CODE} from "../voting-options-constants";
 import {validateInAlphabet} from "./validations";
 
 /**
@@ -20,5 +20,5 @@ import {validateInAlphabet} from "./validations";
 export function validateShortChoiceReturnCodes(toValidate: string[]): void {
 	checkNotNull(toValidate);
 	checkArgument(toValidate.length !== 0, "There must be at least one short Choice Return Code.");
-	toValidate.forEach(shortChoiceReturnCode => validateInAlphabet(shortChoiceReturnCode, `^.{${SHORT_CHOICE_RETURN_CODE_LENGTH}}$`));
+	toValidate.forEach(shortChoiceReturnCode => validateInAlphabet(shortChoiceReturnCode, `^.{${CHARACTER_LENGTH_SHORT_CHOICE_RETURN_CODE}}$`));
 }

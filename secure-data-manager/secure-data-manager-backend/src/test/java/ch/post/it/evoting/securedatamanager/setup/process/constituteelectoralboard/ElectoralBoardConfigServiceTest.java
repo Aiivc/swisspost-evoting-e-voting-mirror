@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
@@ -27,11 +27,14 @@ class ElectoralBoardConfigServiceTest {
 			new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
 			new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 
+
 	private static ElectoralBoardConfigService electoralBoardConfigService;
 
 	@BeforeAll
 	static void setUp() {
-		electoralBoardConfigService = new ElectoralBoardConfigService(boardPasswordHashServiceMock, constituteService);
+		electoralBoardConfigService = new ElectoralBoardConfigService(
+				boardPasswordHashServiceMock,
+				constituteService);
 	}
 
 	@Test

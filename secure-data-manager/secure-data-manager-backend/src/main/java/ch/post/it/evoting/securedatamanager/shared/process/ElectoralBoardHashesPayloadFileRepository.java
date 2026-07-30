@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -16,13 +16,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Allows performing operations with the electoral board hashes payload. The electoral board hashes payload is persisted/retrieved to/from the
@@ -35,11 +34,11 @@ public class ElectoralBoardHashesPayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardHashesPayloadFileRepository.class);
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 
-	public ElectoralBoardHashesPayloadFileRepository(final JsonMapper jsonMapper, final PathResolver pathResolver) {
-		this.jsonMapper = jsonMapper;
+	public ElectoralBoardHashesPayloadFileRepository(final ObjectMapper objectMapper, final PathResolver pathResolver) {
+		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
 	}
 
@@ -58,7 +57,7 @@ public class ElectoralBoardHashesPayloadFileRepository {
 		final Path payloadPath = pathResolver.resolveElectionEventPath(electionEventId).resolve(PAYLOAD_FILE_NAME);
 
 		try {
-			final byte[] payloadBytes = jsonMapper.writeValueAsBytes(electoralBoardHashesPayload);
+			final byte[] payloadBytes = objectMapper.writeValueAsBytes(electoralBoardHashesPayload);
 
 			final Path writePath = Files.write(payloadPath, payloadBytes);
 			LOGGER.debug("Successfully persisted electoral board hashes payload. [electionEventId: {}, path: {}]", electionEventId, payloadPath);
@@ -104,7 +103,13 @@ public class ElectoralBoardHashesPayloadFileRepository {
 			return Optional.empty();
 		}
 
-		return Optional.of(jsonMapper.readValue(payloadPath.toFile(), ElectoralBoardHashesPayload.class));
+		try {
+			return Optional.of(objectMapper.readValue(payloadPath.toFile(), ElectoralBoardHashesPayload.class));
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to deserialize electoral board hashes payload. [electionEventId: %s, path: %s]", electionEventId,
+							payloadPath), e);
+		}
 	}
 
 }

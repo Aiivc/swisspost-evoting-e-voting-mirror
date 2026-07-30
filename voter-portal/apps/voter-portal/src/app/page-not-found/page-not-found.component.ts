@@ -1,23 +1,17 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Store } from '@ngrx/store';
-import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
-import { getBackendError } from '@vp/voter-portal-ui-state';
-import {
-	BackendError,
-	ErrorStatus,
-	Nullable,
-} from '@vp/voter-portal-util-types';
-import { filter } from 'rxjs/operators';
+import {Component, DestroyRef, inject, OnInit} from '@angular/core';
+import {Store} from "@ngrx/store";
+import {getBackendError} from "@vp/voter-portal-ui-state";
+import {BackendError, ErrorStatus, Nullable} from "@vp/voter-portal-util-types";
+import {filter} from "rxjs/operators";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 @Component({
 	selector: 'vp-page-not-found',
 	templateUrl: './page-not-found.component.html',
-	imports: [IconComponent, TranslatePipe],
+	standalone: false
 })
 export class PageNotFoundComponent implements OnInit {
 	private readonly store = inject(Store);
@@ -30,13 +24,12 @@ export class PageNotFoundComponent implements OnInit {
 			.pipe(
 				takeUntilDestroyed(this.destroyRef),
 				filter((error) => {
-					return (
-						!error || error?.errorStatus === ErrorStatus.VotingClientTimeError
-					);
-				}),
+					return (!error || error?.errorStatus === ErrorStatus.VotingClientTimeError)
+				})
 			)
 			.subscribe((error) => {
 				this.error = error ?? undefined;
 			});
 	}
+
 }

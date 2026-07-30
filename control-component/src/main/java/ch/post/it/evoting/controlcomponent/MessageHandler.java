@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -67,7 +67,7 @@ public class MessageHandler {
 
 	@JmsListener(
 			destination = CONTROL_COMPONENT_QUEUE + "${nodeID}",
-			concurrency = "${control-component.jms.listener.concurrency}",
+			concurrency = "${jms.listener.concurrency}",
 			containerFactory = "customFactory"
 	)
 	public <T extends Hashable, U extends Hashable> void onMessage(final Message message) throws JMSException {

@@ -1,24 +1,26 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-
+import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
 import java.util.function.Supplier;
 
-import com.google.common.annotations.VisibleForTesting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.json.JsonMapper;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -35,7 +37,7 @@ public class SetupComponentVerificationCardKeystoreService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationCardKeystoreService.class);
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final VerificationCardService verificationCardService;
 	private final SetupComponentVerificationCardKeystoreRepository setupComponentVerificationCardKeystoreRepository;
 	private final ElectionEventContextService electionEventContextService;
@@ -43,13 +45,13 @@ public class SetupComponentVerificationCardKeystoreService {
 	private final IdentifierValidationService identifierValidationService;
 
 	public SetupComponentVerificationCardKeystoreService(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final VerificationCardService verificationCardService,
 			final SetupComponentVerificationCardKeystoreRepository setupComponentVerificationCardKeystoreRepository,
 			final ElectionEventContextService electionEventContextService,
 			final ElectionEventService electionEventService,
 			final IdentifierValidationService identifierValidationService) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.verificationCardService = verificationCardService;
 		this.setupComponentVerificationCardKeystoreRepository = setupComponentVerificationCardKeystoreRepository;
 		this.electionEventContextService = electionEventContextService;
@@ -77,8 +79,14 @@ public class SetupComponentVerificationCardKeystoreService {
 					final String verificationCardId = verificationCardKeystore.verificationCardId();
 					final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(verificationCardId);
 
-					final ImmutableByteArray serializedVerificationCardKeystore = new ImmutableByteArray(
-							jsonMapper.writeValueAsBytes(verificationCardKeystore));
+					final ImmutableByteArray serializedVerificationCardKeystore;
+					try {
+						serializedVerificationCardKeystore = new ImmutableByteArray(objectMapper.writeValueAsBytes(verificationCardKeystore));
+					} catch (final JsonProcessingException e) {
+						throw new UncheckedIOException(String.format(
+								"Failed to serialize the setup component verification card keystore. [electionEventId: %s, verificationCardSetId: %s, verificationCardId: %s]",
+								electionEventId, verificationCardSetId, verificationCardId), e);
+					}
 
 					return new SetupComponentVerificationCardKeystoreEntity(verificationCardEntity, serializedVerificationCardKeystore);
 				})
@@ -132,7 +140,13 @@ public class SetupComponentVerificationCardKeystoreService {
 
 		final SetupComponentVerificationCardKeystoreEntity entity = load(electionEventId, verificationCardId);
 
-		return jsonMapper.readValue(entity.getVerificationCardKeystore().elements(), VerificationCardKeystore.class);
+		try {
+			return objectMapper.readValue(entity.getVerificationCardKeystore().elements(), VerificationCardKeystore.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format(
+					"Failed to deserialize the setup component verification card keystore. [electionEventId: %s, verificationCardSetId: %s, verificationCardId: %s]",
+					electionEventId, verificationCardSetId, verificationCardId), e);
+		}
 	}
 
 	/**

@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {inject, InjectionToken, NgModule, provideAppInitializer} from '@angular/core';
+import {inject, NgModule, provideAppInitializer} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
 
 import {AppComponent} from './app.component';
@@ -36,13 +36,7 @@ import {lastValueFrom} from "rxjs";
 export class AppModule {
 }
 
-export const API_BASE_PATH = new InjectionToken<string>('API_BASE_PATH', {
-  providedIn: 'root',
-  factory: () => {
-    const port = new URLSearchParams(window.location.search).get('apiPort') ?? '8080';
-    return `http://localhost:${port}/api/direct-trust`;
-  }
-});
+export const API_BASE_PATH = 'http://localhost:8080/api/direct-trust'
 
 export interface EvotingComponent {
   key: string,

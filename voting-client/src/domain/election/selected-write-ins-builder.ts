@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {PresentationGroupAnswers} from "e-voting-libraries-ui-kit";
+import {VoterAnswers} from "e-voting-libraries-ui-kit";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {checkArgument} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {LATIN_ALPHABET} from "../latin-alphabet";
@@ -9,14 +9,12 @@ import {LATIN_ALPHABET} from "../latin-alphabet";
 /**
  * Gets and validates the selected write-ins from the voter's answers.
  *
- * @param {PresentationGroupAnswers[]} presentationGroupsAnswers - the voter's answers.
+ * @param {VoterAnswers} voterAnswers - the voter's answers.
  *
  * @returns {ImmutableArray<string>} - the list of selected write-ins.
  */
-export function getSelectedWriteIns(presentationGroupsAnswers: PresentationGroupAnswers[]): ImmutableArray<string> {
-	const selectedWriteIns: ImmutableArray<string> = ImmutableArray.from(presentationGroupsAnswers
-		.flatMap(presentationGroupAnswers => presentationGroupAnswers.electionAnswers)
-		.filter(electionAnswers => electionAnswers !== undefined)
+export function getSelectedWriteIns(voterAnswers: VoterAnswers): ImmutableArray<string> {
+	const selectedWriteIns: ImmutableArray<string> = ImmutableArray.from(voterAnswers.electionAnswers
 		.flatMap(electionAnswers => electionAnswers.electionsInformation)
 		.flatMap(electionInformationAnswers => electionInformationAnswers.chosenWriteIns ?? [])
 		.map(chosenWriteIn => chosenWriteIn.writeIn)

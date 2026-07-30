@@ -2,27 +2,26 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <!-- Date of birth -->
-@if (
-	configuration.extendedAuthenticationFactorType === ExtendedFactor.BirthDate
-) {
-	<h2>{{ 'startvoting.enterbirthdate' | translate }}</h2>
+@if (configuration.identification === ExtendedFactor.DateOfBirth) {
+	<h2>{{ 'startvoting.enterdob' | translate }}</h2>
+	<p>{{ 'startvoting.pressstart' | translate }}</p>
 
-	<h3>
+	<h3 class="m-0">
 		<label class="section-title" for="dateOfBirth">
-			{{ 'startvoting.birthdate' | translate }}
+			{{ 'startvoting.dob' | translate }}
 		</label>
 	</h3>
 	<div class="input-group input-group-lg">
-		<vp-clearable-input buttonLabel="startvoting.birthdate.clear">
+		<vp-clearable-input buttonLabel="startvoting.dob.clear">
 			<input
 				#dateOfBirthInput
 				[class.is-invalid]="
-					(formSubmitted() && extendedFactor.invalid) ||
+					(formSubmitted && extendedFactor.invalid) ||
 					extendedFactorBackendError.error
 				"
 				[formControl]="extendedFactor"
 				aria-describedby="dateOfBirth-required extended-factor-invalid"
-				class="form-control form-control-lg form-control-monospace"
+				class="form-control form-control-monospace"
 				id="dateOfBirth"
 				inputmode="numeric"
 				[showMaskTyped]="true"
@@ -51,38 +50,37 @@
 			class="btn btn-outline-dark"
 			type="button"
 		>
-			<vp-icon name="calendar" />
+			<vp-icon name="calendar"></vp-icon>
 			<span class="visually-hidden">{{ 'datepicker.open' | translate }}</span>
 		</button>
 	</div>
 	@if (
-		formSubmitted() &&
+		formSubmitted &&
 		extendedFactor?.invalid &&
 		!extendedFactorBackendError.error
 	) {
-		<p class="alert alert-warning mt-3" id="dateOfBirth-required">
-			{{ 'startvoting.validation.birthDate.required' | translate }}
+		<p class="alert alert-warning mt-4" id="dateOfBirth-required">
+			{{ 'startvoting.validation.dob.required' | translate }}
 		</p>
 	}
-} @else if (
-	configuration.extendedAuthenticationFactorType === ExtendedFactor.BirthYear
-) {
-	<h2>{{ 'startvoting.enterbirthyear' | translate }}</h2>
+} @else if (configuration.identification === ExtendedFactor.YearOfBirth) {
+	<h2>{{ 'startvoting.enteryob' | translate }}</h2>
+	<p>{{ 'startvoting.pressstart' | translate }}</p>
 
-	<h3>
+	<h3 class="m-0">
 		<label class="section-title" for="yearOfBirth">
-			{{ 'startvoting.birthyear' | translate }}
+			{{ 'startvoting.yob' | translate }}
 		</label>
 	</h3>
-	<vp-clearable-input buttonLabel="startvoting.birthyear.clear">
+	<vp-clearable-input buttonLabel="startvoting.yob.clear">
 		<input
 			[class.is-invalid]="
-				(formSubmitted() && extendedFactor?.invalid) ||
+				(formSubmitted && extendedFactor?.invalid) ||
 				extendedFactorBackendError.error
 			"
 			[formControl]="extendedFactor"
 			aria-describedby="yearOfBirth-required extended-factor-invalid"
-			class="form-control form-control-lg form-control-monospace"
+			class="form-control form-control-monospace"
 			id="yearOfBirth"
 			inputmode="numeric"
 			mask="0000"
@@ -92,12 +90,12 @@
 		/>
 	</vp-clearable-input>
 	@if (
-		formSubmitted() &&
+		formSubmitted &&
 		extendedFactor?.invalid &&
 		!extendedFactorBackendError.error
 	) {
 		<p class="alert alert-warning mt-3" id="yearOfBirth-required">
-			{{ 'startvoting.validation.birthyear.required' | translate }}
+			{{ 'startvoting.validation.yob.required' | translate }}
 		</p>
 	}
 }
@@ -106,6 +104,7 @@
 <vp-backenderror
 	#extendedFactorBackendError
 	[includeOnly]="ErrorMessage.ExtendedFactorInvalid"
+	[isStartBlocked]="isStartBlocked"
 	alertId="extended-factor-invalid"
 	class="mt-3"
-/>
+></vp-backenderror>

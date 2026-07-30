@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {encodeWriteIns} from "../../../../../src/protocol/preliminaries/write-ins/creating-vote-with-write-ins/encode-write-ins.algorithm";
@@ -8,12 +8,12 @@ import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
+
+import realValuesJson from "../../../../tools/data/encode-write-ins.json";
 import {EncodeWriteInsContext} from "../../../../../src/protocol/preliminaries/write-ins/creating-vote-with-write-ins/encode-write-ins.types";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
-import {deserializeImmutableBigInteger} from "../../../../../src/domain/response-payload-deserializer";
-
-import realValuesJson from "../../../../../target/test-classes/encode-write-ins.json";
+import {deserializeImmutableBigInteger} from "../../../../../src/domain/primitives-deserializer";
 
 describe("Encode WriteIns algorithm", (): void => {
 	const group: GqGroup = new GqGroup(ImmutableBigInteger.fromNumber(59), ImmutableBigInteger.fromNumber(29), ImmutableBigInteger.fromNumber(3));
@@ -26,14 +26,8 @@ describe("Encode WriteIns algorithm", (): void => {
 
 	test("with invalid parameters throws", (): void => {
 		expect(() => encodeWriteIns({encryptionGroup: group, numberOfAllowedWriteInsPlusOne: 32}, ImmutableArray.of())).toThrow(IllegalArgumentError);
-		expect(() => encodeWriteIns({
-			encryptionGroup: group,
-			numberOfAllowedWriteInsPlusOne: 1
-		}, ImmutableArray.of("<>"))).toThrow(IllegalArgumentError);
-		expect(() => encodeWriteIns({
-			encryptionGroup: group,
-			numberOfAllowedWriteInsPlusOne: 0
-		}, ImmutableArray.of("Name 1", "Name 2"))).toThrow(IllegalArgumentError);
+		expect(() => encodeWriteIns({encryptionGroup: group, numberOfAllowedWriteInsPlusOne: 1}, ImmutableArray.of("<>"))).toThrow(IllegalArgumentError);
+		expect(() => encodeWriteIns({encryptionGroup: group, numberOfAllowedWriteInsPlusOne: 0}, ImmutableArray.of("Name 1", "Name 2"))).toThrow(IllegalArgumentError);
 	});
 
 	describe("with real values", (): void => {

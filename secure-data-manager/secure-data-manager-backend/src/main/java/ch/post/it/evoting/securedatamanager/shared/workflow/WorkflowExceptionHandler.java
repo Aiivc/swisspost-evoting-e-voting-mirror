@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
@@ -40,6 +40,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.InvalidPathException;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
@@ -92,9 +93,9 @@ public class WorkflowExceptionHandler {
 
 	private WorkflowExceptionCode handleExportException(final Throwable toCheck) {
 		return switch (toCheck) {
-			case final IOException _ -> OUTPUT_FOLDER_MISSING;
-			case final UncheckedIOException _ -> OUTPUT_FOLDER_MISSING;
-			case final IllegalArgumentException _ -> OUTPUT_FOLDER_MISSING;
+			case final IOException ignored -> OUTPUT_FOLDER_MISSING;
+			case final UncheckedIOException ignored -> OUTPUT_FOLDER_MISSING;
+			case final IllegalArgumentException ignored -> OUTPUT_FOLDER_MISSING;
 			default -> DEFAULT;
 		};
 	}
@@ -123,11 +124,11 @@ public class WorkflowExceptionHandler {
 
 	private WorkflowExceptionCode handleConnectionException(final Throwable toCheck, final String unsuccessfulResponse) {
 		return switch (toCheck) {
-			case final UncheckedIOException _ -> CONNECTION_ERROR;
+			case final UncheckedIOException ignored -> CONNECTION_ERROR;
 			case final IllegalStateException e when e.getMessage().startsWith(unsuccessfulResponse) -> TIME_OUT;
-			case final IllegalStateException _ -> CONNECTION_ERROR;
-			case final WebClientRequestException _ -> CONNECTION_ERROR;
-			case final WebClientResponseException _ -> CONNECTION_ERROR;
+			case final IllegalStateException ignored -> CONNECTION_ERROR;
+			case final WebClientRequestException ignored -> CONNECTION_ERROR;
+			case final WebClientResponseException ignored -> CONNECTION_ERROR;
 			default -> DEFAULT;
 		};
 	}

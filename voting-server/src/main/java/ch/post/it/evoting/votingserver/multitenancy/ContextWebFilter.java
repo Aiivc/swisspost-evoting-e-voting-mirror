@@ -1,14 +1,14 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.multitenancy;
-
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.TenantIdValidation.validateTenantId;
 import static ch.post.it.evoting.votingserver.process.Constants.DUMMY_ELECTION_EVENT_ID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.IOException;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -26,15 +26,17 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
-import reactor.util.context.Context;
-import tools.jackson.databind.json.JsonMapper;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
+
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.util.context.Context;
 
 @Component
 public class ContextWebFilter implements WebFilter {
@@ -44,14 +46,14 @@ public class ContextWebFilter implements WebFilter {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ContextWebFilter.class);
 	private final ContextHolder contextHolder;
 	private final TenantLookupService tenantLookupService;
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final TenantService tenantService;
 
-	public ContextWebFilter(final ContextHolder contextHolder, final TenantLookupService tenantLookupService, final JsonMapper jsonMapper,
+	public ContextWebFilter(final ContextHolder contextHolder, final TenantLookupService tenantLookupService, final ObjectMapper objectMapper,
 			final TenantService tenantService) {
 		this.contextHolder = contextHolder;
 		this.tenantLookupService = tenantLookupService;
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.tenantService = tenantService;
 	}
 
@@ -123,9 +125,15 @@ public class ContextWebFilter implements WebFilter {
 						dataBuffer.read(bytes);
 						DataBufferUtils.release(dataBuffer);
 
-						final ElectionEventContextPayload electionEventContextPayload = jsonMapper.readValue(bytes,
-								ElectionEventContextPayload.class);
-						final String tenantId = electionEventContextPayload.getTenantId();
+						final String tenantId;
+						try {
+							final ElectionEventContextPayload electionEventContextPayload = objectMapper.readValue(bytes,
+									ElectionEventContextPayload.class);
+							tenantId = electionEventContextPayload.getTenantId();
+						} catch (final IOException e) {
+							LOGGER.error("Unable to read the election event context payload file", e);
+							return Mono.error(new IllegalStateException("Unable to read the election event context payload file", e));
+						}
 
 						checkTenantValidity(tenantId);
 						contextHolder.setValue(TENANT_ID, tenantId);

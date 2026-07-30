@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
@@ -167,7 +167,7 @@ public class VerifyMixOfflineService {
 		final ImmutableList<Integer> ballotBoxPayloadsNodeIds = controlComponentBallotBoxPayloads.stream()
 				.map(ControlComponentBallotBoxPayload::getNodeId)
 				.collect(toImmutableList());
-		checkState(ControlComponentNode.numberOfIds() == ballotBoxPayloadsNodeIds.size() && ControlComponentNode.ids()
+		checkState(ControlComponentNode.ids().size() == ballotBoxPayloadsNodeIds.size() && ControlComponentNode.ids()
 						.equals(ballotBoxPayloadsNodeIds.toImmutableSet()),
 				"Wrong number of control component ballot box payloads.");
 
@@ -181,7 +181,7 @@ public class VerifyMixOfflineService {
 		final ImmutableList<Integer> shufflePayloadsNodeIds = controlComponentShufflePayloads.stream()
 				.map(ControlComponentShufflePayload::getNodeId)
 				.collect(toImmutableList());
-		checkState(ControlComponentNode.numberOfIds() == shufflePayloadsNodeIds.size() && ControlComponentNode.ids()
+		checkState(ControlComponentNode.ids().size() == shufflePayloadsNodeIds.size() && ControlComponentNode.ids()
 						.equals(shufflePayloadsNodeIds.toImmutableSet()),
 				"Wrong number of control component shuffle payloads.");
 
@@ -212,7 +212,7 @@ public class VerifyMixOfflineService {
 		try {
 			isSignatureValid = signatureKeystore.verifySignature(Alias.SDM_CONFIG, setupComponentPublicKeysPayload, additionalContextData,
 					signature.signatureContents());
-		} catch (final SignatureException _) {
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the setup component public keys. [electionEventId: %s]", electionEventId));
 		}
@@ -240,7 +240,7 @@ public class VerifyMixOfflineService {
 		try {
 			isSignatureValid = signatureKeystore.verifySignature(Alias.SDM_CONFIG, setupComponentTallyDataPayload, additionalContextData,
 					setupComponentTallyDataPayload.getSignature().signatureContents());
-		} catch (final SignatureException _) {
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format(
 							"Could not verify the signature of the setup component tally data payload. [electionEventId: %s, verificationCardSetId: %s]",

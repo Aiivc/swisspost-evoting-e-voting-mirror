@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {EventEmitter} from '@angular/core';
@@ -22,13 +22,14 @@ import {of} from 'rxjs';
  *
  * @see https://ngx-translate.org/getting-started/migration-guide
  */
-export class MockTranslateService implements Partial<TranslateService> {
+export class MockTranslateService {
 	private _currentLang = 'en';
 	private _fallbackLang = 'en';
 	private translations: Record<string, TranslationObject> = {};
 
 	onLangChange = new EventEmitter<LangChangeEvent>();
 	onTranslationChange = new EventEmitter();
+	onDefaultLangChange = new EventEmitter();
 	onFallbackLangChange = new EventEmitter();
 
 	constructor(translations?: Record<string, TranslationObject>, defaultLang = 'en') {
@@ -53,8 +54,8 @@ export class MockTranslateService implements Partial<TranslateService> {
 		return this._currentLang;
 	}
 
-	get defaultLang(): string | null {
-		return this._fallbackLang;
+	get defaultLang(): string | undefined {
+		return this._fallbackLang ?? undefined;
 	}
 
 	get langs(): string[] {
@@ -121,12 +122,12 @@ export class MockTranslateService implements Partial<TranslateService> {
 		delete this.translations[lang];
 	}
 
-	setTranslation(lang: string, translations: TranslationObject, shouldMerge = false) {
-		if (shouldMerge && this.translations[lang]) {
-			this.translations[lang] = {...this.translations[lang], ...translations};
-		} else {
-			this.translations[lang] = translations;
-		}
+	setTranslation(lang: string, translations: TranslationObject) {
+		this.translations[lang] = translations;
+	}
+
+	mergeTranslation(lang: string, translations: TranslationObject) {
+		this.translations[lang] = {...(this.translations[lang] || {}), ...translations};
 	}
 
 	getTranslation(lang: string) {

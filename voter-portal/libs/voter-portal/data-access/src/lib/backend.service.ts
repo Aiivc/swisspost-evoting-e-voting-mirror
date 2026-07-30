@@ -1,13 +1,13 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {
 	AuthenticateVoterResponse,
-	SendVoteResponse,
+	ShortChoiceReturnCode,
 	Voter,
 	VoterPortalConfig,
 } from '@vp/voter-portal-util-types';
-import { PresentationGroupAnswers } from 'e-voting-libraries-ui-kit';
+import { VoterAnswers } from 'e-voting-libraries-ui-kit';
 
 export abstract class BackendService {
 	/**
@@ -18,7 +18,7 @@ export abstract class BackendService {
 		config: VoterPortalConfig,
 	): Promise<AuthenticateVoterResponse>;
 
-	abstract sendVote(answers: PresentationGroupAnswers[]): Promise<SendVoteResponse>;
+	abstract sendVote(answers: VoterAnswers): Promise<ShortChoiceReturnCode[]>;
 
 	abstract confirmVote(confirmationKey: string): Promise<string>;
 

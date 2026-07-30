@@ -1,29 +1,20 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Routes } from '@angular/router';
-import { CastComponent } from '@vp/voter-portal-step-cast';
-import { ChooseComponent } from '@vp/voter-portal-step-choose';
-import { ConfirmComponent } from '@vp/voter-portal-step-confirm';
-import { LegalTermsComponent } from '@vp/voter-portal-step-legal-terms';
-import { ReviewComponent } from '@vp/voter-portal-step-review';
-import { StartVotingComponent } from '@vp/voter-portal-step-start-voting';
-import { VerifyComponent } from '@vp/voter-portal-step-verify';
-import {
-	areLegalTermsAccepted,
-	confirmDeactivationIfNeeded,
-	isConfigLoaded,
-	isEGovParamsValid,
-	isElectionEventIdValid,
-} from '@vp/voter-portal-ui-guards';
-import {
-	NavigateAwayAction,
-	RouteData,
-	VotingRoutePath,
-} from '@vp/voter-portal-util-types';
-import { FinalizationPageComponent } from './finalization-page/finalization-page.component';
-import { InitializationPageComponent } from './intialization-page/initialization-page.component';
-import { PageNotFoundComponent } from './page-not-found/page-not-found.component';
+import {NgModule} from '@angular/core';
+import {PreloadAllModules, RouterModule, Routes} from '@angular/router';
+import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
+import {FinalizationPageComponent} from "./finalization-page/finalization-page.component";
+import {InitializationPageComponent} from "./intialization-page/initialization-page.component";
+import {NavigateAwayAction, RouteData, VotingRoutePath} from "@vp/voter-portal-util-types";
+import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isConfigLoaded, isEGovParamsValid, isElectionEventIdValid} from "@vp/voter-portal-ui-guards";
+import {ChooseComponent} from "@vp/voter-portal-step-choose";
+import {ConfirmComponent} from "@vp/voter-portal-step-confirm";
+import {LegalTermsComponent} from "@vp/voter-portal-step-legal-terms";
+import {ReviewComponent} from "@vp/voter-portal-step-review";
+import {StartVotingComponent} from "@vp/voter-portal-step-start-voting";
+import {VerifyComponent} from "@vp/voter-portal-step-verify";
+import {CastComponent} from "@vp/voter-portal-step-cast";
 
 export const routes: Routes = [
 	{
@@ -31,13 +22,13 @@ export const routes: Routes = [
 		pathMatch: 'full',
 		component: PageNotFoundComponent,
 		data: {
-			headerOnly: true,
-		} as RouteData,
+			headerOnly: true
+		} as RouteData
 	},
 	{
 		path: `${VotingRoutePath.Init}/:electionEventId/:requestId/:eGovToken`,
 		data: {
-			noHeader: true,
+			noHeader: true
 		} as RouteData,
 		canActivate: [isElectionEventIdValid, isEGovParamsValid],
 		component: InitializationPageComponent,
@@ -45,7 +36,7 @@ export const routes: Routes = [
 	{
 		path: `${VotingRoutePath.Init}/:electionEventId`,
 		data: {
-			noHeader: true,
+			noHeader: true
 		} as RouteData,
 		canActivate: [isElectionEventIdValid],
 		component: InitializationPageComponent,
@@ -66,7 +57,7 @@ export const routes: Routes = [
 			{
 				path: VotingRoutePath.StartVoting,
 				data: {
-					reachablePaths: [VotingRoutePath.Init, VotingRoutePath.LegalTerms],
+					reachablePaths: [VotingRoutePath.Init, VotingRoutePath.LegalTerms]
 				} as RouteData,
 				canDeactivate: [confirmDeactivationIfNeeded],
 				component: StartVotingComponent,
@@ -108,23 +99,38 @@ export const routes: Routes = [
 			{
 				path: VotingRoutePath.Confirm,
 				data: {
-					navigateAwayAction: NavigateAwayAction.ShowQuitProcessDialog,
+					navigateAwayAction:  NavigateAwayAction.ShowQuitProcessDialog,
 				} as RouteData,
 				canDeactivate: [confirmDeactivationIfNeeded],
 				component: ConfirmComponent,
 			},
-		],
+		]
 	},
 	{
 		path: VotingRoutePath.End,
 		data: {
 			headerOnly: true,
 			reachablePaths: [VotingRoutePath.Init],
-			navigateAwayAction: NavigateAwayAction.GoToStartVotingPage,
+			navigateAwayAction:  NavigateAwayAction.GoToStartVotingPage,
 		} as RouteData,
 		canActivate: [areLegalTermsAccepted],
 		canDeactivate: [confirmDeactivationIfNeeded],
-		component: FinalizationPageComponent,
+		component: FinalizationPageComponent
 	},
-	{ path: '**', redirectTo: '' },
+	{path: '**', redirectTo: ''},
 ];
+
+@NgModule({
+	imports: [
+		RouterModule.forRoot(routes, {
+			preloadingStrategy: PreloadAllModules,
+			useHash: true,
+			anchorScrolling: 'enabled',
+			scrollPositionRestoration: 'top',
+			onSameUrlNavigation: 'reload',
+		}),
+	],
+	exports: [RouterModule],
+})
+export class AppRoutingModule {
+}

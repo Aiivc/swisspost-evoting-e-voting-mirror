@@ -1,13 +1,12 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Objects;
 import java.util.function.Function;
@@ -16,7 +15,6 @@ import java.util.stream.Stream;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
@@ -28,7 +26,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
  *     <li>vcs, the verification card set id. Not null and a valid UUID.</li>
  *     <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
  *     <li>pTable, the primes mapping table. Not null.</li>
- *     <li>&Lambda;, the electoral model context. Not null.</li>
  *     <li>K<sub>id</sub>, the verification card public key. Not null.</li>
  *     <li>EL<sub>pk</sub>, the election public key. Not null.</li>
  *     <li>pk<sub>CCR</sub>, the Choice Return Codes encryption public key. Not null.</li>
@@ -41,20 +38,13 @@ public class VerifyBallotCCRContext {
 	private final String verificationCardSetId;
 	private final String verificationCardId;
 	private final PrimesMappingTable primesMappingTable;
-	private final ElectoralModelContext electoralModelContext;
 	private final GqElement verificationCardPublicKey;
 	private final ElGamalMultiRecipientPublicKey electionPublicKey;
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 
-	@SuppressWarnings("java:S107")
-	private VerifyBallotCCRContext(
-			final GqGroup encryptionGroup,
-			final String electionEventId,
-			final String verificationCardSetId,
+	private VerifyBallotCCRContext(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId,
-			final PrimesMappingTable primesMappingTable,
-			final ElectoralModelContext electoralModelContext,
-			final GqElement verificationCardPublicKey,
+			final PrimesMappingTable primesMappingTable, final GqElement verificationCardPublicKey,
 			final ElGamalMultiRecipientPublicKey electionPublicKey,
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
 		this.encryptionGroup = encryptionGroup;
@@ -62,7 +52,6 @@ public class VerifyBallotCCRContext {
 		this.verificationCardSetId = verificationCardSetId;
 		this.verificationCardId = verificationCardId;
 		this.primesMappingTable = primesMappingTable;
-		this.electoralModelContext = electoralModelContext;
 		this.verificationCardPublicKey = verificationCardPublicKey;
 		this.electionPublicKey = electionPublicKey;
 		this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;
@@ -88,10 +77,6 @@ public class VerifyBallotCCRContext {
 		return primesMappingTable;
 	}
 
-	public ElectoralModelContext getElectoralModelContext() {
-		return electoralModelContext;
-	}
-
 	public GqElement getVerificationCardPublicKey() {
 		return verificationCardPublicKey;
 	}
@@ -106,22 +91,25 @@ public class VerifyBallotCCRContext {
 
 	@Override
 	public boolean equals(final Object o) {
+		if (this == o) {
+			return true;
+		}
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
 		final VerifyBallotCCRContext that = (VerifyBallotCCRContext) o;
-		return Objects.equals(encryptionGroup, that.encryptionGroup) && Objects.equals(electionEventId, that.electionEventId)
-				&& Objects.equals(verificationCardSetId, that.verificationCardSetId) && Objects.equals(verificationCardId,
-				that.verificationCardId) && Objects.equals(primesMappingTable, that.primesMappingTable) && Objects.equals(
-				electoralModelContext, that.electoralModelContext) && Objects.equals(verificationCardPublicKey, that.verificationCardPublicKey)
-				&& Objects.equals(electionPublicKey, that.electionPublicKey) && Objects.equals(choiceReturnCodesEncryptionPublicKey,
-				that.choiceReturnCodesEncryptionPublicKey);
+		return encryptionGroup.equals(that.encryptionGroup) && electionEventId.equals(that.electionEventId) && verificationCardSetId.equals(
+				that.verificationCardSetId) && verificationCardId.equals(that.verificationCardId) && primesMappingTable.equals(
+				that.primesMappingTable)
+				&& verificationCardPublicKey.equals(that.verificationCardPublicKey) && electionPublicKey.equals(that.electionPublicKey)
+				&& choiceReturnCodesEncryptionPublicKey.equals(that.choiceReturnCodesEncryptionPublicKey);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, verificationCardId, primesMappingTable, electoralModelContext,
-				verificationCardPublicKey, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
+		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, verificationCardId, primesMappingTable,
+				verificationCardPublicKey,
+				electionPublicKey, choiceReturnCodesEncryptionPublicKey);
 	}
 
 	public static final class Builder {
@@ -130,7 +118,6 @@ public class VerifyBallotCCRContext {
 		private String verificationCardSetId;
 		private String verificationCardId;
 		private PrimesMappingTable primesMappingTable;
-		private ElectoralModelContext electoralModelContext;
 		private GqElement verificationCardPublicKey;
 		private ElGamalMultiRecipientPublicKey electionPublicKey;
 		private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
@@ -160,11 +147,6 @@ public class VerifyBallotCCRContext {
 			return this;
 		}
 
-		public Builder setElectoralModelContext(final ElectoralModelContext electoralModelContext) {
-			this.electoralModelContext = electoralModelContext;
-			return this;
-		}
-
 		public Builder setVerificationCardPublicKey(final GqElement verificationCardPublicKey) {
 			this.verificationCardPublicKey = verificationCardPublicKey;
 			return this;
@@ -186,7 +168,6 @@ public class VerifyBallotCCRContext {
 			validateUUID(verificationCardSetId);
 			validateUUID(verificationCardId);
 			checkNotNull(primesMappingTable);
-			checkNotNull(electoralModelContext);
 			checkNotNull(verificationCardPublicKey);
 			checkNotNull(electionPublicKey);
 			checkNotNull(choiceReturnCodesEncryptionPublicKey);
@@ -196,7 +177,7 @@ public class VerifyBallotCCRContext {
 			checkArgument(allEqual(gqGroups, Function.identity()), "All input GqGroups must be the same.");
 
 			return new VerifyBallotCCRContext(encryptionGroup, electionEventId, verificationCardSetId, verificationCardId, primesMappingTable,
-					electoralModelContext, verificationCardPublicKey, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
+					verificationCardPublicKey, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
 		}
 	}
 }

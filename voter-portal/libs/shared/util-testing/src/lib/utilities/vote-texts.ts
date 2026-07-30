@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {
@@ -26,10 +26,6 @@ export const MockVoteTexts = (): VoteTexts => {
 			RM: `voteDescription-RM-${votePosition}`,
 		},
 		ballots: [],
-		abstentionPositions: [{
-				abstentionPositionIdentification: `abstentionPosition-${votePosition}`,
-				position: votePosition
-			}]
 	};
 };
 

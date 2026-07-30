@@ -1,15 +1,17 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,17 +25,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
-
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("SetupComponentCMTablePayloadFileRepository")
 class SetupComponentCMTablePayloadFileRepositoryTest {
@@ -44,17 +45,17 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 	private static final String CORRUPTED_VERIFICATION_CARD_SET_ID = "1B5BF763C0D44D66B775399D08AE4811";
 	private static final String NON_EXISTING_ID = "ABCDEF0123456789ABCDEF0123456789";
 
-	private static JsonMapper mapper;
+	private static ObjectMapper objectMapper;
 
 	private static SetupComponentCMTablePayloadFileRepository setupComponentCMTablePayloadFileRepository;
 
 	@BeforeAll
 	static void setUpAll() throws URISyntaxException, IOException {
-		mapper = DomainJsonMapper.getNewInstance();
+		objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				SetupComponentCMTablePayloadFileRepositoryTest.class.getResource("/returnCodesMappingTablePayloadFileRepositoryTest/").toURI());
 		final PathResolver pathResolver = new SetupPathResolver(path, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-		setupComponentCMTablePayloadFileRepository = new SetupComponentCMTablePayloadFileRepository(mapper, pathResolver);
+		setupComponentCMTablePayloadFileRepository = new SetupComponentCMTablePayloadFileRepository(objectMapper, pathResolver);
 	}
 
 	@Nested
@@ -72,7 +73,7 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 				final Path tempDir) throws IOException {
 
 			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-			setupComponentCMTablePayloadFileRepositoryTemp = new SetupComponentCMTablePayloadFileRepository(mapper, pathResolver);
+			setupComponentCMTablePayloadFileRepositoryTemp = new SetupComponentCMTablePayloadFileRepository(objectMapper, pathResolver);
 		}
 
 		@BeforeEach
@@ -134,9 +135,15 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for corrupted payload throws UncheckedIOException")
 		void corruptedPayload() {
-			assertThrows(JacksonException.class,
+			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
 					() -> setupComponentCMTablePayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(CORRUPTED_ELECTION_EVENT_ID,
 							CORRUPTED_VERIFICATION_CARD_SET_ID));
+
+			final String errorMessage = String.format(
+					"Failed to deserialize setup component CMTable payload. [electionEventId: %s, verificationCardSetId: %s]",
+					CORRUPTED_ELECTION_EVENT_ID, CORRUPTED_VERIFICATION_CARD_SET_ID);
+
+			assertEquals(errorMessage, exception.getMessage());
 		}
 
 	}

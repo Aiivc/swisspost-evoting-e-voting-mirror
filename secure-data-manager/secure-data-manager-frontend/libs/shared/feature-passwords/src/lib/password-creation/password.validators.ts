@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {AbstractControl, FormGroup, ValidationErrors} from '@angular/forms';
 
@@ -24,15 +24,15 @@ export class PasswordValidators {
 			isLowerCharValid &&
 			isUpperCharValid;
 
-		return isPasswordValid
-			? null
-			: {
+		return !isPasswordValid
+			? {
 				length: !isLengthValid,
 				digit: !isDigitValid,
 				specialChar: !isSpecialCharValid,
 				lowerCaseChar: !isLowerCharValid,
 				uppercaseChar: !isUpperCharValid,
-			};
+			}
+			: null;
 	}
 
 	static confirm(control: AbstractControl): ValidationErrors | null {
@@ -49,6 +49,6 @@ export class PasswordValidators {
 		}
 
 		const {password, confirmation} = control.value;
-		return password === confirmation ? null : { confirmation: true };
+		return password !== confirmation ? {confirmation: true} : null;
 	}
 }

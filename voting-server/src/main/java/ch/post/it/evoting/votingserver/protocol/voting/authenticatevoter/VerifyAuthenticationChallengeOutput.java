@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
@@ -95,7 +95,6 @@ public class VerifyAuthenticationChallengeOutput {
 		VOTING_CARD_BLOCKED,
 		BALLOT_BOX_NOT_STARTED,
 		BALLOT_BOX_ENDED,
-		BALLOT_BOX_MIXED,
 		AUTHENTICATION_CHALLENGE_ERROR,
 		EXTENDED_FACTOR_INVALID,
 		AUTHENTICATION_ATTEMPTS_EXCEEDED

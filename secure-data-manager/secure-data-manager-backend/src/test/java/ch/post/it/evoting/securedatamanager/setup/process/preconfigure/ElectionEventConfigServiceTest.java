@@ -1,16 +1,15 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
-
-import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +31,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 
 @DisplayName("An electionEventService")
 @ExtendWith(MockitoExtension.class)
@@ -49,16 +47,14 @@ class ElectionEventConfigServiceTest {
 	@Mock
 	private SetupKeyPairService setupKeyPairService;
 	@Mock
-	private ElectionEventContextPayloadBuilder electionEventContextPayloadBuilder;
-	@Mock
-	private ElectionEventContextPayloadService electionEventContextPayloadService;
+	private ElectionEventContextPersistenceService electionEventContextPersistenceService;
 
 	private ElectionEventConfigService electionEventConfigService;
 
 	@BeforeEach
 	void setUp() {
 		electionEventConfigService = new ElectionEventConfigService(SEED, genSetupDataService, setupKeyPairService,
-				electionEventContextPayloadBuilder, electionEventContextPayloadService);
+				electionEventContextPersistenceService);
 	}
 
 	@BeforeAll
@@ -89,8 +85,7 @@ class ElectionEventConfigServiceTest {
 		when(genSetupDataService.genSetupData(anyString(), anyString())).thenReturn(genSetupDataOutput);
 
 		doNothing().when(setupKeyPairService).save(anyString(), any());
-		when(electionEventContextPayloadBuilder.build(anyString(), anyString(), any())).thenReturn(null);
-		doNothing().when(electionEventContextPayloadService).save(any());
+		doNothing().when(electionEventContextPersistenceService).persist(anyString(), anyString(), any());
 
 		assertDoesNotThrow(() -> electionEventConfigService.create(ELECTION_EVENT_ID));
 	}

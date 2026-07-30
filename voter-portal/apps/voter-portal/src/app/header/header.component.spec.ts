@@ -1,42 +1,34 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { DebugElement } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By, Title } from '@angular/platform-browser';
-import { RouterTestingModule } from '@angular/router/testing';
-import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
-import {
-	MockTranslateServiceProvider,
-	RandomArray,
-	RandomElectionEventId,
-	RandomItem,
-	setState,
-} from '@vp/shared-util-testing';
-import { environment } from '@vp/voter-portal-data-access';
-import { FAQService } from '@vp/voter-portal-feature-faq';
-import { ConfigurationService } from '@vp/voter-portal-ui-services';
-import { LanguageSelectorActions } from '@vp/voter-portal-ui-state';
-import {
-	ExtendedAuthenticationFactorType,
-	Language,
-	VoterPortalConfig,
-} from '@vp/voter-portal-util-types';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import {DebugElement} from '@angular/core';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {By, Title} from '@angular/platform-browser';
+import {RouterTestingModule} from '@angular/router/testing';
+import {NgbCollapseModule} from '@ng-bootstrap/ng-bootstrap';
+import {MockStore, provideMockStore} from '@ngrx/store/testing';
+import {TranslateService} from '@ngx-translate/core';
+import {environment} from '@vp/voter-portal-data-access';
+import {FAQService} from '@vp/voter-portal-feature-faq';
+import {UiComponentsModule} from '@vp/voter-portal-ui-components';
+import {ConfigurationService} from '@vp/voter-portal-ui-services';
+import {LanguageSelectorActions} from '@vp/voter-portal-ui-state';
+import {RandomArray, RandomElectionEventId, RandomItem, setState} from '@vp/shared-util-testing';
+import {ExtendedFactor, Language, VoterPortalConfig} from '@vp/voter-portal-util-types';
+import {MockComponent, MockModule, MockProvider} from 'ng-mocks';
+import {TranslateTestingModule} from 'ngx-translate-testing';
 
-import { HeaderComponent } from './header.component';
+import {HeaderComponent} from './header.component';
+import {IconComponent} from "@vp/shared-ui-components";
 
 // Mock environment configuration
 jest.mock('@vp/voter-portal-data-access');
 environment.availableLanguages = RandomArray(
 	(i) => {
-		return { id: `lang-${i}`, label: `Language ${i}` };
+		return {id: `lang-${i}`, label: `Language ${i}`};
 	},
 	6,
-	3,
+	3
 );
 
 describe('HeaderComponent', () => {
@@ -48,36 +40,37 @@ describe('HeaderComponent', () => {
 	beforeEach(async () => {
 		voterPortalConfig = {
 			electionEventId: RandomElectionEventId(),
-			extendedAuthenticationFactorType:
-				ExtendedAuthenticationFactorType.BirthYear,
+			identification: ExtendedFactor.YearOfBirth,
 			contestsCapabilities: {
 				writeIns: true,
 			},
 			requestTimeout: {
 				authenticateVoter: 30000,
 				sendVote: 120000,
-				confirmVote: 120000,
+				confirmVote: 120000
 			},
 			header: {
 				logo: '',
-				logoHeight: { desktop: 0, mobile: 0 },
+				logoHeight: {desktop: 0, mobile: 0},
 			},
-			favicon: '',
+			favicon: ''
 		};
 		await TestBed.configureTestingModule({
 			imports: [
 				RouterTestingModule,
-				TranslateModule,
-				HeaderComponent,
+				TranslateTestingModule.withTranslations({}).withDefaultLanguage(
+					defaultLanguage.id
+				),
 				MockModule(NgbCollapseModule),
-				MockComponent(IconComponent),
+				MockModule(UiComponentsModule),
+				MockComponent(IconComponent)
 			],
+			declarations: [HeaderComponent],
 			providers: [
-				provideMockStore({ initialState: {} }),
+				provideMockStore({initialState: {}}),
 				MockProvider(FAQService),
 				MockProvider(Title),
 				MockProvider(ConfigurationService, voterPortalConfig),
-				MockTranslateServiceProvider({}, defaultLanguage.id),
 			],
 		}).compileComponents();
 	});
@@ -97,13 +90,13 @@ describe('HeaderComponent', () => {
 		it('should open the FAQ with no specific section opened when the help button is clicked', () => {
 			const showFAQSpy = jest.spyOn(faqService, 'showFAQ');
 			const helpButton: HTMLButtonElement = fixture.debugElement.query(
-				By.css('#mainHelpButton'),
+				By.css('#mainHelpButton')
 			).nativeElement;
 
 			helpButton.click();
 
 			expect(showFAQSpy).toHaveBeenNthCalledWith(
-				1 /*, called without any arguments*/,
+				1 /*, called without any arguments*/
 			);
 		});
 	});
@@ -119,7 +112,7 @@ describe('HeaderComponent', () => {
 			translate = TestBed.inject(TranslateService);
 
 			languageOptions = fixture.debugElement.queryAll(
-				By.css('#languageSelector > li'),
+				By.css('#languageSelector > li')
 			);
 
 			newLanguage = RandomItem(environment.availableLanguages, (language) => {
@@ -128,17 +121,16 @@ describe('HeaderComponent', () => {
 		});
 
 		function setConfigLanguage(language?: Language) {
-			if (language?.id)
-				setState(store, { currentLanguage: language.id as string });
+			if (language?.id) setState(store, {currentLanguage: language.id as string});
 		}
 
 		it('should show as all languages configured in the environment', () => {
 			expect(languageOptions.length).toBe(
-				environment.availableLanguages.length,
+				environment.availableLanguages.length
 			);
 			environment.availableLanguages.forEach((language, i) => {
 				expect(languageOptions[i].nativeElement.textContent).toContain(
-					language.label,
+					language.label
 				);
 			});
 		});
@@ -149,10 +141,10 @@ describe('HeaderComponent', () => {
 			fixture.detectChanges();
 
 			const activeLanguage = fixture.debugElement.query(
-				By.css('#languageSelector .active'),
+				By.css('#languageSelector .active')
 			);
 			expect(activeLanguage.nativeElement.textContent).toContain(
-				defaultLanguage.label,
+				defaultLanguage.label
 			);
 		});
 
@@ -162,10 +154,10 @@ describe('HeaderComponent', () => {
 			fixture.detectChanges();
 
 			const activeLanguage = fixture.debugElement.query(
-				By.css('#languageSelector .active'),
+				By.css('#languageSelector .active')
 			);
 			expect(activeLanguage.nativeElement.textContent).toContain(
-				newLanguage.label,
+				newLanguage.label
 			);
 		});
 
@@ -176,11 +168,11 @@ describe('HeaderComponent', () => {
 				const newLanguageIndex = environment.availableLanguages.findIndex(
 					(language) => {
 						return language.id === newLanguage.id;
-					},
+					}
 				);
 
 				newLanguageButton = languageOptions[newLanguageIndex].query(
-					By.css('button'),
+					By.css('button')
 				).nativeElement;
 			});
 
@@ -191,7 +183,7 @@ describe('HeaderComponent', () => {
 
 				expect(dispatchSpy).toHaveBeenNthCalledWith(
 					1,
-					LanguageSelectorActions.languageSelected({ lang: newLanguage.id }),
+					LanguageSelectorActions.languageSelected({lang: newLanguage.id})
 				);
 			});
 

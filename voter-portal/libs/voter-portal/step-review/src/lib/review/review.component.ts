@@ -1,113 +1,77 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Component, computed, inject, Signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { Store } from '@ngrx/store';
-import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent, provideHeadingLevel } from '@vp/shared-ui-components';
+import { Component, inject, Signal } from '@angular/core';
 import {
-	AccordionVoteComponent,
-	BackendErrorComponent,
-	FooterComponentComponent,
-	PresentationGroupComponent,
-} from '@vp/voter-portal-ui-components';
-import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
-import {
-	ConditionallyDescribedByDirective,
-	TranslationListDirective,
-} from '@vp/voter-portal-ui-directives';
-import {
+	getElectionsTexts,
 	getLoading,
-	getPresentationGroups,
-	getVoterAnswers,
+	getVotesTexts,
 	ReviewActions,
 } from '@vp/voter-portal-ui-state';
-import { CancelMode, ConfirmationModalConfig } from '@vp/voter-portal-util-types';
+import { Store } from '@ngrx/store';
+import {CancelMode, ConfirmationModalConfig} from '@vp/voter-portal-util-types';
 import {
-	ConcatPipe,
+	ElectionTexts,
 	isElectionTexts,
 	isVoteTexts,
-	PresentationGroup,
-	RichTextPipe,
-	SortByPipe,
-	VoterAnswers,
+	VoteTexts,
 } from 'e-voting-libraries-ui-kit';
 import { partition } from 'rxjs';
-import { ReviewElectionGroupComponent } from '../review-election-group/review-election-group.component';
-import { ReviewVoteQuestionComponent } from '../review-vote-question/review-vote-question.component';
+import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { SendVoteModalComponent } from '../send-vote-modal/send-vote-modal.component';
 
 @Component({
-    selector: 'vp-review',
-    templateUrl: './review.component.html',
-    providers: [provideHeadingLevel(3)],
-    imports: [
-        BackendErrorComponent,
-        AccordionVoteComponent,
-        ReviewVoteQuestionComponent,
-        ReviewElectionGroupComponent,
-        IconComponent,
-        TranslationListDirective,
-        FooterComponentComponent,
-        PresentationGroupComponent,
-        ConditionallyDescribedByDirective,
-        RouterLink,
-        TranslatePipe,
-        ConcatPipe,
-        SortByPipe,
-        RichTextPipe,
-    ],
+	selector: 'vp-review',
+	templateUrl: './review.component.html',
+	standalone: false,
 })
 export class ReviewComponent {
-    private readonly store = inject(Store);
-    private readonly modalService = inject(NgbModal);
-    private readonly confirmationService = inject(ConfirmationService);
+	private readonly store = inject(Store);
+	private readonly modalService = inject(NgbModal);
+	private readonly confirmationService = inject(ConfirmationService);
 
-    presentationGroups: Signal<PresentationGroup[]> =
-        this.store.selectSignal(getPresentationGroups);
-    isLoading: Signal<boolean> = this.store.selectSignal(getLoading);
-    voterAnswers: Signal<VoterAnswers> = this.store.selectSignal(getVoterAnswers);
+	protected readonly isVoteTexts = isVoteTexts;
+	protected readonly isElectionTexts = isElectionTexts;
 
-    abstentionByGroup = computed(() =>
-        this.voterAnswers().presentationGroupAnswers.reduce(
-            (map, group) => map.set(group.presentationGroupIdentification, group.abstention),
-            new Map<string, boolean>(),
-        ),
-    );
+	votesTexts: Signal<VoteTexts[]> = this.store.selectSignal(getVotesTexts);
+	electionsTexts: Signal<ElectionTexts[]> =
+		this.store.selectSignal(getElectionsTexts);
+	isLoading: Signal<boolean> = this.store.selectSignal(getLoading);
 
-    protected readonly isVoteTexts = isVoteTexts;
-    protected readonly isElectionTexts = isElectionTexts;
+	confirmSeal(): void {
+		const sealingModalConfig: ConfirmationModalConfig = {
+			title: 'review.confirm.title',
+			content: [
+				'review.confirm.questionsealvote',
+				'review.confirm.hintconfirm',
+			],
+			confirmIcon: 'lock',
+			confirmLabel: 'review.confirm.yes',
+			cancelLabel: 'review.confirm.no',
+			modalOptions: { size: 'lg' },
+		};
 
-    confirmSeal(): void {
-        const sealingModalConfig: ConfirmationModalConfig = {
-            title: 'review.confirm.title',
-            content: ['review.confirm.questionsealvote', 'review.confirm.hintconfirm'],
-            confirmIcon: 'lock',
-            confirmLabel: 'review.confirm.yes',
-            cancelLabel: 'review.confirm.no',
-            modalOptions: { size: 'lg' },
-        };
+		const [sealingConfirmed$, sealingRejected$] = partition(
+			this.confirmationService.confirm(sealingModalConfig),
+			(wasSealingConfirmed) => wasSealingConfirmed,
+		);
 
-        const [sealingConfirmed$, sealingRejected$] = partition(
-            this.confirmationService.confirm(sealingModalConfig),
-            wasSealingConfirmed => wasSealingConfirmed,
-        );
+		sealingConfirmed$.subscribe(() => this.seal());
+		sealingRejected$.subscribe(() =>
+			this.store.dispatch(ReviewActions.sealVoteCanceled()),
+		);
+	}
 
-        sealingConfirmed$.subscribe(() => this.seal());
-        sealingRejected$.subscribe(() => this.store.dispatch(ReviewActions.sealVoteCanceled()));
-    }
+	private seal(): void {
+		this.store.dispatch(ReviewActions.sealVoteClicked());
 
-    private seal(): void {
-        this.store.dispatch(ReviewActions.sealVoteClicked());
+		this.modalService.open(SendVoteModalComponent, {
+			size: 'lg',
+			backdrop: 'static',
+			keyboard: false,
+		});
+	}
 
-        this.modalService.open(SendVoteModalComponent, {
-            size: 'lg',
-            backdrop: 'static',
-            keyboard: false,
-        });
-    }
-
-    protected readonly CancelMode = CancelMode;
+	protected readonly CancelMode = CancelMode;
 }

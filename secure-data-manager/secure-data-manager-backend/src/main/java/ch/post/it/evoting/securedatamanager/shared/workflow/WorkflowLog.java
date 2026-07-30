@@ -1,10 +1,11 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
 import java.time.Instant;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -14,16 +15,22 @@ import jakarta.persistence.Version;
 @Table(name = "WORKFLOW_LOG")
 public class WorkflowLog {
 	@Id
+	@Column(name = "WORKFLOW_LOG_ID")
 	private String id;
 
+	@Column(name = "WORKFLOW_STEP")
 	private String workflowStep;
 
+	@Column(name = "STATUS")
 	private String status;
 
+	@Column(name = "CONTEXT_ID")
 	private String contextId;
 
+	@Column(name = "EXCEPTION_CODE")
 	private String exceptionCode;
 
+	@Column(name = "TIMESTAMP")
 	private Instant timestamp;
 
 	@Version

@@ -1,13 +1,12 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,11 +17,9 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -37,7 +34,6 @@ class ExtractVerificationCardSetContextTest {
 	private String electionEventId;
 	private String verificationCardSetId;
 	private PrimesMappingTable primesMappingTable;
-	private ElectoralModelContext electoralModelContext;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 
@@ -50,8 +46,6 @@ class ExtractVerificationCardSetContextTest {
 		final int numberOfWriteInsPlusOne = 3;
 		primesMappingTable = primesMappingTableGenerator.generate(numberOfSelections, numberOfWriteInsPlusOne);
 
-		electoralModelContext = ElectionEventContextPayloadGenerator.generateElectoralModelContext();
-
 		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayloadGenerator.generate(numberOfSelections,
 				numberOfWriteInsPlusOne).getSetupComponentPublicKeys();
 		electionPublicKey = setupComponentPublicKeys.electionPublicKey();
@@ -62,26 +56,23 @@ class ExtractVerificationCardSetContextTest {
 	@DisplayName("with null arguments throws a NullPointerException")
 	void constructWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
-				() -> new ExtractVerificationCardSetContext(null, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext,
+				() -> new ExtractVerificationCardSetContext(null, electionEventId, verificationCardSetId, primesMappingTable,
 						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertThrows(NullPointerException.class,
-				() -> new ExtractVerificationCardSetContext(encryptionGroup, null, verificationCardSetId, primesMappingTable, electoralModelContext,
+				() -> new ExtractVerificationCardSetContext(encryptionGroup, null, verificationCardSetId, primesMappingTable,
 						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertThrows(NullPointerException.class,
-				() -> new ExtractVerificationCardSetContext(encryptionGroup, electionEventId, null, primesMappingTable, electoralModelContext,
+				() -> new ExtractVerificationCardSetContext(encryptionGroup, electionEventId, null, primesMappingTable,
 						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertThrows(NullPointerException.class,
-				() -> new ExtractVerificationCardSetContext(encryptionGroup, electionEventId, verificationCardSetId, null, electoralModelContext,
-						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
-		assertThrows(NullPointerException.class,
-				() -> new ExtractVerificationCardSetContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, null,
+				() -> new ExtractVerificationCardSetContext(encryptionGroup, electionEventId, verificationCardSetId, null,
 						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertThrows(NullPointerException.class,
 				() -> new ExtractVerificationCardSetContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable,
-						electoralModelContext, null, choiceReturnCodesEncryptionPublicKey));
+						null, choiceReturnCodesEncryptionPublicKey));
 		assertThrows(NullPointerException.class,
 				() -> new ExtractVerificationCardSetContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable,
-						electoralModelContext, electionPublicKey, null));
+						electionPublicKey, null));
 	}
 
 	@Test
@@ -90,7 +81,7 @@ class ExtractVerificationCardSetContextTest {
 		final String nonUuid = "non UUID!";
 		assertThrows(FailedValidationException.class,
 				() -> new ExtractVerificationCardSetContext(encryptionGroup, nonUuid, verificationCardSetId, primesMappingTable,
-						electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey));
+						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 	}
 
 	@Test
@@ -98,7 +89,7 @@ class ExtractVerificationCardSetContextTest {
 	void constructWithInvalidVerificationCardSetIdThrows() {
 		final String nonUuid = "non UUID!";
 		assertThrows(FailedValidationException.class,
-				() -> new ExtractVerificationCardSetContext(encryptionGroup, electionEventId, nonUuid, primesMappingTable, electoralModelContext,
+				() -> new ExtractVerificationCardSetContext(encryptionGroup, electionEventId, nonUuid, primesMappingTable,
 						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 	}
 
@@ -109,7 +100,7 @@ class ExtractVerificationCardSetContextTest {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ExtractVerificationCardSetContext(differentEncryptionGroup, electionEventId, verificationCardSetId, primesMappingTable,
-						electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey));
+						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 
 		final String expected = "All parameters must have the same group.";
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
@@ -126,7 +117,7 @@ class ExtractVerificationCardSetContextTest {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ExtractVerificationCardSetContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable,
-						electoralModelContext, electionPublicKey, tooBigPsiMaxPublicKey));
+						electionPublicKey, tooBigPsiMaxPublicKey));
 
 		final String expected = String.format(
 				"The size of the CCR encryption public key must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
@@ -146,7 +137,6 @@ class ExtractVerificationCardSetContextTest {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ExtractVerificationCardSetContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable,
-						electoralModelContext,
 						tooBigDeltaMaxPublicKey, choiceReturnCodesEncryptionPublicKey));
 
 		final String expected = String.format(

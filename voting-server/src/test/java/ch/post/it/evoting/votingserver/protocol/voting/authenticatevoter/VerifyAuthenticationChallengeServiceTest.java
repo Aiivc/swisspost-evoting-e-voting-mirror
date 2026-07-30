@@ -1,8 +1,12 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
+import static ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR;
+import static ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,11 +17,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
-
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
-import static ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR;
-import static ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID;
 
 import java.time.LocalDateTime;
 import java.util.stream.Stream;
@@ -39,12 +38,10 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
-import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.BallotBoxEntity;
-import ch.post.it.evoting.votingserver.process.BallotBoxStateService;
 import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardSetEntity;
@@ -63,15 +60,12 @@ class VerifyAuthenticationChallengeServiceTest {
 	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService = mock(
 			SetupComponentVoterAuthenticationDataPayloadService.class);
 	private final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm = mock(VerifyAuthenticationChallengeAlgorithm.class);
-	private final BallotBoxStateService ballotBoxStateService = mock(BallotBoxStateService.class);
 	private final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService = new VerifyAuthenticationChallengeService(
-			verificationCardService, setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm,
-			ballotBoxStateService);
+			verificationCardService, setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm);
 
 	@AfterEach
 	void tearDown() {
-		reset(verificationCardService, setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm,
-				ballotBoxStateService);
+		reset(verificationCardService, setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm);
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
@@ -201,29 +195,6 @@ class VerifyAuthenticationChallengeServiceTest {
 					authenticationChallenge.derivedVoterIdentifier(), ballotBoxEntity.getBallotBoxId());
 			assertEquals(expected, exception.getErrorMessage());
 			assertEquals(VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.BALLOT_BOX_ENDED, exception.getErrorStatus());
-		}
-
-		@Test
-		@DisplayName("ballot box already mixed throws VerifyAuthenticationChallengeException")
-		void verifyAuthenticationChallengeWithBallotBoxAlreadyMixedThrows() {
-			// given
-			final String randomId = uuidGenerator.generate();
-			final AuthenticationStep authenticationStep = AuthenticationStep.AUTHENTICATE_VOTER;
-			final AuthenticationChallenge authenticationChallenge = genAuthenticationChallenge();
-			final BallotBoxEntity ballotBoxEntity = genBallotBoxEntity();
-			when(verificationCardService.getVerificationCardSetEntity(anyString()).getBallotBox()).thenReturn(ballotBoxEntity);
-			when(ballotBoxStateService.getStatus(anyString())).thenReturn(BallotBoxStatus.MIXED);
-
-			// when
-			final VerifyAuthenticationChallengeException exception = assertThrows(VerifyAuthenticationChallengeException.class,
-					() -> verifyAuthenticationChallengeService.verifyAuthenticationChallenge(randomId, authenticationStep,
-							authenticationChallenge));
-
-			// then
-			final String expected = String.format("The ballot box is already mixed. [credentialId: %s, ballotBoxId: %s]",
-					authenticationChallenge.derivedVoterIdentifier(), ballotBoxEntity.getBallotBoxId());
-			assertEquals(expected, exception.getErrorMessage());
-			assertEquals(VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.BALLOT_BOX_MIXED, exception.getErrorStatus());
 		}
 
 		@Test

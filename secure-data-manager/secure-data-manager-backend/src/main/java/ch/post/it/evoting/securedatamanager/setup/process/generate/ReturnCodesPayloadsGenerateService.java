@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
@@ -21,8 +21,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.collect.MoreCollectors;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
@@ -31,7 +29,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.configuration.AbstentionChoiceReturnCodeToPresentationGroup;
 import ch.post.it.evoting.domain.configuration.ChoiceReturnCodeToEncodedVotingOptionEntry;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
@@ -39,16 +36,12 @@ import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodesPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
@@ -60,7 +53,6 @@ public class ReturnCodesPayloadsGenerateService {
 
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final VerificationCardSetService verificationCardSetService;
-	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService;
 	private final VerificationCardSetDataGenerationService verificationCardSetDataGenerationService;
@@ -69,7 +61,6 @@ public class ReturnCodesPayloadsGenerateService {
 	public ReturnCodesPayloadsGenerateService(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final VerificationCardSetService verificationCardSetService,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService,
 			final VerificationCardSetDataGenerationService verificationCardSetDataGenerationService,
@@ -77,7 +68,6 @@ public class ReturnCodesPayloadsGenerateService {
 			final int chunkSize) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.verificationCardSetService = verificationCardSetService;
-		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.verificationCardSetDataGenerationService = verificationCardSetDataGenerationService;
 		this.returnCodesPayloadsPersistenceService = returnCodesPayloadsPersistenceService;
@@ -171,10 +161,7 @@ public class ReturnCodesPayloadsGenerateService {
 	private VoterReturnCodesPayload generateVoterReturnCodesPayload(final ReturnCodesGenerationOutput returnCodesGenerationOutput) {
 		final String electionEventId = returnCodesGenerationOutput.getElectionEventId();
 		final String verificationCardSetId = returnCodesGenerationOutput.getVerificationCardSetId();
-
-		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-
-		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
 
 		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
 				verificationCardSetId);
@@ -186,22 +173,6 @@ public class ReturnCodesPayloadsGenerateService {
 		final ImmutableList<String> verificationCardIds = returnCodesGenerationOutput.getVerificationCardIds();
 		final ImmutableList<ImmutableList<String>> shortChoiceReturnCodesList = returnCodesGenerationOutput.getShortChoiceReturnCodes();
 		final ImmutableList<String> shortVoteCastReturnCodes = returnCodesGenerationOutput.getShortVoteCastReturnCodes();
-		final ImmutableList<ImmutableList<String>> abstentionChoiceReturnCodesList = returnCodesGenerationOutput.getAbstentionChoiceReturnCodes();
-
-		// All voters processed here belong to the same verification card set, so its electoral model context is looked up once, not per voter.
-		final VerificationCardSetContext verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
-				.verificationCardSetContexts().stream()
-				.filter(context -> context.getVerificationCardSetId().equals(verificationCardSetId))
-				.collect(MoreCollectors.onlyElement());
-
-		// The abstention group identifiers are identical for every voter of this verification card set, hence computed once.
-		final ImmutableList<String> abstentionGroupIdentifiers = verificationCardSetContext.getElectoralModelContext()
-				.presentationGroupsVector().values().stream()
-				.distinct()
-				.flatMap(pg -> primesMappingTableAlgorithms.getAbstentionActualVotingOptions(primesMappingTable, pg).stream())
-				.map(ActualVotingOption::getFirstIdentifier) // presentation group identifier
-				.distinct()
-				.collect(toImmutableList());
 
 		final ImmutableList<VoterReturnCodes> voterReturnCodes = IntStream.range(0, verificationCardIds.size())
 				.parallel()
@@ -216,16 +187,7 @@ public class ReturnCodesPayloadsGenerateService {
 													encodedVotingOptions.get(idx)))
 									.collect(GroupVector.toGroupVector());
 
-					final ImmutableList<String> abstentionChoiceReturnCodes = abstentionChoiceReturnCodesList.get(i);
-
-					final ImmutableList<AbstentionChoiceReturnCodeToPresentationGroup> abstentionChoiceReturnCodeToPresentationGroups =
-							IntStream.range(0, abstentionGroupIdentifiers.size())
-									.mapToObj(idx -> new AbstentionChoiceReturnCodeToPresentationGroup(abstentionChoiceReturnCodes.get(idx),
-											abstentionGroupIdentifiers.get(idx)))
-									.collect(toImmutableList());
-
-					return new VoterReturnCodes(verificationCardIds.get(i), shortVoteCastReturnCodes.get(i), choiceReturnCodesToEncodedVotingOptions,
-							abstentionChoiceReturnCodeToPresentationGroups);
+					return new VoterReturnCodes(verificationCardIds.get(i), shortVoteCastReturnCodes.get(i), choiceReturnCodesToEncodedVotingOptions);
 				}).collect(toImmutableList());
 
 		return new VoterReturnCodesPayload(encryptionGroup, electionEventId, verificationCardSetId, voterReturnCodes);

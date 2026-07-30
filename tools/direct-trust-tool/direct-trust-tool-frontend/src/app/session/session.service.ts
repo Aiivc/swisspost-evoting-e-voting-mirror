@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {inject, Injectable} from '@angular/core';
+import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {API_BASE_PATH, EvotingComponent, EvotingComponents, Phase} from '../app.module';
 import {first, Observable, of, retry, shareReplay, switchMap, tap} from 'rxjs';
@@ -11,7 +11,6 @@ import {first, Observable, of, retry, shareReplay, switchMap, tap} from 'rxjs';
 })
 export class SessionService {
 
-  private readonly apiBasePath = inject(API_BASE_PATH);
   private phase: Phase | null;
   private component: EvotingComponent[] | undefined;
   private _sessionIdObservable: Observable<string>;
@@ -40,7 +39,7 @@ export class SessionService {
   public update() {
     // update the phase
     this.getSession().pipe(
-      switchMap(sessionId => this.http.get(`${this.apiBasePath}/session/${sessionId}`).pipe(retry({delay: 1000}))),
+      switchMap(sessionId => this.http.get(`${API_BASE_PATH}/session/${sessionId}`).pipe(retry({delay: 1000}))),
     ).subscribe(phase => {
         this.phase = Phase[phase as keyof typeof Phase];
       }
@@ -48,7 +47,7 @@ export class SessionService {
 
     // update the component selected
     this.getSession().pipe(
-      switchMap(sessionId => this.http.get(`${this.apiBasePath}/session/${sessionId}/selected`).pipe(retry({delay: 1000})))
+      switchMap(sessionId => this.http.get(`${API_BASE_PATH}/session/${sessionId}/selected`).pipe(retry({delay: 1000})))
     ).subscribe(value => {
       const availableComponents = <string[]>value;
       this.component = availableComponents
@@ -59,7 +58,7 @@ export class SessionService {
 
   reset() {
     this._sessionIdObservable.pipe(
-      switchMap(sessionId => this.http.delete(`${this.apiBasePath}/session/${sessionId}`))
+      switchMap(sessionId => this.http.delete(`${API_BASE_PATH}/session/${sessionId}`))
     ).subscribe(value => {
       localStorage.removeItem("sessionId");
       this.phase = null;
@@ -74,7 +73,7 @@ export class SessionService {
         if (sessionId) {
           return of(sessionId).pipe(first());
         } else {
-          return this.http.post(`${this.apiBasePath}/session`, {}, {responseType: 'text'}).pipe(
+          return this.http.post(`${API_BASE_PATH}/session`, {}, {responseType: 'text'}).pipe(
             retry({delay: 1000}),
             tap((sessionId: string) => {
               localStorage.setItem("sessionId", sessionId);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {PrimesMappingTable} from "./election/primes-mapping-table";
 import {
@@ -9,10 +9,8 @@ import {
 	ShortChoiceReturnCode,
 	VoteShortChoiceReturnCode
 } from "./short-choice-return-code.types";
-import {
-	getBlankCorrectnessInformation
-} from "../protocol/preliminaries/electoral-model/primes-mapping-table/get-blank-correctness-information.algorithm";
-import {CORRECTNESS_INFORMATION_DELIMITER, CORRECTNESS_INFORMATION_LIST_PREFIX} from "./constants";
+import {getBlankCorrectnessInformation} from "../protocol/preliminaries/electoral-model/primes-mapping-table/get-blank-correctness-information.algorithm";
+import {CORRECTNESS_INFORMATION_DELIMITER, CORRECTNESS_INFORMATION_LIST_PREFIX} from "./voting-options-constants";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 
 /**

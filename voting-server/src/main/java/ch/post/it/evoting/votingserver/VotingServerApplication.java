@@ -1,11 +1,10 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver;
 
 import static ch.post.it.evoting.evotinglibraries.domain.JarHashLogger.getFingerprintLogMessage;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.security.NoSuchAlgorithmException;
@@ -35,19 +34,14 @@ public class VotingServerApplication {
 		logJarHash();
 	}
 
-	@Scheduled(cron = "${voting-server.heartbeat.cron}")
+	@Scheduled(cron = "${heartbeat.cron}")
 	public void heartbeat() {
 		LOGGER.info("Voting Server is running.");
 		logJarHash();
 	}
 
 	private static void logJarHash() {
-		final File source = new ApplicationHome(VotingServerApplication.class).getSource();
-		if (source == null || source.isDirectory()) {
-			LOGGER.warn("Unable to determine application source location. JAR fingerprint will not be logged.");
-			return;
-		}
-		final Path jarPath = source.toPath();
+		final Path jarPath = new ApplicationHome(VotingServerApplication.class).getSource().toPath();
 
 		try {
 			final String fingerprintLogMessage = getFingerprintLogMessage(jarPath);

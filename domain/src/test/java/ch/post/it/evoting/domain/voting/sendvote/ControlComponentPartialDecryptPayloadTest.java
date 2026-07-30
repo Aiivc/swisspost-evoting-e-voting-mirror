@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
@@ -9,9 +9,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.domain.MapperSetUp;
 import ch.post.it.evoting.domain.generators.ControlComponentPartialDecryptPayloadGenerator;
@@ -60,7 +61,7 @@ class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() {
+	void serializePayload() throws JsonProcessingException {
 		final String serializedPayload = mapper.writeValueAsString(controlComponentPartialDecryptPayload);
 
 		assertEquals(rootNode.toString(), serializedPayload);
@@ -68,7 +69,7 @@ class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
-	void deserializePayload() {
+	void deserializePayload() throws JsonProcessingException {
 		final ControlComponentPartialDecryptPayload deserializedPayload = mapper.readValue(rootNode.toString(),
 				ControlComponentPartialDecryptPayload.class);
 
@@ -77,7 +78,7 @@ class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
-	void cycle() {
+	void cycle() throws JsonProcessingException {
 		final ControlComponentPartialDecryptPayload deserializedPayload = mapper.readValue(
 				mapper.writeValueAsString(controlComponentPartialDecryptPayload), ControlComponentPartialDecryptPayload.class);
 

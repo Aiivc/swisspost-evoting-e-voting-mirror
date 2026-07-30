@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {computed, inject, Injectable, signal} from "@angular/core";
+import {computed, Injectable, signal} from "@angular/core";
 import {API_BASE_PATH, EvotingComponents} from "../app.module";
 import {HttpClient} from "@angular/common/http";
 import {map, Observable, retry, tap} from "rxjs";
@@ -11,7 +11,6 @@ import {map, Observable, retry, tap} from "rxjs";
 })
 export class ConfigurationService {
 
-  private readonly apiBasePath = inject(API_BASE_PATH);
   private readonly frontendConfigurationSignal = signal<FrontendConfigurationDto | undefined>(undefined);
   public readonly availableComponentSignal = computed(() => this.frontendConfigurationSignal()?.availableComponents
     .map(component => EvotingComponents[component])
@@ -25,7 +24,7 @@ export class ConfigurationService {
   }
 
   loadConfiguration(): Observable<FrontendConfigurationDto> {
-    return this.http.get(`${this.apiBasePath}/configuration`).pipe(
+    return this.http.get(`${API_BASE_PATH}/configuration`).pipe(
       retry({delay: 100}),
       map(value => <FrontendConfigurationDto>value),
       tap(fcd => fcd.availableStates = fcd.availableStates.sort((a, b) => a.localeCompare(b))),

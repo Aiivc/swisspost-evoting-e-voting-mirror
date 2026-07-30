@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
@@ -81,7 +81,7 @@ export class NavigationEffects {
 			this.actions$.pipe(
 				ofType(
 					ReviewActions.sealedVoteLoaded,
-					StartVotingActions.choiceReturnCodesLoaded,
+					StartVotingActions.shortChoiceReturnCodesLoaded,
 				),
 				tap(() => {
 					this.navigate(['/verify']);

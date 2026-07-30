@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
@@ -11,7 +11,7 @@ import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_in
 import {EncodeWriteInsContext} from "./encode-write-ins.types";
 import {writeInToQuadraticResidue} from "../encoding-write-ins/write-in-to-quadratic-residue.algorithm";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS} from "../../../../domain/constants";
+import {MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS} from "../../../../domain/voting-options-constants";
 
 /**
  * Implements the EncodeWriteIns algorithm described in the cryptographic protocol.

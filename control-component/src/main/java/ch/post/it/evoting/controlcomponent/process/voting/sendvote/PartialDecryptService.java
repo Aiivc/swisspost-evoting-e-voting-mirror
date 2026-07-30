@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 
@@ -7,8 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.function.Supplier;
 
@@ -32,8 +30,6 @@ import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecry
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.VerifyBallotCCRService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizationsCacheKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -43,8 +39,6 @@ import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.evotinglibraries.toolbox.BigIntegerExponentiationOptimizer;
 
 /**
  * Verifies the encrypted vote's zero-knowledge proofs and partially decrypts the partial Choice Return Codes.
@@ -54,48 +48,38 @@ public class PartialDecryptService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PartialDecryptService.class);
 
-	private final BallotBoxService ballotBoxService;
-	private final ElectionEventService electionEventService;
 	private final VerifyBallotCCRService verifyBallotCCRService;
 	private final VerificationCardService verificationCardService;
-	private final PartialDecryptPCCService partialDecryptPCCService;
-	private final BigIntegersOptimizations.BlockWidth desiredBlockWidth;
 	private final IdentifierValidationService identifierValidationService;
+	private final PartialDecryptPCCService partialDecryptPCCService;
 	private final ElectionEventContextService electionEventContextService;
-	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
-	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
+	private final ElectionEventService electionEventService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
-	private final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer;
+	private final BallotBoxService ballotBoxService;
+	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
 	public PartialDecryptService(
-			final BallotBoxService ballotBoxService,
-			final ElectionEventService electionEventService,
 			final VerifyBallotCCRService verifyBallotCCRService,
 			final VerificationCardService verificationCardService,
-			final PartialDecryptPCCService partialDecryptPCCService,
-			@Value("${control-component.process.send-vote.fixed-based-optimisation.block-width}")
-			final BigIntegersOptimizations.BlockWidth desiredBlockWidth,
 			final IdentifierValidationService identifierValidationService,
+			final PartialDecryptPCCService partialDecryptPCCService,
 			final ElectionEventContextService electionEventContextService,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
-			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
+			final ElectionEventService electionEventService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
-			final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer) {
-		this.ballotBoxService = ballotBoxService;
-		this.desiredBlockWidth = desiredBlockWidth;
-		this.electionEventService = electionEventService;
+			final BallotBoxService ballotBoxService,
+			final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
 		this.verifyBallotCCRService = verifyBallotCCRService;
 		this.verificationCardService = verificationCardService;
-		this.partialDecryptPCCService = partialDecryptPCCService;
 		this.identifierValidationService = identifierValidationService;
+		this.partialDecryptPCCService = partialDecryptPCCService;
 		this.electionEventContextService = electionEventContextService;
-		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
-		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
+		this.electionEventService = electionEventService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
-		this.bigIntegerExponentiationOptimizer = bigIntegerExponentiationOptimizer;
+		this.ballotBoxService = ballotBoxService;
+		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 	}
 
 	/**
@@ -129,8 +113,6 @@ public class PartialDecryptService {
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = setupComponentPublicKeysService.getChoiceReturnCodesEncryptionPublicKey(
 				electionEventId);
-
-		prepareFixedBaseOptimizations(primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
 
 		// Verify the encrypted vote's zero-knowledge proofs.
 		if (!verifyBallotCCRService.verifyBallotCCR(encryptionGroup, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
@@ -180,38 +162,5 @@ public class PartialDecryptService {
 		checkState(!ballotBox.isMixed(),
 				"Impossible to vote in an already mixed ballot box. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s]",
 				electionEventId, ballotBox.getBallotBoxId(), verificationCardId);
-	}
-
-	private void prepareFixedBaseOptimizations(final PrimesMappingTable primesMappingTable, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
-
-		final long possibleNumberOfCacheKeys = bigIntegerExponentiationOptimizer.calculatePossibleNumberOfCacheKeys(desiredBlockWidth);
-		if (possibleNumberOfCacheKeys == 0) {
-			return;
-		}
-
-		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
-
-		final int numberOfSelections = primesMappingTableAlgorithms.getPsi(primesMappingTable);
-		final GqElement choiceReturnCodesEncryptionPublicKeyTilde = choiceReturnCodesEncryptionPublicKey.stream()
-				.limit(numberOfSelections)
-				.reduce(encryptionGroup.getIdentity(), GqElement::multiply);
-
-		LOGGER.debug("Preparing partial decrypt fixed-base optimizations if supported...");
-
-		final Duration duration = Duration.ofMinutes(120);
-
-		final BigIntegersOptimizationsCacheKey electionPublicKeyCacheKey = new BigIntegersOptimizationsCacheKey(
-				electionPublicKey.get(0).getValue(), encryptionGroup.getP());
-		final BigIntegersOptimizationsCacheKey choiceReturnCodesTildeCacheKey = new BigIntegersOptimizationsCacheKey(
-				choiceReturnCodesEncryptionPublicKeyTilde.getValue(), encryptionGroup.getP());
-
-		final Instant startTime = Instant.now();
-		bigIntegerExponentiationOptimizer.putInCache(electionPublicKeyCacheKey, duration, desiredBlockWidth);
-		bigIntegerExponentiationOptimizer.putInCache(choiceReturnCodesTildeCacheKey, duration, desiredBlockWidth);
-		final Instant endTime = Instant.now();
-
-		LOGGER.info("Prepared partial decrypt fixed-base optimizations if supported. [durationInMilliseconds: {}]",
-				Duration.between(startTime, endTime).toMillis());
 	}
 }

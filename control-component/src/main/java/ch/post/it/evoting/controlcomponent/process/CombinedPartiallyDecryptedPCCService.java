@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process;
 
@@ -8,16 +8,10 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.Arrays;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectReader;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -27,23 +21,26 @@ import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectReader;
+
 /**
  * Saves and retrieves the partially decrypted encrypted PCCs of all control components.
  */
 @Service
 public class CombinedPartiallyDecryptedPCCService {
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardService verificationCardService;
 	private final CombinedPartiallyDecryptedPCCRepository combinedPartiallyDecryptedPCCRepository;
 
 	public CombinedPartiallyDecryptedPCCService(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final ElectionEventService electionEventService,
 			final VerificationCardService verificationCardService,
 			final CombinedPartiallyDecryptedPCCRepository combinedPartiallyDecryptedPCCRepository) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.electionEventService = electionEventService;
 		this.verificationCardService = verificationCardService;
 		this.combinedPartiallyDecryptedPCCRepository = combinedPartiallyDecryptedPCCRepository;
@@ -65,19 +62,14 @@ public class CombinedPartiallyDecryptedPCCService {
 
 		validateUUID(verificationCardId);
 		checkNotNull(controlComponentPartialDecryptPayloads);
-		checkArgument(controlComponentPartialDecryptPayloads.size() == ControlComponentNode.ids().size(),
-				"There must be %s partial decrypt payloads.", ControlComponentNode.ids().size());
+		checkArgument(controlComponentPartialDecryptPayloads.size() == ControlComponentNode.numberOfIds(),
+				"There must be %s partial decrypt payloads.", ControlComponentNode.numberOfIds());
 
 		final ImmutableList<PartiallyDecryptedEncryptedPCC> combinedPartiallyDecryptedPCC = controlComponentPartialDecryptPayloads.stream()
 				.map(ControlComponentPartialDecryptPayload::getPartiallyDecryptedEncryptedPCC)
 				.collect(toImmutableList());
 
-		final ImmutableByteArray serializedCombinedPartiallyDecryptedPCC;
-		try {
-			serializedCombinedPartiallyDecryptedPCC = new ImmutableByteArray(objectMapper.writeValueAsBytes(combinedPartiallyDecryptedPCC));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException("Failed to serialize the combined partially decrypted PCC.", e);
-		}
+		final ImmutableByteArray serializedCombinedPartiallyDecryptedPCC = new ImmutableByteArray(jsonMapper.writeValueAsBytes(combinedPartiallyDecryptedPCC));
 
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(verificationCardId);
 		final CombinedPartiallyDecryptedPCCEntity combinedPartiallyDecryptedPCCEntity = new CombinedPartiallyDecryptedPCCEntity(
@@ -114,18 +106,10 @@ public class CombinedPartiallyDecryptedPCCService {
 	private ImmutableList<PartiallyDecryptedEncryptedPCC> deserializeCombinedPartiallyDecryptedPCC(final GqGroup encryptionGroup,
 			final ImmutableByteArray serializedCombinedPartiallyDecryptedPCC) {
 
-		final ObjectReader reader = objectMapper.reader().withAttribute("group", encryptionGroup);
+		final ObjectReader reader = jsonMapper.readerForArrayOf(PartiallyDecryptedEncryptedPCC.class).withAttribute("group", encryptionGroup);
 
-		final ImmutableList<PartiallyDecryptedEncryptedPCC> combinedPartiallyDecryptedEncryptedPCC;
-		try {
-			combinedPartiallyDecryptedEncryptedPCC =
-					Arrays.stream(reader.readValue(serializedCombinedPartiallyDecryptedPCC.elements(), PartiallyDecryptedEncryptedPCC[].class))
-							.collect(toImmutableList());
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Failed to deserialize the combined partially decrypted PCC.", e);
-		}
-
-		return combinedPartiallyDecryptedEncryptedPCC;
+		return Arrays.stream((PartiallyDecryptedEncryptedPCC[]) reader.readValue(serializedCombinedPartiallyDecryptedPCC.elements()))
+				.collect(toImmutableList());
 	}
 
 }

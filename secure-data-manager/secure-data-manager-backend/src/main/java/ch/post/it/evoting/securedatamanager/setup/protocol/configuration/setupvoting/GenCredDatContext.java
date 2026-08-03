@@ -1,15 +1,16 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.util.Objects;
 import java.util.function.Function;
@@ -18,6 +19,7 @@ import java.util.stream.Stream;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
@@ -30,27 +32,33 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  *     <li>vcs, the verification card set id. Not null and a valid UUID.</li>
  *     <li>vc, the vector of verification card ids. Non-null and a list of valid UUIDs.</li>
  *     <li>pTable, the primes mapping table of size n. Not null.</li>
+ *     <li>&Lambda;, the electoral model context. Not null.</li>
  *     <li>EL<sub>pk</sub>, the election public key. Not null.</li>
  *     <li>pk<sub>CCR</sub>, the Choice Return Codes encryption public keys. Not null.</li>
  * </ul>
  */
 public final class GenCredDatContext {
+
 	private final GqGroup encryptionGroup;
 	private final String electionEventId;
 	private final String verificationCardSetId;
 	private final ImmutableList<String> verificationCardIds;
 	private final PrimesMappingTable primesMappingTable;
+	private final ElectoralModelContext electoralModelContext;
 	private final ElGamalMultiRecipientPublicKey electionPublicKey;
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 
+	@SuppressWarnings("java:S107")
 	private GenCredDatContext(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
 			final ImmutableList<String> verificationCardIds, final PrimesMappingTable primesMappingTable,
-			final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
+			final ElectoralModelContext electoralModelContext, final ElGamalMultiRecipientPublicKey electionPublicKey,
+			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
 		this.encryptionGroup = encryptionGroup;
 		this.electionEventId = electionEventId;
 		this.verificationCardSetId = verificationCardSetId;
 		this.verificationCardIds = verificationCardIds;
 		this.primesMappingTable = primesMappingTable;
+		this.electoralModelContext = electoralModelContext;
 		this.electionPublicKey = electionPublicKey;
 		this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;
 	}
@@ -75,6 +83,10 @@ public final class GenCredDatContext {
 		return primesMappingTable;
 	}
 
+	public ElectoralModelContext getElectoralModelContext() {
+		return electoralModelContext;
+	}
+
 	public ElGamalMultiRecipientPublicKey electionPublicKey() {
 		return electionPublicKey;
 	}
@@ -85,24 +97,21 @@ public final class GenCredDatContext {
 
 	@Override
 	public boolean equals(final Object o) {
-		if (this == o) {
-			return true;
-		}
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
 		final GenCredDatContext that = (GenCredDatContext) o;
-		return encryptionGroup.equals(that.encryptionGroup) && electionEventId.equals(that.electionEventId) && verificationCardSetId.equals(
-				that.verificationCardSetId) && verificationCardIds.equals(that.verificationCardIds) && primesMappingTable.equals(
-				that.primesMappingTable)
-				&& electionPublicKey.equals(that.electionPublicKey) && choiceReturnCodesEncryptionPublicKey.equals(
-				that.choiceReturnCodesEncryptionPublicKey);
+		return Objects.equals(encryptionGroup, that.encryptionGroup) && Objects.equals(electionEventId, that.electionEventId)
+				&& Objects.equals(verificationCardSetId, that.verificationCardSetId) && Objects.equals(verificationCardIds,
+				that.verificationCardIds) && Objects.equals(primesMappingTable, that.primesMappingTable) && Objects.equals(
+				electoralModelContext, that.electoralModelContext) && Objects.equals(electionPublicKey, that.electionPublicKey)
+				&& Objects.equals(choiceReturnCodesEncryptionPublicKey, that.choiceReturnCodesEncryptionPublicKey);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds, primesMappingTable, electionPublicKey,
-				choiceReturnCodesEncryptionPublicKey);
+		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds, primesMappingTable, electoralModelContext,
+				electionPublicKey, choiceReturnCodesEncryptionPublicKey);
 	}
 
 	public static class Builder {
@@ -112,6 +121,7 @@ public final class GenCredDatContext {
 		private String verificationCardSetId;
 		private ImmutableList<String> verificationCardIds;
 		private PrimesMappingTable primesMappingTable;
+		private ElectoralModelContext electoralModelContext;
 		private ElGamalMultiRecipientPublicKey electionPublicKey;
 		private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 
@@ -137,6 +147,11 @@ public final class GenCredDatContext {
 
 		public Builder setPrimesMappingTable(final PrimesMappingTable primesMappingTable) {
 			this.primesMappingTable = primesMappingTable;
+			return this;
+		}
+
+		public Builder setElectoralModelContext(final ElectoralModelContext electoralModelContext) {
+			this.electoralModelContext = electoralModelContext;
 			return this;
 		}
 
@@ -174,11 +189,11 @@ public final class GenCredDatContext {
 			// The constructor of the PrimesMappingTable ensures the pTable is not empty, and the list of actualVotingOptions, encodedVotingOptions
 			// semanticInformation and correctness information have the same size.
 
-			// The constructor of the PrimesMappingTableEntries ensures the actualVotingOptions, encodedVotingOptions, semanticInformation and
-			// correctness information does not contain null elements.
+			// The constructor of the PrimesMappingTableEntry ensures the actualVotingOptions, encodedVotingOptions, semanticInformation and
+			// correctness information are not null.
 
 			return new GenCredDatContext(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds, primesMappingTable,
-					electionPublicKey, choiceReturnCodesEncryptionPublicKey);
+					electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
 		}
 	}
 

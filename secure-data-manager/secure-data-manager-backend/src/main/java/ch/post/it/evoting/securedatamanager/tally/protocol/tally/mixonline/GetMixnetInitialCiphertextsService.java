@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixonline;
 
@@ -100,7 +100,7 @@ public class GetMixnetInitialCiphertextsService {
 		final ImmutableList<Integer> shufflePayloadsNodeIds = controlComponentBallotBoxPayloads.stream()
 				.map(ControlComponentBallotBoxPayload::getNodeId)
 				.collect(toImmutableList());
-		checkState(ControlComponentNode.ids().size() == shufflePayloadsNodeIds.size() && ControlComponentNode.ids()
+		checkState(ControlComponentNode.numberOfIds() == shufflePayloadsNodeIds.size() && ControlComponentNode.ids()
 						.equals(shufflePayloadsNodeIds.toImmutableSet()),
 				"Wrong number of control component ballot box payloads.");
 

@@ -1,66 +1,109 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
 <vp-accordion-election
-	[formGroup]="electionInformationAnswerFormGroup"
-	[chosenCandidateCount]="chosenCandidateCount"
-	[electionInformation]="electionInformation"
+    [formGroup]="electionInformationAnswerFormGroup"
+    [filledPositionCount]="hasSelectedList() ? filledPositionCount() : undefined"
+    [showCandidates]="hasSelectedList()"
+    [electionInformation]="electionInformation()"
 >
-	@if (electionInformation.election.electionRulesExplanation) {
-		<p>
-			{{
-				electionInformation.election.electionRulesExplanation | translateText
-			}}
-		</p>
-	}
+    @if (electionInformation().election.electionRulesExplanation; as electionRulesExplanation) {
+        <p>
+            {{ electionRulesExplanation | translateText }}
+        </p>
+    }
 
-	<p>
-		{{ 'listandcandidates.instructions' | translate }}
-		@if (electionInformation.election.candidateAccumulation > 1) {
-			<span data-test="accumulation-instruction">
-				{{ 'listandcandidates.instructions.accumulation' | translate }}
-			</span>
-		}
-	</p>
+    <ng-template #listTemplate>
+        <vp-choose-election-list
+            (listSelected)="selectList($event)"
+            [electionInformation]="electionInformation()"
+            [filledPositionCount]="filledPositionCount()"
+            [chosenListFormGroup]="electionInformationAnswerFormGroup.controls.chosenList!"
+        />
+    </ng-template>
 
-	@if (electionInformation.election.writeInsAllowed) {
-		<button
-			(click)="showWriteInsFAQ()"
-			class="btn btn-link btn-faq align-with-text mt-n3 mb-3"
-			data-test="writeins-faq-button"
-			type="button"
-		>
-			<vp-icon name="question-circle"></vp-icon>
-			{{ 'listandcandidates.instructions.howtousewriteins' | translate }}
-		</button>
-	}
+    @if (hasSelectedList()) {
+        <ng-template #candidateHeaderTemplate>
+            @if (canRestoreOriginalList() || emptyPositions().length > 0) {
+                <div class="d-flex justify-content-between mb-2">
+                    <div>
+                        @if (canRestoreOriginalList()) {
+                            <button
+                                (click)="restoreOriginalList()"
+                                class="btn btn-link text-decoration-none py-1"
+                                type="button"
+                            >
+                                <vp-icon name="arrow-counterclockwise"></vp-icon>
+                                {{ 'listandcandidates.restoreoriginallist' | translate }}
+                            </button>
+                        }
+                    </div>
+                    @if (emptyPositions().length > 0) {
+                        <button
+                            (click)="openCandidateSelectionModal()"
+                            class="btn btn-link text-decoration-none py-1"
+                            type="button"
+                        >
+                            <vp-icon name="person-fill"></vp-icon>
+                            {{ 'candidateselection.button' | translate }}
+                        </button>
+                    }
+                </div>
+            }
+        </ng-template>
 
-	@if (electionInformation.election.minimalCandidateSelectionInList > 0) {
-		<p class="visually-hidden">
-			{{
-				'listandcandidates.instructions.mandatorytochooseanoption' | translate
-			}}
-		</p>
-	}
+        <ng-template
+            vpElectionCandidateGroup
+            [items]="candidates()"
+            let-candidate="item"
+            let-index="index"
+        >
+            <vp-choose-election-candidate
+                [candidate]="candidate"
+                [chosenCandidates]="candidates()"
+                [filledPositionCount]="filledPositionCount()"
+                [electionInformation]="electionInformation()"
+                [animatedEntry]="shouldAnimateCandidateEntry()"
+                (deleted)="deleteCandidate(index)"
+                (accumulated)="accumulateCandidate(index)"
+            />
+        </ng-template>
 
-	<ng-template #listTemplate>
-		<vp-choose-election-list
-			(listSelected)="chooseListCandidatePositions($event)"
-			[electionInformation]="electionInformation"
-			[chosenCandidateCount]="chosenCandidateCount"
-		/>
-	</ng-template>
+        <ng-template
+            vpElectionCandidateGroup
+            [items]="writeIns()"
+            let-writeIn="item"
+            let-index="index"
+        >
+            <vp-choose-election-write-in
+                [writeInControl]="writeIn"
+                [positionOnList]="index + 1"
+                [electionInformation]="electionInformation()"
+                [allowedWriteIns]="allowedWriteIns()"
+                (deleted)="removeWriteIn(writeIn)"
+            />
+        </ng-template>
 
-	<ng-template #candidateTemplate let-emptyPosition="emptyPosition">
-		<vp-choose-election-candidate
-			(candidateAccumulated)="accumulateCandidate($event)"
-			[electionInformation]="electionInformation"
-			[emptyPosition]="emptyPosition"
-			[candidatesChosenInCurrentElection]="candidatesChosenInCurrentElection"
-			[candidatesChosenInPrimaryElection]="candidatesChosenInPrimaryElection"
-			[writeInsChosenInPrimaryElection]="writeInsChosenInPrimaryElection"
-			[nextAvailablePosition]="nextAvailablePosition"
-		/>
-	</ng-template>
+        @if (emptyPositions().length > 0) {
+            <vp-answer class="d-flex border-dashed flex-row align-items-center flex-wrap gap-2">
+                <p class="flex-fill mb-0">
+                    {{
+                        'listandcandidates.emptypositions.availablecount'
+                            | translate: { count: emptyPositions().length }
+                    }}
+                </p>
+                <button
+                    class="btn btn-outline-dark btn-add flex-shrink-0"
+                    (click)="openCandidateSelectionModal()"
+                    type="button"
+                >
+                    <vp-icon name="person-plus-fill" />
+                    {{ 'candidateselection.button' | translate }}
+                </button>
+            </vp-answer>
+        }
+    }
+
+    <p class="visually-hidden" aria-live="polite" aria-atomic="true">{{ liveAnnouncement() }}</p>
 </vp-accordion-election>

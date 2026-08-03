@@ -1,11 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -23,13 +23,6 @@ public class PreconfigureSummary {
 	private final int maximumNumberOfWriteInsPlusOne;
 	private final ImmutableList<VerificationCardSetSummary> verificationCardSets;
 
-	/**
-	 * @param encryptionGroup                the encryption group.
-	 * @param maximumNumberOfVotingOptions   the maximum number of voting options.
-	 * @param maximumNumberOfSelections      the maximum number of selections.
-	 * @param maximumNumberOfWriteInsPlusOne the maximum number of write-ins plus one.
-	 * @param verificationCardSets           the verification card sets.
-	 */
 	private PreconfigureSummary(final GqGroup encryptionGroup, final int maximumNumberOfVotingOptions, final int maximumNumberOfSelections,
 			final int maximumNumberOfWriteInsPlusOne, final ImmutableList<VerificationCardSetSummary> verificationCardSets) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
@@ -75,27 +68,27 @@ public class PreconfigureSummary {
 		private int maximumNumberOfWriteInsPlusOne;
 		private ImmutableList<VerificationCardSetSummary> verificationCardSets;
 
-		public Builder withEncryptionGroup(final GqGroup encryptionGroup) {
+		public Builder setEncryptionGroup(final GqGroup encryptionGroup) {
 			this.encryptionGroup = encryptionGroup;
 			return this;
 		}
 
-		public Builder withMaximumNumberOfVotingOptions(final int maximumNumberOfVotingOptions) {
+		public Builder setMaximumNumberOfVotingOptions(final int maximumNumberOfVotingOptions) {
 			this.maximumNumberOfVotingOptions = maximumNumberOfVotingOptions;
 			return this;
 		}
 
-		public Builder withMaximumNumberOfSelections(final int maximumNumberOfSelections) {
+		public Builder setMaximumNumberOfSelections(final int maximumNumberOfSelections) {
 			this.maximumNumberOfSelections = maximumNumberOfSelections;
 			return this;
 		}
 
-		public Builder withMaximumNumberOfWriteInsPlusOne(final int maximumNumberOfWriteInsPlusOne) {
+		public Builder setMaximumNumberOfWriteInsPlusOne(final int maximumNumberOfWriteInsPlusOne) {
 			this.maximumNumberOfWriteInsPlusOne = maximumNumberOfWriteInsPlusOne;
 			return this;
 		}
 
-		public Builder withVerificationCardSets(final ImmutableList<VerificationCardSetSummary> verificationCardSets) {
+		public Builder setVerificationCardSets(final ImmutableList<VerificationCardSetSummary> verificationCardSets) {
 			this.verificationCardSets = verificationCardSets;
 			return this;
 		}

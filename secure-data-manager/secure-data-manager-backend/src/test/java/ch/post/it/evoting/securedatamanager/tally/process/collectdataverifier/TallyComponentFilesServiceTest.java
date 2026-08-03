@@ -1,17 +1,18 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.collectdataverifier;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -25,13 +26,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.w3c.dom.Element;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.ech.xmlns.ech_0155._5.ExtensionType;
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
@@ -49,7 +49,7 @@ import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 @ExtendWith(MockitoExtension.class)
 class TallyComponentFilesServiceTest {
 
-	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static final JsonMapper jsonMapper = DomainJsonMapper.getNewInstance();
 
 	private static final TallyPathResolver pathResolverTempMock = mock(TallyPathResolver.class);
 	private static final TallyPathResolver pathResolverMock = mock(TallyPathResolver.class);
@@ -72,7 +72,7 @@ class TallyComponentFilesServiceTest {
 
 		testFolderPath = Paths.get(Objects.requireNonNull(TallyComponentFilesServiceTest.class.getResource("/")).toURI());
 
-		final ElectionEventContextPayload electionEventContextPayload = objectMapper.readValue(
+		final ElectionEventContextPayload electionEventContextPayload = jsonMapper.readValue(
 				testFolderPath.resolve(CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD).toFile(), ElectionEventContextPayload.class);
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		seed = electionEventContextPayload.getSeed();
@@ -117,7 +117,7 @@ class TallyComponentFilesServiceTest {
 				new TallyComponentEch0222FileRepository(fileSystemService, pathResolverTempMock, keystoreRepository, xmlSignatureService, seed));
 
 		final TallyComponentVotesService tallyComponentVotesService = new TallyComponentVotesService(
-				new TallyComponentVotesFileRepository(pathResolverTempMock, DomainObjectMapper.getNewInstance()));
+				new TallyComponentVotesFileRepository(pathResolverTempMock, DomainJsonMapper.getNewInstance()));
 
 		when(ballotBoxServiceMock.getBallotBoxes(electionEventId)).thenReturn(ballotBoxes);
 

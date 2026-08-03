@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -24,34 +24,35 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @DisplayName("VerifyEncryptedCKExponentiationProofsInput with")
 class VerifyEncryptedCKExponentiationProofsInputTest extends TestGroupSetup {
 
-	private static int numberOfEligibleVoters;
-	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKey;
+	private static int numberOfControlComponents;
+	private static ElGamalMultiRecipientCiphertext encryptedHashedConfirmationKey;
 	private static GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> voterVoteCastReturnCodeGenerationPublicKeys;
 	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKey;
 	private static GroupVector<ExponentiationProof, ZqGroup> proofsOfCorrectExponentiation;
 
 	@BeforeAll
 	static void setUpAll() {
-		numberOfEligibleVoters = 5;
-		encryptedHashedConfirmationKey = elGamalGenerator.genRandomCiphertextVector(numberOfEligibleVoters, 1);
+		numberOfControlComponents = ControlComponentNode.numberOfIds();
+		encryptedHashedConfirmationKey = elGamalGenerator.genRandomCiphertext(1);
 		voterVoteCastReturnCodeGenerationPublicKeys = Stream.generate(() -> elGamalGenerator.genRandomPublicKey(1))
-				.limit(numberOfEligibleVoters)
+				.limit(numberOfControlComponents)
 				.collect(toGroupVector());
-		exponentiatedEncryptedHashedConfirmationKey = elGamalGenerator.genRandomCiphertextVector(numberOfEligibleVoters, 1);
+		exponentiatedEncryptedHashedConfirmationKey = elGamalGenerator.genRandomCiphertextVector(numberOfControlComponents, 1);
 		proofsOfCorrectExponentiation = Stream.generate(
 						() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
-				.limit(numberOfEligibleVoters)
+				.limit(numberOfControlComponents)
 				.collect(toGroupVector());
 	}
 
 	@ParameterizedTest
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
-	void nullParametersThrows(final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKey,
+	void nullParametersThrows(final ElGamalMultiRecipientCiphertext encryptedHashedConfirmationKey,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> voterVoteCastReturnCodeGenerationPublicKeys,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKey,
 			final GroupVector<ExponentiationProof, ZqGroup> proofsOfCorrectExponentiation) {
@@ -66,7 +67,7 @@ class VerifyEncryptedCKExponentiationProofsInputTest extends TestGroupSetup {
 	@ParameterizedTest
 	@MethodSource("provideOtherGroupParameters")
 	@DisplayName("other group parameters throws IllegalArgumentException")
-	void otherGroupParametersThrows(final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKey,
+	void otherGroupParametersThrows(final ElGamalMultiRecipientCiphertext encryptedHashedConfirmationKey,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> voterVoteCastReturnCodeGenerationPublicKeys,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKey) {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new VerifyEncryptedCKExponentiationProofsInput(
@@ -85,7 +86,7 @@ class VerifyEncryptedCKExponentiationProofsInputTest extends TestGroupSetup {
 	void otherGroupProofsThrows() {
 		final GroupVector<ExponentiationProof, ZqGroup> differentOrderGroup = Stream.generate(
 						() -> new ExponentiationProof(otherZqGroupGenerator.genRandomZqElementMember(), otherZqGroupGenerator.genRandomZqElementMember()))
-				.limit(numberOfEligibleVoters)
+				.limit(numberOfControlComponents)
 				.collect(toGroupVector());
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new VerifyEncryptedCKExponentiationProofsInput(
 				encryptedHashedConfirmationKey,
@@ -99,9 +100,8 @@ class VerifyEncryptedCKExponentiationProofsInputTest extends TestGroupSetup {
 
 	@ParameterizedTest
 	@MethodSource("provideDifferentSizeParameters")
-	@DisplayName("different size parameters throws NullPointerException")
-	void differentSizeParametersThrows(final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKey,
-			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> voterVoteCastReturnCodeGenerationPublicKeys,
+	@DisplayName("different size parameters throws IllegalArgumentException")
+	void differentSizeParametersThrows(final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> voterVoteCastReturnCodeGenerationPublicKeys,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKey,
 			final GroupVector<ExponentiationProof, ZqGroup> proofsOfCorrectExponentiation) {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new VerifyEncryptedCKExponentiationProofsInput(
@@ -116,12 +116,35 @@ class VerifyEncryptedCKExponentiationProofsInputTest extends TestGroupSetup {
 	}
 
 	@Test
+	@DisplayName("wrong number of control components throws IllegalArgumentException")
+	void wrongNumberOfControlComponentsThrows() {
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> wrongSizePublicKeys = Stream.generate(() -> elGamalGenerator.genRandomPublicKey(1))
+				.limit(numberOfControlComponents + 1)
+				.collect(toGroupVector());
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> wrongSizeCiphertexts = elGamalGenerator.genRandomCiphertextVector(
+				numberOfControlComponents + 1, 1);
+		final GroupVector<ExponentiationProof, ZqGroup> wrongSizeProofs = Stream.generate(
+						() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
+				.limit(numberOfControlComponents + 1)
+				.collect(toGroupVector());
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new VerifyEncryptedCKExponentiationProofsInput(
+				encryptedHashedConfirmationKey,
+				wrongSizePublicKeys,
+				wrongSizeCiphertexts,
+				wrongSizeProofs));
+
+		final String expected = String.format(
+				"The size of each input element must be equal to the number of control components. [expected: %s, actual: %s]",
+				numberOfControlComponents, numberOfControlComponents + 1);
+		assertEquals(expected, exception.getMessage());
+	}
+
+	@Test
 	@DisplayName("different ciphertexts element size throws IllegalArgumentException")
 	void differentCiphertextsElementSizeThrows() {
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> differentElementSizeCiphertexts = elGamalGenerator.genRandomCiphertextVector(
-				numberOfEligibleVoters, 2);
+		final ElGamalMultiRecipientCiphertext differentElementSizeCiphertext = elGamalGenerator.genRandomCiphertext(2);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new VerifyEncryptedCKExponentiationProofsInput(
-				differentElementSizeCiphertexts,
+				differentElementSizeCiphertext,
 				voterVoteCastReturnCodeGenerationPublicKeys,
 				exponentiatedEncryptedHashedConfirmationKey,
 				proofsOfCorrectExponentiation));
@@ -131,11 +154,27 @@ class VerifyEncryptedCKExponentiationProofsInputTest extends TestGroupSetup {
 	}
 
 	@Test
+	@DisplayName("too big confirmation key size throws IllegalArgumentException")
+	void tooBigConfirmationKeySizeThrows() {
+		final ElGamalMultiRecipientCiphertext tooBigConfirmationKey = elGamalGenerator.genRandomCiphertext(2);
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> tooBigExponentiatedConfirmationKey = elGamalGenerator.genRandomCiphertextVector(
+				numberOfControlComponents, 2);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new VerifyEncryptedCKExponentiationProofsInput(
+				tooBigConfirmationKey,
+				voterVoteCastReturnCodeGenerationPublicKeys,
+				tooBigExponentiatedConfirmationKey,
+				proofsOfCorrectExponentiation));
+
+		final String expected = "The encrypted, hashed Confirmation Key and the exponentiated, encrypted, hashed Confirmation Key must have one gamma and one phi.";
+		assertEquals(expected, exception.getMessage());
+	}
+
+	@Test
 	@DisplayName("too big public key size throws IllegalArgumentException")
 	void tooBigPublicKeySizeThrows() {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooBigPublicKeySize = Stream.generate(
 						() -> elGamalGenerator.genRandomPublicKey(2))
-				.limit(numberOfEligibleVoters)
+				.limit(numberOfControlComponents)
 				.collect(toGroupVector());
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new VerifyEncryptedCKExponentiationProofsInput(
 				encryptedHashedConfirmationKey,
@@ -167,40 +206,36 @@ class VerifyEncryptedCKExponentiationProofsInputTest extends TestGroupSetup {
 	}
 
 	private static Stream<Arguments> provideOtherGroupParameters() {
+		final ElGamalMultiRecipientCiphertext otherGroupCiphertext = otherGroupElGamalGenerator.genRandomCiphertext(1);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherGroupCiphertexts = otherGroupElGamalGenerator.genRandomCiphertextVector(
-				numberOfEligibleVoters, 1);
+				numberOfControlComponents, 1);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherGroupPublicKeys = Stream.generate(
 						() -> otherGroupElGamalGenerator.genRandomPublicKey(1))
-				.limit(numberOfEligibleVoters)
+				.limit(numberOfControlComponents)
 				.collect(toGroupVector());
 		return Stream.of(
-				Arguments.of(otherGroupCiphertexts, voterVoteCastReturnCodeGenerationPublicKeys, exponentiatedEncryptedHashedConfirmationKey),
+				Arguments.of(otherGroupCiphertext, voterVoteCastReturnCodeGenerationPublicKeys, exponentiatedEncryptedHashedConfirmationKey),
 				Arguments.of(encryptedHashedConfirmationKey, otherGroupPublicKeys, exponentiatedEncryptedHashedConfirmationKey),
 				Arguments.of(encryptedHashedConfirmationKey, voterVoteCastReturnCodeGenerationPublicKeys, otherGroupCiphertexts)
 		);
 	}
 
 	private static Stream<Arguments> provideDifferentSizeParameters() {
-		final int differentSizeNumberOfEligibleVoters = numberOfEligibleVoters + 1;
+		final int differentSize = numberOfControlComponents + 1;
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> differentSizeCiphertexts = elGamalGenerator.genRandomCiphertextVector(
-				differentSizeNumberOfEligibleVoters, 1);
+				differentSize, 1);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> differentSizePublicKeys = Stream.generate(
 						() -> elGamalGenerator.genRandomPublicKey(1))
-				.limit(differentSizeNumberOfEligibleVoters)
+				.limit(differentSize)
 				.collect(toGroupVector());
 		final GroupVector<ExponentiationProof, ZqGroup> differentSizeProofs = Stream.generate(
 						() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
-				.limit(differentSizeNumberOfEligibleVoters)
+				.limit(differentSize)
 				.collect(toGroupVector());
 		return Stream.of(
-				Arguments.of(differentSizeCiphertexts, voterVoteCastReturnCodeGenerationPublicKeys,
-						exponentiatedEncryptedHashedConfirmationKey, proofsOfCorrectExponentiation),
-				Arguments.of(encryptedHashedConfirmationKey, differentSizePublicKeys, exponentiatedEncryptedHashedConfirmationKey,
-						proofsOfCorrectExponentiation),
-				Arguments.of(encryptedHashedConfirmationKey, voterVoteCastReturnCodeGenerationPublicKeys, differentSizeCiphertexts,
-						proofsOfCorrectExponentiation),
-				Arguments.of(encryptedHashedConfirmationKey, voterVoteCastReturnCodeGenerationPublicKeys,
-						exponentiatedEncryptedHashedConfirmationKey, differentSizeProofs)
+				Arguments.of(differentSizePublicKeys, exponentiatedEncryptedHashedConfirmationKey, proofsOfCorrectExponentiation),
+				Arguments.of(voterVoteCastReturnCodeGenerationPublicKeys, differentSizeCiphertexts, proofsOfCorrectExponentiation),
+				Arguments.of(voterVoteCastReturnCodeGenerationPublicKeys, exponentiatedEncryptedHashedConfirmationKey, differentSizeProofs)
 		);
 	}
 }

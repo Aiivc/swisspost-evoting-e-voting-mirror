@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.configuration.download;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -11,19 +10,19 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+
 import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.base.Throwables;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -36,7 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -49,7 +48,7 @@ class DownloadEncryptedLongReturnCodeSharesServiceTest {
 
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
-	private static ObjectMapper objectMapper;
+	private static JsonMapper jsonMapper;
 	private static EncLongCodeShareRepository encLongCodeShareRepository;
 	private static DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService;
 
@@ -59,7 +58,7 @@ class DownloadEncryptedLongReturnCodeSharesServiceTest {
 
 	@BeforeAll
 	static void setupAll() {
-		objectMapper = DomainObjectMapper.getNewInstance();
+		jsonMapper = DomainJsonMapper.getNewInstance();
 		encLongCodeShareRepository = mock(EncLongCodeShareRepository.class);
 		downloadEncryptedLongReturnCodeSharesService = new DownloadEncryptedLongReturnCodeSharesService(encLongCodeShareRepository);
 	}
@@ -123,13 +122,9 @@ class DownloadEncryptedLongReturnCodeSharesServiceTest {
 							ImmutableByteArray.of((byte) 0b0101010));
 					final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(gqGroup,
 							electionEventId, verificationCardSetId, nodeId, chunkId, controlComponentCodeShares, payloadSignature);
-					try {
-						final ImmutableByteArray controlComponentCodeSharesPayloadBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(
-								controlComponentCodeSharesPayload));
-						return new EncLongCodeShareEntity(verificationCardSetId, chunkId, nodeId, controlComponentCodeSharesPayloadBytes);
-					} catch (final JsonProcessingException e) {
-						throw new RuntimeException(e);
-					}
+					final ImmutableByteArray controlComponentCodeSharesPayloadBytes = new ImmutableByteArray(jsonMapper.writeValueAsBytes(
+							controlComponentCodeSharesPayload));
+					return new EncLongCodeShareEntity(verificationCardSetId, chunkId, nodeId, controlComponentCodeSharesPayloadBytes);
 				})
 				.collect(toImmutableList());
 		doReturn(encLongCodeShareEntities.asList()).when(encLongCodeShareRepository)

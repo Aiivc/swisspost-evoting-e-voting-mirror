@@ -1,15 +1,17 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+
 import java.util.function.Function;
 
+import com.google.common.collect.MoreCollectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
@@ -19,6 +21,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -135,20 +138,6 @@ public class ElectionEventContextPayloadService {
 	}
 
 	/**
-	 * Loads all the primes mapping tables for the given {@code electionEventId}. The result of this method is stored in a synchronized cache.
-	 *
-	 * @param electionEventId the election event id for which to get the primes mapping tables. Must be non-null and a valid UUID.
-	 * @return the map of primes mapping tables with the ballot box id as key.
-	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
-	 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
-	 */
-	public ImmutableMap<String, PrimesMappingTable> loadAllPrimesMappingTablesMappedByBallotBox(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return cacheableAllPrimesMappingTableLoader.loadMappedByBallotBox(electionEventId);
-	}
-
-	/**
 	 * Loads the primes mapping table for the given {@code electionEventId} and {@code verificationCardSetId}. The result of this method is stored in
 	 * a synchronized cache.
 	 *
@@ -175,29 +164,24 @@ public class ElectionEventContextPayloadService {
 	}
 
 	/**
-	 * Loads the primes mapping table for the given {@code electionEventId} and {@code ballotBoxId}. The result of this method is stored in a
-	 * synchronized cache.
+	 * Loads the {@code ElectoralModelContext} for the given {@code electionEventId} and {@code verificationCardSetId}.
 	 *
-	 * @param electionEventId the election event id for which to get the primes mapping table. Must be non-null and a valid UUID.
-	 * @param ballotBoxId     the ballotBox id for which to get the primes mapping table. Must be non-null and a valid UUID.
-	 * @return the primes mapping table.
+	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @return the electoral model context.
+	 * @throws NullPointerException      if {@code electionEventId} or {@code verificationCardSetId} is {@code null}.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} are not valid UUIDs.
-	 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
 	 */
-	@Cacheable(value = "primesMappingTablesByBallotBox", sync = true)
-	public PrimesMappingTable loadPrimesMappingTableByBallotBox(final String electionEventId, final String ballotBoxId) {
+	public ElectoralModelContext loadElectoralModelContext(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
+		validateUUID(verificationCardSetId);
 
-		final ImmutableMap<String, PrimesMappingTable> allPrimesMappingTables = loadAllPrimesMappingTablesMappedByBallotBox(electionEventId);
-		checkState(allPrimesMappingTables.containsKey(ballotBoxId),
-				"Primes mapping table not found. [electionEventId: %s, ballotBoxId: %s]", electionEventId, ballotBoxId);
-
-		final PrimesMappingTable primesMappingTable = allPrimesMappingTables.get(ballotBoxId);
-
-		LOGGER.info("Loaded primes mapping table. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
-
-		return primesMappingTable;
+		return cacheableElectionEventContextPayloadLoader.load(electionEventId)
+				.getElectionEventContext()
+				.verificationCardSetContexts().stream()
+				.filter(verificationCardSetContext -> verificationCardSetId.equals(verificationCardSetContext.getVerificationCardSetId()))
+				.collect(MoreCollectors.onlyElement())
+				.getElectoralModelContext();
 	}
 
 	@Service
@@ -273,18 +257,6 @@ public class ElectionEventContextPayloadService {
 		public ImmutableMap<String, PrimesMappingTable> loadMappedByVerificationCardSet(final String electionEventId) {
 			validateUUID(electionEventId);
 			return loadPrimesMappingTables(electionEventId, VerificationCardSetContext::getVerificationCardSetId);
-		}
-
-		/**
-		 * Loads all the primes mapping tables for the given {@code electionEventId} mapped by ballot box id.
-		 *
-		 * @param electionEventId the election event id for which to get the primes mapping table. Must be non-null and a valid UUID.
-		 * @return the map of primes mapping tables with the ballot box id as key.
-		 */
-		@Cacheable(value = "allPrimesMappingTablesMappedByBallotBox", sync = true)
-		public ImmutableMap<String, PrimesMappingTable> loadMappedByBallotBox(final String electionEventId) {
-			validateUUID(electionEventId);
-			return loadPrimesMappingTables(electionEventId, VerificationCardSetContext::getBallotBoxId);
 		}
 	}
 }

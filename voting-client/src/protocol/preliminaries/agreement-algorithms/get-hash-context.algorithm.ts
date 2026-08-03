@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
@@ -17,6 +17,10 @@ import {getEncodedVotingOptions} from "../electoral-model/primes-mapping-table/g
 import {getCorrectnessInformation} from "../electoral-model/primes-mapping-table/get-correctness-information.algorithm";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
+import {AbstentionGroupsVector} from "../../../domain/election/abstention-groups-vector";
+import {NumberOfSelectionsVector} from "../../../domain/election/number-of-selections-vector";
+import {PresentationGroupsVector} from "../../../domain/election/presentation-groups-vector";
+import {ElectoralModelContext} from "../../../domain/election/electoral-model-context";
 
 const hash: HashService = new HashService();
 const base64: Base64Service = new Base64Service();
@@ -31,6 +35,7 @@ const base64: Base64Service = new Base64Service();
  * @param electionEventId                      ee, the election event id. Must be non-null and a valid UUID.
  * @param verificationCardSetId                vcs, the verification card set id. Must be non-null and a valid UUID.
  * @param primesMappingTable                   pTable, the primes mapping table. Must be non-null and defined for the encryption group.
+ * @param electoralModelContext                &Lambda; = (&psi;, DoI, pg, ag), the electoral model context. Must be non-null.
  * @param electionPublicKey                    EL<sub>pk</sub>, the election public key. Must be non-null and defined for the encryption group.
  * @param choiceReturnCodesEncryptionPublicKey pk<sub>CCR</sub>, the choice return codes encryption public key. Must be non-null.
  * @return the hash context encoded in Base64.
@@ -45,7 +50,8 @@ const base64: Base64Service = new Base64Service();
  *                                                                                          id is not a valid UUID.
  */
 export function getHashContext(encryptionGroup: GqGroup, electionEventId: string, verificationCardSetId: string,
-							   primesMappingTable: PrimesMappingTable, electionPublicKey: ElGamalMultiRecipientPublicKey,
+							   primesMappingTable: PrimesMappingTable, electoralModelContext: ElectoralModelContext,
+							   electionPublicKey: ElGamalMultiRecipientPublicKey,
 							   choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey): string {
 	checkNotNull(encryptionGroup);
 
@@ -56,6 +62,11 @@ export function getHashContext(encryptionGroup: GqGroup, electionEventId: string
 	const ee: string = validateUUID(electionEventId);
 	const vcs: string = validateUUID(verificationCardSetId);
 	const pTable: PrimesMappingTable = checkNotNull(primesMappingTable);
+	const Lambda: ElectoralModelContext = checkNotNull(electoralModelContext);
+	const psi: NumberOfSelectionsVector = Lambda.numberOfSelectionsVector;
+	const DoI: ImmutableArray<string> = Lambda.domainsOfInfluence;
+	const pg: PresentationGroupsVector = Lambda.presentationGroupsVector;
+	const ag: AbstentionGroupsVector = Lambda.abstentionGroupsVector;
 	const EL_pk: ElGamalMultiRecipientPublicKey = checkNotNull(electionPublicKey);
 	const pk_CCR: ElGamalMultiRecipientPublicKey = checkNotNull(choiceReturnCodesEncryptionPublicKey);
 
@@ -72,6 +83,10 @@ export function getHashContext(encryptionGroup: GqGroup, electionEventId: string
 		"EncodedVotingOptions", ...getEncodedVotingOptions(pTable, ImmutableArray.of()).toHashableForm().elements(),
 		"SemanticInformation", ...getSemanticInformation(pTable).elements(),
 		"CorrectnessInformation", ...getCorrectnessInformation(pTable, ImmutableArray.of()).elements(),
+		"NumberOfSelections", ...psi.values.map(psi_i => ImmutableBigInteger.fromNumber(psi_i)),
+		"DomainsOfInfluence", ...DoI.elements(),
+		"PresentationGroups", ...pg.values.map(pg_i => ImmutableBigInteger.fromNumber(pg_i)),
+		"AbstentionGroups", ...ag.values.toHashableForm(),
 		"ELpk", ...EL_pk.stream().map(keyElement => keyElement.value),
 		"pkCCR", ...pk_CCR.stream().map(keyElement => keyElement.value)
 	);

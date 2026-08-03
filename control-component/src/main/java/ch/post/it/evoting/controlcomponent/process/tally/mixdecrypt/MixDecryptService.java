@@ -1,33 +1,34 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.tally.mixdecrypt;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
+import com.google.common.annotations.VisibleForTesting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.google.common.annotations.VisibleForTesting;
-
 import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponent.process.OptimizationService;
 import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.MixDecOnlineOutput;
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.MixDecOnlineService;
@@ -53,41 +54,44 @@ class MixDecryptService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptService.class);
 
-	private final ElectionEventService electionEventService;
 	private final BallotBoxService ballotBoxService;
-	private final ElectionEventContextService electionEventContextService;
-	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final MixDecOnlineService mixDecOnlineService;
-	private final VerifyMixDecOnlineService verifyMixDecOnlineService;
-	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
-	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
-	private final MixnetInitialCiphertextsService mixnetInitialCiphertextsService;
+	private final OptimizationService optimizationService;
+	private final ElectionEventService electionEventService;
 	private final MixDecryptResultService mixDecryptResultService;
+	private final VerifyMixDecOnlineService verifyMixDecOnlineService;
+	private final ElectionEventContextService electionEventContextService;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
+	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
+	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
+	private final MixnetInitialCiphertextsService mixnetInitialCiphertextsService;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
 	MixDecryptService(
-			final ElectionEventService electionEventService,
 			final BallotBoxService ballotBoxService,
-			final ElectionEventContextService electionEventContextService,
-			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final MixDecOnlineService mixDecOnlineService,
+			final OptimizationService optimizationService,
+			final ElectionEventService electionEventService,
+			final MixDecryptResultService mixDecryptResultService,
 			final VerifyMixDecOnlineService verifyMixDecOnlineService,
-			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
+			final ElectionEventContextService electionEventContextService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
-			final MixnetInitialCiphertextsService mixnetInitialCiphertextsService,
-			final MixDecryptResultService mixDecryptResultService) {
-		this.electionEventService = electionEventService;
+			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
+			final SetupComponentPublicKeysService setupComponentPublicKeysService,
+			final MixnetInitialCiphertextsService mixnetInitialCiphertextsService) {
 		this.ballotBoxService = ballotBoxService;
-		this.electionEventContextService = electionEventContextService;
-		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.mixDecOnlineService = mixDecOnlineService;
-		this.verifyMixDecOnlineService = verifyMixDecOnlineService;
-		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
-		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
-		this.mixnetInitialCiphertextsService = mixnetInitialCiphertextsService;
+		this.optimizationService = optimizationService;
+		this.electionEventService = electionEventService;
 		this.mixDecryptResultService = mixDecryptResultService;
+		this.verifyMixDecOnlineService = verifyMixDecOnlineService;
+		this.electionEventContextService = electionEventContextService;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
+		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
+		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
+		this.mixnetInitialCiphertextsService = mixnetInitialCiphertextsService;
 	}
 
 	public void performVerifyMixDecOnline(final String electionEventId, final String ballotBoxId,
@@ -151,6 +155,8 @@ class MixDecryptService {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeysService.getCcmElectionPublicKeys(
 				electionEventId);
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeysService.getElectoralBoardPublicKey(electionEventId);
+
+		optimizationService.addMixDecryptOptimizations(encryptionGroup, ccmElectionPublicKeys, electoralBoardPublicKey, numberOfWriteInsPlusOne);
 
 		final MixDecOnlineOutput mixDecOnlineOutput;
 		if (nodeId == ControlComponentNode.first().id()) {
@@ -270,7 +276,7 @@ class MixDecryptService {
 	}
 
 	record MixDecryptServiceOutput(ControlComponentBallotBoxPayload controlComponentBallotBoxPayload,
-								   ControlComponentShufflePayload controlComponentShufflePayload) {
+	                               ControlComponentShufflePayload controlComponentShufflePayload) {
 
 		MixDecryptServiceOutput {
 			checkNotNull(controlComponentBallotBoxPayload);

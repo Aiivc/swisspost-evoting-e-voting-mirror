@@ -1,10 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

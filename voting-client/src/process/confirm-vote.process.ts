@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
@@ -10,11 +10,12 @@ import {VoterPortalInputError} from "../domain/voter-portal-input-error";
 import {AuthenticationChallengeOutput} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {getAuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
 import {validateBallotCastingKey} from "../domain/validations/validations";
-import {serializeGqGroup, serializeGroupElement, serializeImmutableBigInteger} from "../domain/primitives-serializer";
+import {serializeGqGroup, serializeGroupElement, serializeImmutableBigInteger} from "../domain/request-payload-serializer";
 import {ConfirmVoteRequestPayload, ConfirmVoteResponse, ConfirmVoteResponsePayload} from "../domain/confirm-vote.types";
 import {VoterAuthenticationData} from "../domain/authenticate-voter.types";
 import {PrimitivesParams} from "../domain/primitives-params.types";
 import {validateConfirmVoteResponsePayload} from "../domain/validations/confirm-vote-validation";
+import {ExtendedAuthenticationFactor} from "../domain/extended-authentication-factor";
 
 export class ConfirmVoteProcess {
 
@@ -56,13 +57,12 @@ export class ConfirmVoteProcess {
 			this.sessionService.verificationCardSecretKey()
 		);
 
-		const extendedAuthenticationFactor: string = this.sessionService.extendedAuthenticationFactor();
+		const extendedAuthenticationFactor: ExtendedAuthenticationFactor = this.sessionService.extendedAuthenticationFactor();
 
 		// Call GetAuthenticationChallenge algorithm
 		const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
 			{
-				electionEventId: voterAuthenticationData.electionEventId,
-				extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
+				electionEventId: voterAuthenticationData.electionEventId
 			},
 			"confirmVote",
 			this.sessionService.startVotingKey(),

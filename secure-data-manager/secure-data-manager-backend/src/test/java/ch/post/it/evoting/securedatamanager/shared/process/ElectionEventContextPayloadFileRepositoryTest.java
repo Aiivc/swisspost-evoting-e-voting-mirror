@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -19,22 +19,22 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @DisplayName("ElectionEventContextPayloadFileRepository")
 class ElectionEventContextPayloadFileRepositoryTest {
 
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-	private static ObjectMapper objectMapper;
+	private static JsonMapper mapper;
 	private static String electionEventId;
 	private static String unsignedElectionEventId;
 	private static ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator;
@@ -44,7 +44,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-		objectMapper = DomainObjectMapper.getNewInstance();
+		mapper = DomainJsonMapper.getNewInstance();
 		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 		electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator(gqGroup);
 
@@ -59,7 +59,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 
 		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
-		electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(objectMapper, pathResolver);
+		electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(mapper, pathResolver);
 
 		electionEventContextPayloadFileRepository.save(electionEventContextPayload);
 		electionEventContextPayloadFileRepository.save(unsignedElectionEventContextPayload);
@@ -81,7 +81,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 
 			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
-			electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(objectMapper, pathResolver);
+			electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(mapper, pathResolver);
 		}
 
 		@BeforeEach

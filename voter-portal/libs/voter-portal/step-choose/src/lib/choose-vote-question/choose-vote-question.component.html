@@ -1,28 +1,28 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<h4
-	[id]="'question-' + question.questionIdentification"
+<div
+	[id]="'question-' + question().questionIdentification"
 	[innerHTML]="
-		question.ballotQuestion.question
+		question().ballotQuestion.question
 			| translateText
-			| markdown: { allowLinks: false, allowBlock: false }
+			| richText: { allowBlocks: true }
 	"
 	class="d-inline fs-inherit"
 >
 	This content will be replaced.
-</h4>
+</div>
 
 @if (chosenAnswerFormGroup) {
 	<div
-		[attr.aria-labelledby]="'question-' + question.questionIdentification"
+		[attr.aria-labelledby]="'question-' + question().questionIdentification"
 		[formGroup]="chosenAnswerFormGroup"
 		role="radiogroup"
 	>
 		@for (answer of nonEmptyAnswers | sortBy: 'answerPosition'; track answer) {
 			<vp-answer class="d-flex gap-2 my-2">
 				<input
-					[attr.name]="'answer-' + question.questionIdentification"
+					[attr.name]="'answer-' + question().questionIdentification"
 					[id]="'answer-' + answer.answerIdentification"
 					[value]="answer.answerIdentification"
 					class="form-check-input"
@@ -43,11 +43,11 @@
 			chosenAnswerIdentification === emptyAnswer?.answerIdentification
 		"
 		aria-live="polite"
-		class="btn btn-link py-0 px-3 gap-2 justify-content-start"
-		id="btn_clear_{{ question.questionIdentification }}"
+		class="btn btn-link p-1 gap-2 justify-content-start"
+		id="btn_clear_{{ question().questionIdentification }}"
 		type="button"
 	>
-		<vp-icon name="x-lg"></vp-icon>
+		<vp-icon name="x-lg" />
 		<span aria-hidden="true">{{ 'common.clear' | translate }}</span>
 		<span class="visually-hidden">{{
 			'choose.options.clearcurrent' | translate

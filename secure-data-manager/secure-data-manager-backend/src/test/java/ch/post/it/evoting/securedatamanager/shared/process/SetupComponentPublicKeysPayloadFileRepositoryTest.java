@@ -1,10 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadFileRepository.PAYLOAD_FILE_NAME;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,9 +12,7 @@ import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.spy;
 
-import java.io.File;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -27,14 +23,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("SetupComponentPublicKeysPayloadFileRepository")
 class SetupComponentPublicKeysPayloadFileRepositoryTest {
@@ -44,7 +41,7 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 
 	private static String existingElectionEventId;
 	private static PathResolver pathResolver;
-	private static ObjectMapper objectMapper;
+	private static JsonMapper mapper;
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static SetupComponentPublicKeysPayloadFileRepository setupComponentPublicKeysPayloadFileRepository;
 
@@ -52,10 +49,10 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-		objectMapper = spy(DomainObjectMapper.getNewInstance());
+		mapper = spy(DomainJsonMapper.getNewInstance());
 
 		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-		setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
+		setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(mapper, pathResolver);
 
 		final SetupComponentPublicKeysPayloadGenerator setupComponentPublicKeysPayloadGenerator = new SetupComponentPublicKeysPayloadGenerator();
 		setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadGenerator.generate();
@@ -76,7 +73,7 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 				final Path tempDir) throws IOException {
 
 			final PathResolver setupPathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-			setupComponentPublicKeysPayloadFileRepository1 = new SetupComponentPublicKeysPayloadFileRepository(objectMapper, setupPathResolver);
+			setupComponentPublicKeysPayloadFileRepository1 = new SetupComponentPublicKeysPayloadFileRepository(mapper, setupPathResolver);
 		}
 
 		@Test
@@ -127,8 +124,8 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 
 		@Test
 		@DisplayName("for existing election event context payload returns it")
-		void existingElectionEventContext() throws IOException {
-			doCallRealMethod().when(objectMapper).readValue((File) any(), eq(SetupComponentPublicKeysPayload.class));
+		void existingElectionEventContext() {
+			doCallRealMethod().when(mapper).readValue((Path) any(), eq(SetupComponentPublicKeysPayload.class));
 
 			assertTrue(setupComponentPublicKeysPayloadFileRepository.findById(existingElectionEventId).isPresent());
 		}
@@ -141,18 +138,11 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 
 		@Test
 		@DisplayName("for corrupted election event context payload throws UncheckedIOException")
-		void corruptedElectionEventContext() throws IOException {
-			doThrow(IOException.class).when(objectMapper).readValue((File) any(), eq(SetupComponentPublicKeysPayload.class));
+		void corruptedElectionEventContext() {
+			doThrow(JacksonException.class).when(mapper).readValue((Path) any(), eq(SetupComponentPublicKeysPayload.class));
 
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
+			assertThrows(JacksonException.class,
 					() -> setupComponentPublicKeysPayloadFileRepository.findById(existingElectionEventId));
-
-			final Path electionEventPath = pathResolver.resolveElectionEventPath(existingElectionEventId);
-			final Path setupComponentPublicKeysPath = electionEventPath.resolve(PAYLOAD_FILE_NAME);
-			final String errorMessage = String.format("Failed to deserialize setup component public keys payload. [electionEventId: %s, path: %s]",
-					existingElectionEventId, setupComponentPublicKeysPath);
-
-			assertEquals(errorMessage, exception.getMessage());
 		}
 
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {getPsi} from "../../../../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-psi.algorithm";
@@ -19,7 +19,7 @@ describe("GetPsi algorithm", (): void => {
 	describe("should return", (): void => {
 
 		test("the correct number of blank correctness information", (): void => {
-			const numberOfBlankOptions = 12;
+			const numberOfBlankOptions = 11;
 
 			expect(getPsi(primitivesParams.primesMappingTable)).toEqual(numberOfBlankOptions);
 		});

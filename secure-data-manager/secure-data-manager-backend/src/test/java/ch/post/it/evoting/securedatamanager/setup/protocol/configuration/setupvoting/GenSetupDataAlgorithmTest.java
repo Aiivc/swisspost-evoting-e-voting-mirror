@@ -1,27 +1,31 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mockStatic;
+
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 
+import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import com.google.common.base.Throwables;
+import org.mockito.MockedStatic;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
+import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelInternal;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
@@ -29,9 +33,10 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingT
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
+import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.primesmappingtable.PartialPrimesMappingTableEntryBuilder;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
 
 /**
  * Tests of GenSetupDataAlgorithm.
@@ -51,10 +56,10 @@ class GenSetupDataAlgorithmTest {
 		final Path configurationPath = Path.of(uri);
 
 		final XmlFileRepository<Configuration> repository = new XmlFileRepository<>();
-		final Configuration configuration = repository.read(configurationPath, "/xsd/evoting-config-7-0.xsd", Configuration.class);
+		final Configuration configuration = repository.read(configurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
 
 		final ImmutableList<String> domainsOfInfluence = Stream.concat(
-						configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),
+						configuration.getContest().getElectionGroup().stream().map(ElectionGroupType::getDomainOfInfluence),
 						configuration.getContest().getVoteInformation().stream().map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
 				.collect(toImmutableList());
 		partialPrimesMappingTableEntries = PartialPrimesMappingTableEntryBuilder.create(configuration, domainsOfInfluence);
@@ -97,8 +102,10 @@ class GenSetupDataAlgorithmTest {
 	@Test
 	@DisplayName("calling genSetupData with a correct argument generates a keypair with the right size.")
 	void genSetupData() {
-		final GenSetupDataOutput output = genSetupDataAlgorithm.genSetupData(context, "NE_20231124_TT05");
-
-		assertEquals(output.getMaximumNumberOfVotingOptions(), output.getSetupKeyPair().size());
+		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
+			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevelInternal.STANDARD);
+			final GenSetupDataOutput output = genSetupDataAlgorithm.genSetupData(context, "NE_20231124_TT05");
+			assertEquals(output.getMaximumNumberOfVotingOptions(), output.getSetupKeyPair().size());
+		}
 	}
 }

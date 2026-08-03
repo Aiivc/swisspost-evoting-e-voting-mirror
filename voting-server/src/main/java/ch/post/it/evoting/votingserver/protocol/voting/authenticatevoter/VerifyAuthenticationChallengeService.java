@@ -1,10 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
@@ -14,10 +15,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.BallotBoxEntity;
+import ch.post.it.evoting.votingserver.process.BallotBoxStateService;
 import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateValidator;
@@ -34,14 +37,17 @@ public class VerifyAuthenticationChallengeService {
 	private final VerificationCardService verificationCardService;
 	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService;
 	private final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm;
+	private final BallotBoxStateService ballotBoxStateService;
 
 	public VerifyAuthenticationChallengeService(
 			final VerificationCardService verificationCardService,
 			final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService,
-			final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm) {
+			final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm,
+			final BallotBoxStateService ballotBoxStateService) {
 		this.verificationCardService = verificationCardService;
 		this.setupComponentVoterAuthenticationDataPayloadService = setupComponentVoterAuthenticationDataPayloadService;
 		this.verifyAuthenticationChallengeAlgorithm = verifyAuthenticationChallengeAlgorithm;
+		this.ballotBoxStateService = ballotBoxStateService;
 	}
 
 	/**
@@ -68,8 +74,13 @@ public class VerifyAuthenticationChallengeService {
 		final VerificationCardState verificationCardState = verificationCardService.getVerificationCardState(credentialId);
 		VerificationCardStateValidator.validateVerificationCardState(authenticationStep, verificationCardState);
 
+		final BallotBoxEntity ballotBoxEntity = verificationCardService.getVerificationCardSetEntity(credentialId).getBallotBox();
+
+		// Check that the ballot box has not been mixed yet.
+		validateBallotBoxNotMixed(ballotBoxEntity, credentialId);
+
 		// Check that the ballot box is still opened.
-		validateBallotBoxTime(authenticationStep, credentialId);
+		validateBallotBoxTime(authenticationStep, ballotBoxEntity, credentialId);
 
 		// Retrieve base authentication challenge.
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = setupComponentVoterAuthenticationDataPayloadService.load(
@@ -107,11 +118,18 @@ public class VerifyAuthenticationChallengeService {
 				electionEventId, credentialId, authenticationStep);
 	}
 
-	private void validateBallotBoxTime(final AuthenticationStep authenticationStep, final String credentialId) {
-		final BallotBoxEntity ballotBoxEntity = verificationCardService
-				.getVerificationCardSetEntity(credentialId)
-				.getBallotBox();
+	private void validateBallotBoxNotMixed(final BallotBoxEntity ballotBoxEntity, final String credentialId) {
+		final String ballotBoxId = ballotBoxEntity.getBallotBoxId();
+		final BallotBoxStatus ballotBoxStatus = ballotBoxStateService.getStatus(ballotBoxId);
 
+		if (BallotBoxStatus.MIXED.equals(ballotBoxStatus)) {
+			final String errorMessage = String.format("The ballot box is already mixed. [credentialId: %s, ballotBoxId: %s]", credentialId,
+					ballotBoxId);
+			throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.BALLOT_BOX_MIXED, errorMessage);
+		}
+	}
+
+	private void validateBallotBoxTime(final AuthenticationStep authenticationStep, final BallotBoxEntity ballotBoxEntity, final String credentialId) {
 		final LocalDateTime now = LocalDateTimeUtils.now();
 		final LocalDateTime ballotBoxStartTime = ballotBoxEntity.getBallotBoxStartTime();
 		// The voter can still vote and confirm during the grace period window after the ballot box is closed.

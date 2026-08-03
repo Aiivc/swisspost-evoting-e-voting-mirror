@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component} from '@angular/core';
@@ -36,6 +36,7 @@ export class PasswordCreationComponent extends PasswordAbstractComponent {
   passwordForm: FormGroup<{
     password: FormControl<string>;
     confirmation: FormControl<string>;
+    backupConfirmed: FormControl<boolean>;
   }>;
 
   constructor(private readonly fb: FormBuilder) {
@@ -48,6 +49,7 @@ export class PasswordCreationComponent extends PasswordAbstractComponent {
           { validators: [Validators.required, PasswordValidators.validate] },
         ],
         confirmation: '',
+        backupConfirmed: [false, { validators: Validators.requiredTrue }],
       },
       { validators: PasswordValidators.confirm },
     );

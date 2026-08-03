@@ -1,30 +1,39 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DECRYPT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DECRYPT_BALLOT_BOX;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
+import ch.post.it.evoting.evotinglibraries.toolbox.BigIntegerExponentiationOptimizer;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHandler;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
@@ -40,30 +49,44 @@ public class DecryptService {
 	private final WorkflowService workflowService;
 	private final BallotBoxService ballotBoxService;
 	private final MixOfflineFacade mixOfflineFacade;
+	private final BigIntegersOptimizations.BlockWidth blockWidth;
 	private final WorkflowExceptionHandler workflowExceptionHandler;
+	private final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer;
 	private final VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService;
+	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 
 	public DecryptService(
 			final ExecutorService fixedThreadExecutorService,
 			final WorkflowService workflowService,
 			final BallotBoxService ballotBoxService,
 			final MixOfflineFacade mixOfflineFacade,
+			@Value("${sdm.big-integer-exponentiation-optimizer.block-width.step-wise.decrypt}")
+			final BigIntegersOptimizations.BlockWidth blockWidth,
 			final WorkflowExceptionHandler workflowExceptionHandler,
-			final VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService) {
+			final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer,
+			final VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService,
+			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService) {
 		this.executorService = fixedThreadExecutorService;
 		this.workflowService = workflowService;
 		this.ballotBoxService = ballotBoxService;
 		this.mixOfflineFacade = mixOfflineFacade;
+		this.blockWidth = blockWidth;
 		this.workflowExceptionHandler = workflowExceptionHandler;
+		this.bigIntegerExponentiationOptimizer = bigIntegerExponentiationOptimizer;
 		this.verifyElectoralBoardPasswordService = verifyElectoralBoardPasswordService;
+		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
 	}
 
 	public void decrypt(final String electionEventId, final ImmutableList<String> ballotBoxIds,
 			final ImmutableList<SafePasswordHolder> electoralBoardPasswords) {
+
 		validateUUID(electionEventId);
 		checkNotNull(ballotBoxIds).forEach(Validations::validateUUID);
 		checkNotNull(electoralBoardPasswords);
 		checkArgument(electoralBoardPasswords.size() >= 2, "There must be at least two passwords.");
+
+		final String formattedBallotBoxIds = ballotBoxIds.stream().collect(Collectors.joining(", "));
+		LOGGER.debug("Decrypting... [electionEventId: {}, ballotBoxIds: {}]", electionEventId, formattedBallotBoxIds);
 
 		// Create a safe copy of the passwords for validations.
 		final ImmutableList<SafePasswordHolder> electoralBoardPasswordsCopyForValidation = electoralBoardPasswords.stream()
@@ -78,7 +101,12 @@ public class DecryptService {
 		// Wipe the passwords after usage.
 		electoralBoardPasswords.forEach(SafePasswordHolder::clear);
 
+		// Get parameters for optimizations.
+		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysPayloadService.load(electionEventId)
+				.getSetupComponentPublicKeys().electionPublicKey();
+
 		validatePasswords(electionEventId, electoralBoardPasswordsCopyForValidation)
+				.thenRun(() -> addOptimizations(electionPublicKey))
 				.thenRun(() -> performDecrypt(electionEventId, ballotBoxIds, electoralBoardPasswordsCopyForDecryption));
 	}
 
@@ -129,6 +157,17 @@ public class DecryptService {
 						LOGGER.info("Verification of electoral board passwords successful. [electionEventId: {}]", electionEventId);
 					}
 				});
+	}
+
+	private void addOptimizations(final ElGamalMultiRecipientPublicKey electionPublicKey) {
+		LOGGER.debug("Preparing decrypt fixed-base optimizations if supported...");
+
+		final Instant startTime = Instant.now();
+		bigIntegerExponentiationOptimizer.addOptimization(electionPublicKey.get(0), electionPublicKey.getGroup(), blockWidth);
+		final Instant endTime = Instant.now();
+
+		LOGGER.info("Prepared decrypt fixed-base optimizations if supported. [durationInMilliseconds: {}]",
+				Duration.between(startTime, endTime).toMillis());
 	}
 
 	/**

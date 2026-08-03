@@ -1,5 +1,5 @@
 #
-# (c) Copyright 2025 Swiss Post Ltd.
+# (c) Copyright 2026 Swiss Post Ltd.
 #
 spring:
   flyway:
@@ -47,3 +47,12 @@ multitenancy:
       direct-trust:
         keystore-location: ${DIRECT_TRUST_KEYSTORE_LOCATION}
         password-location: ${DIRECT_TRUST_KEYSTORE_PASSWORD_LOCATION}
+
+control-component:
+  big-integer-exponentiation-optimizer:
+    block-width:
+      indefinite:
+        gqgroup: STANDARD
+        election-public-key-zero: STANDARD
+        ccr-public-key-tilde: STANDARD
+        election-public-key-bar: SMALL

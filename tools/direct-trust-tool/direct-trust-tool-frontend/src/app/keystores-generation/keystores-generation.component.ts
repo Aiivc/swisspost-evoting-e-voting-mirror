@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {Component, effect} from '@angular/core';
+import {Component, effect, inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from "@angular/forms";
 import {HttpClient} from '@angular/common/http';
@@ -20,6 +20,7 @@ import {ConfigurationService} from "../configuration/configuration.service";
 })
 export class KeystoresGeneration {
 
+  private readonly apiBasePath = inject(API_BASE_PATH);
   generationForm: FormGroup;
   generationInProgress: boolean = false;
   organisationPolicies: string[] = ['prefix', 'contentPrefix', 'date', 'suffix', 'delimiter'];
@@ -92,7 +93,7 @@ export class KeystoresGeneration {
     };
 
     this.session.getSession().pipe(
-      switchMap(sessionId => this.http.post(`${API_BASE_PATH}/key-store-generation/${sessionId}`, dto)),
+      switchMap(sessionId => this.http.post(`${this.apiBasePath}/key-store-generation/${sessionId}`, dto)),
     ).subscribe(() => this.session.update());
 
     this.generationInProgress = true;

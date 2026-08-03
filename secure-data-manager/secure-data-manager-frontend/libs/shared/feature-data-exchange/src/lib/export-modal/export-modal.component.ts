@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {Component, DestroyRef, inject, Input, OnInit} from '@angular/core';
 
@@ -29,7 +29,7 @@ export class ExportModalComponent implements OnInit {
 
 	ngOnInit(): void {
 		this.workflowStates
-			.get(WorkflowStepUtil.getExportStep(parseInt(this.exchangeIndex)))
+			.get(WorkflowStepUtil.getExportStep(Number.parseInt(this.exchangeIndex)))
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe((state) => {
 				this.exportStatus = state.status;

@@ -1,10 +1,13 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
 import {PrimitivesParams} from "./domain/primitives-params.types";
+import {ElectoralModelContext} from "./domain/election/electoral-model-context";
 import {VoterAuthenticationData} from "./domain/authenticate-voter.types";
+import {ExtendedAuthenticationFactor} from "./domain/extended-authentication-factor";
+import {ExtendedAuthenticationFactorType} from "./domain/extended-authentication-factor-type";
 
 export class SessionService {
 	private static instance: SessionService;
@@ -21,33 +24,40 @@ export class SessionService {
 	}
 
 	/**
-	 * Get / Set the StartVotingKey
-	 * @param {string} [value] - the start voting key.
-	 *
-	 * @returns {string} - the start voting key.
+	 * Clears all data from the session.
 	 */
-	public startVotingKey(value?: string): string {
-		return this.session("startVotingKey", value);
+	public clean(): void {
+		this.sessionState = {};
 	}
 
 	/**
-	 * Get / Set the extended authentication factor type.
-	 * @param {string} [value] - the extended authentication factor type.
+	 * Get / Set the electoral model context.
+	 * @param {ElectoralModelContext} [value] - the electoral model context.
 	 *
-	 * @returns {string} - the extended authentication factor type.
+	 * @returns {ElectoralModelContext} - the electoral model context.
 	 */
-	public extendedAuthenticationFactorType(value?: string): string {
-		return this.session("extendedAuthenticationFactorType", value);
+	public electoralModelContext(value?: ElectoralModelContext): ElectoralModelContext {
+		return this.session("electoralModelContext", value);
 	}
 
 	/**
 	 * Get / Set the extended authentication factor.
-	 * @param {string} [value] - the extended authentication factor.
+	 * @param {ExtendedAuthenticationFactor} [value] - the extended authentication factor.
 	 *
-	 * @returns {string} - the extended authentication factor.
+	 * @returns {ExtendedAuthenticationFactor} - the extended authentication factor.
 	 */
-	public extendedAuthenticationFactor(value?: string): string {
+	public extendedAuthenticationFactor(value?: ExtendedAuthenticationFactor): ExtendedAuthenticationFactor {
 		return this.session("extendedAuthenticationFactor", value);
+	}
+
+	/**
+	 * Get / Set the extended authentication factor type.
+	 * @param {ExtendedAuthenticationFactorType} [value] - the extended authentication factor type.
+	 *
+	 * @returns {ExtendedAuthenticationFactorType} - the extended authentication factor.
+	 */
+	public extendedAuthenticationFactorType(value?: ExtendedAuthenticationFactorType): ExtendedAuthenticationFactorType {
+		return this.session("extendedAuthenticationFactorType", value);
 	}
 
 	/**
@@ -61,12 +71,13 @@ export class SessionService {
 	}
 
 	/**
-	 * Get / Set the voter authentication data.
-	 * @param {VoterAuthenticationData} [value] - the voter authentication data object.
-	 * @returns {VoterAuthenticationData} the voter authentication data object.
+	 * Get / Set the StartVotingKey
+	 * @param {string} [value] - the start voting key.
+	 *
+	 * @returns {string} - the start voting key.
 	 */
-	public voterAuthenticationData(value?: VoterAuthenticationData): VoterAuthenticationData {
-		return this.session("voterAuthenticationData", value);
+	public startVotingKey(value?: string): string {
+		return this.session("startVotingKey", value);
 	}
 
 	/**
@@ -80,10 +91,12 @@ export class SessionService {
 	}
 
 	/**
-	 * Clears all data from the session.
+	 * Get / Set the voter authentication data.
+	 * @param {VoterAuthenticationData} [value] - the voter authentication data object.
+	 * @returns {VoterAuthenticationData} the voter authentication data object.
 	 */
-	public clean(): void {
-		this.sessionState = {};
+	public voterAuthenticationData(value?: VoterAuthenticationData): VoterAuthenticationData {
+		return this.session("voterAuthenticationData", value);
 	}
 
 	private session(name: string, value?: any) {
@@ -94,5 +107,4 @@ export class SessionService {
 		// @ts-ignore
 		return this.sessionState[name];
 	}
-
 }

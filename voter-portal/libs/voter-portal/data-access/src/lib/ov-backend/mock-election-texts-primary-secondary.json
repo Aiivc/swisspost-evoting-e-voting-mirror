@@ -7,6 +7,7 @@
 			{
 				"election": {
 					"electionIdentification": "833341d6-26cb-46e7-9367-2c8353762cc0",
+					"typeOfElection": 1,
 					"electionDescription": {
 						"DE": "Beispiel einer Hauptwahl",
 						"FR": "Exemple d'une élection principale",
@@ -53,7 +54,9 @@
 							"FR": "Grüne Partei",
 							"IT": "Grüne Partei",
 							"RM": "Grüne Partei"
-						}
+						},
+						"familyName": "III",
+						"callName": "Celina"
 					},
 					{
 						"candidateIdentification": "b0531159-eb8a-4a11-81a4-9abcc68a1c5d",
@@ -76,7 +79,9 @@
 							"FR": "Rote Partei",
 							"IT": "Rote Partei",
 							"RM": "Rote Partei"
-						}
+						},
+						"familyName": "IV",
+						"callName": "Christos"
 					},
 					{
 						"candidateIdentification": "2bb034f8-3851-4522-b639-f15a8a29f5bd",
@@ -105,7 +110,9 @@
 							"FR": "Gelbe Partei",
 							"IT": "Gelbe Partei",
 							"RM": "Gelbe Partei"
-						}
+						},
+						"familyName": "V",
+						"callName": "David"
 					},
 					{
 						"candidateIdentification": "02f27af0-1681-452e-9bb5-78e2475570ec",
@@ -128,7 +135,9 @@
 							"FR": "Grüne Partei",
 							"IT": "Grüne Partei",
 							"RM": "Grüne Partei"
-						}
+						},
+						"familyName": "VI",
+						"callName": "Hadrian"
 					},
 					{
 						"candidateIdentification": "40185f98-27ff-459e-b73f-80486283eaef",
@@ -157,7 +166,9 @@
 							"FR": "Rote Partei",
 							"IT": "Rote Partei",
 							"RM": "Rote Partei"
-						}
+						},
+						"familyName": "VII",
+						"callName": "Mattheus"
 					},
 					{
 						"candidateIdentification": "a6039f71-5f06-4ba8-8bf4-7158109b38cd",
@@ -180,7 +191,9 @@
 							"FR": "Gelbe Partei",
 							"IT": "Gelbe Partei",
 							"RM": "Gelbe Partei"
-						}
+						},
+						"familyName": "VIII",
+						"callName": "Niklaus"
 					},
 					{
 						"candidateIdentification": "d6bbed74-17dc-43c6-85f3-b09354138a90",
@@ -209,7 +222,9 @@
 							"FR": "Rote Partei",
 							"IT": "Rote Partei",
 							"RM": "Rote Partei"
-						}
+						},
+						"familyName": "XI",
+						"callName": "Paul"
 					},
 					{
 						"candidateIdentification": "60f0c27e-a94d-45c2-88a6-dce02d534fe0",
@@ -232,7 +247,9 @@
 							"FR": "Gelbe Partei",
 							"IT": "Gelbe Partei",
 							"RM": "Gelbe Partei"
-						}
+						},
+						"familyName": "XII",
+						"callName": "Jeremias"
 					}
 				],
 				"lists": [],
@@ -297,6 +314,7 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [
 					{
 						"writeInPositionIdentification": "ce7f57f0-b888-3ed0-9bd6-698217cdfa88",
@@ -354,6 +372,7 @@
 			{
 				"election": {
 					"electionIdentification": "833341d6-26cb-46e7-9367-2c8353762cc1",
+					"typeOfElection": 2,
 					"electionDescription": {
 						"DE": "Beispiel einer Nebenwahl",
 						"FR": "Exemple d'une élection secondaire",
@@ -400,7 +419,9 @@
 							"FR": "Rote Partei",
 							"IT": "Rote Partei",
 							"RM": "Rote Partei"
-						}
+						},
+						"familyName": "I",
+						"callName": "Alice"
 					},
 					{
 						"candidateIdentification": "d7a1753f-de89-4aaf-a6a8-6fee3b21dc8a",
@@ -429,7 +450,9 @@
 							"FR": "Grüne Partei",
 							"IT": "Grüne Partei",
 							"RM": "Grüne Partei"
-						}
+						},
+						"familyName": "III",
+						"callName": "Celina"
 					},
 					{
 						"candidateIdentification": "b0531159-eb8a-4a11-81a4-9abcc68a1c5d",
@@ -452,7 +475,9 @@
 							"FR": "Rote Partei",
 							"IT": "Rote Partei",
 							"RM": "Rote Partei"
-						}
+						},
+						"familyName": "IV",
+						"callName": "Christos"
 					}
 				],
 				"lists": [],
@@ -477,6 +502,7 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [
 					{
 						"writeInPositionIdentification": "f97317bc-ba1c-37d0-8ddd-59755e1dd4da",
@@ -489,7 +515,10 @@
 						}
 					}
 				],
-				"implicitWriteInCandidates": ["Baptist II", "Valentin X"]
+				"implicitWriteInCandidates": [
+					"Baptist II",
+					"Valentin X"
+				]
 			}
 		]
 	}

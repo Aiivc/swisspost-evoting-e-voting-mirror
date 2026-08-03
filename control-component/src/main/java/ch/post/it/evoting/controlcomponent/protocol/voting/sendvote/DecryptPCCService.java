@@ -1,13 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Comparator;
 import java.util.Map;
@@ -18,7 +19,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -41,7 +41,6 @@ public class DecryptPCCService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(DecryptPCCService.class);
 
 	private final DecryptPCCAlgorithm decryptPCCAlgorithm;
-	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
@@ -49,11 +48,9 @@ public class DecryptPCCService {
 	private int nodeId;
 
 	public DecryptPCCService(final DecryptPCCAlgorithm decryptPCCAlgorithm,
-			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.decryptPCCAlgorithm = decryptPCCAlgorithm;
-		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
@@ -64,15 +61,19 @@ public class DecryptPCCService {
 	 * @param encryptionGroup                        the encryption group. Must be non-null.
 	 * @param primesMappingTable                     the primes mapping table. Must be non-null.
 	 * @param controlComponentPartialDecryptPayloads the control component partial decrypt payloads. Must be non-null.
+	 * @param encryptedVerifiableVote                the encrypted verifiable vote. Must be non-null.
 	 * @throws NullPointerException     if any parameter is null.
 	 * @throws IllegalArgumentException if the group of the primes mapping table is not equal to the encryption group.
 	 */
 	public GroupVector<GqElement, GqGroup> decryptPCC(final GqGroup encryptionGroup, final PrimesMappingTable primesMappingTable,
-			final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
+			final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads,
+			final EncryptedVerifiableVote encryptedVerifiableVote) {
+
 		checkNotNull(encryptionGroup);
 		checkArgument(primesMappingTable.getEncryptionGroup().equals(encryptionGroup),
 				"The group of the primes mapping table must be equal to the encryption group.");
 		validate(controlComponentPartialDecryptPayloads);
+		checkNotNull(encryptedVerifiableVote);
 
 		final Map<Boolean, ImmutableList<ControlComponentPartialDecryptPayload>> controlComponentPartialDecryptPayloadsMap = controlComponentPartialDecryptPayloads.stream()
 				.collect(Collectors.partitioningBy(payload -> payload.getPartiallyDecryptedEncryptedPCC().nodeId() == nodeId, toImmutableList()));
@@ -84,7 +85,7 @@ public class DecryptPCCService {
 
 		final DecryptPCCContext decryptPCCContext = buildDecryptPCCContext(encryptionGroup, primesMappingTable, contextIds);
 
-		final DecryptPCCInput decryptPCCInput = buildDecryptPCCInput(controlComponentPartialDecryptPayloadsMap, contextIds);
+		final DecryptPCCInput decryptPCCInput = buildDecryptPCCInput(controlComponentPartialDecryptPayloadsMap, encryptedVerifiableVote);
 
 		LOGGER.debug("Performing DecryptPCC algorithm... [contextIds: {}, nodeId: {}]", contextIds, nodeId);
 
@@ -93,6 +94,7 @@ public class DecryptPCCService {
 
 	private DecryptPCCContext buildDecryptPCCContext(final GqGroup encryptionGroup, final PrimesMappingTable primesMappingTable,
 			final ContextIds contextIds) {
+
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardId = contextIds.verificationCardId();
 
@@ -119,7 +121,8 @@ public class DecryptPCCService {
 
 	private DecryptPCCInput buildDecryptPCCInput(
 			final Map<Boolean, ImmutableList<ControlComponentPartialDecryptPayload>> controlComponentPartialDecryptPayloadsMap,
-			final ContextIds contextIds) {
+			final EncryptedVerifiableVote encryptedVerifiableVote) {
+
 		final GroupVector<GqElement, GqGroup> exponentiatedGammas = controlComponentPartialDecryptPayloadsMap.get(true).get(0)
 				.getPartiallyDecryptedEncryptedPCC()
 				.exponentiatedGammas();
@@ -137,9 +140,6 @@ public class DecryptPCCService {
 		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherCcrExponentiationProofs = otherPartiallyDecryptedEncryptedPCC.stream()
 				.map(PartiallyDecryptedEncryptedPCC::exponentiationProofs)
 				.collect(toGroupVector());
-
-		final String verificationCardId = contextIds.verificationCardId();
-		final EncryptedVerifiableVote encryptedVerifiableVote = encryptedVerifiableVoteService.getEncryptedVerifiableVote(verificationCardId);
 
 		return new DecryptPCCInput.Builder()
 				.setExponentiatedGammaElements(exponentiatedGammas)

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.tally.disputeresolver;
 
@@ -8,27 +8,24 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.io.IOException;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.generators.DisputeResolverResolvedConfirmedVotesPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("A disputeResolverConfirmedVotesPayload")
 class DisputeResolverResolvedConfirmedVotesPayloadTest {
 
-	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
+	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 
 	private static DisputeResolverResolvedConfirmedVotesPayload disputeResolverResolvedConfirmedVotesPayload;
 	private static String electionEventId;
@@ -36,7 +33,7 @@ class DisputeResolverResolvedConfirmedVotesPayloadTest {
 	private static ObjectNode rootNode;
 
 	@BeforeAll
-	static void setupAll() throws JsonProcessingException {
+	static void setupAll() {
 
 		// Create payload.
 		final DisputeResolverResolvedConfirmedVotesPayloadGenerator generator = new DisputeResolverResolvedConfirmedVotesPayloadGenerator();
@@ -55,14 +52,14 @@ class DisputeResolverResolvedConfirmedVotesPayloadTest {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() throws JsonProcessingException {
+	void serializePayload() {
 		final String serializedPayload = mapper.writeValueAsString(disputeResolverResolvedConfirmedVotesPayload);
 		assertEquals(rootNode.toString(), serializedPayload);
 	}
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
-	void deserializePayload() throws IOException {
+	void deserializePayload() {
 		final DisputeResolverResolvedConfirmedVotesPayload deserializedPayload = mapper.readValue(rootNode.toString(),
 				DisputeResolverResolvedConfirmedVotesPayload.class);
 		assertEquals(disputeResolverResolvedConfirmedVotesPayload, deserializedPayload);
@@ -70,7 +67,7 @@ class DisputeResolverResolvedConfirmedVotesPayloadTest {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
-	void cycle() throws IOException {
+	void cycle() {
 		final DisputeResolverResolvedConfirmedVotesPayload deserializedPayload =
 				mapper.readValue(mapper.writeValueAsString(disputeResolverResolvedConfirmedVotesPayload),
 						DisputeResolverResolvedConfirmedVotesPayload.class);

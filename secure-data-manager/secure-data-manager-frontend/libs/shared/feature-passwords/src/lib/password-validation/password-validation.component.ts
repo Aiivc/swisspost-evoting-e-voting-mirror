@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component, ElementRef, EventEmitter, Input, Output, ViewChild,} from '@angular/core';
@@ -32,6 +32,8 @@ export class PasswordValidationComponent extends PasswordAbstractComponent {
   password: FormControl<string>;
   isValidating = false;
   @Input({ required: false }) enabled: boolean = true;
+  @Input({ required: false }) requireBackupConfirmation: boolean = false;
+  backupConfirmed = false;
   hideConfirmationPassword = true;
 
   constructor(private readonly fb: FormBuilder) {
@@ -44,6 +46,7 @@ export class PasswordValidationComponent extends PasswordAbstractComponent {
 
   setPassword() {
     if (!this.activeMember || this.password.invalid) return;
+    if (this.requireBackupConfirmation && !this.backupConfirmed) return;
 
     this.passwordSet.emit([this.activeMember, this.password.value]);
 
@@ -60,6 +63,7 @@ export class PasswordValidationComponent extends PasswordAbstractComponent {
       this.registerPassword();
 
       this.password.reset();
+      this.backupConfirmed = false;
       this.markFormAsNotSubmitted();
     });
   }

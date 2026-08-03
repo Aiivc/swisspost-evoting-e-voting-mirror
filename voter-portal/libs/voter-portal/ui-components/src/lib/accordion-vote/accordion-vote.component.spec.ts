@@ -1,13 +1,18 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {Component, DebugElement} from '@angular/core';
-import {By} from '@angular/platform-browser';
-import {NgbAccordionModule} from '@ng-bootstrap/ng-bootstrap';
-import {TranslatePipe} from '@ngx-translate/core';
-import {MockComponent, MockPipe} from 'ng-mocks';
-import {mockConcat, mockSortBy, mockTranslateText, MockVoteTexts,} from '@vp/shared-util-testing';
+import { Component, DebugElement } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { NgbAccordionModule } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AccordionComponent } from '@vp/shared-ui-components';
+import {
+	mockConcat,
+	mockSortBy,
+	mockTranslateText,
+	MockVoteTexts,
+} from '@vp/shared-util-testing';
 import {
 	ConcatPipe,
 	SortByPipe,
@@ -17,8 +22,8 @@ import {
 	TranslateTextPipe,
 	VariantBallot,
 } from 'e-voting-libraries-ui-kit';
-import {AccordionVoteComponent} from './accordion-vote.component';
-import {AccordionComponent} from "@vp/shared-ui-components";
+import { MockComponent, MockPipe } from 'ng-mocks';
+import { AccordionVoteComponent } from './accordion-vote.component';
 
 const standardBallot = {
 	ballotIdentification: 'standard-ballot',

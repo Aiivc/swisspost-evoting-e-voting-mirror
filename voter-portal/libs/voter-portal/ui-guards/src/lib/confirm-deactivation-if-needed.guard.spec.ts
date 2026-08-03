@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {Component, signal, Signal, WritableSignal} from '@angular/core';
 import { TestBed } from '@angular/core/testing';

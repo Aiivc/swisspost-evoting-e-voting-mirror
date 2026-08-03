@@ -1,13 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.security.SignatureException;
 
 import org.slf4j.Logger;
@@ -15,9 +13,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventStateService;
@@ -37,6 +32,8 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
+import tools.jackson.databind.json.JsonMapper;
+
 /**
  * Consumes the messages asking for the long Choice Return Code share.
  */
@@ -45,7 +42,7 @@ public class LongChoiceReturnCodeShareProcessor {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LongChoiceReturnCodeShareProcessor.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final LongChoiceReturnCodeShareService longChoiceReturnCodeShareService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
@@ -56,13 +53,13 @@ public class LongChoiceReturnCodeShareProcessor {
 	private int nodeId;
 
 	public LongChoiceReturnCodeShareProcessor(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final LongChoiceReturnCodeShareService longChoiceReturnCodeShareService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
 			final PartiallyDecryptedPCCService partiallyDecryptedPCCService,
 			final LCCShareService lccShareService) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.longChoiceReturnCodeShareService = longChoiceReturnCodeShareService;
 		this.electionEventStateService = electionEventStateService;
 		this.signatureKeystoreService = signatureKeystoreService;
@@ -166,7 +163,7 @@ public class LongChoiceReturnCodeShareProcessor {
 		try {
 			isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(otherNodeId), payload,
 					additionalContextData, signature.signatureContents());
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the control component partial decrypt payload. [contextIds: %s]", contextIds));
 		}
@@ -188,7 +185,7 @@ public class LongChoiceReturnCodeShareProcessor {
 		try {
 			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 			return new CryptoPrimitivesSignature(signature);
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format("Could not generate payload signature. [electionEventId: %s, verificationCardSetId: %s, verificationCardId: %s]",
 							electionEventId,
@@ -198,19 +195,13 @@ public class LongChoiceReturnCodeShareProcessor {
 
 	public CombinedControlComponentPartialDecryptPayload deserializeRequest(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		try {
-			return objectMapper.readValue(bytes.elements(), CombinedControlComponentPartialDecryptPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
+
+		return jsonMapper.readValue(bytes.elements(), CombinedControlComponentPartialDecryptPayload.class);
 	}
 
 	public ImmutableByteArray serializeResponse(final ControlComponentlCCSharePayload controlComponentLCCSharePayload) {
 		checkNotNull(controlComponentLCCSharePayload);
-		try {
-			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentLCCSharePayload));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(e);
-		}
+
+		return new ImmutableByteArray(jsonMapper.writeValueAsBytes(controlComponentLCCSharePayload));
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
@@ -12,9 +12,11 @@ import {PrimitivesParams} from "../../../../../src/domain/primitives-params.type
 import {parsePrimitivesParams} from "../../../../../src/domain/primitives-params-parser";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
-import {writeInToQuadraticResidue} from "../../../../../src/protocol/preliminaries/write-ins/encoding-write-ins/write-in-to-quadratic-residue.algorithm";
+import {
+	writeInToQuadraticResidue
+} from "../../../../../src/protocol/preliminaries/write-ins/encoding-write-ins/write-in-to-quadratic-residue.algorithm";
 
-import realValuesJson from "../../../../tools/data/write-in-to-quadratic-residue.json";
+import realValuesJson from "../../../../../target/test-classes/write-in-to-quadratic-residue.json";
 import authenticateVoterResponseJson from "../../../../tools/data/authenticate-voter-response.json";
 
 describe("WriteIn to quadratic residue algorithm", (): void => {

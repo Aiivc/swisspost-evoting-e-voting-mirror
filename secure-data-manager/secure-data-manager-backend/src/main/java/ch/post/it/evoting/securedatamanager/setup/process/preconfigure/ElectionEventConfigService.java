@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
@@ -13,9 +13,15 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCacheWarmer;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.securedatamanager.caching.GqGroupCacheWarmUpProperties;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 /**
  * This is a service for handling election event entities.
@@ -29,18 +35,27 @@ public class ElectionEventConfigService {
 	private final String electionEventSeed;
 	private final GenSetupDataService genSetupDataService;
 	private final SetupKeyPairService setupKeyPairService;
-	private final ElectionEventContextPersistenceService electionEventContextPersistenceService;
+	private final ElectionEventService electionEventService;
+	private final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties;
+	private final ElectionEventContextPayloadBuilder electionEventContextPayloadBuilder;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public ElectionEventConfigService(
 			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed,
 			final GenSetupDataService genSetupDataService,
 			final SetupKeyPairService setupKeyPairService,
-			final ElectionEventContextPersistenceService electionEventContextPersistenceService) {
+			final ElectionEventService electionEventService,
+			final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties,
+			final ElectionEventContextPayloadBuilder electionEventContextPayloadBuilder,
+			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.electionEventSeed = validateSeed(electionEventSeed);
 		this.genSetupDataService = genSetupDataService;
 		this.setupKeyPairService = setupKeyPairService;
-		this.electionEventContextPersistenceService = electionEventContextPersistenceService;
+		this.electionEventService = electionEventService;
+		this.gqGroupCacheWarmUpProperties = gqGroupCacheWarmUpProperties;
+		this.electionEventContextPayloadBuilder = electionEventContextPayloadBuilder;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -56,8 +71,21 @@ public class ElectionEventConfigService {
 		LOGGER.info("Successfully generated the setup data. [electionEventId: {}, seed: {}]", electionEventId, electionEventSeed);
 
 		// Create and persist the election event context payload.
-		electionEventContextPersistenceService.persist(electionEventId, electionEventSeed, genSetupDataOutput);
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadBuilder.build(electionEventId, electionEventSeed,
+				genSetupDataOutput);
+		electionEventContextPayloadService.save(electionEventContextPayload);
 		LOGGER.info("Successfully persisted election event context payload. [electionEventId: {}]", electionEventId);
+
+		// Update database with encryption group.
+		final GqGroup encryptionGroup = genSetupDataOutput.getEncryptionGroup();
+		electionEventService.saveEncryptionGroup(electionEventId, encryptionGroup);
+
+		// Put Gq group in the caches.
+		final boolean deserializationCacheEnabled = gqGroupCacheWarmUpProperties.deserializationCacheEnabled();
+		final boolean vmgjCacheEnabled = gqGroupCacheWarmUpProperties.vmgjCacheEnabled();
+
+		GqGroupCacheWarmer.warmUpCaches(encryptionGroup, deserializationCacheEnabled, vmgjCacheEnabled);
+		LOGGER.info("Added encryption group to caches.");
 
 		// Persist the setup key pair.
 		final ElGamalMultiRecipientKeyPair setupKeyPair = genSetupDataOutput.getSetupKeyPair();

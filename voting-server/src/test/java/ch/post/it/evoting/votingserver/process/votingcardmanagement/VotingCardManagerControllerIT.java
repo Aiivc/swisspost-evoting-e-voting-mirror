@@ -1,16 +1,16 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.votingcardmanagement;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.votingserver.multitenancy.ContextWebFilter.HEADER_TENANT_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.votingserver.multitenancy.ContextWebFilter.HEADER_TENANT_ID;
 
 import java.time.LocalDateTime;
 import java.util.stream.IntStream;
@@ -20,24 +20,25 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.util.UriComponentsBuilder;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
 import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 import ch.post.it.evoting.votingserver.process.ElectionEventContextService;
@@ -46,6 +47,7 @@ import ch.post.it.evoting.votingserver.process.VerificationCardService;
 
 @DisplayName("Given request to the Voting Card Manager API to")
 @WebFluxTest(value = VotingCardManagerController.class)
+@Import(VotingCardManagerControllerIT.Configuration.class)
 class VotingCardManagerControllerIT {
 	private static final String BASE_API = "/api/v1/votingcardmanager";
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
@@ -56,7 +58,10 @@ class VotingCardManagerControllerIT {
 	private WebTestClient webTestClient;
 
 	@Autowired
-	private ObjectMapper objectMapper;
+	private JsonMapper jsonMapper;
+
+	@MockitoBean
+	private CacheManager cacheManager;
 
 	@MockitoBean
 	private ElectionEventService electionEventService;
@@ -81,6 +86,17 @@ class VotingCardManagerControllerIT {
 		when(tenantService.existTenant(TENANT_ID)).thenReturn(true);
 	}
 
+	@TestConfiguration
+	static class Configuration {
+
+		@Bean
+		@Primary
+		JsonMapper jsonMapper() {
+			// Override default object mapper instantiated when using WebTestClient.
+			return DomainJsonMapper.getNewInstance();
+		}
+	}
+
 	@DisplayName("search for a voting card")
 	@Nested
 	class Search {
@@ -88,7 +104,7 @@ class VotingCardManagerControllerIT {
 
 		@DisplayName("with a valid parameter returns successfully")
 		@Test
-		void searchHappyPathRest() throws JsonProcessingException {
+		void searchHappyPathRest() {
 			final String electionEvenId = uuidGenerator.generate();
 			final String verificationCardSetId = uuidGenerator.generate();
 			final String verificationCardId = uuidGenerator.generate();
@@ -116,7 +132,7 @@ class VotingCardManagerControllerIT {
 					.getResponseBody()
 					.blockFirst();
 
-			final VotingCardSearchDto votingCardSearchDto = objectMapper.readValue(jsonResult, new TypeReference<>() {
+			final VotingCardSearchDto votingCardSearchDto = jsonMapper.readValue(jsonResult, new TypeReference<>() {
 			});
 
 			assertEquals(votingCards.subList(0, LIMIT), votingCardSearchDto.votingCards());
@@ -124,7 +140,7 @@ class VotingCardManagerControllerIT {
 
 		@DisplayName("with a valid parameter but no matching result returns successfully")
 		@Test
-		void searchHappyPathEmptyResults() throws JsonProcessingException {
+		void searchHappyPathEmptyResults() {
 			final String votingCardId = uuidGenerator.generate();
 
 			when(verificationCardService.searchVotingCard(votingCardId)).thenReturn(
@@ -144,7 +160,7 @@ class VotingCardManagerControllerIT {
 					.getResponseBody()
 					.blockFirst();
 
-			final VotingCardSearchDto votingCardSearchDto = objectMapper.readValue(jsonResult, new TypeReference<>() {
+			final VotingCardSearchDto votingCardSearchDto = jsonMapper.readValue(jsonResult, new TypeReference<>() {
 			});
 
 			assertTrue(votingCardSearchDto.votingCards().isEmpty());
@@ -176,7 +192,7 @@ class VotingCardManagerControllerIT {
 
 		@DisplayName("without parameters returns successfully")
 		@Test
-		void happyPathNoParam() throws JsonProcessingException {
+		void happyPathNoParam() {
 
 			final ImmutableList<UsedVotingCardDto> usedVotingCards = ImmutableList.of(
 					new UsedVotingCardDto(
@@ -202,7 +218,7 @@ class VotingCardManagerControllerIT {
 					.getResponseBody()
 					.blockFirst();
 
-			final ImmutableList<UsedVotingCardDto> retrievedUsedVotingCards = objectMapper.readValue(retrievedJson, new TypeReference<>() {
+			final ImmutableList<UsedVotingCardDto> retrievedUsedVotingCards = jsonMapper.readValue(retrievedJson, new TypeReference<>() {
 			});
 
 			assertEquals(usedVotingCards, retrievedUsedVotingCards);
@@ -210,7 +226,7 @@ class VotingCardManagerControllerIT {
 
 		@DisplayName("with a valid parameter returns successfully")
 		@Test
-		void happyPathWithParam() throws JsonProcessingException {
+		void happyPathWithParam() {
 			final LocalDateTime now = LocalDateTimeUtils.now();
 			final ImmutableList<UsedVotingCardDto> usedVotingCards = ImmutableList.of(
 					new UsedVotingCardDto(
@@ -236,7 +252,7 @@ class VotingCardManagerControllerIT {
 					.getResponseBody()
 					.blockFirst();
 
-			final ImmutableList<UsedVotingCardDto> retrievedUsedVotingCards = objectMapper.readValue(retrievedJson, new TypeReference<>() {
+			final ImmutableList<UsedVotingCardDto> retrievedUsedVotingCards = jsonMapper.readValue(retrievedJson, new TypeReference<>() {
 			});
 
 			assertEquals(usedVotingCards, retrievedUsedVotingCards);
@@ -244,7 +260,7 @@ class VotingCardManagerControllerIT {
 
 		@DisplayName("without parameters but with no matching result returns successfully")
 		@Test
-		void happyPathNoParamEmptyResults() throws JsonProcessingException {
+		void happyPathNoParamEmptyResults() {
 			when(verificationCardService.getUsedVotingCardsByElectionEventIdAndSinceUsageDateTime(electionEventId, null))
 					.thenReturn(ImmutableList.of());
 
@@ -260,7 +276,7 @@ class VotingCardManagerControllerIT {
 					.getResponseBody()
 					.blockFirst();
 
-			final ImmutableList<UsedVotingCardDto> retrievedUsedVotingCards = objectMapper.readValue(retrievedJson, new TypeReference<>() {
+			final ImmutableList<UsedVotingCardDto> retrievedUsedVotingCards = jsonMapper.readValue(retrievedJson, new TypeReference<>() {
 			});
 
 			assertTrue(retrievedUsedVotingCards.isEmpty());
@@ -319,7 +335,7 @@ class VotingCardManagerControllerIT {
 
 		@DisplayName("with a valid parameter returns successfully")
 		@Test
-		void happyPath() throws JsonProcessingException {
+		void happyPath() {
 			final VotingCardDto votingCardDto = new VotingCardDto(
 					uuidGenerator.generate(),
 					uuidGenerator.generate(),
@@ -341,7 +357,7 @@ class VotingCardManagerControllerIT {
 					.getResponseBody()
 					.blockFirst();
 
-			final VotingCardDto retrievedVotingCard = objectMapper.readValue(retrievedJson, VotingCardDto.class);
+			final VotingCardDto retrievedVotingCard = jsonMapper.readValue(retrievedJson, VotingCardDto.class);
 
 			assertEquals(votingCardDto, retrievedVotingCard);
 		}
@@ -382,8 +398,10 @@ class VotingCardManagerControllerIT {
 		@DisplayName("with a valid parameter returns successfully")
 		@Test
 		void happyPath() {
+			final VotingCardDto votingCardDto = new VotingCardDto(uuidGenerator.generate(), uuidGenerator.generate(), uuidGenerator.generate(),
+					votingCardId, VerificationCardState.BLOCKED, LocalDateTimeUtils.now());
 
-			doNothing().when(verificationCardService).blockVotingCard(votingCardId);
+			when(verificationCardService.blockVotingCard(votingCardId)).thenReturn(votingCardDto);
 
 			webTestClient
 					.put()
@@ -440,7 +458,7 @@ class VotingCardManagerControllerIT {
 
 		@DisplayName("returns successfully")
 		@Test
-		void happyPath() throws JsonProcessingException {
+		void happyPath() {
 			final LocalDateTime startTime = LocalDateTimeUtils.now();
 			final LocalDateTime finishTime = startTime.plusDays(1);
 
@@ -461,7 +479,7 @@ class VotingCardManagerControllerIT {
 					.getResponseBody()
 					.blockFirst();
 
-			final ImmutableList<ElectionEventDto> retrievedElectionEvents = objectMapper.readValue(retrievedJson, new TypeReference<>() {
+			final ImmutableList<ElectionEventDto> retrievedElectionEvents = jsonMapper.readValue(retrievedJson, new TypeReference<>() {
 			});
 
 			assertEquals(electionEvents, retrievedElectionEvents);
@@ -469,7 +487,7 @@ class VotingCardManagerControllerIT {
 
 		@DisplayName("without any known election events returns successfully")
 		@Test
-		void happyPathEmptyResults() throws JsonProcessingException {
+		void happyPathEmptyResults() {
 			when(electionEventContextService.retrieveAll()).thenReturn(ImmutableList.of());
 
 			final String retrievedJson = webTestClient
@@ -482,20 +500,10 @@ class VotingCardManagerControllerIT {
 					.getResponseBody()
 					.blockFirst();
 
-			final ImmutableList<ElectionEventDto> retrievedElectionEvents = objectMapper.readValue(retrievedJson, new TypeReference<>() {
+			final ImmutableList<ElectionEventDto> retrievedElectionEvents = jsonMapper.readValue(retrievedJson, new TypeReference<>() {
 			});
 
 			assertTrue(retrievedElectionEvents.isEmpty());
-		}
-	}
-
-	@TestConfiguration
-	static class Configuration {
-
-		@Bean
-		ObjectMapper objectMapper() {
-			// Override default object mapper instantiated when using WebTestClient.
-			return DomainObjectMapper.getNewInstance();
 		}
 	}
 }

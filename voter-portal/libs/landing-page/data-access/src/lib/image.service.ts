@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {HttpClient} from "@angular/common/http";
 import {inject, Injectable} from '@angular/core';

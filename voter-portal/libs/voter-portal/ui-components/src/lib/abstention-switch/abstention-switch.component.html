@@ -1,0 +1,81 @@
+@if (group(); as presentationGroup) {
+    @let id = 'abstentionSwitch-' + presentationGroup.presentationGroupIdentification;
+
+    <input
+        [formControl]="abstentionControl()"
+        class="form-check-input"
+        type="checkbox"
+        [id]="id"
+        role="switch"
+        [attr.aria-checked]="abstentionControl().value"
+        (click)="confirmAbstention($event)"
+    />
+
+    <label class="form-check-label" [for]="id">
+        {{ 'abstentionswitch.label' | translate }}
+    </label>
+
+    <ng-template #modal let-modal>
+        <div class="modal-header">
+            <h1 class="h4 modal-title">
+                {{ 'abstentionSwitch.confirmation.title' | translate }}
+            </h1>
+            <button
+                (click)="modal.dismiss()"
+                [attr.aria-label]="'common.close' | translate"
+                class="btn-close"
+                type="button"
+            ></button>
+        </div>
+
+        <div class="modal-body">
+            <p>
+                {{ 'abstentionSwitch.confirmation.listofvotesandelections' | translate }}
+            </p>
+            <ul>
+                @for (
+                    texts of presentationGroup.votesTexts
+                        | concat: presentationGroup.electionsTexts
+                        | sortBy: 'votePosition/electionGroupPosition';
+                    track $index
+                ) {
+                    @if (isVoteTexts(texts) && texts; as voteTexts) {
+                        <li>{{ voteTexts.voteDescription | translateText }}</li>
+                    }
+
+                    @if (isElectionTexts(texts) && texts; as electionTexts) {
+                        @for (
+                            electionInformation of electionTexts.electionsInformation
+                                | sortBy: 'election.electionPosition';
+                            track electionInformation
+                        ) {
+                            <li>
+                                {{
+                                    electionInformation.election.electionDescription | translateText
+                                }}
+                            </li>
+                        }
+                    }
+                }
+            </ul>
+            <p>
+                {{ 'abstentionSwitch.confirmation.selectionwillbelost' | translate }}
+            </p>
+            <p class="fw-bold">
+                {{ 'abstentionSwitch.confirmation.doyouconfirm' | translate }}
+            </p>
+        </div>
+
+        <div
+            class="modal-footer flex-column flex-sm-row-reverse align-items-stretch justify-content-start"
+        >
+            <button (click)="modal.close()" class="btn btn-dark" ngbAutofocus type="button">
+                {{ 'common.confirm' | translate }}
+            </button>
+
+            <button (click)="modal.dismiss()" class="btn btn-outline-dark" type="button">
+                {{ 'common.cancel' | translate }}
+            </button>
+        </div>
+    </ng-template>
+}

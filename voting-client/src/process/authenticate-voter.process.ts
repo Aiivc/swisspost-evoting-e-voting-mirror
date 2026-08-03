@@ -20,13 +20,22 @@ import {
 import {validateSVK} from "../domain/validations/start-voting-key-validation";
 import {validateUUID} from "../domain/validations/validations";
 import {LATIN_ALPHABET} from "../domain/latin-alphabet";
-import {validateVoteTexts} from "../domain/validations/vote-texts-validation";
-import {validateElectionTexts} from "../domain/validations/election-texts-validation";
 import {getShortChoiceReturnCodes} from "../domain/short-choice-return-code-builder";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {validateAuthenticateVoterResponsePayload} from "../domain/validations/authenticate-voter-response-validation";
-import {serializeImmutableBigInteger} from "../domain/primitives-serializer";
-import {validateIdentificationAndConvert} from "../domain/validations/extended-authentication-factor-validation";
+import {serializeImmutableBigInteger} from "../domain/request-payload-serializer";
+import {ExtendedAuthenticationFactor} from "../domain/extended-authentication-factor";
+import {checkArgument} from "../../vendor/crypto-primitives-ts/src/validation/preconditions";
+import {ExtendedAuthenticationFactorType} from "../domain/extended-authentication-factor-type";
+import {parseElectoralModelContext} from "../domain/election/electoral-model-context-parser";
+import { ElectoralModelContext } from "../domain/election/electoral-model-context";
+import {GenEncryptedAbstentionVectorContext} from "../protocol/preliminaries/abstention/gen-encrypted-abstention-vector.types";
+import {GetDecryptedAbstentionVectorContext} from "../protocol/preliminaries/abstention/get-decrypted-abstention-vector.types";
+import {getAbstentionChoiceReturnCodes} from "../domain/abstention-choice-return-codes-builder";
+import {getDecryptedAbstentionVector} from "../protocol/preliminaries/abstention/get-decrypted-abstention-vector.algorithm";
+import { ZqGroup } from "crypto-primitives-ts/lib/esm/math/zq_group";
+import { GroupVector } from "crypto-primitives-ts/lib/esm/group_vector";
+import { PresentationGroup } from "e-voting-libraries-ui-kit";
 
 export class AuthenticateVoterProcess {
 
@@ -49,30 +58,29 @@ export class AuthenticateVoterProcess {
 	 *  - Calls the GetKey algorithm if the verification card state is "INITIAL" or "SENT".
 	 *  - Returns an AuthenticateVoterResponse to the Voter Portal.
 	 *
-	 * @param {string} startVotingKey - the voter start voting key.
 	 * @param {string} electionEventId - the election event id.
-	 * @param {string} identification - the identification type received from the Voter-Portal.
-	 * @param {string} [extendedAuthenticationFactor] - the voter extended authentication factor (i.e. birthdate), optional for eGov token mode.
+	 * @param {string} startVotingKey - the voter start voting key.
+	 * @param {string} [extendedAuthenticationFactorValue] - the voter extended authentication factor, i.e. birthdate (optional).
 	 * @returns {Promise<AuthenticateVoterResponse>}, the authenticateVoter response expected by the Voter-Portal.
 	 */
 	public async authenticateVoter(
-		startVotingKey: string,
 		electionEventId: string,
-		identification: string,
-		extendedAuthenticationFactor?: string
+		startVotingKey: string,
+		extendedAuthenticationFactorValue?: string
 	): Promise<AuthenticateVoterResponse> {
 
 		this.validateStartVotingKeyInput(startVotingKey);
-		const extendedAuthenticationFactorLength = validateIdentificationAndConvert(identification);
 
 		// For eGov token mode, retrieve the validated token from the session service
-		if (!extendedAuthenticationFactor) {
+		if (!extendedAuthenticationFactorValue) {
 			const storedExtendedAuthenticationFactor = this.sessionService.extendedAuthenticationFactor();
 			if (!storedExtendedAuthenticationFactor) {
 				throw new Error('No extended authentication factor found in session.');
 			}
-			extendedAuthenticationFactor = storedExtendedAuthenticationFactor;
+			extendedAuthenticationFactorValue = storedExtendedAuthenticationFactor.value;
 		}
+
+		const extendedAuthenticationFactor = this.validateAndConvertExtendedAuthenticationFactor(extendedAuthenticationFactorValue);
 
 		// Store authentication challenge inputs in session.
 		this.sessionService.startVotingKey(startVotingKey);
@@ -82,7 +90,6 @@ export class AuthenticateVoterProcess {
 		const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
 			{
 				electionEventId: electionEventId,
-				extendedAuthenticationFactorLength: extendedAuthenticationFactorLength
 			},
 			"authenticateVoter",
 			startVotingKey,
@@ -104,15 +111,16 @@ export class AuthenticateVoterProcess {
 		};
 
 		if (verificationCardState === VerificationCardState.INITIAL || verificationCardState === VerificationCardState.SENT) {
-			authenticateVoterResponsePayload.voterMaterial.votesTexts?.forEach(voteTexts => validateVoteTexts(voteTexts));
-			authenticateVoterResponsePayload.voterMaterial.electionsTexts?.forEach(electionTexts => validateElectionTexts(electionTexts));
-
 			// Store ids in session.
 			this.sessionService.voterAuthenticationData(authenticateVoterResponsePayload.voterAuthenticationData);
 
 			// Parse the primitives params.
 			const primitivesParams: PrimitivesParams = parsePrimitivesParams(authenticateVoterResponsePayload.votingClientPublicKeys, authenticateVoterResponsePayload.primesMappingTable);
 			this.sessionService.primitivesParams(primitivesParams);
+
+			// Parse the electoral model context.
+			const electoralModelContext: ElectoralModelContext = parseElectoralModelContext(authenticateVoterResponsePayload.electoralModelContext);
+			this.sessionService.electoralModelContext(electoralModelContext);
 
 			// Call GetKey algorithm.
 			const verificationCardSecretKey: ZqElement = await getKey(
@@ -122,6 +130,7 @@ export class AuthenticateVoterProcess {
 					verificationCardSetId: authenticateVoterResponsePayload.voterAuthenticationData.verificationCardSetId,
 					verificationCardId: authenticateVoterResponsePayload.verificationCardKeystore.verificationCardId,
 					primesMappingTable: primitivesParams.primesMappingTable,
+					electoralModelContext,
 					electionPublicKey: primitivesParams.electionPublicKey,
 					choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey
 				},
@@ -132,15 +141,41 @@ export class AuthenticateVoterProcess {
 			// Store the verification card secret key in session.
 			this.sessionService.verificationCardSecretKey(verificationCardSecretKey);
 
-			// Add the vote texts, the election texts and the write-ins alphabet.
-			authenticateVoterResponse.votesTexts = authenticateVoterResponsePayload.voterMaterial.votesTexts;
-			authenticateVoterResponse.electionsTexts = authenticateVoterResponsePayload.voterMaterial.electionsTexts;
+			// Add the presentation groups and the write-ins alphabet.
+			const sortedPresentationGroups: PresentationGroup[] = [...authenticateVoterResponsePayload.voterMaterial.presentationGroups]
+				.sort((a, b) => Number(a.position) - Number(b.position));
+			authenticateVoterResponse.presentationGroups = sortedPresentationGroups;
 			authenticateVoterResponse.writeInAlphabet = LATIN_ALPHABET.join("");
 
 			// In the SENT state, we also have the Choice Return Codes to return.
 			if (verificationCardState === VerificationCardState.SENT) {
-				authenticateVoterResponse.shortChoiceReturnCodes = getShortChoiceReturnCodes(primitivesParams.primesMappingTable,
-					ImmutableArray.from(authenticateVoterResponsePayload.voterMaterial.shortChoiceReturnCodes));
+				const shortChoiceReturnCodes: ImmutableArray<string> = ImmutableArray.from(authenticateVoterResponsePayload.voterMaterial.shortChoiceReturnCodes);
+				authenticateVoterResponse.shortChoiceReturnCodes = getShortChoiceReturnCodes(primitivesParams.primesMappingTable, shortChoiceReturnCodes);
+
+				const abstentionContext: GenEncryptedAbstentionVectorContext | GetDecryptedAbstentionVectorContext = {
+					encryptionGroup: primitivesParams.encryptionGroup,
+					electionEventId: validateUUID(authenticateVoterResponsePayload.voterAuthenticationData.electionEventId),
+					verificationCardSetId: authenticateVoterResponsePayload.voterAuthenticationData.verificationCardSetId,
+					verificationCardId: authenticateVoterResponsePayload.verificationCardKeystore.verificationCardId,
+					primesMappingTable: primitivesParams.primesMappingTable,
+					electoralModelContext: electoralModelContext,
+					electionPublicKey: primitivesParams.electionPublicKey,
+					choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey
+				};
+
+				const encryptedAbstentionVector: string = authenticateVoterResponsePayload.voterMaterial.encryptedAbstentionVector;
+				const decryptedAbstentionVector: GroupVector<ZqElement, ZqGroup> = await getDecryptedAbstentionVector(
+					abstentionContext,
+					encryptedAbstentionVector,
+					verificationCardSecretKey
+				);
+
+				authenticateVoterResponse.abstentionChoiceReturnCodes = getAbstentionChoiceReturnCodes(
+					sortedPresentationGroups,
+					electoralModelContext,
+					shortChoiceReturnCodes,
+					decryptedAbstentionVector
+				);
 			}
 		}
 
@@ -162,6 +197,27 @@ export class AuthenticateVoterProcess {
 		} catch (_error) {
 			throw new VoterPortalInputError(AuthenticateVoterProcess.START_VOTING_KEY_INVALID_ERROR_CODE, _error.message);
 		}
+	}
+
+	private validateAndConvertExtendedAuthenticationFactor(extendedAuthenticationFactorValue: string): ExtendedAuthenticationFactor {
+		const extendedAuthenticationFactorType: ExtendedAuthenticationFactorType = this.sessionService.extendedAuthenticationFactorType();
+
+		let eaf: string;
+		if (ExtendedAuthenticationFactorType.BIRTH_DATE.equals(extendedAuthenticationFactorType)) {
+			// Convert from ddmmyyyy to yyyy-mm-dd.
+			const day: string = extendedAuthenticationFactorValue.substring(0, 2);
+			const month: string = extendedAuthenticationFactorValue.substring(2, 4);
+			const year: string = extendedAuthenticationFactorValue.substring(4, 8);
+			eaf = `${year}-${month}-${day}`;
+		} else {
+			eaf = extendedAuthenticationFactorValue;
+		}
+		const extendedAuthenticationFactor: ExtendedAuthenticationFactor = new ExtendedAuthenticationFactor(eaf, extendedAuthenticationFactorType);
+
+		checkArgument(extendedAuthenticationFactorType.equals(extendedAuthenticationFactor.type),
+            () => `The extended authentication factor type does not match the expected type. [expected: ${extendedAuthenticationFactorType.toString()}, received: ${extendedAuthenticationFactor.type.toString()}]`);
+
+		return extendedAuthenticationFactor;
 	}
 
 	/**

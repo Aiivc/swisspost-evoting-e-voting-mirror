@@ -1,27 +1,27 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Action } from '@ngrx/store';
-import { provideMockStore } from '@ngrx/store/testing';
-import { BackendService } from '@vp/voter-portal-data-access';
+import {TestBed} from '@angular/core/testing';
+import {provideMockActions} from '@ngrx/effects/testing';
+import {Action} from '@ngrx/store';
+import {provideMockStore} from '@ngrx/store/testing';
+import {BackendService} from '@vp/voter-portal-data-access';
 import {
 	AuthenticateVoterResponse,
 	BackendError,
-	ExtendedFactor,
+	ExtendedAuthenticationFactorType,
 	VerificationCardState,
 	Voter,
 	VoterPortalConfig,
 } from '@vp/voter-portal-util-types';
-import { cold, hot } from 'jest-marbles';
-import { Observable } from 'rxjs';
-import { StartVotingActions } from '@vp/voter-portal-ui-state';
+import {cold, hot} from 'jest-marbles';
+import {Observable} from 'rxjs';
+import {StartVotingActions} from '@vp/voter-portal-ui-state';
 
-import { SharedStateEffects } from './shared-state.effects';
-import { MockProvider } from 'ng-mocks';
-import { ConfigurationService } from '@vp/voter-portal-ui-services';
-import { RandomElectionEventId } from '@vp/shared-util-testing';
+import {SharedStateEffects} from './shared-state.effects';
+import {MockProvider} from 'ng-mocks';
+import {ConfigurationService} from '@vp/voter-portal-ui-services';
+import {RandomElectionEventId} from '@vp/shared-util-testing';
 
 describe('SharedStateEffects', () => {
 	let actions$: Observable<Action>;
@@ -31,7 +31,7 @@ describe('SharedStateEffects', () => {
 
 	beforeEach(() => {
 		voterPortalConfig = {
-			identification: ExtendedFactor.YearOfBirth,
+			extendedAuthenticationFactorType: ExtendedAuthenticationFactorType.BirthYear,
 			contestsCapabilities: {
 				writeIns: true,
 			},
@@ -78,8 +78,7 @@ describe('SharedStateEffects', () => {
 		it('should load the texts when the voting card is in its initial state', () => {
 			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
 				verificationCardState: VerificationCardState.INITIAL,
-				votesTexts: [],
-				electionsTexts: [],
+				presentationGroups: [],
 				writeInAlphabet: '',
 			};
 
@@ -89,8 +88,7 @@ describe('SharedStateEffects', () => {
 
 			const expected = hot('---a', {
 				a: StartVotingActions.textsLoaded({
-					votesTexts: [],
-					electionsTexts: [],
+					presentationGroups: [],
 					writeInAlphabet: '',
 				}),
 			});
@@ -105,12 +103,18 @@ describe('SharedStateEffects', () => {
 					shortChoiceReturnCode: 'mockChoiceReturnCode',
 				},
 			];
+			const mockAbstentionChoiceReturnCodes = [
+				{
+					presentationGroupIdentification: 'mockPresentationGroupIdentification',
+					abstentionChoiceReturnCode: 'mockAbstentionChoiceReturnCode',
+				},
+			];
 			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
 				verificationCardState: VerificationCardState.SENT,
-				votesTexts: [],
-				electionsTexts: [],
+				presentationGroups: [],
 				writeInAlphabet: '',
 				shortChoiceReturnCodes: mockShortChoiceReturnCodes,
+				abstentionChoiceReturnCodes: mockAbstentionChoiceReturnCodes
 			};
 
 			authenticateVoter.mockReturnValueOnce(
@@ -118,10 +122,10 @@ describe('SharedStateEffects', () => {
 			);
 
 			const expected = hot('---a', {
-				a: StartVotingActions.shortChoiceReturnCodesLoaded({
-					votesTexts: [],
-					electionsTexts: [],
+				a: StartVotingActions.choiceReturnCodesLoaded({
+					presentationGroups: [],
 					writeInAlphabet: '',
+					abstentionChoiceReturnCodes: mockAbstentionChoiceReturnCodes,
 					shortChoiceReturnCodes: mockShortChoiceReturnCodes,
 				}),
 			});

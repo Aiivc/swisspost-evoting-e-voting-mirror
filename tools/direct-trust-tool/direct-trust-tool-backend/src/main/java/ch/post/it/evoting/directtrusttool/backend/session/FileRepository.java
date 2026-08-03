@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.backend.session;
 
@@ -50,16 +50,6 @@ public class FileRepository {
 		final Path path = ensurePathExists(outputDirectory.resolve(fileName));
 		try {
 			Files.write(path, content.elements());
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
-	}
-
-	public void createDirectory(final Path directory) {
-		checkNotNull(directory);
-
-		try {
-			Files.createDirectories(outputDirectory.resolve(directory));
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}

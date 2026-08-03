@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {BallotBoxListComponent} from './ballot-box-list.component';

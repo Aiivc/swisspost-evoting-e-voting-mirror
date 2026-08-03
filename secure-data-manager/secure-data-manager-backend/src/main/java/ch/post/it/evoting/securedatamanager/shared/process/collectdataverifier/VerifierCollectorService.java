@@ -62,7 +62,8 @@ public class VerifierCollectorService {
 			@Value("${sdm.process.collect-data-verifier.zip-password}")
 			final char[] verifierExportZipPassword,
 			@Value("${sdm.election-event-seed}")
-			final String electionEventSeed, final FileSystemService fileSystemService) {
+			final String electionEventSeed,
+			final FileSystemService fileSystemService) {
 		this.pathResolver = pathResolver;
 		this.compressionService = compressionService;
 		this.collectFileSystemService = collectFileSystemService;

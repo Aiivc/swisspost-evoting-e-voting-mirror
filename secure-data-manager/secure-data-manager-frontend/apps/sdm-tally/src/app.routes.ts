@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {DataCollectionComponent} from '@sdm/shared-feature-data-collection';
 import {ImportComponent} from '@sdm/shared-feature-data-exchange';

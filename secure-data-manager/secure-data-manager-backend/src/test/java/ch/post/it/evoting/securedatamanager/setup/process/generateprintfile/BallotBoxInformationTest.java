@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
@@ -12,15 +12,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A BallotBoxInformation")
@@ -30,7 +29,7 @@ class BallotBoxInformationTest {
 	private static final int COUNT_UPPER_BOUND = 10;
 	private static final Random RANDOM = RandomFactory.createRandom();
 	private static final UUIDGenerator UUID_GENERATOR = UUIDGenerator.getInstance();
-	private static final ObjectMapper OBJECT_MAPPER = DomainObjectMapper.getNewInstance();
+	private static final JsonMapper JSON_MAPPER = DomainJsonMapper.getNewInstance();
 
 	private ObjectNode rootNode;
 	private BallotBoxInformation ballotBoxInformation;
@@ -47,7 +46,7 @@ class BallotBoxInformationTest {
 		ballotBoxInformation = new BallotBoxInformation(name, verificationCardSetId, isTest, countICH, countACH, countForeigner);
 
 		// Expected json.
-		rootNode = OBJECT_MAPPER.createObjectNode();
+		rootNode = JSON_MAPPER.createObjectNode();
 		rootNode.put("name", name);
 		rootNode.put("verificationCardSetId", verificationCardSetId);
 		rootNode.put("isTest", isTest);
@@ -58,25 +57,25 @@ class BallotBoxInformationTest {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serialize() throws JsonProcessingException {
-		final String serializedBallotBoxInformation = OBJECT_MAPPER.writeValueAsString(ballotBoxInformation);
+	void serialize() {
+		final String serializedBallotBoxInformation = JSON_MAPPER.writeValueAsString(ballotBoxInformation);
 
 		assertEquals(rootNode.toString(), serializedBallotBoxInformation);
 	}
 
 	@Test
 	@DisplayName("deserialized gives expected BallotBoxInformation")
-	void deserialize() throws JsonProcessingException {
-		final BallotBoxInformation deserializedBallotBoxInformation = OBJECT_MAPPER.readValue(rootNode.toString(), BallotBoxInformation.class);
+	void deserialize() {
+		final BallotBoxInformation deserializedBallotBoxInformation = JSON_MAPPER.readValue(rootNode.toString(), BallotBoxInformation.class);
 
 		assertEquals(ballotBoxInformation, deserializedBallotBoxInformation);
 	}
 
 	@Test
 	@DisplayName("serialized and deserialized gives original BallotBoxInformation")
-	void cycle() throws JsonProcessingException {
-		final String serializedBallotBoxInformation = OBJECT_MAPPER.writeValueAsString(ballotBoxInformation);
-		final BallotBoxInformation deserializedBallotBoxInformation = OBJECT_MAPPER.readValue(serializedBallotBoxInformation,
+	void cycle() {
+		final String serializedBallotBoxInformation = JSON_MAPPER.writeValueAsString(ballotBoxInformation);
+		final BallotBoxInformation deserializedBallotBoxInformation = JSON_MAPPER.readValue(serializedBallotBoxInformation,
 				BallotBoxInformation.class);
 
 		assertEquals(ballotBoxInformation, deserializedBallotBoxInformation);

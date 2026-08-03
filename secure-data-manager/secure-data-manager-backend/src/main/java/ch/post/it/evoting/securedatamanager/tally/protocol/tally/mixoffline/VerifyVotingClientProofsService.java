@@ -1,10 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 
 import java.util.stream.IntStream;
 
@@ -20,6 +21,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -73,12 +75,14 @@ public class VerifyVotingClientProofsService {
 				.collect(toImmutableMap(verificationCardIds::get, verificationCardPublicKeys::get));
 
 		final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
+		final ElectoralModelContext electoralModelContext = verificationCardSetContext.getElectoralModelContext();
 		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
 		final VerifyVotingClientProofsContext verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
 				.setEncryptionGroup(encryptionGroup)
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
 				.setPrimesMappingTable(primesMappingTable)
+				.setElectoralModelContext(electoralModelContext)
 				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 				.setElectionPublicKey(setupComponentPublicKeys.electionPublicKey())
 				.setChoiceReturnCodesEncryptionPublicKey(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey())

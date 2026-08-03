@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -21,14 +21,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("An SetupComponentPublicKeysPayloadService")
 class SetupComponentPublicKeysPayloadServiceTest {
@@ -38,7 +39,7 @@ class SetupComponentPublicKeysPayloadServiceTest {
 	private static final String INVALID_ID = "invalidId";
 
 	private static String electionEventId;
-	private static ObjectMapper objectMapper;
+	private static JsonMapper mapper;
 	private static PathResolver pathResolver;
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
@@ -47,12 +48,12 @@ class SetupComponentPublicKeysPayloadServiceTest {
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-		objectMapper = DomainObjectMapper.getNewInstance();
+		mapper = DomainJsonMapper.getNewInstance();
 
 		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final SetupComponentPublicKeysPayloadFileRepository setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(
-				objectMapper, pathResolver);
+				mapper, pathResolver);
 
 		setupComponentPublicKeysPayloadService = new SetupComponentPublicKeysPayloadService(setupComponentPublicKeysPayloadFileRepository);
 
@@ -76,7 +77,7 @@ class SetupComponentPublicKeysPayloadServiceTest {
 
 			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			final SetupComponentPublicKeysPayloadFileRepository electionEventContextPayloadFileRepositoryTemp = new SetupComponentPublicKeysPayloadFileRepository(
-					objectMapper, pathResolver);
+					mapper, pathResolver);
 
 			setupComponentPublicKeysPayloadServiceTemp = new SetupComponentPublicKeysPayloadService(electionEventContextPayloadFileRepositoryTemp);
 		}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
@@ -151,7 +151,7 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 	void buildWithDifferentCount() {
 		final ControlComponentCodeSharesPayload wrongNumberOfEligibleVotersPayload = controlComponentCodeSharesPayloadGenerator.generate(
 						electionEventId, verificationCardSetId, chunkId, numberOfEligibleVoters + 1, numberOfVotingOptions).stream()
-				.filter(chunk -> ControlComponentNode.ONE.id() == chunk.getNodeId())
+				.filter(chunk -> ControlComponentNode.first().id() == chunk.getNodeId())
 				.findFirst()
 				.orElseThrow();
 		final EncryptedSingleNodeLongReturnCodeSharesChunk wrongNumberOfEligibleVoters = new EncryptedSingleNodeLongReturnCodeSharesChunk(
@@ -179,7 +179,7 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 	void buildWithDifferentValuesWithinNodes() {
 		final ControlComponentCodeSharesPayload differentVerificationCardIdsPayload = controlComponentCodeSharesPayloadGenerator.generate(
 						electionEventId, verificationCardSetId, chunkId, numberOfEligibleVoters, numberOfVotingOptions).stream()
-				.filter(chunk -> ControlComponentNode.ONE.id() == chunk.getNodeId()).findFirst()
+				.filter(chunk -> ControlComponentNode.first().id() == chunk.getNodeId()).findFirst()
 				.orElseThrow();
 		final EncryptedSingleNodeLongReturnCodeSharesChunk differentVerificationCardIds = new EncryptedSingleNodeLongReturnCodeSharesChunk(
 				new ControlComponentCodeSharesPayload(differentVerificationCardIdsPayload.getElectionEventId(),

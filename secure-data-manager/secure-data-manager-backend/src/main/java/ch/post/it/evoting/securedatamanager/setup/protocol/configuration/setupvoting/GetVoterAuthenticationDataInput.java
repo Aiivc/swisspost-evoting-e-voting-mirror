@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -7,6 +7,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
 import ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation;
 
 /**
@@ -14,10 +15,11 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyVali
  *
  * <ul>
  *     <li>SVK, the vector of start voting keys. Non-null and contains N<sub>E</sub> valid Base32 strings of size l<sub>SVK</sub>.</li>
- *     <li>EA, the vector of extended authentication factors. Non-null and contains N<sub>E</sub> digit sequences of size l<sub>EA</sub>.</li>
+ *     <li>EA, the vector of extended authentication factors. Non-null and non-empty.</li>
  * </ul>
  */
-public record GetVoterAuthenticationDataInput(ImmutableList<String> startVotingKeys, ImmutableList<String> extendedAuthenticationFactors) {
+public record GetVoterAuthenticationDataInput(ImmutableList<String> startVotingKeys,
+											  ImmutableList<ExtendedAuthenticationFactor> extendedAuthenticationFactors) {
 
 	public GetVoterAuthenticationDataInput {
 		checkNotNull(startVotingKeys).stream().parallel().forEach(StartVotingKeyValidation::validate);

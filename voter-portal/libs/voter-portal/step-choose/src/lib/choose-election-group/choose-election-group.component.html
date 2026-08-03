@@ -1,14 +1,35 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<ng-container [formGroup]="electionAnswer">
+<section [formGroup]="electionAnswer">
 	@for (
-		electionInformation of electionTexts.electionsInformation
+		electionInformation of electionTexts().electionsInformation
 			| sortBy: 'election.electionPosition';
 		track electionInformation
 	) {
 		<ng-container formArrayName="electionsInformation">
-			<vp-choose-election [electionInformation]="electionInformation" />
+			@let electionId = electionInformation.election.electionIdentification;
+			@let constraints = constraintsByElectionId().get(electionId);
+
+			@if (electionInformation.lists.length > 0) {
+				<vp-choose-election
+					[electionInformation]="electionInformation"
+					[allowedCandidateIds]="constraints?.allowedCandidateIds"
+					[allowedWriteIns]="constraints?.allowedWriteIns"
+					(answerChanged)="
+						updateSecondaryElectionConstraints(electionInformation, $event)
+					"
+				/>
+			} @else {
+				<vp-choose-election-direct
+					[electionInformation]="electionInformation"
+					[allowedCandidateIds]="constraints?.allowedCandidateIds"
+					[allowedWriteIns]="constraints?.allowedWriteIns"
+					(answerChanged)="
+						updateSecondaryElectionConstraints(electionInformation, $event)
+					"
+				/>
+			}
 		</ng-container>
 	}
-</ng-container>
+</section>

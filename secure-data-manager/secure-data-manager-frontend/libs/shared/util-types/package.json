@@ -2,8 +2,8 @@
 	"name": "@sdm/shared-util-types",
 	"version": "0.0.1",
 	"dependencies": {
-		"@angular/core": "20.3.19",
-		"@angular/router": "20.3.19",
+		"@angular/core": "20.3.25",
+		"@angular/router": "20.3.25",
 		"tslib": "^2.6.2"
 	},
 	"type": "commonjs",

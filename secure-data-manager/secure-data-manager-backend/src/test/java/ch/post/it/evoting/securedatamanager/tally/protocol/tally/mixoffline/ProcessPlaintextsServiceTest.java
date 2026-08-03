@@ -1,19 +1,17 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.stream.Stream;
+import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -23,11 +21,13 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecryption;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
@@ -35,6 +35,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wri
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.QuadraticResidueToWriteInAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessInvalidEncodingAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
 
 @DisplayName("processPlaintexts called with")
@@ -43,10 +44,12 @@ class ProcessPlaintextsServiceTest {
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static ProcessPlaintextsService processPlaintextsService;
-	private static String electionEventId;
-	private static String ballotBoxId;
-	private static TallyComponentShufflePayload tallyComponentShufflePayload;
-	private static PrimesMappingTable primesMappingTable;
+
+	private String electionEventId;
+	private String ballotBoxId;
+	private TallyComponentShufflePayload tallyComponentShufflePayload;
+	private PrimesMappingTable primesMappingTable;
+	private ElectoralModelContext electoralModelContext;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -55,10 +58,15 @@ class ProcessPlaintextsServiceTest {
 		final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm = new DecodeWriteInsAlgorithm(new IsWriteInOptionAlgorithm(),
 				quadraticResidueToWriteInAlgorithm);
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
+		final ProcessInvalidEncodingAlgorithm processInvalidEncodingAlgorithm = new ProcessInvalidEncodingAlgorithm(primesMappingTableAlgorithms);
 		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(createElGamal(), new FactorizeAlgorithm(),
-				decodeWriteInsAlgorithm, primesMappingTableAlgorithms);
-		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm);
+				decodeWriteInsAlgorithm, primesMappingTableAlgorithms, processInvalidEncodingAlgorithm);
 
+		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm);
+	}
+
+	@BeforeEach
+	void setUp() {
 		electionEventId = uuidGenerator.generate();
 		ballotBoxId = uuidGenerator.generate();
 		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
@@ -76,24 +84,30 @@ class ProcessPlaintextsServiceTest {
 		);
 		tallyComponentShufflePayload = new TallyComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId,
 				controlComponentShufflePayload.getVerifiableShuffle(), verifiablePlaintextDecryption);
+
+		electoralModelContext = ElectionEventContextPayloadGenerator.generateElectoralModelContext();
 	}
 
-	private static Stream<Arguments> provideNullParameters() {
-		return Stream.of(
-				Arguments.of(null, ballotBoxId, tallyComponentShufflePayload, primesMappingTable),
-				Arguments.of(electionEventId, null, tallyComponentShufflePayload, primesMappingTable),
-				Arguments.of(electionEventId, ballotBoxId, null, primesMappingTable),
-				Arguments.of(electionEventId, ballotBoxId, tallyComponentShufflePayload, null)
-		);
-	}
-
-	@ParameterizedTest
-	@MethodSource("provideNullParameters")
+	@Test
 	@DisplayName("null parameters throws NullPointerException")
-	void processPlaintextsWithNullParametersThrows(final String electionEventId, final String ballotBoxId,
-			final TallyComponentShufflePayload tallyComponentShufflePayload, final PrimesMappingTable primesMappingTable) {
-		assertThrows(NullPointerException.class,
-				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, tallyComponentShufflePayload, primesMappingTable));
+	void processPlaintextsWithNullParametersThrows() {
+		assertAll(
+				() -> assertThrows(NullPointerException.class,
+						() -> processPlaintextsService.processPlaintexts(null, ballotBoxId, tallyComponentShufflePayload,
+								primesMappingTable, electoralModelContext)),
+				() -> assertThrows(NullPointerException.class,
+						() -> processPlaintextsService.processPlaintexts(electionEventId, null, tallyComponentShufflePayload,
+								primesMappingTable, electoralModelContext)),
+				() -> assertThrows(NullPointerException.class,
+						() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, null,
+								primesMappingTable, electoralModelContext)),
+				() -> assertThrows(NullPointerException.class,
+						() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, tallyComponentShufflePayload,
+								null, electoralModelContext)),
+				() -> assertThrows(NullPointerException.class,
+						() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, tallyComponentShufflePayload,
+								primesMappingTable, null))
+		);
 	}
 
 	@Test
@@ -101,7 +115,7 @@ class ProcessPlaintextsServiceTest {
 	void processPlaintextsWithInvalidElectionEventIdThrows() {
 		assertThrows(FailedValidationException.class,
 				() -> processPlaintextsService.processPlaintexts("InvalidElectionEventId", ballotBoxId, tallyComponentShufflePayload,
-						primesMappingTable));
+						primesMappingTable, electoralModelContext));
 	}
 
 	@Test
@@ -109,7 +123,7 @@ class ProcessPlaintextsServiceTest {
 	void processPlaintextsWithInvalidBallotBoxIdThrows() {
 		assertThrows(FailedValidationException.class,
 				() -> processPlaintextsService.processPlaintexts(electionEventId, "InvalidBallotBoxId", tallyComponentShufflePayload,
-						primesMappingTable));
+						primesMappingTable, electoralModelContext));
 	}
 
 	@Test
@@ -120,7 +134,8 @@ class ProcessPlaintextsServiceTest {
 				tallyComponentShufflePayload.getVerifiableShuffle(), tallyComponentShufflePayload.getVerifiablePlaintextDecryption());
 
 		assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, differentElectionPayload, primesMappingTable));
+				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, differentElectionPayload, primesMappingTable,
+						electoralModelContext));
 	}
 
 	@Test
@@ -131,7 +146,8 @@ class ProcessPlaintextsServiceTest {
 				tallyComponentShufflePayload.getVerifiableShuffle(), tallyComponentShufflePayload.getVerifiablePlaintextDecryption());
 
 		assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, differentBallotBoxPayload, primesMappingTable));
+				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, differentBallotBoxPayload, primesMappingTable,
+						electoralModelContext));
 	}
 
 	@Test
@@ -142,7 +158,7 @@ class ProcessPlaintextsServiceTest {
 
 		assertThrows(IllegalArgumentException.class,
 				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, tallyComponentShufflePayload,
-						differentGroupPrimesMappingTable));
+						differentGroupPrimesMappingTable, electoralModelContext));
 	}
 
 }

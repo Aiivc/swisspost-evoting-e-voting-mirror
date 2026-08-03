@@ -1,46 +1,97 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-@use "sass:map";
-@use "sass:list";
-@import "bootstrap/scss/functions";
+@use 'sass:map';
+@use 'sass:list';
+@import 'bootstrap/scss/functions';
 
+// =============================================================================
+// PRE-IMPORT OVERRIDES
+// These variables are set BEFORE Bootstrap's _variables.scss is imported.
+// They are used to configure Bootstrap's default values and are not dependent on any Bootstrap-computed values.
+// =============================================================================
+
+// Color system
+$primary: #256188;
+$blue: #256188;
+$green: #3d614c;
+$warning: #b85a00;
+$accent: #ffcc00;
+$custom-colors: (
+    'accent': $accent,
+);
+
+// Options
 $prefix: 'ev-';
 $enable-cssgrid: true;
 $enable-smooth-scroll: false;
 
-// Color system variables
-$blue: #256188;
-$green: #3d614c;
-$accent: #ffcc00;
-$custom-colors: ("accent": $accent);
-
-$input-padding-y: 1rem;
-$input-padding-x: 1rem;
-
-@import "bootstrap/scss/variables";
-@import "bootstrap/scss/variables-dark";
-
-/**
- * Add bootstrap variable overrides here
- *
- */
-
-$spacers: map.merge($spacers, (5: $spacer * 2));
-
 // Typography
-$font-family-base: "Roboto", system-ui, sans-serif;
-$font-family-monospace: "Roboto Mono", ui-monospace, monospace;
-$h1-font-size: $font-size-base * 2;
-$h2-font-size: $font-size-base * 1.75;
-$h3-font-size: $font-size-base * 1.125;
-$h6-font-size: $font-size-base * 1.125;
-$font-sizes: map.merge($font-sizes, (
-        1: $h1-font-size,
-        2: $h2-font-size,
-        3: $h3-font-size,
-        6: $h6-font-size,
-));
+$font-size-base: 0.875rem;
+$font-family-base: 'Roboto', system-ui, sans-serif;
+$font-family-monospace: 'Roboto Mono', ui-monospace, monospace;
+
+// Forms
+$input-padding-y-lg: 1rem;
+$input-padding-x-lg: 1rem;
+$input-font-size-lg: 1rem;
+$form-check-input-width: 1.75em;
+$form-switch-width: 2.85em;
+
+// Buttons
+$input-btn-padding-y: 0.625rem;
+$input-btn-padding-x: 1.25rem;
+
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+
+// =============================================================================
+// POST-IMPORT OVERRIDES
+// These variables reference Bootstrap-computed values or extend Bootstrap maps.
+// Ordered to match the section structure of Bootstrap's _variables.scss.
+// =============================================================================
+
+// Colors
+$theme-colors: map.merge($theme-colors, $custom-colors);
+$bg-primary-subtle: tint-color($primary, 90%);
+$bg-highlight: tint-color($yellow, 95%);
+$bg-highlight-hover: tint-color($yellow, 90%);
+
+// Options
+$enable-negative-margins: true;
+
+// Spacing
+$spacers: map.merge(
+    $spacers,
+    (
+        5: $spacer * 2,
+    )
+);
+
+// Components
+$border-color: $gray-400;
+
+// Forms (input)
+$input-border-color: $gray-500;
+$input-focus-border-color: tint-color($component-active-bg, 30%);
+
+// Form checks
+$form-check-input-border: $input-border-width solid $input-border-color;
+$form-check-input-focus-border: $input-focus-border-color;
+$form-check-margin-bottom: map.get($spacers, 1);
+
+// Form switches
+$form-switch-color: $input-border-color;
+$form-switch-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$form-switch-color}'/></svg>");
+$form-switch-focus-color: $input-focus-border-color;
+$form-switch-focus-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$form-switch-focus-color}'/></svg>");
+
+// Input groups
+$input-group-addon-border-color: $input-border-color;
+
+// Form selects
+$form-select-border-color: $input-border-color;
+$form-select-focus-border-color: $input-focus-border-color;
 
 // Navbar
 $navbar-padding-y: 0;
@@ -63,29 +114,12 @@ $card-cap-padding-y: $card-spacer-y;
 $card-cap-bg: map.get($grays, '200');
 
 // Accordion
+$accordion-icon-width: 1rem;
 $accordion-button-active-color: shade-color($primary, 15%);
-
-// Color system maps
-$theme-colors: map.merge($theme-colors, $custom-colors);
-
-// Options
-$enable-negative-margins: true;
-
-// Forms
-$input-group-addon-border-color: $input-border-color;
-$form-check-input-border: $input-border-width solid $input-border-color;
-$form-switch-color: $input-border-color;
-$form-switch-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$form-switch-color}'/></svg>");
-$form-select-border-color: $input-border-color;
-
-$input-focus-border-color: tint-color($component-active-bg, 30%);
-$form-check-input-focus-border: $input-focus-border-color;
-$form-switch-focus-color: $input-focus-border-color;
-$form-switch-focus-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$form-switch-focus-color}'/></svg>");
-$form-select-focus-border-color: $input-focus-border-color;
 $accordion-button-focus-border-color: $input-focus-border-color;
 
-$form-check-margin-bottom: map.get($spacers, 1);
+// Tooltips
+$tooltip-max-width: 400px;
 
 // Modals
 $modal-header-border-color: transparent;
@@ -96,49 +130,59 @@ $spinner-border-width: 0.75em;
 $spinner-border-width-sm: 0.125em;
 $spinner-animation-speed: 1.5s;
 
-@import "bootstrap/scss/maps";
-@import "bootstrap/scss/mixins";
-@import "bootstrap/scss/utilities";
+// Close
+$btn-close-opacity: 0.7;
+$btn-close-hover-opacity: 1;
+
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+// =============================================================================
+// UTILITY EXTENSIONS
+// =============================================================================
 
 $custom-utilities: (
-        "bg-opacity": (
-                css-var: true,
-                class: bg-opacity,
-                values: (
-                        5: .05,
-                        10: .1,
-                        25: .25,
-                        50: .5,
-                        75: .75,
-                        100: 1
-                )
+    'bg-opacity': (
+        css-var: true,
+        class: bg-opacity,
+        values: (
+            5: 0.05,
+            10: 0.1,
+            25: 0.25,
+            50: 0.5,
+            75: 0.75,
+            100: 1,
         ),
-        "display": map.merge(
-                        map.get($utilities, "display"),
-                        (
-                                values: list.join(
-                                                map.get(map.get($utilities, "display"), "values"),
-                                                contents,
-                                ),
-                        ),
+    ),
+    'display': map.merge(
+            map.get($utilities, 'display'),
+            (
+                values: list.join(map.get(map.get($utilities, 'display'), 'values'), contents),
+            )
         ),
-        "font-size": map.merge(
-                        map.get($utilities, "font-size"),
+    'font-size': map.merge(
+            map.get($utilities, 'font-size'),
+            (
+                values: map.merge(
+                        map.get(map.get($utilities, 'font-size'), 'values'),
                         (
-                                values: map.merge(
-                                                map.get(map.get($utilities, "font-size"), "values"),
-                                                (inherit: inherit, small: $font-size-sm),
-                                ),
-                        ),
+                            inherit: inherit,
+                            small: $font-size-sm,
+                        )
+                    ),
+            )
         ),
-        "height": map.merge(
-                        map.get($utilities, "height"),
+    'height': map.merge(
+            map.get($utilities, 'height'),
+            (
+                values: map.merge(
+                        map.get(map.get($utilities, 'height'), 'values'),
                         (
-                                values: map.merge(
-                                                map.get(map.get($utilities, "height"), "values"),
-                                                (content: fit-content),
-                                ),
-                        ),
+                            content: fit-content,
+                        )
+                    ),
+            )
         ),
 );
 

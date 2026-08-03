@@ -1,22 +1,31 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { AfterContentInit, Component, inject, Input } from '@angular/core';
+import { AfterContentInit, Component, inject, input } from '@angular/core';
+import { Store } from '@ngrx/store';
+import {
+	AccordionElectionComponent,
+	AnswerCandidateComponent,
+	AnswerListComponent,
+} from '@vp/voter-portal-ui-components';
+import { getElectionInformationAnswer } from '@vp/voter-portal-ui-state';
 import {
 	ElectionInformation,
 	ElectionInformationAnswers,
 } from 'e-voting-libraries-ui-kit';
-import { Store } from '@ngrx/store';
-import { getElectionInformationAnswer } from '@vp/voter-portal-ui-state';
 
 @Component({
 	selector: 'vp-verify-election',
 	templateUrl: './verify-election.component.html',
-	standalone: false,
+	imports: [
+		AccordionElectionComponent,
+		AnswerListComponent,
+		AnswerCandidateComponent,
+	],
 })
 export class VerifyElectionComponent implements AfterContentInit {
-	@Input({ required: true }) electionGroupIdentification!: string;
-	@Input({ required: true }) electionInformation!: ElectionInformation;
+	readonly electionGroupIdentification = input.required<string>();
+	readonly electionInformation = input.required<ElectionInformation>();
 
 	electionInformationAnswers?: ElectionInformationAnswers;
 
@@ -25,9 +34,9 @@ export class VerifyElectionComponent implements AfterContentInit {
 	ngAfterContentInit(): void {
 		this.electionInformationAnswers = this.store.selectSignal(
 			getElectionInformationAnswer({
-				electionGroupIdentification: this.electionGroupIdentification,
+				electionGroupIdentification: this.electionGroupIdentification(),
 				electionIdentification:
-					this.electionInformation.election.electionIdentification,
+					this.electionInformation().election.electionIdentification,
 			}),
 		)();
 	}

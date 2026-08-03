@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
@@ -20,12 +20,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Allows performing operations with the voter initial codes payload. The voter initial codes payload is persisted/retrieved to/from the file system
@@ -37,13 +37,13 @@ public class VoterInitialCodesPayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoterInitialCodesPayloadFileRepository.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final PathResolver pathResolver;
 
 	public VoterInitialCodesPayloadFileRepository(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final PathResolver pathResolver) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.pathResolver = pathResolver;
 	}
 
@@ -66,7 +66,7 @@ public class VoterInitialCodesPayloadFileRepository {
 		final Path verificationCardSetIdPath = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
 		final Path payloadPath = verificationCardSetIdPath.resolve(CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD);
 		try {
-			final byte[] payloadBytes = objectMapper.writeValueAsBytes(voterInitialCodesPayload);
+			final byte[] payloadBytes = jsonMapper.writeValueAsBytes(voterInitialCodesPayload);
 
 			final Path writePath = Files.write(payloadPath, payloadBytes);
 			LOGGER.info("Successfully persisted voter initial codes payload. [electionEventId: {}, verificationCardSetId: {}, path: {}]",
@@ -103,7 +103,7 @@ public class VoterInitialCodesPayloadFileRepository {
 			return Optional.empty();
 		}
 
-		return Optional.of(deserializeVoterInitialCodesPayload(electionEventId, payloadPath));
+		return Optional.of(deserializeVoterInitialCodesPayload(payloadPath));
 	}
 
 	/**
@@ -125,25 +125,19 @@ public class VoterInitialCodesPayloadFileRepository {
 					.filter(path -> !printingPath.equals(path))
 					.filter(Files::isDirectory)
 					.collect(toImmutableList());
-		} catch (final IOException e) {
+		} catch (final IOException _) {
 			LOGGER.info("Unable to find voter initial codes payload. [electionEventId: {}, path: {}]", electionEventId, printingPath);
 			return ImmutableList.emptyList();
 		}
 
 		return verificationCardSetIdPaths.stream().parallel()
 				.map(verificationCardSetIdPath -> verificationCardSetIdPath.resolve(CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD))
-				.map(payloadPath -> deserializeVoterInitialCodesPayload(electionEventId, payloadPath))
+				.map(this::deserializeVoterInitialCodesPayload)
 				.collect(toImmutableList());
 	}
 
-	private VoterInitialCodesPayload deserializeVoterInitialCodesPayload(final String electionEventId, final Path payloadPath) {
-		try {
-			return objectMapper.readValue(payloadPath.toFile(), VoterInitialCodesPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize voter initial codes payload. [electionEventId: %s, path: %s]", electionEventId, payloadPath),
-					e);
-		}
+	private VoterInitialCodesPayload deserializeVoterInitialCodesPayload(final Path payloadPath) {
+		return jsonMapper.readValue(payloadPath.toFile(), VoterInitialCodesPayload.class);
 	}
 
 	private Path getPayloadPath(final String electionEventId, final String verificationCardSetId) {

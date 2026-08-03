@@ -1,25 +1,25 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
+import { Signal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReviewVoteQuestionComponent } from './review-vote-question.component';
 import {
 	ControlContainer,
 	FormArray,
 	FormBuilder,
 	ReactiveFormsModule,
 } from '@angular/forms';
-import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
+import { Store } from '@ngrx/store';
+import { AnswerComponent } from '@vp/voter-portal-ui-components';
 import {
-	MarkdownPipe,
+	RichTextPipe,
 	QuestionBase,
 	StandardAnswer,
 	TieBreakAnswer,
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { Store } from '@ngrx/store';
-import { Signal, signal } from '@angular/core';
-import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
+import { ReviewVoteQuestionComponent } from './review-vote-question.component';
 
 describe('ReviewVoteQuestionComponent', () => {
 	type TestAnswerType = StandardAnswer | TieBreakAnswer;
@@ -35,7 +35,7 @@ describe('ReviewVoteQuestionComponent', () => {
 			declarations: [
 				ReviewVoteQuestionComponent,
 				MockComponent(AnswerComponent),
-				MockPipe(MarkdownPipe),
+				MockPipe(RichTextPipe),
 				MockPipe(TranslateTextPipe),
 			],
 			imports: [MockModule(ReactiveFormsModule)],
@@ -55,11 +55,13 @@ describe('ReviewVoteQuestionComponent', () => {
 		);
 		component = fixture.componentInstance;
 
-		component.question = {
+		fixture.componentRef.setInput('voteIdentification', 'test-vote-id');
+		fixture.componentRef.setInput('ballotIdentification', 'test-ballot-id');
+		fixture.componentRef.setInput('question', {
 			questionIdentification: 'test-question-id',
 			ballotQuestion: {},
 			answers: [],
-		} as unknown as TestQuestionType;
+		} as unknown as TestQuestionType);
 
 		fixture.detectChanges();
 	});

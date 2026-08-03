@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.tally.disputeresolver;
 
@@ -30,8 +30,8 @@ public record ResolvedConfirmedVote(String verificationCardId,
 		validateUUID(verificationCardSetId);
 		checkNotNull(hashedLongVoteCastReturnCodeShares);
 
-		checkArgument(hashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.ids().size(),
-				"There must be exactly %s hashed Long Vote Cast Return Code shares.", ControlComponentNode.ids().size());
+		checkArgument(hashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.numberOfIds(),
+				"There must be exactly %s hashed Long Vote Cast Return Code shares.", ControlComponentNode.numberOfIds());
 		hashedLongVoteCastReturnCodeShares.forEach(hlVCC -> {
 			checkArgument(hlVCC.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH,
 					"The hashed long Vote Cast Return Code shares must be of size l_HB64. [size: %s, l_HB64: %s]", hlVCC.length(),

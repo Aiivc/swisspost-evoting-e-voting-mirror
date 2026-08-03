@@ -1,0 +1,21 @@
+<!--
+  ~ (c) Copyright 2026 Swiss Post Ltd.
+  -->
+
+@if (hasTitle()) {
+    <div class="presentation-group-title">
+        <vp-dynamic-heading [level]="headingLevel">
+            {{ group().presentationGroupDescriptions | translateText }}
+        </vp-dynamic-heading>
+
+        @if (allowsAbstention()) {
+            <ng-container [ngTemplateOutlet]="abstentionInfo" />
+        }
+    </div>
+}
+
+<ng-content />
+
+<ng-template #abstentionInfo>
+    <ng-content select="[abstentionInfo]" />
+</ng-template>

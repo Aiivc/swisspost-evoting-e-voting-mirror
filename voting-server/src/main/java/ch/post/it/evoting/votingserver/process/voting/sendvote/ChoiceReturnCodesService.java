@@ -1,13 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
+
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.security.SignatureException;
 
@@ -15,8 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -83,15 +83,15 @@ public class ChoiceReturnCodesService {
 
 	@Transactional
 	public ResponseCompletionCompletableFuture<ImmutableList<String>> retrieveShortChoiceReturnCodes(final ContextIds contextIds,
-			final String credentialId,
-			final EncryptedVerifiableVote encryptedVerifiableVote) {
+			final String credentialId, final EncryptedVerifiableVote encryptedVerifiableVote,
+			final EncryptedAbstentionVector encryptedAbstentionVector) {
 
 		checkNotNull(contextIds);
 		validateUUID(credentialId);
 		checkNotNull(encryptedVerifiableVote);
+		checkNotNull(encryptedAbstentionVector);
 
 		final String electionEventId = contextIds.electionEventId();
-
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		checkArgument(encryptionGroup.equals(encryptedVerifiableVote.encryptedVote().getGroup()),
@@ -108,11 +108,19 @@ public class ChoiceReturnCodesService {
 		votingServerEncryptedVotePayload.setSignature(signature);
 
 		final String correlationId = messageHandler.generateCorrelationId();
-		final ContextShelf contextShelf = new ContextShelf(correlationId, contextIds, encryptionGroup);
+		final ContextShelf contextShelf = new ContextShelf(correlationId, contextIds, encryptionGroup, encryptedAbstentionVector);
 		workflowShelfService.pushToShelf(correlationId, contextShelf);
 
-		messageHandler.sendMessage(votingServerEncryptedVotePayload, correlationId);
+		final String inProgressCorrelationId = messageHandler.sendMessage(votingServerEncryptedVotePayload, correlationId);
 
+		if (!correlationId.equals(inProgressCorrelationId)) {
+			// No message has been sent. It is safe to do other operations after the sendMessage call.
+			workflowShelfService.removeFromShelf(correlationId);
+		}
+
+		// Do not wait on the inProgressCorrelationId if a vote is already in progress.
+		// Waiting would cause a voter submitting a second vote with different options to receive the return codes from the first vote.
+		// This would misleadingly appear as a successful response for choices they did not make.
 		return responseCompletionService.registerForResponseCompletion(correlationId, new TypeReference<>() {});
 	}
 
@@ -162,9 +170,10 @@ public class ChoiceReturnCodesService {
 		final ExtractCRCOutput shortChoiceReturnCodesOutput = extractCRCService.extractCRC(contextIds, controlComponentLCCSharePayloads);
 		LOGGER.info("Successfully extracted short Choice Return Codes. [contextIds: {}]", contextIds);
 
-		// Save the short Choice Return Codes for later use in case of a re-login and transition to SENT.
+		// Save the short Choice Return Codes and the encrypted abstention vector for later use in case of a re-login. Transition to SENT.
 		final ImmutableList<String> shortChoiceReturnCodes = shortChoiceReturnCodesOutput.shortChoiceReturnCodes();
-		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
+		final EncryptedAbstentionVector encryptedAbstentionVector = contextShelf.encryptedAbstentionVector();
+		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes, encryptedAbstentionVector);
 		LOGGER.info("Successfully saved state. [contextIds: {}, state: {}]", contextIds, VerificationCardState.SENT);
 
 		responseCompletionService.notifyResponseCompleted(rootCorrelationId, shortChoiceReturnCodes);
@@ -197,7 +206,7 @@ public class ChoiceReturnCodesService {
 		try {
 			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 			return new CryptoPrimitivesSignature(signature);
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format("Could not generate voting server encrypted vote payload signature. [contextIds: %s]", contextIds));
 		}
@@ -249,7 +258,7 @@ public class ChoiceReturnCodesService {
 			try {
 				isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId), payload, additionalContextData,
 						signature.signatureContents());
-			} catch (final SignatureException e) {
+			} catch (final SignatureException _) {
 				throw new IllegalStateException(
 						String.format("Could not verify the signature of the long return codes share payload. [nodeId: %s, contextIds: %s]",
 								nodeId, contextIds));
@@ -262,12 +271,16 @@ public class ChoiceReturnCodesService {
 		}
 	}
 
-	private record ContextShelf(String rootCorrelationId, ContextIds contextIds, GqGroup encryptionGroup) {
+	private record ContextShelf(String rootCorrelationId, ContextIds contextIds, GqGroup encryptionGroup,
+	                            EncryptedAbstentionVector encryptedAbstentionVector) {
+
 		private ContextShelf {
 			checkNotNull(rootCorrelationId);
 			checkNotNull(contextIds);
 			checkNotNull(encryptionGroup);
+			checkNotNull(encryptedAbstentionVector);
 		}
+
 	}
 
 }

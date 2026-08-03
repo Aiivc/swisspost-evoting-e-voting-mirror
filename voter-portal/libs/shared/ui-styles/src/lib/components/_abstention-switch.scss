@@ -1,0 +1,14 @@
+/*!
+ * (c) Copyright 2026 Swiss Post Ltd.
+ */
+@use 'sass:map';
+@use '../bootstrap-overrides' as app;
+
+vp-abstention-switch {
+	margin-top: 2px;
+	flex: 0 0 auto;
+
+	@include app.media-breakpoint-up(sm) {
+		margin-inline-start: map.get(app.$spacers, 1);
+	}
+}

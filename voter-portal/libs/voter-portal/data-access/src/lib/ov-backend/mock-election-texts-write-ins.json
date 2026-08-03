@@ -7,6 +7,7 @@
 			{
 				"election": {
 					"electionIdentification": "majorz_test",
+					"typeOfElection": 2,
 					"electionDescription": {
 						"DE": "Beispielwahl mit Write-Ins",
 						"FR": "Election d'exemple avec Write-Ins",
@@ -35,7 +36,9 @@
 							"FR": "29.11.1961, Wil",
 							"IT": "29.11.1961, Wil",
 							"RM": "29.11.1961, Wil"
-						}
+						},
+						"familyName": "Rot",
+						"callName": "Partei"
 					},
 					{
 						"candidateIdentification": "b5c605ec-9398-41d9-b934-006c548381c3",
@@ -52,7 +55,9 @@
 							"FR": "29.11.1954, Wil",
 							"IT": "29.11.1954, Wil",
 							"RM": "29.11.1954, Wil"
-						}
+						},
+						"familyName": "Gelb",
+						"callName": "Partei"
 					}
 				],
 				"lists": [],
@@ -77,6 +82,7 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [
 					{
 						"writeInPositionIdentification": "f71ffce9-78c9-3621-895b-aebcc0849ad1",

@@ -1,16 +1,17 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {By} from "@angular/platform-browser";
-import {TranslatePipe} from "@ngx-translate/core";
-import {IconComponent} from "@vp/shared-ui-components";
-import {UiComponentsModule} from "@vp/voter-portal-ui-components";
-import {MockStoreProvider} from "@vp/shared-util-testing";
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FinalizationPageComponent} from './finalization-page.component';
-import {MockPipe} from 'ng-mocks';
-import {of} from "rxjs";
-import {TranslateTestingModule} from "ngx-translate-testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import {
+	MockStoreProvider,
+	MockTranslateServiceProvider,
+} from '@vp/shared-util-testing';
+import { MockComponent, MockPipe } from 'ng-mocks';
+import { of } from 'rxjs';
+import { FinalizationPageComponent } from './finalization-page.component';
 
 describe('FinalizationPageComponent', () => {
 	let component: FinalizationPageComponent;
@@ -18,18 +19,9 @@ describe('FinalizationPageComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [
-				UiComponentsModule,
-				IconComponent,
-				TranslateTestingModule.withTranslations({}),
-			],
-			declarations: [
-				FinalizationPageComponent,
-				MockPipe(TranslatePipe, (key: string) => key),
-			],
-			providers: [
-				MockStoreProvider(),
-			]
+			imports: [FinalizationPageComponent, MockComponent(IconComponent)],
+			declarations: [MockPipe(TranslatePipe, (key: string) => key)],
+			providers: [MockStoreProvider(), MockTranslateServiceProvider({}, 'FR')],
 		}).compileComponents();
 	});
 
@@ -51,12 +43,16 @@ describe('FinalizationPageComponent', () => {
 
 		it('should show correct title', () => {
 			const title = fixture.debugElement.query(By.css('h1'));
-			expect(title.nativeElement.textContent).toContain('finalization.thankyou');
+			expect(title.nativeElement.textContent).toContain(
+				'finalization.thankyou',
+			);
 		});
 
 		it('should show correct message', () => {
 			const message = fixture.debugElement.query(By.css('.lead'));
-			expect(message.nativeElement.textContent).toContain('finalization.votingprocesssuccessful');
+			expect(message.nativeElement.textContent).toContain(
+				'finalization.votingprocesssuccessful',
+			);
 		});
 
 		it('should show instruction to clear cache', () => {
@@ -65,7 +61,9 @@ describe('FinalizationPageComponent', () => {
 		});
 
 		it('should not show finalization code', () => {
-			const finalizationCode = fixture.debugElement.query(By.css('vp-finalization-code'));
+			const finalizationCode = fixture.debugElement.query(
+				By.css('vp-finalization-code'),
+			);
 			expect(finalizationCode).toBeFalsy();
 		});
 	});
@@ -78,12 +76,16 @@ describe('FinalizationPageComponent', () => {
 
 		it('should show correct title', () => {
 			const title = fixture.debugElement.query(By.css('h1'));
-			expect(title.nativeElement.textContent).toContain('finalization.votealreadyregistered');
+			expect(title.nativeElement.textContent).toContain(
+				'finalization.votealreadyregistered',
+			);
 		});
 
 		it('should show correct message', () => {
 			const message = fixture.debugElement.query(By.css('.lead'));
-			expect(message.nativeElement.textContent).toContain('finalization.checkcode');
+			expect(message.nativeElement.textContent).toContain(
+				'finalization.checkcode',
+			);
 		});
 
 		it('should not show instruction to clear cache', () => {
@@ -92,7 +94,9 @@ describe('FinalizationPageComponent', () => {
 		});
 
 		it('should not show finalization code', () => {
-			const finalizationCode = fixture.debugElement.query(By.css('vp-finalization-code'));
+			const finalizationCode = fixture.debugElement.query(
+				By.css('vp-finalization-code'),
+			);
 			expect(finalizationCode).toBeTruthy();
 		});
 	});

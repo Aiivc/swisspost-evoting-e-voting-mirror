@@ -1,13 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -15,6 +16,7 @@ import java.util.stream.Stream;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.utils.Validations;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
@@ -24,21 +26,24 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
  * @param electionEventId                      ee, the election event id. Must be non-null and a valid UUID.
  * @param verificationCardSetId                vcs, the verification card set id. Must be non-null and a valid UUID.
  * @param primesMappingTable                   pTable, the primes mapping table. Must be non-null.
+ * @param electoralModelContext                &Lambda; = (&psi;, DoI, pg, ag), the electoral model context. Must be non-null.
  * @param electionPublicKey                    EL<sub>pk</sub>, the election public key. Must be non-null.
  * @param choiceReturnCodesEncryptionPublicKey pk<sub>CCR</sub>, the choice return codes encryption public key. Must be non-null.
  */
 public record ExtractVerificationCardSetContext(GqGroup encryptionGroup,
-												String electionEventId,
-												String verificationCardSetId,
-												PrimesMappingTable primesMappingTable,
-												ElGamalMultiRecipientPublicKey electionPublicKey,
-												ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
+                                                String electionEventId,
+                                                String verificationCardSetId,
+                                                PrimesMappingTable primesMappingTable,
+                                                ElectoralModelContext electoralModelContext,
+                                                ElGamalMultiRecipientPublicKey electionPublicKey,
+                                                ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
 
 	public ExtractVerificationCardSetContext {
 		checkNotNull(encryptionGroup);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(primesMappingTable);
+		checkNotNull(electoralModelContext);
 		checkNotNull(electionPublicKey);
 		checkNotNull(choiceReturnCodesEncryptionPublicKey);
 

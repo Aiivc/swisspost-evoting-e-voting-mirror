@@ -12,26 +12,25 @@
 
 html,
 body {
-  overscroll-behavior: none;
+    overscroll-behavior: none;
 }
 
 .position-sticky {
-  z-index: $zindex-sticky;
+    z-index: $zindex-sticky;
 }
 
 .position-fixed {
-  z-index: $zindex-fixed;
+    z-index: $zindex-fixed;
 }
 
-.container-size {
-  --ev-columns: 5;
-  --ev-gap: 1.5rem 3rem
+main {
+    max-width: 900px;
 }
 
-#main:focus-visible {
-  outline: none;
+:focus-visible {
+    outline-color: $dark;
 }
 
 .border-dashed {
-  border-style: dashed !important;
+    border-style: dashed !important;
 }

@@ -1,19 +1,19 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { VerifyElectionGroupComponent } from './verify-election-group.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
-import { VerifyElectionComponent } from '../verify-election/verify-election.component';
 import {
 	ControlContainer,
 	FormArray,
 	FormBuilder,
 	ReactiveFormsModule,
 } from '@angular/forms';
-import { SortByPipe } from 'e-voting-libraries-ui-kit';
 import { By } from '@angular/platform-browser';
 import { MockElectionTexts, mockSortBy } from '@vp/shared-util-testing';
+import { SortByPipe } from 'e-voting-libraries-ui-kit';
+import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
+import { VerifyElectionComponent } from '../verify-election/verify-election.component';
+import { VerifyElectionGroupComponent } from './verify-election-group.component';
 
 describe('VerifyElectionGroupComponent', () => {
 	let component: VerifyElectionGroupComponent;
@@ -38,7 +38,7 @@ describe('VerifyElectionGroupComponent', () => {
 		fixture = TestBed.createComponent(VerifyElectionGroupComponent);
 		component = fixture.componentInstance;
 
-		component.electionTexts = MockElectionTexts();
+		fixture.componentRef.setInput('electionTexts', MockElectionTexts());
 
 		fixture.detectChanges();
 	});
@@ -52,7 +52,7 @@ describe('VerifyElectionGroupComponent', () => {
 			By.css('vp-verify-election'),
 		);
 		expect(verifyElectionComponents.length).toBe(
-			component.electionTexts.electionsInformation.length,
+			component.electionTexts().electionsInformation.length,
 		);
 	});
 });

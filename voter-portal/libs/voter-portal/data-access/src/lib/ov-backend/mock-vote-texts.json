@@ -17,10 +17,10 @@
 				"questionNumber": "1",
 				"ballotQuestion": {
 					"question": {
-						"DE": "Wollen Sie den ersten «**Vorschlag**» annehmen?",
-						"FR": "Acceptez-vous la première «**proposition**» ?",
-						"IT": "accettate la prima «**proposta**» ?",
-						"RM": "acceptar l’emprima «**proposta**» ?"
+						"DE": "Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?",
+						"FR": "Acceptez-vous la première «[b]proposition[/b]» ?",
+						"IT": "accettate la prima «[b]proposta[/b]» ?",
+						"RM": "acceptar l’emprima «[b]proposta[/b]» ?"
 					}
 				},
 				"answers": [
@@ -139,10 +139,10 @@
 						"questionNumber": "2b",
 						"ballotQuestion": {
 							"question": {
-								"DE": "Wollen Sie den **«Gegenvorschlag»** annehmen?",
-								"FR": "Acceptez-vous la **«contre proposition»** ?",
-								"IT": "Accettare la **«contra proposta»** ?",
-								"RM": "Acceptar la **«cuntra proposta»** ?"
+								"DE": "Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?",
+								"FR": "Acceptez-vous la [b]«contre proposition»[/b] ?",
+								"IT": "Accettare la [b]«contra proposta»[/b] ?",
+								"RM": "Acceptar la [b]«cuntra proposta»[/b] ?"
 							}
 						},
 						"answers": [
@@ -189,10 +189,10 @@
 						"questionNumber": "2c",
 						"ballotQuestion": {
 							"question": {
-								"DE": "Bei *Gleichstand*: Wollen Sie den «**Vorschlag**» oder den **«Gegenvorschlag»** annehmen?",
-								"FR": "En cas d'*égalité* : voulez-vous accepter «**la proposition**» ou la **«contre-proposition»** ?",
-								"IT": "In caso di *parità di voti*: volete accettare la «**proposta**» o la **«controproposta»**?",
-								"RM": "En connex cun l’*egualitad*: vulais Vus acceptar la «**proposta**» u la **«cuntraproposta»**?"
+								"DE": "Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?",
+								"FR": "En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b] ?",
+								"IT": "In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?",
+								"RM": "En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?"
 							}
 						},
 						"answers": [
@@ -240,10 +240,10 @@
 				"questionNumber": "3",
 				"ballotQuestion": {
 					"question": {
-						"DE": "Wollen Sie den dritten «**Vorschlag**» annehmen?",
-						"FR": "Acceptez-vous la troisième «**proposition**» ?",
-						"IT": "accettate la terza «**proposta**» ?",
-						"RM": "acceptar la terza «**proposta**» ?"
+						"DE": "Wollen Sie den dritten «[b]Vorschlag[/b]» annehmen?",
+						"FR": "Acceptez-vous la troisième «[b]proposition[/b]» ?",
+						"IT": "accettate la terza «[b]proposta[/b]» ?",
+						"RM": "acceptar la terza «[b]proposta[/b]» ?"
 					}
 				},
 				"answers": [
@@ -281,6 +281,26 @@
 						}
 					}
 				]
+			}
+		],
+		"abstentionPositions": [
+			{
+				"abstentionPositionIdentification": "abstentionPositionIdentification-1",
+				"position": 1
+			},
+			{
+				"abstentionPositionIdentification": "abstentionPositionIdentification-2",
+				"position": 2
+			},
+			{
+				"abstentionPositionIdentification": "abstentionPositionIdentification-3",
+				"position": 3
+			},{
+				"abstentionPositionIdentification": "abstentionPositionIdentification-4",
+				"position": 4
+			},{
+				"abstentionPositionIdentification": "abstentionPositionIdentification-5",
+				"position": 5
 			}
 		]
 	}

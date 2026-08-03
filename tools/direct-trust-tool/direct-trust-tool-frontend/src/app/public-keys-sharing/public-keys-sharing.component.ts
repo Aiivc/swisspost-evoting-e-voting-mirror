@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {Component} from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {SessionService} from "../session/session.service";
@@ -18,6 +18,7 @@ import {HttpClient} from "@angular/common/http";
 })
 export class PublicKeysSharingComponent {
 
+  private readonly apiBasePath = inject(API_BASE_PATH);
   importForm: FormGroup;
   importInProgress: boolean = false;
   error: boolean = false;
@@ -39,7 +40,7 @@ export class PublicKeysSharingComponent {
 
   downloadPublicKeys() {
     this.phase.getSession().pipe(
-      switchMap(sessionId => this.http.get<CertificatesDownloadDto>(`${API_BASE_PATH}/public-keys/${sessionId}`, {responseType: "json"}))
+      switchMap(sessionId => this.http.get<CertificatesDownloadDto>(`${this.apiBasePath}/public-keys/${sessionId}`, {responseType: "json"}))
     ).subscribe(archive => {
       const src = `data:text/csv;base64,${archive.content}`;
       const link = document.createElement("a");
@@ -59,7 +60,7 @@ export class PublicKeysSharingComponent {
       }
       this.importInProgress = true;
       this.phase.getSession().pipe(
-        switchMap(sessionId => this.http.post(`${API_BASE_PATH}/public-keys/${sessionId}`, formData))
+        switchMap(sessionId => this.http.post(`${this.apiBasePath}/public-keys/${sessionId}`, formData))
       ).subscribe({
         next: () => {
           this.importInProgress = false;

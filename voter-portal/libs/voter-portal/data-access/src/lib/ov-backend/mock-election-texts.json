@@ -7,6 +7,7 @@
 			{
 				"election": {
 					"electionIdentification": "nrw_test",
+					"typeOfElection": 1,
 					"electionDescription": {
 						"DE": "Beispielwahl mit Listen",
 						"FR": "Election d'exemple avec listes",
@@ -40,7 +41,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Eins",
+						"callName": "Anton",
+						"position": 1
 					},
 					{
 						"candidateIdentification": "d396ab8f-3c5f-4a88-81bc-494dba014287",
@@ -62,7 +66,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Zwei",
+						"callName": "Beat",
+						"position": 2
 					},
 					{
 						"candidateIdentification": "d113bd2d-10aa-4519-89e9-ad7b49eafa76",
@@ -84,7 +91,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Drei",
+						"callName": "Christine",
+						"position": 3
 					},
 					{
 						"candidateIdentification": "1da9fbd3-07a5-4d9e-b3c1-2342a07684f2",
@@ -106,7 +116,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Vier",
+						"callName": "Dagmar",
+						"position": 4
 					},
 					{
 						"candidateIdentification": "f74aacda-e4f1-493e-95b8-0984f0f18d89",
@@ -128,7 +141,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Fünf",
+						"callName": "Eberhard",
+						"position": 5
 					},
 					{
 						"candidateIdentification": "ed9f8446-fb14-4927-b5ec-b4db51cb77b1",
@@ -144,7 +160,10 @@
 							"FR": "29.01.1970, St.Gallen",
 							"IT": "29.01.1970, St.Gallen",
 							"RM": "29.01.1970, St.Gallen"
-						}
+						},
+						"familyName": "Sechs",
+						"callName": "Franziska",
+						"position": 6
 					},
 					{
 						"candidateIdentification": "6eb5e01e-755a-4794-9781-b76a32e7175c",
@@ -166,7 +185,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Dreizehn",
+						"callName": "Maximilian",
+						"position": 7
 					},
 					{
 						"candidateIdentification": "1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4",
@@ -188,7 +210,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Vierzehn",
+						"callName": "Nina",
+						"position": 8
 					},
 					{
 						"candidateIdentification": "93d09b22-5b53-46cd-97c3-ae9cb122eab0",
@@ -204,7 +229,10 @@
 							"FR": "01.01.1963, ?",
 							"IT": "01.01.1963, ?",
 							"RM": "01.01.1963, ?"
-						}
+						},
+						"familyName": "Fünfzehn",
+						"callName": "Orhan",
+						"position": 9
 					},
 					{
 						"candidateIdentification": "8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd",
@@ -220,7 +248,10 @@
 							"FR": "01.01.1977, ?",
 							"IT": "01.01.1977, ?",
 							"RM": "01.01.1977, ?"
-						}
+						},
+						"familyName": "Sechszehn",
+						"callName": "Patrick",
+						"position": 10
 					},
 					{
 						"candidateIdentification": "8c12fee2-619f-47e1-82dd-cd4314c95807",
@@ -236,7 +267,10 @@
 							"FR": "01.01.1970, ?",
 							"IT": "01.01.1970, ?",
 							"RM": "01.01.1970, ?"
-						}
+						},
+						"familyName": "Siebzehn",
+						"callName": "Qadira",
+						"position": 11
 					},
 					{
 						"candidateIdentification": "f5074d62-71f3-4a0e-9fb5-82cb03d4751e",
@@ -252,7 +286,10 @@
 							"FR": "01.01.1968, ?",
 							"IT": "01.01.1968, ?",
 							"RM": "01.01.1968, ?"
-						}
+						},
+						"familyName": "Achtzehn",
+						"callName": "Rolf",
+						"position": 12
 					},
 					{
 						"candidateIdentification": "e5b16bd6-815b-4e02-8e9e-04064a19b6d0",
@@ -268,7 +305,10 @@
 							"FR": "01.01.1975, ?",
 							"IT": "01.01.1975, ?",
 							"RM": "01.01.1975, ?"
-						}
+						},
+						"familyName": "Neunzehn",
+						"callName": "Elena",
+						"position": 13
 					},
 					{
 						"candidateIdentification": "3a89019a-87ba-45b6-ac92-501ace75d05f",
@@ -290,7 +330,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Zwanzig",
+						"callName": "Friedrich",
+						"position": 14
 					},
 					{
 						"candidateIdentification": "cdd0f070-a3a2-4a89-b525-fa19825d1305",
@@ -312,7 +355,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Einundzwanzig",
+						"callName": "Gerda",
+						"position": 15
 					},
 					{
 						"candidateIdentification": "1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870",
@@ -328,7 +374,10 @@
 							"FR": "01.01.1986, ?",
 							"IT": "01.01.1986, ?",
 							"RM": "01.01.1986, ?"
-						}
+						},
+						"familyName": "Zweiundzwanzig",
+						"callName": "Horst",
+						"position": 16
 					},
 					{
 						"candidateIdentification": "9b175406-327d-42a2-9979-fcefb95e7620",
@@ -344,7 +393,10 @@
 							"FR": "01.01.1957, ?",
 							"IT": "01.01.1957, ?",
 							"RM": "01.01.1957, ?"
-						}
+						},
+						"familyName": "Dreiundzwanzig",
+						"callName": "Ines",
+						"position": 17
 					},
 					{
 						"candidateIdentification": "04998ee9-33ce-4aae-beec-5fa4159e1ec0",
@@ -360,7 +412,10 @@
 							"FR": "01.01.1984, ?",
 							"IT": "01.01.1984, ?",
 							"RM": "01.01.1984, ?"
-						}
+						},
+						"familyName": "Vierundzwanzig",
+						"callName": "Jack",
+						"position": 18
 					},
 					{
 						"candidateIdentification": "25d225ee-2a75-49ac-b8f5-18a1be37f574",
@@ -376,7 +431,10 @@
 							"FR": "01.01.1981, ?",
 							"IT": "01.01.1981, ?",
 							"RM": "01.01.1981, ?"
-						}
+						},
+						"familyName": "Fünfundzwanzig",
+						"callName": "Klara",
+						"position": 19
 					},
 					{
 						"candidateIdentification": "ff671047-7e0f-4198-974f-0041a55f1c70",
@@ -392,12 +450,16 @@
 							"FR": "01.01.1984, ?",
 							"IT": "01.01.1984, ?",
 							"RM": "01.01.1984, ?"
-						}
+						},
+						"familyName": "Acht",
+						"callName": "Hilde",
+						"position": 20
 					}
 				],
 				"lists": [
 					{
 						"listIdentification": "244ab111-a5d4-4090-bed3-79f850a27fa1",
+						"listIndentureNumber": "01",
 						"listDescription": {
 							"DE": "Partei 01",
 							"FR": "Partei 01",
@@ -452,6 +514,7 @@
 					},
 					{
 						"listIdentification": "50504845-5222-4e70-8d34-f812fce04009",
+						"listIndentureNumber": "02",
 						"listDescription": {
 							"DE": "Partei 02",
 							"FR": "Partei 02",
@@ -512,6 +575,7 @@
 					},
 					{
 						"listIdentification": "9ef97382-006e-4e3d-b079-1b7e53da339b",
+						"listIndentureNumber": "03",
 						"listDescription": {
 							"DE": "Partei 03",
 							"FR": "Partei 03",
@@ -572,6 +636,7 @@
 					},
 					{
 						"listIdentification": "97e7687a-9ce7-4724-91bb-17396344b50c",
+						"listIndentureNumber": "10",
 						"listDescription": {
 							"DE": "Partei 10",
 							"FR": "Partei 10",
@@ -680,8 +745,10 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [],
-				"implicitWriteInCandidates": []
+				"implicitWriteInCandidates": [],
+				"abstentionPositions": []
 			}
 		]
 	},
@@ -693,6 +760,7 @@
 			{
 				"election": {
 					"electionIdentification": "majorz_test",
+					"typeOfElection": 2,
 					"electionDescription": {
 						"DE": "Beispielwahl mit Write-Ins",
 						"FR": "Election d'exemple avec Write-Ins",
@@ -721,7 +789,9 @@
 							"FR": "29.11.1961, Wil",
 							"IT": "29.11.1961, Wil",
 							"RM": "29.11.1961, Wil"
-						}
+						},
+						"familyName": "Rot",
+						"callName": "Partei"
 					},
 					{
 						"candidateIdentification": "b5c605ec-9398-41d9-b934-006c548381c3",
@@ -738,7 +808,9 @@
 							"FR": "29.11.1954, Wil",
 							"IT": "29.11.1954, Wil",
 							"RM": "29.11.1954, Wil"
-						}
+						},
+						"familyName": "Gelb",
+						"callName": "Partei"
 					}
 				],
 				"lists": [],
@@ -763,6 +835,7 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [
 					{
 						"writeInPositionIdentification": "f71ffce9-78c9-3621-895b-aebcc0849ad1",
@@ -775,7 +848,8 @@
 						}
 					}
 				],
-				"implicitWriteInCandidates": []
+				"implicitWriteInCandidates": [],
+				"abstentionPositions": []
 			}
 		]
 	},
@@ -787,6 +861,7 @@
 			{
 				"election": {
 					"electionIdentification": "833341d6-26cb-46e7-9367-2c8353762cc0",
+					"typeOfElection": 1,
 					"electionDescription": {
 						"DE": "Beispiel einer Hauptwahl",
 						"FR": "Exemple d'une élection principale",
@@ -833,7 +908,9 @@
 							"FR": "Grüne Partei",
 							"IT": "Grüne Partei",
 							"RM": "Grüne Partei"
-						}
+						},
+						"familyName": "III",
+						"callName": "Celina"
 					},
 					{
 						"candidateIdentification": "b0531159-eb8a-4a11-81a4-9abcc68a1c5d",
@@ -856,7 +933,9 @@
 							"FR": "Rote Partei",
 							"IT": "Rote Partei",
 							"RM": "Rote Partei"
-						}
+						},
+						"familyName": "IV",
+						"callName": "Christos"
 					},
 					{
 						"candidateIdentification": "2bb034f8-3851-4522-b639-f15a8a29f5bd",
@@ -885,7 +964,9 @@
 							"FR": "Gelbe Partei",
 							"IT": "Gelbe Partei",
 							"RM": "Gelbe Partei"
-						}
+						},
+						"familyName": "V",
+						"callName": "David"
 					},
 					{
 						"candidateIdentification": "02f27af0-1681-452e-9bb5-78e2475570ec",
@@ -908,7 +989,9 @@
 							"FR": "Grüne Partei",
 							"IT": "Grüne Partei",
 							"RM": "Grüne Partei"
-						}
+						},
+						"familyName": "VI",
+						"callName": "Hadrian"
 					},
 					{
 						"candidateIdentification": "40185f98-27ff-459e-b73f-80486283eaef",
@@ -937,7 +1020,9 @@
 							"FR": "Rote Partei",
 							"IT": "Rote Partei",
 							"RM": "Rote Partei"
-						}
+						},
+						"familyName": "VII",
+						"callName": "Mattheus"
 					},
 					{
 						"candidateIdentification": "a6039f71-5f06-4ba8-8bf4-7158109b38cd",
@@ -960,7 +1045,9 @@
 							"FR": "Gelbe Partei",
 							"IT": "Gelbe Partei",
 							"RM": "Gelbe Partei"
-						}
+						},
+						"familyName": "VIII",
+						"callName": "Niklaus"
 					},
 					{
 						"candidateIdentification": "d6bbed74-17dc-43c6-85f3-b09354138a90",
@@ -989,7 +1076,9 @@
 							"FR": "Rote Partei",
 							"IT": "Rote Partei",
 							"RM": "Rote Partei"
-						}
+						},
+						"familyName": "XI",
+						"callName": "Paul"
 					},
 					{
 						"candidateIdentification": "60f0c27e-a94d-45c2-88a6-dce02d534fe0",
@@ -1012,7 +1101,9 @@
 							"FR": "Gelbe Partei",
 							"IT": "Gelbe Partei",
 							"RM": "Gelbe Partei"
-						}
+						},
+						"familyName": "XII",
+						"callName": "Jeremias"
 					}
 				],
 				"lists": [],
@@ -1077,6 +1168,7 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [
 					{
 						"writeInPositionIdentification": "ce7f57f0-b888-3ed0-9bd6-698217cdfa88",
@@ -1129,11 +1221,13 @@
 						}
 					}
 				],
-				"implicitWriteInCandidates": []
+				"implicitWriteInCandidates": [],
+				"abstentionPositions": []
 			},
 			{
 				"election": {
 					"electionIdentification": "833341d6-26cb-46e7-9367-2c8353762cc1",
+					"typeOfElection": 2,
 					"electionDescription": {
 						"DE": "Beispiel einer Nebenwahl",
 						"FR": "Exemple d'une élection secondaire",
@@ -1180,11 +1274,13 @@
 							"FR": "Rote Partei",
 							"IT": "Rote Partei",
 							"RM": "Rote Partei"
-						}
+						},
+						"familyName": "I",
+						"callName": "Alice"
 					},
 					{
 						"candidateIdentification": "d7a1753f-de89-4aaf-a6a8-6fee3b21dc8a",
-						"position": 3,
+						"position": 2,
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "3 III Celina",
@@ -1209,11 +1305,13 @@
 							"FR": "Grüne Partei",
 							"IT": "Grüne Partei",
 							"RM": "Grüne Partei"
-						}
+						},
+						"familyName": "III",
+						"callName": "Celina"
 					},
 					{
 						"candidateIdentification": "b0531159-eb8a-4a11-81a4-9abcc68a1c5d",
-						"position": 4,
+						"position": 3,
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "4 IV Christos",
@@ -1232,7 +1330,9 @@
 							"FR": "Rote Partei",
 							"IT": "Rote Partei",
 							"RM": "Rote Partei"
-						}
+						},
+						"familyName": "IV",
+						"callName": "Christos"
 					}
 				],
 				"lists": [],
@@ -1257,6 +1357,7 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [
 					{
 						"writeInPositionIdentification": "f97317bc-ba1c-37d0-8ddd-59755e1dd4da",
@@ -1269,7 +1370,11 @@
 						}
 					}
 				],
-				"implicitWriteInCandidates": ["Baptist II", "Valentin X"]
+				"implicitWriteInCandidates": [
+					"Baptist II",
+					"Valentin X"
+				],
+				"abstentionPositions": []
 			}
 		]
 	},
@@ -1281,6 +1386,7 @@
 			{
 				"election": {
 					"electionIdentification": "nrw_test_2",
+					"typeOfElection": 1,
 					"electionDescription": {
 						"DE": "Beispielwahl mit Listen 2",
 						"FR": "Election d'exemple avec listes 2",
@@ -1296,6 +1402,8 @@
 				"candidates": [
 					{
 						"candidateIdentification": "1cc68a36-df81-4381-aaff-83544ffe6e6c",
+						"familyName": "Eins",
+						"callName": "Anton",
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "01a.01 Eins Anton",
@@ -1320,10 +1428,13 @@
 							"FR": "(Partie 01)",
 							"IT": "(Partito 01)",
 							"RM": "(Partida 01)"
-						}
+						},
+						"position": 1
 					},
 					{
 						"candidateIdentification": "1196ab8f-3c5f-4a88-81bc-494dba014287",
+						"familyName": "Zwei",
+						"callName": "Beat",
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "01a.02 Zwei Beat",
@@ -1348,10 +1459,13 @@
 							"FR": "(Partie 01)",
 							"IT": "(Partito 01)",
 							"RM": "(Partida 01)"
-						}
+						},
+						"position": 2
 					},
 					{
 						"candidateIdentification": "1113bd2d-10aa-4519-89e9-ad7b49eafa76",
+						"familyName": "Drei",
+						"callName": "Christine",
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "01a.03 Drei Christine",
@@ -1376,10 +1490,13 @@
 							"FR": "(Partie 01)",
 							"IT": "(Partito 01)",
 							"RM": "(Partida 01)"
-						}
+						},
+						"position": 3
 					},
 					{
 						"candidateIdentification": "11a9fbd3-07a5-4d9e-b3c1-2342a07684f2",
+						"familyName": "Vier",
+						"callName": "Dagmar",
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "01a.04 Vier Dagmar",
@@ -1404,10 +1521,13 @@
 							"FR": "(Partie 01)",
 							"IT": "(Partito 01)",
 							"RM": "(Partida 01)"
-						}
+						},
+						"position": 4
 					},
 					{
 						"candidateIdentification": "174aacda-e4f1-493e-95b8-0984f0f18d89",
+						"familyName": "Fünf",
+						"callName": "Eberhard",
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "01a.05 Fünf Eberhard",
@@ -1432,10 +1552,13 @@
 							"FR": "(Partie 01)",
 							"IT": "(Partito 01)",
 							"RM": "(Partida 01)"
-						}
+						},
+						"position": 5
 					},
 					{
 						"candidateIdentification": "1d9f8446-fb14-4927-b5ec-b4db51cb77b1",
+						"familyName": "Sechs",
+						"callName": "Franziska",
 						"eligibility": "EXPLICIT",
 						"displayCandidateLine1": {
 							"DE": "01a.06 Sechs Franziska",
@@ -1454,12 +1577,14 @@
 							"FR": "(Partie 01)",
 							"IT": "(Partito 01)",
 							"RM": "(Partida 01)"
-						}
+						},
+						"position": 6
 					}
 				],
 				"lists": [
 					{
 						"listIdentification": "144ab111-a5d4-4090-bed3-79f850a27fa1",
+						"listIndentureNumber": "01",
 						"listDescription": {
 							"DE": "Partei 01",
 							"FR": "Partei 01",
@@ -1538,7 +1663,10 @@
 						}
 					]
 				},
-				"writeInPositions": []
+				"listUnions": [],
+				"writeInPositions": [],
+				"implicitWriteInCandidates": [],
+				"abstentionPositions": []
 			}
 		]
 	}

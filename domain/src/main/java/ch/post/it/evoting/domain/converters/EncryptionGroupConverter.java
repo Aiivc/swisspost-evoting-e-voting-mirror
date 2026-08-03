@@ -1,50 +1,45 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.converters;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
 
 @Converter
 public class EncryptionGroupConverter implements AttributeConverter<GqGroup, byte[]> {
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 
-	public EncryptionGroupConverter(final ObjectMapper objectMapper) {
-		this.objectMapper = objectMapper;
+	public EncryptionGroupConverter(final JsonMapper jsonMapper) {
+		this.jsonMapper = jsonMapper;
 	}
 
 	@Override
+	@SuppressWarnings("java:S1168")
 	public byte[] convertToDatabaseColumn(final GqGroup encryptionGroup) {
-		try {
-			return objectMapper.writeValueAsBytes(encryptionGroup);
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException("Failed to serialize the encryption group.", e);
+		if (encryptionGroup == null) {
+			return null;
 		}
+
+		return jsonMapper.writeValueAsBytes(encryptionGroup);
 	}
 
 	@Override
 	public GqGroup convertToEntityAttribute(final byte[] bytes) {
-		// Use object mapper cache to avoid deserializing too many times the GqGroups.
-		final JsonNode encryptionGroupNode;
-		try {
-			encryptionGroupNode = objectMapper.readTree(bytes);
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Could not retrieve the group.", e);
+		if (bytes == null) {
+			return null;
 		}
 
-		return EncryptionGroupUtils.getEncryptionGroup(objectMapper, encryptionGroupNode);
+		// Use object mapper cache to avoid deserializing too many times the GqGroups.
+		final JsonNode encryptionGroupNode = jsonMapper.readTree(bytes);
+
+		return GqGroupCache.getInstance().getGqGroupFromContext(jsonMapper._deserializationContext(), encryptionGroupNode);
 	}
 
 }

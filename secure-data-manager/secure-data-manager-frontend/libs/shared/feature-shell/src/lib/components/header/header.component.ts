@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {CommonModule} from '@angular/common';
@@ -55,10 +55,11 @@ export class HeaderComponent implements OnInit {
 	}
 
 	getTranslatedDescription(configurationSummary: Summary): string {
-		const descriptionInCurrentLang = configurationSummary.contestDescription[this.translateService.currentLang];
+		const descriptionInCurrentLang = configurationSummary.contestDescription[this.translateService.getCurrentLang()];
 		if (descriptionInCurrentLang) return descriptionInCurrentLang;
 
-		return configurationSummary.contestDescription[this.translateService.defaultLang];
+		const fallbackLang = this.translateService.getFallbackLang();
+		return fallbackLang ? configurationSummary.contestDescription[fallbackLang] : this.translateService.getLangs()[0];
 	}
 
 
@@ -76,8 +77,9 @@ export class HeaderComponent implements OnInit {
 
 		if (navigatorLocale) return navigatorLocale;
 
+		const fallbackLang = this.translateService.getFallbackLang();
 		const defaultLocale = this.appLocales.find(
-			(locale) => locale.id === this.translateService.defaultLang,
+			(locale) => locale.id === fallbackLang,
 		);
 
 		return defaultLocale as Locale;

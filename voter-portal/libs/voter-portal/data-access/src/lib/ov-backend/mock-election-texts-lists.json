@@ -7,6 +7,7 @@
 			{
 				"election": {
 					"electionIdentification": "nrw_test",
+					"typeOfElection": 1,
 					"electionDescription": {
 						"DE": "Beispielwahl mit Listen",
 						"FR": "Election d'exemple avec listes",
@@ -40,7 +41,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Eins",
+						"callName": "Anton",
+						"position": 1
 					},
 					{
 						"candidateIdentification": "d396ab8f-3c5f-4a88-81bc-494dba014287",
@@ -62,7 +66,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Zwei",
+						"callName": "Beat",
+						"position": 2
 					},
 					{
 						"candidateIdentification": "d113bd2d-10aa-4519-89e9-ad7b49eafa76",
@@ -84,7 +91,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Drei",
+						"callName": "Christine",
+						"position": 3
 					},
 					{
 						"candidateIdentification": "1da9fbd3-07a5-4d9e-b3c1-2342a07684f2",
@@ -106,7 +116,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Vier",
+						"callName": "Dagmar",
+						"position": 4
 					},
 					{
 						"candidateIdentification": "f74aacda-e4f1-493e-95b8-0984f0f18d89",
@@ -128,7 +141,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Fünf",
+						"callName": "Eberhard",
+						"position": 5
 					},
 					{
 						"candidateIdentification": "ed9f8446-fb14-4927-b5ec-b4db51cb77b1",
@@ -144,7 +160,10 @@
 							"FR": "29.01.1970, St.Gallen",
 							"IT": "29.01.1970, St.Gallen",
 							"RM": "29.01.1970, St.Gallen"
-						}
+						},
+						"familyName": "Sechs",
+						"callName": "Franziska",
+						"position": 6
 					},
 					{
 						"candidateIdentification": "6eb5e01e-755a-4794-9781-b76a32e7175c",
@@ -166,7 +185,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Dreizehn",
+						"callName": "Maximilian",
+						"position": 7
 					},
 					{
 						"candidateIdentification": "1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4",
@@ -188,7 +210,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Vierzehn",
+						"callName": "Nina",
+						"position": 8
 					},
 					{
 						"candidateIdentification": "93d09b22-5b53-46cd-97c3-ae9cb122eab0",
@@ -204,7 +229,10 @@
 							"FR": "01.01.1963, ?",
 							"IT": "01.01.1963, ?",
 							"RM": "01.01.1963, ?"
-						}
+						},
+						"familyName": "Fünfzehn",
+						"callName": "Orhan",
+						"position": 9
 					},
 					{
 						"candidateIdentification": "8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd",
@@ -220,7 +248,10 @@
 							"FR": "01.01.1977, ?",
 							"IT": "01.01.1977, ?",
 							"RM": "01.01.1977, ?"
-						}
+						},
+						"familyName": "Sechszehn",
+						"callName": "Patrick",
+						"position": 10
 					},
 					{
 						"candidateIdentification": "8c12fee2-619f-47e1-82dd-cd4314c95807",
@@ -236,7 +267,10 @@
 							"FR": "01.01.1970, ?",
 							"IT": "01.01.1970, ?",
 							"RM": "01.01.1970, ?"
-						}
+						},
+						"familyName": "Siebzehn",
+						"callName": "Qadira",
+						"position": 11
 					},
 					{
 						"candidateIdentification": "f5074d62-71f3-4a0e-9fb5-82cb03d4751e",
@@ -252,7 +286,10 @@
 							"FR": "01.01.1968, ?",
 							"IT": "01.01.1968, ?",
 							"RM": "01.01.1968, ?"
-						}
+						},
+						"familyName": "Achtzehn",
+						"callName": "Rolf",
+						"position": 12
 					},
 					{
 						"candidateIdentification": "e5b16bd6-815b-4e02-8e9e-04064a19b6d0",
@@ -268,7 +305,10 @@
 							"FR": "01.01.1975, ?",
 							"IT": "01.01.1975, ?",
 							"RM": "01.01.1975, ?"
-						}
+						},
+						"familyName": "Neunzehn",
+						"callName": "Elena",
+						"position": 13
 					},
 					{
 						"candidateIdentification": "3a89019a-87ba-45b6-ac92-501ace75d05f",
@@ -290,7 +330,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Zwanzig",
+						"callName": "Friedrich",
+						"position": 14
 					},
 					{
 						"candidateIdentification": "cdd0f070-a3a2-4a89-b525-fa19825d1305",
@@ -312,7 +355,10 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
-						}
+						},
+						"familyName": "Einundzwanzig",
+						"callName": "Gerda",
+						"position": 15
 					},
 					{
 						"candidateIdentification": "1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870",
@@ -328,7 +374,10 @@
 							"FR": "01.01.1986, ?",
 							"IT": "01.01.1986, ?",
 							"RM": "01.01.1986, ?"
-						}
+						},
+						"familyName": "Zweiundzwanzig",
+						"callName": "Horst",
+						"position": 16
 					},
 					{
 						"candidateIdentification": "9b175406-327d-42a2-9979-fcefb95e7620",
@@ -344,7 +393,10 @@
 							"FR": "01.01.1957, ?",
 							"IT": "01.01.1957, ?",
 							"RM": "01.01.1957, ?"
-						}
+						},
+						"familyName": "Dreiundzwanzig",
+						"callName": "Ines",
+						"position": 17
 					},
 					{
 						"candidateIdentification": "04998ee9-33ce-4aae-beec-5fa4159e1ec0",
@@ -360,7 +412,10 @@
 							"FR": "01.01.1984, ?",
 							"IT": "01.01.1984, ?",
 							"RM": "01.01.1984, ?"
-						}
+						},
+						"familyName": "Vierundzwanzig",
+						"callName": "Jack",
+						"position": 18
 					},
 					{
 						"candidateIdentification": "25d225ee-2a75-49ac-b8f5-18a1be37f574",
@@ -376,7 +431,10 @@
 							"FR": "01.01.1981, ?",
 							"IT": "01.01.1981, ?",
 							"RM": "01.01.1981, ?"
-						}
+						},
+						"familyName": "Fünfundzwanzig",
+						"callName": "Klara",
+						"position": 19
 					},
 					{
 						"candidateIdentification": "ff671047-7e0f-4198-974f-0041a55f1c70",
@@ -392,7 +450,10 @@
 							"FR": "01.01.1984, ?",
 							"IT": "01.01.1984, ?",
 							"RM": "01.01.1984, ?"
-						}
+						},
+						"familyName": "Acht",
+						"callName": "Hilde",
+						"position": 20
 					}
 				],
 				"lists": [
@@ -680,6 +741,7 @@
 						}
 					]
 				},
+				"listUnions": [],
 				"writeInPositions": [],
 				"implicitWriteInCandidates": []
 			}

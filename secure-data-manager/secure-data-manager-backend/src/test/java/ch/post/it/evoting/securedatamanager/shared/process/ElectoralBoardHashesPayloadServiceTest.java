@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -23,16 +23,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("An ElectoralBoardHashesPayloadService")
 class ElectoralBoardHashesPayloadServiceTest {
@@ -41,7 +42,7 @@ class ElectoralBoardHashesPayloadServiceTest {
 	private static final String MISSING_ELECTION_EVENT_ID = "414BD34DCF6E4DE4B771A92FA3849D3D";
 	private static final String INVALID_ID = "invalidId";
 
-	private static ObjectMapper objectMapper;
+	private static JsonMapper mapper;
 	private static PathResolver pathResolver;
 	private static ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
 	private static ElectoralBoardHashesPayload electoralBoardHashesPayload;
@@ -50,12 +51,12 @@ class ElectoralBoardHashesPayloadServiceTest {
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-		objectMapper = DomainObjectMapper.getNewInstance();
+		mapper = DomainJsonMapper.getNewInstance();
 
 		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final ElectoralBoardHashesPayloadFileRepository electoralBoardHashesPayloadFileRepository =
-				new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
+				new ElectoralBoardHashesPayloadFileRepository(mapper, pathResolver);
 
 		electoralBoardHashesPayload = validElectoralBoardHashesPayload();
 		electoralBoardHashesPayloadFileRepository.save(electoralBoardHashesPayload);
@@ -94,7 +95,7 @@ class ElectoralBoardHashesPayloadServiceTest {
 
 			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			final ElectoralBoardHashesPayloadFileRepository electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(
-					objectMapper, pathResolver);
+					mapper, pathResolver);
 
 			electoralBoardHashesPayloadServiceTemp = new ElectoralBoardHashesPayloadService(electoralBoardHashesPayloadFileRepositoryTemp
 			);

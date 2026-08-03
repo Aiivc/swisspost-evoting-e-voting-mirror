@@ -1,16 +1,16 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
-import {serializeElGamalMultiRecipientPublicKey} from "../../src/domain/primitives-serializer";
+import {serializeElGamalMultiRecipientPublicKey} from "../../src/domain/request-payload-serializer";
 import {
 	deserializeElGamalMultiRecipientPublicKey,
 	deserializeGqGroup,
 	deserializeImmutableBigInteger
-} from "../../src/domain/primitives-deserializer";
+} from "../../src/domain/response-payload-deserializer";
 
 import testData from "./mocks/primitives.json";
 

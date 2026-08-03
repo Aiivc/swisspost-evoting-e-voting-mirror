@@ -1,246 +1,427 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {AfterContentInit, AfterViewInit, Component, DestroyRef, inject, Input,} from '@angular/core';
-import {ControlContainer} from '@angular/forms';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {FAQSection, FormArrayFrom, FormGroupFrom} from '@vp/voter-portal-util-types';
 import {
-	Candidate,
-	CandidatePosition,
-	ChosenCandidate,
-	ChosenWriteIn,
-	ElectionInformation,
-	ElectionInformationAnswers,
-	ElectionRelation,
-	List,
-	ReferencedElectionInformation,
+    AfterContentInit,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    effect,
+    ElementRef,
+    inject,
+    input,
+    output,
+    signal,
+    viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import {
+    AccordionElectionComponent,
+    AnswerComponent,
+    ElectionCandidateGroupDirective,
+} from '@vp/voter-portal-ui-components';
+import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
+import {
+    Candidate,
+    ChosenCandidate,
+    ElectionInformation,
+    ElectionInformationAnswers,
+    EmptyList,
+    EmptyPosition,
+    List,
+    TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import {FAQService} from '@vp/voter-portal-feature-faq';
-import {ChooseFormService} from '../choose-form.service';
-import {debounceTime, distinctUntilChanged, Observable} from 'rxjs';
-import {getRawValueObservable} from '@vp/voter-portal-util-helpers';
+import { FAQService } from 'libs/voter-portal/feature-faq/src/lib/faq.service';
+import { ModalCandidateComponent } from 'libs/voter-portal/step-choose/src/lib/modal-candidate/modal-candidate.component';
+import { FAQSection } from 'libs/voter-portal/util-types/src/lib/faq-section';
+import { FormGroupFrom } from 'libs/voter-portal/util-types/src/lib/forms';
+import { startWith } from 'rxjs';
+import { ChooseElectionCandidateComponent } from '../choose-election-candidate/choose-election-candidate.component';
+import { ChooseElectionListComponent } from '../choose-election-list/choose-election-list.component';
+import { ChooseElectionWriteInComponent } from '../choose-election-write-in/choose-election-write-in.component';
+import { ChooseFormService } from '../choose-form.service';
+
+function isInViewport(element: HTMLElement): boolean {
+    const rect = element.getBoundingClientRect();
+    return (
+        rect.top >= 0 &&
+        rect.left >= 0 &&
+        rect.bottom <= window.innerHeight &&
+        rect.right <= window.innerWidth
+    );
+}
 
 @Component({
-	selector: 'vp-choose-election',
-	templateUrl: './choose-election.component.html',
-	providers: [ChooseFormService],
-	standalone: false,
+    selector: 'vp-choose-election',
+    templateUrl: './choose-election.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [ChooseFormService, TranslateTextPipe],
+    imports: [
+        AnswerComponent,
+        ReactiveFormsModule,
+        TranslatePipe,
+        TranslateTextPipe,
+        IconComponent,
+        AccordionElectionComponent,
+        ChooseElectionListComponent,
+        ChooseElectionCandidateComponent,
+        ElectionCandidateGroupDirective,
+        ChooseElectionWriteInComponent,
+    ],
 })
-export class ChooseElectionComponent
-	implements AfterContentInit, AfterViewInit
-{
-	@Input({ required: true }) electionInformation!: ElectionInformation;
+export class ChooseElectionComponent implements AfterContentInit {
+    private readonly electionAccordion = viewChild(AccordionElectionComponent, {
+        read: ElementRef,
+    });
 
-	electionInformationAnswerFormGroup!: FormGroupFrom<ElectionInformationAnswers>;
-	candidatesChosenInCurrentElection: ChosenCandidate[] = [];
-	candidatesChosenInPrimaryElection?: ChosenCandidate[];
-	writeInsChosenInPrimaryElection?: ChosenWriteIn[];
-	referencedPrimaryElection: string | undefined;
-	nextAvailablePosition = 0;
+    private readonly chooseFormService = inject(ChooseFormService);
+    private readonly confirmationService = inject(ConfirmationService);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly faqService = inject(FAQService);
+    private readonly modalService = inject(NgbModal);
+    private readonly translateService = inject(TranslateService);
+    private readonly translateTextPipe = inject(TranslateTextPipe);
 
-	private readonly controlContainer = inject(ControlContainer);
-	private readonly chooseFormService = inject(ChooseFormService);
-	private readonly destroyRef = inject(DestroyRef);
-	private readonly faqService = inject(FAQService);
+    readonly electionInformation = input.required<ElectionInformation>();
+    readonly allowedCandidateIds = input.required<Set<string> | undefined>();
+    readonly allowedWriteIns = input.required<Set<string> | undefined>();
+    readonly answerChanged = output<ElectionInformationAnswers>();
 
-	get electionsInformationFormArray() {
-		return this.controlContainer
-			.control as FormArrayFrom<ElectionInformationAnswers>;
-	}
+    readonly candidates = signal<Candidate[]>([]);
+    readonly selectedActualList = signal<List | EmptyList | undefined>(undefined);
+    readonly canRestoreOriginalList = signal(false);
+    readonly writeIns = signal<FormControl<string | null>[]>([]);
+    readonly shouldAnimateCandidateEntry = signal<boolean>(false);
+    readonly hasSelectedList = signal(false);
+    readonly liveAnnouncement = signal('');
 
-	get chosenCandidateCount(): number {
-		return this.candidatesChosenInCurrentElection.length;
-	}
+    readonly emptyPositions = computed<EmptyPosition[]>(() =>
+        this.electionInformation().emptyList.emptyPositions.filter(
+            (_, index) => index >= this.filledPositionCount(),
+        ),
+    );
 
-	get numberOfMandates(): number {
-		return this.electionInformation.election.numberOfMandates;
-	}
+    readonly candidateById = computed(() =>
+        this.electionInformation().candidates.reduce((map, candidate) => {
+            return map.set(candidate.candidateIdentification, candidate);
+        }, new Map<string, Candidate>()),
+    );
 
-	ngAfterContentInit(): void {
-		this.electionInformationAnswerFormGroup =
-			this.chooseFormService.createElectionInformationAnswersFormGroup(
-				this.electionInformation,
-			);
+    readonly filledPositionCount = computed(
+        () => this.candidates().length + this.writeIns().length,
+    );
 
-		this.referencedPrimaryElection =
-			this.getReferencedPrimaryElectionInformation()?.referencedElection;
-		if (this.referencedPrimaryElection) {
-			this.candidatesChosenInPrimaryElection = [];
-			if (this.electionInformation.election.writeInsAllowed) {
-				this.writeInsChosenInPrimaryElection = [];
-			}
-		}
-	}
+    electionInformationAnswerFormGroup!: FormGroupFrom<ElectionInformationAnswers>;
 
-	ngAfterViewInit(): void {
-		// update candidatesChosenInCurrentElection and nextAvailablePosition with all changes in the chosenCandidates of the current election
-		this.observeChosenCandidatesChanges(this.electionInformationAnswerFormGroup)
-			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe((chosenCandidates) => {
-				this.candidatesChosenInCurrentElection =
-					this.getChosenCandidatesWithIdentification(chosenCandidates);
-				this.nextAvailablePosition =
-					this.getFirstChosenCandidatesWithoutIdentification(chosenCandidates);
+    constructor() {
+        effect(() => {
+            const allowedCandidateIds = this.allowedCandidateIds();
+            if (allowedCandidateIds && this.electionInformationAnswerFormGroup) {
+                this.removeDisallowedCandidates(allowedCandidateIds);
+            }
+        });
+    }
 
-				// unselect the list if to many candidates where removed
-				if (
-					this.chosenCandidateCount <
-					this.electionInformation.election.minimalCandidateSelectionInList
-				) {
-					this.electionInformationAnswerFormGroup.controls.chosenList?.reset();
-				}
-			});
+    ngAfterContentInit(): void {
+        this.electionInformationAnswerFormGroup =
+            this.chooseFormService.buildElectionInformationAnswers(this.electionInformation());
 
-		// get potential primary election
-		const primaryElectionInformationAnswers =
-			this.getPrimaryElectionInformationAnswers();
+        this.hasSelectedList.set(this.electionInformation().lists.length === 0);
 
-		if (primaryElectionInformationAnswers) {
-			// if there is a primary election, update candidatesChosenInPrimaryElection with all changes in the chosenCandidates of the primary election
-			this.observeChosenCandidatesChanges(primaryElectionInformationAnswers)
-				.pipe(takeUntilDestroyed(this.destroyRef))
-				.subscribe((chosenCandidates) => {
-					this.candidatesChosenInPrimaryElection =
-						this.getChosenCandidatesWithIdentification(chosenCandidates);
-				});
-			// and if the election has write-ins, update writeInsChosenInPrimaryElection with all changes in the chosenWriteIns of the primary election
-			if (this.electionInformation.election.writeInsAllowed) {
-				this.observeChosenWriteInsChanges(primaryElectionInformationAnswers)
-					.pipe(takeUntilDestroyed(this.destroyRef))
-					.subscribe(
-						(chosenWriteIns) =>
-							(this.writeInsChosenInPrimaryElection = chosenWriteIns?.filter(
-								(chosenWriteIn) => chosenWriteIn.writeIn !== null,
-							)),
-					);
-			}
-		}
-	}
+        this.electionInformationAnswerFormGroup.valueChanges
+            .pipe(
+                startWith(this.electionInformationAnswerFormGroup.value),
+                takeUntilDestroyed(this.destroyRef),
+            )
+            .subscribe(() => {
+                const electionInformationAnswer =
+                    this.electionInformationAnswerFormGroup.getRawValue();
 
-	/**
-	 * Opens the FAQ modal with the "How to Use Write-ins" section expanded.
-	 */
-	showWriteInsFAQ() {
-		this.faqService.showFAQ(FAQSection.HowToUseWriteIns);
-	}
+                this.answerChanged.emit(electionInformationAnswer);
 
-	/**
-	 * Fills the first available position of the chosenCandidates with the given candidate.
-	 */
-	accumulateCandidate(candidate: Candidate): void {
-		const chosenCandidatesFormArray =
-			this.electionInformationAnswerFormGroup.controls.chosenCandidates;
-		const accumulationFormGroup =
-			this.nextAvailablePosition >= 0 &&
-			chosenCandidatesFormArray.controls[this.nextAvailablePosition];
+                this.syncSelectionStateFromAnswer(electionInformationAnswer);
+                this.syncSelectedListState(electionInformationAnswer);
+            });
 
-		if (!accumulationFormGroup) return;
+        const chosenListControl = this.electionInformationAnswerFormGroup.controls.chosenList;
+        if (chosenListControl) {
+            const listIdentification = chosenListControl.controls.listIdentification;
+            listIdentification.valueChanges
+                .pipe(startWith(listIdentification.value), takeUntilDestroyed(this.destroyRef))
+                .subscribe(listId => {
+                    if (
+                        listIdentification.pristine &&
+                        listId === this.electionInformation().emptyList.listIdentification
+                    ) {
+                        this.hasSelectedList.set(false);
+                    } else {
+                        this.hasSelectedList.set(!!listId);
+                    }
+                });
+        }
+    }
 
-		accumulationFormGroup.patchValue({
-			candidateIdentification: candidate.candidateIdentification,
-		});
-	}
+    showWriteInsFAQ(): void {
+        this.faqService.showFAQ(FAQSection.HowToUseWriteIns);
+    }
 
-	/**
-	 * Fills all the positions of the chosenCandidates with the corresponding candidate positions of the given list, and empties the remaining positions.
-	 * If the empty list is chosen, all positions are emptied.
-	 */
-	chooseListCandidatePositions(list: List | undefined): void {
-		const candidatePositionMap: ReadonlyMap<number, CandidatePosition> =
-			new Map(
-				list?.candidatePositions.map((candidatePosition) => [
-					candidatePosition.positionOnList,
-					candidatePosition,
-				]),
-			);
+    selectList(list: List | EmptyList): void {
+        const { chosenList, chosenCandidates } = this.electionInformationAnswerFormGroup.controls;
 
-		const newChosenCandidates: ChosenCandidate[] =
-			this.electionInformation.emptyList.emptyPositions.map((emptyPosition) => {
-				const candidatePosition = candidatePositionMap.get(
-					emptyPosition.positionOnList,
-				);
-				return (candidatePosition as ChosenCandidate) ?? {};
-			});
+        if (chosenList) {
+            chosenList.patchValue({ listIdentification: list.listIdentification });
+            chosenList.controls.listIdentification.markAsDirty();
+        }
 
-		this.electionInformationAnswerFormGroup.controls.chosenCandidates.reset(
-			newChosenCandidates,
-		);
-	}
+        if (list && 'candidatePositions' in list) {
+            chosenCandidates.reset(list?.candidatePositions);
+        } else {
+            // If empty list is selected, delete all chosen candidates
+            chosenCandidates.reset();
+        }
+    }
 
-	/**
-	 * Returns the answers of the primary election associated to the current election if there is one.
-	 */
-	private getPrimaryElectionInformationAnswers():
-		| FormGroupFrom<ElectionInformationAnswers>
-		| undefined {
-		if (!this.referencedPrimaryElection) return;
+    restoreOriginalList(): void {
+        const selectedActualList = this.selectedActualList();
+        if (!selectedActualList) return;
 
-		return this.electionsInformationFormArray.controls.find(
-			(control) =>
-				control.value.electionIdentification === this.referencedPrimaryElection,
-		);
-	}
+        this.confirmationService
+            .confirm({
+                title: 'listandcandidates.restoreoriginallistquestion.title',
+                content: [
+                    'listandcandidates.restoreoriginallistquestion.text',
+                    'listandcandidates.restoreoriginallistquestion.confirm',
+                ],
+                confirmLabel: 'listandcandidates.restoreoriginallistquestion.yes',
+            })
+            .subscribe(confirmed => {
+                if (confirmed) {
+                    this.selectList(selectedActualList);
+                    this.announce(
+                        this.translateService.instant('listandcandidates.liveregion.listrestored'),
+                    );
+                }
+            });
+    }
 
-	/**
-	 * Returns the information of the primary election associated to the current election if there is one.
-	 */
-	private getReferencedPrimaryElectionInformation():
-		| ReferencedElectionInformation
-		| undefined {
-		return this.electionInformation.election.referencedElectionsInformation?.find(
-			(referencedElectionInformation) => {
-				return (
-					referencedElectionInformation.electionRelation ===
-					ElectionRelation.PRIMARY
-				);
-			},
-		);
-	}
+    removeWriteIn(writeIn: FormControl<string | null>): void {
+        this.writeIns.update(writeIns => writeIns.filter(w => w !== writeIn));
 
-	/**
-	 * Returns an array of chosenCandidates whose candidateIdentification are not null.
-	 */
-	private getChosenCandidatesWithIdentification(
-		chosenCandidates: ChosenCandidate[],
-	): ChosenCandidate[] {
-		return chosenCandidates.filter(
-			(candidate) => candidate.candidateIdentification !== null,
-		);
-	}
+        this.focusElement('.btn-delete', '.btn-add');
+    }
 
-	/**
-	 * Returns the first chosenCandidates whose candidateIdentification is null.
-	 */
-	private getFirstChosenCandidatesWithoutIdentification(
-		chosenCandidates: ChosenCandidate[],
-	): number {
-		return chosenCandidates.findIndex(
-			(candidate) => candidate.candidateIdentification === null,
-		);
-	}
+    accumulateCandidate(index: number): void {
+        const candidateName = this.translateTextPipe.transform(
+            this.candidates()[index].displayCandidateLine1,
+        );
 
-	/**
-	 * Returns an observable emitting up-to-date chosenCandidates whenever their value changes.
-	 */
-	private observeChosenCandidatesChanges(
-		electionInformationAnswerFormGroup: FormGroupFrom<ElectionInformationAnswers>,
-	): Observable<ChosenCandidate[]> {
-		return getRawValueObservable(
-			electionInformationAnswerFormGroup,
-			'chosenCandidates',
-		);
-	}
+        this.updateChosenCandidates(chosenCandidates => {
+            chosenCandidates.splice(index, 0, chosenCandidates[index]);
+        });
 
-	/**
-	 * Returns an observable emitting up-to-date ChosenWriteIns whenever their value changes.
-	 */
-	private observeChosenWriteInsChanges(
-		electionInformationAnswerFormGroup: FormGroupFrom<ElectionInformationAnswers>,
-	): Observable<ChosenWriteIn[] | undefined> {
-		return getRawValueObservable(
-			electionInformationAnswerFormGroup,
-			'chosenWriteIns',
-		).pipe(debounceTime(200), distinctUntilChanged());
-	}
+        this.announce(
+            `${this.translateService.instant('listandcandidates.accumulationcomplete.screenreader')} ${candidateName}`,
+        );
+    }
+
+    deleteCandidate(index: number): void {
+        const candidateName = this.translateTextPipe.transform(
+            this.candidates()[index].displayCandidateLine1,
+        );
+
+        this.updateChosenCandidates(chosenCandidates => {
+            chosenCandidates.splice(index, 1);
+        });
+
+        if (this.filledPositionCount() === 0) {
+            this.selectList(this.electionInformation().emptyList);
+        }
+
+        this.announce(
+            `${this.translateService.instant('listandcandidates.clearcomplete.screenreader')} ${candidateName}`,
+        );
+
+        this.focusElement('.btn-delete', '.btn-add');
+    }
+
+    openCandidateSelectionModal() {
+        const { chosenCandidates } = this.electionInformationAnswerFormGroup.controls;
+        const readonlyCandidates = chosenCandidates
+            .getRawValue()
+            .filter(c => !!c.candidateIdentification);
+
+        const modalOptions = {
+            fullscreen: 'lg',
+            size: 'lg',
+            modalDialogClass: 'selection-modal',
+        };
+
+        const { componentInstance, result } = this.modalService.open(
+            ModalCandidateComponent,
+            modalOptions,
+        );
+
+        componentInstance.electionInformation = this.electionInformation();
+        componentInstance.allowedCandidateIds = this.allowedCandidateIds();
+        componentInstance.readonlyCandidates = readonlyCandidates;
+
+        result
+            .then((addedCandidates: ChosenCandidate[]) => {
+                this.shouldAnimateCandidateEntry.set(true);
+                chosenCandidates.reset([...readonlyCandidates, ...addedCandidates]);
+
+                const candidateNames = addedCandidates
+                    .map(
+                        c =>
+                            c.candidateIdentification &&
+                            this.candidateById().get(c.candidateIdentification),
+                    )
+                    .filter((c): c is Candidate => !!c)
+                    .map(c => this.translateTextPipe.transform(c.displayCandidateLine1));
+
+                if (candidateNames.length > 0) {
+                    this.announce(
+                        `${this.translateService.instant('listandcandidates.choosecomplete.screenreader')} ${candidateNames.join(', ')}`,
+                    );
+                }
+
+                setTimeout(() => {
+                    this.showNewCandidate();
+                    this.shouldAnimateCandidateEntry.set(false);
+                });
+            })
+            .catch(() => {
+                /* do nothing when modal is dismissed */
+            });
+    }
+
+    private showNewCandidate(): void {
+        const animatedEl = this.electionAccordion()?.nativeElement.querySelector(
+            '.candidate-entry-animated',
+        );
+
+        if (animatedEl && !isInViewport(animatedEl)) {
+            animatedEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+
+    private updateChosenCandidates(
+        mutator: (chosenCandidates: Array<Partial<ChosenCandidate>>) => void,
+    ): void {
+        const { chosenCandidates } = this.electionInformationAnswerFormGroup.controls;
+
+        const newValue = Array.from(chosenCandidates.value);
+        mutator(newValue);
+
+        chosenCandidates.reset(newValue);
+    }
+
+    private removeDisallowedCandidates(allowedCandidateIds: Set<string>): void {
+        const { chosenCandidates } = this.electionInformationAnswerFormGroup.controls;
+
+        const newValue = Array.from(chosenCandidates.value);
+        const removedCandidates: Candidate[] = [];
+
+        newValue.forEach(chosenCandidate => {
+            const id = chosenCandidate.candidateIdentification;
+            if (id && !allowedCandidateIds.has(id)) {
+                chosenCandidate.candidateIdentification = null;
+                if ('candidateListIdentification' in chosenCandidate) {
+                    chosenCandidate.candidateListIdentification = null;
+                }
+
+                const candidate = this.candidateById().get(id);
+                if (candidate) removedCandidates.push(candidate);
+            }
+        });
+
+        chosenCandidates.reset(newValue);
+        if (removedCandidates.length === 0) return;
+    }
+
+    private syncSelectionStateFromAnswer(
+        electionInformationAnswer: ElectionInformationAnswers,
+    ): void {
+        const { chosenCandidates } = electionInformationAnswer;
+
+        const candidates: Candidate[] = [];
+
+        chosenCandidates.forEach(chosenCandidate => {
+            const candidateId = chosenCandidate.candidateIdentification;
+
+            const candidate = candidateId && this.candidateById().get(candidateId);
+            if (candidate) candidates.push(candidate);
+        });
+
+        this.candidates.set(candidates);
+    }
+
+    private syncSelectedListState(electionInformationAnswer: ElectionInformationAnswers): void {
+        const listId = electionInformationAnswer.chosenList?.listIdentification;
+        const electionInformation = this.electionInformation();
+        const selectedActualList =
+            listId === electionInformation.emptyList.listIdentification
+                ? electionInformation.emptyList
+                : electionInformation.lists.find(list => list.listIdentification === listId);
+
+        this.selectedActualList.set(selectedActualList);
+        // Show restore button only when a selected list exists and candidates differ from that list baseline.
+        this.canRestoreOriginalList.set(
+            !!selectedActualList &&
+                !this.hasSameCandidatesAsSelectedList(
+                    selectedActualList,
+                    electionInformationAnswer.chosenCandidates,
+                ),
+        );
+    }
+
+    // Compare selected candidates with the selected list, considering order
+    private hasSameCandidatesAsSelectedList(
+        list: List | EmptyList,
+        chosenCandidates: ChosenCandidate[],
+    ): boolean {
+        if ('candidatePositions' in list) {
+            const listCandidateIds = list.candidatePositions.map(
+                candidatePosition => candidatePosition.candidateIdentification,
+            );
+            const chosenCandidateIds = chosenCandidates
+                .map(chosenCandidate => chosenCandidate.candidateIdentification)
+                .filter((candidateId): candidateId is string => !!candidateId);
+
+            if (listCandidateIds.length !== chosenCandidateIds.length) return false;
+
+            return listCandidateIds.every(
+                (candidateId, index) => chosenCandidateIds[index] === candidateId,
+            );
+        }
+
+        // For empty list, candidates match only if no candidate is selected
+        return chosenCandidates.every(chosenCandidate => !chosenCandidate.candidateIdentification);
+    }
+
+    private announce(message: string): void {
+        this.liveAnnouncement.set('');
+        setTimeout(() => this.liveAnnouncement.set(message));
+    }
+
+    private focusElement(selector: string, fallbackSelector: string) {
+        setTimeout(() => {
+            const host: HTMLElement = this.electionAccordion()?.nativeElement;
+
+            if (!host) return;
+
+            const element = host.querySelector<HTMLElement>(selector);
+            if (element) {
+                element.focus();
+            } else {
+                const fallbackElement = host.querySelector<HTMLElement>(fallbackSelector);
+                fallbackElement?.focus();
+            }
+        });
+    }
 }

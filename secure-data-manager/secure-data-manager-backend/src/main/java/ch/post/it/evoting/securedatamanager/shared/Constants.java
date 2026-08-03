@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared;
 
@@ -39,7 +39,6 @@ public final class Constants {
 	public static final String DBDUMP_FILE_NAME = "db_dump" + JSON;
 	public static final String IMPORT_EXPORT_MANIFEST = "manifest" + JSON;
 	public static final String VERIFIER_DATASET_MANIFEST = "manifest" + JSON;
-	public static final String SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG = "elections_config" + JSON;
 	public static final String SETUP_COMPONENT_EVOTING_PRINT_XML = "evoting-print_%s" + XML; // evoting-print_{seed}.xml
 	public static final String SETUP_KEY_PAIR_FILE_NAME = "setupKeyPair" + JSON;
 	public static final String TALLY_COMPONENT_ECH_0222_XML = "eCH-0222_v%s_%s" + XML; // eCH-0222_v[MajorVersion]-[MinorVersion]_[seed].xml
@@ -70,6 +69,7 @@ public final class Constants {
 	public static final String GET_STATUS_UNSUCCESSFUL_MESSAGE = "Get status unsuccessful.";
 	public static final String START_ONLINE_MIXING_FAILED_MESSAGE = "Failed to start online mixing.";
 	public static final String MIX_BALLOT_BOX_FAILED_MESSAGE = "Failed to mix ballot box.";
+	public static final String MIXING_FAILED_MESSAGE = "Mixing failed.";
 	public static final String TOO_SMALL_CHUNK_SIZE_MESSAGE = "The chunk size must be strictly positive.";
 	public static final String UNSUCCESSFUL_RESPONSE_MESSAGE = "Unsuccessful response";
 	public static final String UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE = "Upload Election Event Context and request for the Control Components keys failed.";
@@ -89,6 +89,7 @@ public final class Constants {
 	public static final String DATE_TIME_FORMAT_PATTERN = "uuuuMMdd_HHmm";
 
 	private Constants() {
+		// Avoid instantiation.
 	}
 
 }

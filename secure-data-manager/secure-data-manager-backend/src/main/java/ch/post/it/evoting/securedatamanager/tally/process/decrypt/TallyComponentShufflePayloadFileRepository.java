@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.TallyComponentShufflePayload;
@@ -28,16 +28,16 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 public class TallyComponentShufflePayloadFileRepository {
 
 	private final String fileName;
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final PathResolver payloadResolver;
 
 	@Autowired
 	public TallyComponentShufflePayloadFileRepository(
 			@Value("${finalPayload.fileName:tallyComponentShufflePayload}")
-			final String fileName, final ObjectMapper objectMapper, final PathResolver payloadResolver) {
+			final String fileName, final JsonMapper jsonMapper, final PathResolver payloadResolver) {
 
 		this.fileName = fileName;
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.payloadResolver = payloadResolver;
 	}
 
@@ -55,13 +55,7 @@ public class TallyComponentShufflePayloadFileRepository {
 
 		final Path payloadPath = payloadPath(electionEventId, ballotBoxId);
 
-		try {
-			return objectMapper.readValue(payloadPath.toFile(), TallyComponentShufflePayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Unable to read the tally component shuffle payload file. [electionEventID: %s, ballotBoxId: %s]", electionEventId,
-							ballotBoxId), e);
-		}
+		return jsonMapper.readValue(payloadPath.toFile(), TallyComponentShufflePayload.class);
 	}
 
 	/**
@@ -82,7 +76,7 @@ public class TallyComponentShufflePayloadFileRepository {
 
 		try {
 			final Path filePath = Files.createFile(payloadPath);
-			objectMapper.writeValue(filePath.toFile(), payload);
+			jsonMapper.writeValue(filePath.toFile(), payload);
 			return filePath;
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to write the mix net payload file", e);

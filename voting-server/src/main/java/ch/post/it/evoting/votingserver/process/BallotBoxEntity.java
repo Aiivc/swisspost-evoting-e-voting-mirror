@@ -1,11 +1,12 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.time.LocalDateTime;
 
@@ -36,12 +37,8 @@ public class BallotBoxEntity {
 	@JoinColumn(name = "VERIFICATION_CARD_SET_FK_ID", referencedColumnName = "VERIFICATION_CARD_SET_ID")
 	private VerificationCardSetEntity verificationCardSetEntity;
 
-
 	private LocalDateTime ballotBoxStartTime;
 	private LocalDateTime ballotBoxFinishTime;
-
-	@Convert(converter = BooleanConverter.class)
-	private boolean mixed = false;
 
 	@Convert(converter = BooleanConverter.class)
 	private boolean testBallotBox = false;
@@ -94,14 +91,6 @@ public class BallotBoxEntity {
 
 	public LocalDateTime getBallotBoxFinishTime() {
 		return ballotBoxFinishTime;
-	}
-
-	public boolean isMixed() {
-		return mixed;
-	}
-
-	public void setMixed() {
-		this.mixed = true;
 	}
 
 	public boolean isTestBallotBox() {

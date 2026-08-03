@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -138,7 +138,7 @@ public class FileSystemService {
 	public void deleteDirectory(final Path directory) {
 		try {
 			FileSystemUtils.deleteRecursively(directory);
-		} catch (final IOException e) {
+		} catch (final IOException _) {
 			LOGGER.warn("Fail to remove temporary directory. [directory: {}]", directory);
 		}
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
@@ -118,7 +118,7 @@ class RequestCcKeysServiceTest {
 
 		final String expectedMessage = String.format(
 				"There number of Control Component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
-				controlComponentPublicKeysPayloads.size(), ControlComponentNode.ids().size(), electionEventId);
+				controlComponentPublicKeysPayloads.size(), ControlComponentNode.numberOfIds(), electionEventId);
 
 		assertEquals(expectedMessage, Throwables.getRootCause(illegalStateException).getMessage());
 	}
@@ -188,7 +188,7 @@ class RequestCcKeysServiceTest {
 
 		assertDoesNotThrow(() -> requestCcKeysService.performRequestCcKeys(electionEventId));
 
-		verify(controlComponentPublicKeysService, times(ControlComponentNode.ids().size())).save(any());
+		verify(controlComponentPublicKeysService, times(ControlComponentNode.numberOfIds())).save(any());
 	}
 
 	private ControlComponentPublicKeysPayload createControlComponentPayload(final int nodeId) {

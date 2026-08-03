@@ -1,20 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCROutput;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -26,20 +20,22 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @Service
 public class CcrjReturnCodesKeysService {
 
 	private static final String GROUP = "group";
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final ElectionEventService electionEventService;
 	private final CcrjReturnCodesKeysRepository ccrjReturnCodesKeysRepository;
 
 	public CcrjReturnCodesKeysService(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final ElectionEventService electionEventService,
 			final CcrjReturnCodesKeysRepository ccrjReturnCodesKeysRepository) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.electionEventService = electionEventService;
 		this.ccrjReturnCodesKeysRepository = ccrjReturnCodesKeysRepository;
 	}
@@ -53,17 +49,11 @@ public class CcrjReturnCodesKeysService {
 		final ZqElement ccrjReturnCodesGenerationSecretKey = genKeysCCROutput.ccrjReturnCodesGenerationSecretKey();
 		final GroupVector<SchnorrProof, ZqGroup> ccrjSchnorrProofs = genKeysCCROutput.ccrjSchnorrProofs();
 
-		final ImmutableByteArray ccrjChoiceReturnCodesEncryptionKeyPairBytes;
-		final ImmutableByteArray ccrjReturnCodesGenerationSecretKeyBytes;
-		final ImmutableByteArray ccrjSchnorrProofsBytes;
-		try {
-			ccrjChoiceReturnCodesEncryptionKeyPairBytes = new ImmutableByteArray(
-					objectMapper.writeValueAsBytes(ccrjChoiceReturnCodesEncryptionKeyPair));
-			ccrjReturnCodesGenerationSecretKeyBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(ccrjReturnCodesGenerationSecretKey));
-			ccrjSchnorrProofsBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(ccrjSchnorrProofs));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(String.format("Failed to serialize ccrj Return Codes keys. [electionEventId: %s]", electionEventId), e);
-		}
+		final ImmutableByteArray ccrjChoiceReturnCodesEncryptionKeyPairBytes = new ImmutableByteArray(
+				jsonMapper.writeValueAsBytes(ccrjChoiceReturnCodesEncryptionKeyPair));
+		final ImmutableByteArray ccrjReturnCodesGenerationSecretKeyBytes = new ImmutableByteArray(
+				jsonMapper.writeValueAsBytes(ccrjReturnCodesGenerationSecretKey));
+		final ImmutableByteArray ccrjSchnorrProofsBytes = new ImmutableByteArray(jsonMapper.writeValueAsBytes(ccrjSchnorrProofs));
 
 		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
 		final CcrjReturnCodesKeysEntity entityToSave = new CcrjReturnCodesKeysEntity(electionEventEntity, ccrjChoiceReturnCodesEncryptionKeyPairBytes,
@@ -80,14 +70,9 @@ public class CcrjReturnCodesKeysService {
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
-		try {
-			return objectMapper.reader()
-					.withAttribute(GROUP, encryptionGroup)
-					.readValue(ccrjReturnCodesKeysEntity.getCcrjChoiceReturnCodesEncryptionKeyPair().elements(), ElGamalMultiRecipientKeyPair.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize ccrj Choice Return Codes encryption key pair. [electionEventId: %s]", electionEventId), e);
-		}
+		return jsonMapper.readerFor(ElGamalMultiRecipientKeyPair.class)
+				.withAttribute(GROUP, encryptionGroup)
+				.readValue(ccrjReturnCodesKeysEntity.getCcrjChoiceReturnCodesEncryptionKeyPair().elements());
 	}
 
 	@Cacheable("ccrjReturnCodesGenerationSecretKey")
@@ -98,14 +83,9 @@ public class CcrjReturnCodesKeysService {
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
-		try {
-			return objectMapper.reader()
-					.withAttribute(GROUP, encryptionGroup)
-					.readValue(ccrjReturnCodesKeysEntity.getCcrjReturnCodesGenerationSecretKey().elements(), ZqElement.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize ccrj Return Codes generation secret key. [electionEventId: %s]", electionEventId), e);
-		}
+		return jsonMapper.readerFor(ZqElement.class)
+				.withAttribute(GROUP, encryptionGroup)
+				.readValue(ccrjReturnCodesKeysEntity.getCcrjReturnCodesGenerationSecretKey().elements());
 	}
 
 	public GroupVector<SchnorrProof, ZqGroup> getCcrjSchnorrProofs(final String electionEventId) {
@@ -115,17 +95,13 @@ public class CcrjReturnCodesKeysService {
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
-		try {
-			return GroupVector.from(
-					ImmutableList.of(
-							objectMapper.reader()
-									.withAttribute(GROUP, encryptionGroup)
-									.readValue(ccrjReturnCodesKeysEntity.getCcrjSchnorrProofs().elements(), SchnorrProof[].class)
-					)
-			);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to deserialize ccrj Schnorr Proofs. [electionEventId: %s]", electionEventId), e);
-		}
+		return GroupVector.from(
+				ImmutableList.of(
+						jsonMapper.readerForArrayOf(SchnorrProof.class)
+								.withAttribute(GROUP, encryptionGroup)
+								.readValue(ccrjReturnCodesKeysEntity.getCcrjSchnorrProofs().elements())
+				)
+		);
 	}
 
 	private CcrjReturnCodesKeysEntity getCcrjReturnCodesKeysEntity(final String electionEventId) {

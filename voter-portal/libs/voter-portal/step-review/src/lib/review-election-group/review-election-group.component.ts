@@ -1,14 +1,15 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Component, Input } from '@angular/core';
-import { ElectionTexts } from 'e-voting-libraries-ui-kit';
+import { Component, input } from '@angular/core';
+import { ElectionTexts, SortByPipe } from 'e-voting-libraries-ui-kit';
+import { ReviewElectionComponent } from '../review-election/review-election.component';
 
 @Component({
 	selector: 'vp-review-election-group',
 	templateUrl: './review-election-group.component.html',
-	standalone: false,
+	imports: [ReviewElectionComponent, SortByPipe],
 })
 export class ReviewElectionGroupComponent {
-	@Input({ required: true }) electionTexts!: ElectionTexts;
+	readonly electionTexts = input.required<ElectionTexts>();
 }

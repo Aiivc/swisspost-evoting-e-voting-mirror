@@ -1,0 +1,19 @@
+/*!
+ * (c) Copyright 2026 Swiss Post Ltd.
+ */
+@use '../bootstrap-overrides' as app;
+
+.btn-group > .btn {
+    --ev-btn-padding-y: 0.25rem;
+
+    &:first-of-type {
+        border-top-left-radius: var(--ev-btn-border-radius);
+        border-bottom-left-radius: var(--ev-btn-border-radius);
+    }
+}
+
+.btn-group > .btn-check:checked + .btn {
+    background-color: app.$primary;
+    border-color: app.$primary;
+    color: app.$white;
+}

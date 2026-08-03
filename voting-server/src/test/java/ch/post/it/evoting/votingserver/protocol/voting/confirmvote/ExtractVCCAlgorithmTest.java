@@ -1,21 +1,21 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 
 import java.math.BigInteger;
 import java.util.Optional;
 
+import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -36,8 +36,8 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 
 @DisplayName("ExtractVCC algorithm calling extractVCC with")
 class ExtractVCCAlgorithmTest extends TestGroupSetup {
@@ -60,7 +60,7 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 		symmetric = SymmetricFactory.createSymmetric();
 		keyDerivation = KeyDerivationFactory.createKeyDerivation();
 
-		extractVCCAlgorithm = new ExtractVCCAlgorithm(hash, symmetric, keyDerivation);
+		extractVCCAlgorithm = new ExtractVCCAlgorithm(hash, base64, symmetric, keyDerivation);
 	}
 
 	@BeforeEach
@@ -73,7 +73,7 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 		extractVCCContext = new ExtractVCCContext(gqGroup, electionEventId, verificationCardId);
 
 		final GroupVector<GqElement, GqGroup> longVoteCastReturnCodeShares = gqGroupGenerator.genRandomGqElementVector(
-				Constants.NUMBER_OF_CONTROL_COMPONENTS);
+				ControlComponentNode.numberOfIds());
 		final String encodedLVCC = getEncodedLVCC(gqGroup, longVoteCastReturnCodeShares, verificationCardId, electionEventId);
 		extractVCCInput = new ExtractVCCInput(longVoteCastReturnCodeShares,
 				hashedLongReturnCode -> Optional.of(encodedLVCC));

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {SendVoteResponse} from "./domain/send-vote.types";
@@ -76,19 +76,19 @@ function sendRequestToWorker(worker: Worker, payload: WorkerRequestPayload): Pro
  */
 function handleResponseFromWorker(workerMessage: CustomMessageEvent): void {
 	const {operation, result, error} = workerMessage.data;
-	if (!error) {
-		const resolve = callbacks.resolves[operation];
-		if (resolve) {
-			resolve(result);
-		} else {
-			throw new Error(`Unhandled worker response [operation: ${operation}]`);
-		}
-	} else {
+	if (error) {
 		const reject = callbacks.rejects[operation];
 		if (reject) {
 			reject(error);
 		} else {
 			throw new Error(`Unhandled worker error [operation: ${operation}]`);
+		}
+	} else {
+		const resolve = callbacks.resolves[operation];
+		if (resolve) {
+			resolve(result);
+		} else {
+			throw new Error(`Unhandled worker response [operation: ${operation}]`);
 		}
 	}
 

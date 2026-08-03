@@ -1,64 +1,139 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Component, DestroyRef, inject, Input, OnInit } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { Candidate, List, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import { CommonModule } from '@angular/common';
+import {
+	Component,
+	DestroyRef,
+	effect,
+	ElementRef,
+	inject,
+	OnInit,
+	signal,
+	viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import { ClearableInputComponent } from '@vp/voter-portal-ui-components';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import { normalizeForSearch } from '@vp/voter-portal-util-helpers';
+import { EmptyListPosition } from '@vp/voter-portal-util-types';
+import {
+	Candidate,
+	EmptyList,
+	List,
+	SortByPipe,
+	TranslateTextPipe,
+} from 'e-voting-libraries-ui-kit';
+import { ModalListSelectorComponent } from '../modal-list-selector/modal-list-selector.component';
 
 @Component({
-	selector: 'vp-modal-list',
-	templateUrl: './modal-list.component.html',
-	providers: [TranslateTextPipe],
-	standalone: false,
+    selector: 'vp-modal-list',
+    templateUrl: './modal-list.component.html',
+    providers: [TranslateTextPipe],
+    imports: [
+        ReactiveFormsModule,
+        FormsModule,
+        IconComponent,
+        CommonModule,
+        ModalListSelectorComponent,
+        ClearableInputComponent,
+        TranslatePipe,
+        SortByPipe,
+    ],
 })
 export class ModalListComponent implements OnInit {
-	@Input({ required: true }) lists!: List[];
-	@Input({ required: true }) candidates!: Candidate[];
-	@Input({ required: true }) chosenList!: List | undefined;
-	readonly activeModal = inject(NgbActiveModal);
-	readonly filter = new FormGroup({
-		displayListLine1: new FormControl<string>('', { nonNullable: true }),
-	});
+    lists!: List[];
+    candidates!: Candidate[];
+    chosenList!: List | EmptyList | undefined;
+    previouslySelectedList!: List | EmptyList | undefined;
+    emptyList!: EmptyList;
+    emptyListPosition?: EmptyListPosition;
+    readonly activeModal = inject(NgbActiveModal);
+    readonly filter = new FormGroup({
+        displayListLine1: new FormControl<string>('', { nonNullable: true }),
+    });
 
-	filteredLists!: List[];
+    private readonly scrollboxRef = viewChild<ElementRef<HTMLElement>>('scrollbox');
+    private readonly closeButtonRef = viewChild<ElementRef<HTMLElement>>('closeButton');
 
-	private readonly destroyRef: DestroyRef = inject(DestroyRef);
-	private readonly translateTextPipe: TranslateTextPipe =
-		inject(TranslateTextPipe);
+    filteredLists!: List[];
 
-	get displayListLine1() {
-		return this.filter.controls.displayListLine1;
-	}
+    showDetails = false;
+    readonly showUpArrow = signal(false);
+    readonly showDownArrow = signal(false);
 
-	get searchResultsProperties(): object {
-		return {
-			resultCount: this.filteredLists.length,
-			listCount: this.lists.length,
-			searchTerm: this.displayListLine1.value,
-		};
-	}
+    private readonly destroyRef: DestroyRef = inject(DestroyRef);
+    private readonly translateTextPipe: TranslateTextPipe = inject(TranslateTextPipe);
+    private readonly configurationService: ConfigurationService = inject(ConfigurationService);
 
-	ngOnInit() {
-		this.filterLists();
-		this.filter.valueChanges
-			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe(() => {
-				this.filterLists();
-			});
-	}
+    constructor() {
+        effect(() => {
+            const scrollCont = this.scrollboxRef()?.nativeElement;
+            if (!scrollCont) return;
+            setTimeout(() => {
+                this.showDownArrow.set(scrollCont.scrollHeight > scrollCont.clientHeight);
+            });
+        });
 
-	private filterLists() {
-		const { displayListLine1 } = this.filter.getRawValue();
+        setTimeout(() => {
+            this.closeButtonRef()?.nativeElement.focus();
+        });
+    }
 
-		this.filteredLists = this.lists.filter(
-			(list) =>
-				!displayListLine1 ||
-				this.translateTextPipe
-					.transform(list.displayListLine1)
-					.toLowerCase()
-					.includes(displayListLine1.toLowerCase()),
-		);
-	}
+    get displayListLine1() {
+        return this.filter.controls.displayListLine1;
+    }
+
+    get effectiveEmptyListPosition(): EmptyListPosition {
+        return this.configurationService.emptyListPosition ?? EmptyListPosition.End;
+    }
+
+    get searchResultsProperties(): object {
+        return {
+            resultCount: this.filteredLists.length,
+            listCount: this.lists.length,
+            searchTerm: this.displayListLine1.value,
+        };
+    }
+
+    ngOnInit() {
+        this.previouslySelectedList = this.chosenList;
+        this.filterLists();
+        this.filter.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            this.filterLists();
+        });
+    }
+
+    private filterLists() {
+        const { displayListLine1 } = this.filter.getRawValue();
+
+        this.filteredLists = this.lists.filter(
+            list =>
+                !displayListLine1 ||
+                normalizeForSearch(
+                    this.translateTextPipe.transform(list.displayListLine1),
+                ).includes(normalizeForSearch(displayListLine1)),
+        );
+    }
+
+    setArrowIconsVisibility(event: Event) {
+        const target = event.target as HTMLElement;
+        const { scrollTop: scrollPos, scrollHeight, clientHeight: containerHeight } = target;
+        const distanceToEdge = 50;
+
+        this.showUpArrow.set(scrollPos >= distanceToEdge);
+        this.showDownArrow.set(scrollPos < scrollHeight - containerHeight - distanceToEdge);
+    }
+
+    closeModal(): void {
+        if (this.chosenList === this.previouslySelectedList) {
+            this.activeModal.dismiss();
+        } else {
+            this.activeModal.close(this.chosenList);
+        }
+    }
 }

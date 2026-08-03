@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# (c) Copyright 2025 Swiss Post Ltd.
+# (c) Copyright 2026 Swiss Post Ltd.
 #
 # Backend server startup and shutdown
 
@@ -78,5 +78,6 @@ elif [[ "$ACTION" == "shutdown" ]]; then
     kill -9 $PID
     if [[ "$USE_WINDOW" == "true" ]]; then
         pkill -f "xterm -e $STARTUP"
+        pkill -f "secure-data-manager-backend-runnable.jar"
     fi
 fi

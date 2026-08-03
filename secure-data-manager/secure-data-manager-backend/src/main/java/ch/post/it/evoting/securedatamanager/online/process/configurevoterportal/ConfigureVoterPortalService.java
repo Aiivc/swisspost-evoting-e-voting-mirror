@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.configurevoterportal;
 
@@ -91,7 +91,7 @@ public class ConfigureVoterPortalService {
 		final Path voterPortalConfigurationFolderPath = getVoterPortalConfigurationPath();
 		// Define the file patterns to search
 		final Set<String> targetFilesWithoutExtension = Set.of("logo", "favicon");
-		final String targetFileWithExtension = "config.json";
+		final String targetFileWithExtension = "voter-portal-configuration.json";
 
 		final List<Path> matchingFiles;
 		try (final Stream<Path> voterPortalConfigurationFolderWalk = Files.walk(voterPortalConfigurationFolderPath, 1)) {
@@ -102,7 +102,7 @@ public class ConfigureVoterPortalService {
 						// Check for files without extension
 						final boolean matchesWithoutExtension = targetFilesWithoutExtension.stream()
 								.anyMatch(name -> fileName.startsWith(name + "."));
-						// Check for the exact match (config.json)
+						// Check for the exact match (voter-portal-configuration.json)
 						final boolean matchesExact = fileName.equals(targetFileWithExtension);
 						return matchesWithoutExtension || matchesExact;
 					})
@@ -127,7 +127,7 @@ public class ConfigureVoterPortalService {
 			}
 		}
 
-		return new VoterPortalConfigPayload(electionEventId, content.get("config"), content.get("favicon"),
+		return new VoterPortalConfigPayload(electionEventId, content.get("voter-portal-configuration"), content.get("favicon"),
 				content.get("logo"));
 	}
 

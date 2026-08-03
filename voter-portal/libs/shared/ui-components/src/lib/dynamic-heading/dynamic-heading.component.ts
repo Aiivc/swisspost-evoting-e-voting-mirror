@@ -1,17 +1,24 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Component, Input } from '@angular/core';
-import {NgTemplateOutlet} from "@angular/common";
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, input } from '@angular/core';
+import { HEADING_LEVEL, HeadingLevel } from '../heading-level.token';
 
 @Component({
-	selector: 'vp-dynamic-heading',
-	standalone: true,
-	imports: [
-		NgTemplateOutlet
-	],
-	templateUrl: './dynamic-heading.component.html'
+    selector: 'vp-dynamic-heading',
+    imports: [NgTemplateOutlet],
+    templateUrl: './dynamic-heading.component.html',
 })
 export class DynamicHeadingComponent {
-	@Input({ required: true }) level!: number;
+    // Optional input to override the heading level explicitly.
+    readonly level = input<HeadingLevel>();
+
+    // Heading level inherited from the component tree via DI.
+    private readonly injectedLevel = inject(HEADING_LEVEL, { optional: true });
+
+    // Resolved heading level: input takes priority over injected context.
+    protected readonly resolvedLevel = computed(() => {
+        return this.level() ?? this.injectedLevel ?? null;
+    });
 }

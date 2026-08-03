@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { TestBed } from '@angular/core/testing';
-import { BackendError, OvApi, Voter, VoterPortalConfig } from '@vp/voter-portal-util-types';
+import { BackendError, OvApi, SendVoteResponse, Voter, VoterPortalConfig } from '@vp/voter-portal-util-types';
 import { OvBackendService } from './ov-backend.service';
-import { VoterAnswers } from 'e-voting-libraries-ui-kit';
+import { PresentationGroupAnswers } from 'e-voting-libraries-ui-kit';
 
 const mockVoter: Voter = {
 	startVotingKey: '',
@@ -13,7 +13,12 @@ const mockVoter: Voter = {
 
 class MockOvApi implements OvApi {
 	authenticateVoter = jest.fn().mockReturnValue(Promise.resolve({}));
-	sendVote = jest.fn().mockReturnValue(Promise.resolve([]));
+	sendVote = jest.fn().mockReturnValue(
+		Promise.resolve({
+			shortChoiceReturnCodes: [],
+			abstentionChoiceReturnCodes: [],
+		}),
+	);
 	confirmVote = jest.fn().mockReturnValue(Promise.resolve(''));
 	isBrowserCompatible = jest.fn().mockReturnValue(Promise.resolve(true));
 	configureVoterPortal = jest.fn().mockReturnValue(Promise.resolve({}));
@@ -65,29 +70,35 @@ describe('BackendService', () => {
 	});
 
 	describe('sendVote', () => {
-		it('should return the short choice return codes fetched from the OvApi', async () => {
-			const mockShortChoiceReturnCodes = [
-				{
-					questionIdentification: 'mockQuestionIdentification',
-					shortChoiceReturnCode: 'mockChoiceReturnCode',
-				},
-			];
+		it('should return the send vote response fetched from the OvApi', async () => {
+			const mockSendVoteResponse: SendVoteResponse = {
+				shortChoiceReturnCodes: [
+					{
+						questionIdentification: 'mockQuestionIdentification',
+						shortChoiceReturnCode: 'mockChoiceReturnCode',
+					},
+				],
+				abstentionChoiceReturnCodes: [
+					{
+						presentationGroupIdentification: 'mockPresentationGroupIdentification',
+						abstentionChoiceReturnCode: 'mockAbstentionChoiceReturnCode',
+					},
+				],
+			};
 
-			mockOvApi.sendVote.mockReturnValueOnce({
-				shortChoiceReturnCodes: mockShortChoiceReturnCodes,
-			});
+			mockOvApi.sendVote.mockReturnValueOnce(mockSendVoteResponse);
 			const sendVoteResponse = await backendService.sendVote(
-				{} as VoterAnswers,
+				[] as PresentationGroupAnswers[],
 			);
 
-			expect(sendVoteResponse).toBe(mockShortChoiceReturnCodes);
+			expect(sendVoteResponse).toBe(mockSendVoteResponse);
 		});
 
 		it('should throw a backend error if the OvApi throws an error', async () => {
 			mockOvApi.sendVote.mockImplementationOnce(throwError);
 
 			await expect(
-				backendService.sendVote({} as VoterAnswers),
+				backendService.sendVote([] as PresentationGroupAnswers[]),
 			).rejects.toBeInstanceOf(BackendError);
 		});
 	});

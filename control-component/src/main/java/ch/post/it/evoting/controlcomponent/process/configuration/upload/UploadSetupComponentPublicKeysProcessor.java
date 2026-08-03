@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.configuration.upload;
 
@@ -7,8 +7,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.security.SignatureException;
 
 import org.slf4j.Logger;
@@ -16,9 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
@@ -40,6 +35,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Consumes the messages for saving the Setup Component public keys.
@@ -57,7 +53,7 @@ public class UploadSetupComponentPublicKeysProcessor {
 	private final ExtractedElectionEventHashService extractedElectionEventHashService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final VerifySetupComponentPublicKeysService verifySetupComponentPublicKeysService;
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -71,7 +67,7 @@ public class UploadSetupComponentPublicKeysProcessor {
 			final ExtractedElectionEventHashService extractedElectionEventHashService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final VerifySetupComponentPublicKeysService verifySetupComponentPublicKeysService,
-			final ObjectMapper objectMapper) {
+			final JsonMapper jsonMapper) {
 		this.ballotBoxService = ballotBoxService;
 		this.verificationCardService = verificationCardService;
 		this.verificationCardSetService = verificationCardSetService;
@@ -80,7 +76,7 @@ public class UploadSetupComponentPublicKeysProcessor {
 		this.extractedElectionEventHashService = extractedElectionEventHashService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.verifySetupComponentPublicKeysService = verifySetupComponentPublicKeysService;
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 	}
 
 	@Transactional
@@ -135,7 +131,7 @@ public class UploadSetupComponentPublicKeysProcessor {
 		try {
 			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, setupComponentPublicKeysPayload,
 					additionalContextData, signature.signatureContents());
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the setup component public keys payload. [electionEventId: %s, nodeId: %s]",
 							electionEventId, nodeId));
@@ -173,19 +169,13 @@ public class UploadSetupComponentPublicKeysProcessor {
 
 	public SetupComponentPublicKeysPayload deserializeRequest(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		try {
-			return objectMapper.readValue(bytes.elements(), SetupComponentPublicKeysPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
+
+		return jsonMapper.readValue(bytes.elements(), SetupComponentPublicKeysPayload.class);
 	}
 
 	public ImmutableByteArray serializeResponse(final SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload) {
 		checkNotNull(setupComponentPublicKeysResponsePayload);
-		try {
-			return new ImmutableByteArray(objectMapper.writeValueAsBytes(setupComponentPublicKeysResponsePayload));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(e);
-		}
+
+		return new ImmutableByteArray(jsonMapper.writeValueAsBytes(setupComponentPublicKeysResponsePayload));
 	}
 }

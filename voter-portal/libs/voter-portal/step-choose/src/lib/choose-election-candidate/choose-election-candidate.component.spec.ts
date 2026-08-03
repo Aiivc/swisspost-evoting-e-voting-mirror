@@ -1,484 +1,199 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {
-	ComponentFixture,
-	fakeAsync,
-	TestBed,
-	tick,
-} from '@angular/core/testing';
-import { ChooseElectionCandidateComponent } from './choose-election-candidate.component';
-import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import {
-	Candidate,
-	ChosenCandidate,
-	ElectionInformation,
-	Eligibility,
-	EmptyPosition,
-	TranslateTextPipe,
-} from 'e-voting-libraries-ui-kit';
-import { ChangeDetectorRef, DebugElement, DestroyRef, SimpleChange } from '@angular/core';
-import { ChooseElectionComponent } from '../choose-election/choose-election.component';
-import { ChooseFormService } from '../choose-form.service';
-import { TranslateModule } from '@ngx-translate/core';
-import { AnswerComponent, UiComponentsModule } from '@vp/voter-portal-ui-components';
-import { UiDirectivesModule } from '@vp/voter-portal-ui-directives';
-import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ModalCandidateComponent } from '../modal-candidate/modal-candidate.component';
-import { ChooseElectionCandidateWriteInComponent } from '../choose-election-candidate-write-in/choose-election-candidate-write-in.component';
-import {IconComponent} from "@vp/shared-ui-components";
-
-const MockChooseFormService = {
-	createChosenCandidateFormGroup: jest.fn().mockReturnValue(
-		new FormGroup({
-			candidateIdentification: new FormControl(),
-			candidateListIdentification: new FormControl(),
-		}),
-	),
-	createWriteInAnswer: jest.fn().mockReturnValue(
-		new FormGroup({
-			writeIn: new FormControl(),
-		}),
-	),
-};
+import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import { Candidate, ElectionInformation, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import { ConfirmationService } from 'libs/voter-portal/ui-confirmation/src/lib/confirmation.service';
+import { MockComponent, MockPipe } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { ChooseElectionCandidateComponent } from './choose-election-candidate.component';
 
 describe('ChooseElectionCandidateComponent', () => {
-	let component: ChooseElectionCandidateComponent;
-	let fixture: ComponentFixture<ChooseElectionCandidateComponent>;
-	let modalOpen: jest.Mock;
-
-	const emptyPosition = {
-		positionOnList: 1,
-		emptyPositionIdentification: 'test-empty-position-id',
-	} as EmptyPosition;
-	const candidate = {
-		candidateIdentification: 'test-candidate-id',
-		eligibility: Eligibility.EXPLICIT,
-	} as Candidate;
-	const implicitlyEligibleCandidate = {
-		candidateIdentification: 'test-implicitly-eligible-candidate-id',
-		eligibility: Eligibility.IMPLICIT,
-	} as Candidate;
-	const writeInPosition = {
-		writeInPositionIdentification: 'test-write-in-id',
-		position: emptyPosition.positionOnList,
-	};
-	const modalRef = {
-		componentInstance: {},
-		result: Promise.resolve(undefined),
-	};
-
-	function detectChanges() {
-		fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
-		fixture.detectChanges();
-	}
-
-	beforeEach(async () => {
-		modalOpen = jest.fn().mockReturnValue(modalRef);
-
-		await TestBed.configureTestingModule({
-			declarations: [
-				ChooseElectionCandidateComponent,
-				MockComponent(AnswerComponent),
-				MockComponent(ChooseElectionCandidateWriteInComponent),
-				MockPipe(TranslateTextPipe),
-			],
-			imports: [
-				MockModule(ReactiveFormsModule),
-				MockModule(TranslateModule),
-				MockModule(UiComponentsModule),
-				MockModule(UiDirectivesModule),
-				MockModule(NgbModule),
-				MockComponent(IconComponent)
-			],
-			providers: [
-				MockProvider(NgbModal, {
-					open: modalOpen,
-				}),
-				MockProvider(DestroyRef),
-			],
-		})
-			.overrideComponent(ChooseElectionComponent, {
-				set: {
-					providers: [MockProvider(ChooseFormService, MockChooseFormService)],
-				},
-			})
-			.compileComponents();
-
-		fixture = TestBed.createComponent(ChooseElectionCandidateComponent);
-		component = fixture.componentInstance;
-
-		component.emptyPosition = emptyPosition;
-		component.electionInformation = {
-			election: {
-				electionIdentification: 'test-election-id',
-			},
-			candidates: [candidate, implicitlyEligibleCandidate],
-			lists: [],
-			writeInPositions: [writeInPosition],
-		} as unknown as ElectionInformation;
-
-		detectChanges();
-	});
-
-	function allowWriteIns() {
-		component.electionInformation.election.writeInsAllowed = true;
-		component.ngAfterContentInit();
-	}
-
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
-
-	it('should update chosenCandidate when chosenCandidateAnswer value changes', () => {
-		component.chosenCandidateFormGroup.controls.candidateIdentification.setValue(
-			candidate.candidateIdentification,
-		);
-		expect(component.chosenCandidate).toEqual(candidate);
-
-		component.chosenCandidateFormGroup.controls.candidateIdentification.setValue(
-			null,
-		);
-		expect(component.chosenCandidate).toBeUndefined();
-	});
-
-	it('should not initialize writeInAnswer form group', () => {
-		expect(component.chosenWriteInFormGroup).toBeUndefined();
-	});
-
-	it('should initialize writeInAnswer form group when writeInsAllowed is true', () => {
-		allowWriteIns();
-
-		expect(component.chosenWriteInFormGroup).toBeDefined();
-		expect(component.chosenWriteInFormGroup?.value).toEqual({
-			writeInPositionIdentification:
-				writeInPosition.writeInPositionIdentification,
-			writeIn: null,
-		});
-	});
-
-	describe('candidate eligibility', () => {
-		function setChosenCandidate(candidate: Candidate) {
-			component.chosenCandidateFormGroup.controls.candidateIdentification.setValue(
-				candidate.candidateIdentification,
-			);
-		}
-
-		it('should not reset the chosenCandidateAnswer and set isCandidateEligible to true when candidatesChosenInPrimaryElection is undefined', () => {
-			component.candidatesChosenInPrimaryElection = undefined;
-			setChosenCandidate(candidate);
-
-			expect(component.isCandidateEligible).toBe(true);
-			expect(
-				component.chosenCandidateFormGroup.value.candidateIdentification,
-			).toBe(candidate.candidateIdentification);
-		});
-
-		it('should not reset the chosenCandidateAnswer and set isCandidateEligible to true when chosenCandidate.eligibility is implicit', () => {
-			component.candidatesChosenInPrimaryElection = [];
-			setChosenCandidate(implicitlyEligibleCandidate);
-
-			expect(component.isCandidateEligible).toBe(true);
-			expect(
-				component.chosenCandidateFormGroup.value.candidateIdentification,
-			).toBe(implicitlyEligibleCandidate.candidateIdentification);
-		});
-
-		it('should not reset the chosenCandidateAnswer and set isCandidateEligible to true when the candidate is selected in the primary election', () => {
-			component.candidatesChosenInPrimaryElection = [candidate];
-			setChosenCandidate(candidate);
-
-			expect(component.isCandidateEligible).toBe(true);
-			expect(
-				component.chosenCandidateFormGroup.value.candidateIdentification,
-			).toBe(candidate.candidateIdentification);
-		});
-
-		it('should reset the chosenCandidateAnswer and set isCandidateEligible to false when the candidate is not selected in the primary election', () => {
-			component.candidatesChosenInPrimaryElection = [];
-			setChosenCandidate(candidate);
-
-			expect(component.isCandidateEligible).toBe(false);
-			expect(
-				component.chosenCandidateFormGroup.value.candidateIdentification,
-			).toBeNull();
-		});
-	});
-
-	describe('candidateAccumulation', () => {
-		function setCandidatesChosenInCurrentElection(
-			candidatesChosenInCurrentElection: ChosenCandidate[],
-		) {
-			component.candidatesChosenInCurrentElection =
-				candidatesChosenInCurrentElection;
-			component.ngOnChanges({
-				candidatesChosenInCurrentElection: {
-					currentValue: candidatesChosenInCurrentElection,
-				} as SimpleChange,
-			});
-		}
-
-		it('should update the candidateAccumulation when candidatesChosenInCurrentElection changes', () => {
-			component.chosenCandidate = candidate;
-
-			setCandidatesChosenInCurrentElection([]);
-			expect(component.candidateAccumulation).toBe(0);
-
-			setCandidatesChosenInCurrentElection([
-				{ candidateIdentification: candidate.candidateIdentification },
-			]);
-			expect(component.candidateAccumulation).toBe(1);
-
-			setCandidatesChosenInCurrentElection([
-				{ candidateIdentification: candidate.candidateIdentification },
-				{ candidateIdentification: candidate.candidateIdentification },
-			]);
-			expect(component.candidateAccumulation).toBe(2);
-		});
-	});
-
-	describe('controls', () => {
-		let selectionButton: DebugElement;
-		let deletionButton: DebugElement;
-		let accumulationButton: DebugElement;
-
-		beforeEach(() => {
-			allowWriteIns();
-		});
-
-		function getControls() {
-			selectionButton = fixture.debugElement.query(
-				By.css(
-					`#candidate-${component.positionOnList}-election-${component.electionIdentification}-selection`,
-				),
-			);
-			deletionButton = fixture.debugElement.query(
-				By.css(
-					`#candidate-${component.positionOnList}-election-${component.electionIdentification}-deletion`,
-				),
-			);
-			accumulationButton = fixture.debugElement.query(
-				By.css(
-					`#candidate-${component.positionOnList}-election-${component.electionIdentification}-accumulation`,
-				),
-			);
-		}
-
-		const getSelectionFeedback = () =>
-			fixture.debugElement.query(
-				By.css(
-					`#feedback-${component.positionOnList}-election-${component.electionIdentification}-candidateSelected`,
-				),
-			);
-		const getDeletionFeedback = () =>
-			fixture.debugElement.query(
-				By.css(
-					`#feedback-${component.positionOnList}-election-${component.electionIdentification}-candidateDeleted`,
-				),
-			);
-
-		const getAccumulationFeedback = () =>
-			fixture.debugElement.query(
-				By.css(
-					`#feedback-${component.positionOnList}-election-${component.electionIdentification}-candidateAccumulated`,
-				),
-			);
-
-		describe('position is empty', () => {
-			beforeEach(() => {
-				getControls();
-			});
-
-			it('should not display a deletion button', () => {
-				expect(deletionButton).toBeNull();
-			});
-
-			it('should not display an accumulation button', () => {
-				expect(accumulationButton).toBeNull();
-			});
-
-			it('should display a selection button', () => {
-				expect(selectionButton).toBeTruthy();
-			});
-
-			it('should open ModalCandidateComponent when clicking the selection button', () => {
-				selectionButton.nativeElement.click();
-				expect(modalOpen).toHaveBeenNthCalledWith(
-					1,
-					ModalCandidateComponent,
-					expect.any(Object),
-				);
-			});
-
-			it('should select the candidate when the modal result resolves with a chosenCandidate', () => {
-				modalOpen.mockReturnValueOnce({
-					...modalRef,
-					result: Promise.resolve(candidate),
-				});
-				selectionButton.nativeElement.click();
-
-				expect(
-					component.chosenCandidateFormGroup.value.candidateIdentification,
-				).toBe(candidate.candidateIdentification);
-				expect(component.chosenWriteInFormGroup?.value.writeIn).toBeNull();
-			});
-
-			it('should initiate a write-in when the modal result resolves with undefined', () => {
-				modalOpen.mockReturnValueOnce({
-					...modalRef,
-					result: Promise.resolve(undefined),
-				});
-				selectionButton.nativeElement.click();
-
-				expect(component.chosenWriteInFormGroup?.value.writeIn).toBe('');
-				expect(
-					component.chosenCandidateFormGroup.value.candidateIdentification,
-				).toBeNull();
-			});
-
-			it('should show the selection feedback when the modal result resolves', () => {
-				expect(getSelectionFeedback()).toBeNull();
-
-				selectionButton.nativeElement.focus();
-				selectionButton.nativeElement.click();
-				detectChanges();
-				expect(getSelectionFeedback()).toBeTruthy();
-			});
-		});
-
-		describe('position is not empty', () => {
-			beforeEach(() => {
-				component.selectCandidate(candidate);
-				detectChanges();
-			});
-
-			describe('accumulation is 1', () => {
-				beforeEach(() => {
-					getControls();
-				});
-
-				it('should not display an accumulation button', () => {
-					expect(accumulationButton).toBeNull();
-				});
-
-				it('should display a selection button', () => {
-					expect(selectionButton).toBeTruthy();
-				});
-
-				it('should display a deletion button', () => {
-					expect(deletionButton).toBeTruthy();
-				});
-
-				it('should reset both chosenCandidateAnswer and writeInAnswer when the deletion button is clicked', () => {
-					deletionButton.nativeElement.click();
-
-					expect(
-						component.chosenCandidateFormGroup.value.candidateIdentification,
-					).toBeNull();
-					expect(component.chosenWriteInFormGroup?.value.writeIn).toBeNull();
-				});
-
-				it('should show the deletion feedback when the deletion button is clicked until the selection button blurs', fakeAsync(() => {
-					expect(getDeletionFeedback()).toBeNull();
-
-					deletionButton.nativeElement.click();
-					detectChanges();
-					expect(getDeletionFeedback()).toBeTruthy();
-
-					tick(); // wait for the selection button to receive focus
-
-					selectionButton.nativeElement.blur();
-					detectChanges();
-					expect(getDeletionFeedback()).toBeNull();
-				}));
-			});
-
-			describe('accumulation is greater than 1', () => {
-				beforeEach(() => {
-					component.electionInformation.election.candidateAccumulation = 2;
-					component.isCandidateEligible = true;
-					component.nextAvailablePosition = 0;
-					detectChanges();
-
-					getControls();
-				});
-
-				it('should display a selection button', () => {
-					expect(selectionButton).toBeTruthy();
-				});
-
-				it('should display a deletion button', () => {
-					expect(deletionButton).toBeTruthy();
-				});
-
-				it('should display an accumulation button', () => {
-					expect(accumulationButton).toBeTruthy();
-				});
-
-				it('should emit a candidateAccumulated event when the accumulation button is clicked', (done) => {
-					component.candidateAccumulated.subscribe((emittedCandidate) => {
-						expect(emittedCandidate).toEqual(component.chosenCandidate);
-						done();
-					});
-
-					accumulationButton.nativeElement.click();
-				});
-
-				it('should show the accumulation feedback when the accumulation button is clicked until it blurs', () => {
-					expect(getAccumulationFeedback()).toBeNull();
-
-					accumulationButton.nativeElement.focus();
-					accumulationButton.nativeElement.click();
-					detectChanges();
-					expect(getAccumulationFeedback()).toBeTruthy();
-
-					accumulationButton.nativeElement.blur();
-					detectChanges();
-					expect(getAccumulationFeedback()).toBeNull();
-				});
-
-				it('should disable the accumulation button and show a feedback when isCandidateEligible is false', () => {
-					component.isCandidateEligible = false;
-					detectChanges();
-
-					const notEligibleFeedback = fixture.debugElement.query(
-						By.css(
-							`#feedback-${component.positionOnList}-election-${component.electionIdentification}-notEligible`,
-						),
-					);
-					expect(notEligibleFeedback).toBeTruthy();
-					expect(accumulationButton.nativeElement.disabled).toBe(true);
-				});
-
-				it('should disable the accumulation button and show a feedback when nextAvailablePosition is false', () => {
-					component.nextAvailablePosition = -1;
-					detectChanges();
-
-					const noMoreSeatsFeedback = fixture.debugElement.query(
-						By.css(
-							`#feedback-${component.positionOnList}-election-${component.electionIdentification}-noMoreSeats`,
-						),
-					);
-					expect(noMoreSeatsFeedback).toBeTruthy();
-					expect(accumulationButton.nativeElement.disabled).toBe(true);
-				});
-
-				it('should disable the accumulation button and show a feedback when candidateAccumulation is equal to election.candidateAccumulation', () => {
-					component.candidateAccumulation =
-						component.electionInformation.election.candidateAccumulation;
-					detectChanges();
-
-					const maxAccumulationReachedFeedback = fixture.debugElement.query(
-						By.css(
-							`#feedback-${component.positionOnList}-election-${component.electionIdentification}-maxAccumulationReached`,
-						),
-					);
-					expect(maxAccumulationReachedFeedback).toBeTruthy();
-					expect(accumulationButton.nativeElement.disabled).toBe(true);
-				});
-			});
-		});
-	});
+    let component: ChooseElectionCandidateComponent;
+    let fixture: ComponentFixture<ChooseElectionCandidateComponent>;
+    let electionInformation: ElectionInformation;
+    let candidate: Candidate;
+    let confirmationService: { confirm: jest.Mock };
+
+    beforeEach(async () => {
+        confirmationService = { confirm: jest.fn().mockReturnValue(of(true)) };
+
+        await TestBed.configureTestingModule({
+            imports: [ChooseElectionCandidateComponent],
+            providers: [{ provide: ConfirmationService, useValue: confirmationService }],
+        })
+            .overrideComponent(ChooseElectionCandidateComponent, {
+                set: {
+                    imports: [
+                        MockComponent(AnswerComponent),
+                        MockPipe(TranslateTextPipe, () => 'translated'),
+                        MockComponent(IconComponent),
+                        MockPipe(TranslatePipe, (value: string) => value),
+                    ],
+                },
+            })
+            .compileComponents();
+
+        fixture = TestBed.createComponent(ChooseElectionCandidateComponent);
+        component = fixture.componentInstance;
+        fixture.nativeElement.getAnimations = jest.fn().mockReturnValue([]);
+
+        candidate = {
+            candidateIdentification: 'candidate-1',
+            displayCandidateLine1: { DE: 'Alice' },
+            displayCandidateLine2: { DE: 'Details' },
+        } as Candidate;
+
+        electionInformation = {
+            election: {
+                electionIdentification: 'election-1',
+                numberOfMandates: 2,
+                minimalCandidateSelectionInList: 1,
+                candidateAccumulation: 2,
+            },
+        } as ElectionInformation;
+
+        fixture.componentRef.setInput('electionInformation', electionInformation);
+        fixture.componentRef.setInput('filledPositionCount', 1);
+        fixture.componentRef.setInput('chosenCandidates', [candidate]);
+        fixture.componentRef.setInput('candidate', candidate);
+        fixture.detectChanges();
+    });
+
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
+
+    it('should allow accumulation below mandate and accumulation limits', () => {
+        expect(component.isAtMandateLimit()).toBe(false);
+        expect(component.isAtAccumulationLimit()).toBe(false);
+        expect(component.canAccumulateCandidate()).toBe(true);
+        expect(component.disabledAccumulationFeedback()).toBeNull();
+    });
+
+    it('should block accumulation at mandate limit and expose mandate feedback', () => {
+        fixture.componentRef.setInput(
+            'filledPositionCount',
+            electionInformation.election.numberOfMandates,
+        );
+        fixture.detectChanges();
+
+        expect(component.isAtMandateLimit()).toBe(true);
+        expect(component.canAccumulateCandidate()).toBe(false);
+        expect(component.disabledAccumulationFeedback()).toEqual({
+            id: 'election-1candidate-1-accumulation-disabled-feedback',
+            text: 'listandcandidates.nomoreavailableseat.screenreader',
+        });
+    });
+
+    it('should block accumulation at candidate accumulation limit and expose accumulation feedback', () => {
+        fixture.componentRef.setInput('filledPositionCount', 0);
+        fixture.componentRef.setInput('chosenCandidates', [candidate, candidate]);
+        fixture.detectChanges();
+
+        expect(component.isAtMandateLimit()).toBe(false);
+        expect(component.isAtAccumulationLimit()).toBe(true);
+        expect(component.canAccumulateCandidate()).toBe(false);
+        expect(component.disabledAccumulationFeedback()).toEqual({
+            id: 'election-1candidate-1-accumulation-disabled-feedback',
+            text: 'listandcandidates.maxcumulreached.screenreader',
+        });
+    });
+
+    it('should emit accumulated when clicking accumulate button', () => {
+        const accumulatedSpy = jest.fn();
+        component.accumulated.subscribe(accumulatedSpy);
+
+        fixture.debugElement.query(By.css('.btn-accumulate')).nativeElement.click();
+
+        expect(accumulatedSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit deleted when clicking delete button', fakeAsync(() => {
+        fixture.componentRef.setInput('filledPositionCount', 2);
+        fixture.detectChanges();
+
+        const deletedSpy = jest.fn();
+        component.deleted.subscribe(deletedSpy);
+
+        fixture.debugElement.query(By.css('.btn-delete')).nativeElement.click();
+
+        tick(16); // flush requestAnimationFrame + Promise microtasks
+
+        expect(deletedSpy).toHaveBeenCalledTimes(1);
+        expect(confirmationService.confirm).not.toHaveBeenCalled();
+    }));
+
+    describe('unselectCandidate confirmation', () => {
+        it('should show confirmation when deleting would violate minimal candidate selection in list', () => {
+            fixture.componentRef.setInput('filledPositionCount', 1);
+            fixture.detectChanges();
+
+            fixture.debugElement.query(By.css('.btn-delete')).nativeElement.click();
+
+            expect(confirmationService.confirm).toHaveBeenCalledWith({
+                title: 'listandcandidates.clearconfirm.title',
+                content: ['listandcandidates.clearconfirm.message'],
+                confirmLabel: 'listandcandidates.clearconfirm.confirm',
+            });
+        });
+
+        it('should emit deleted when confirmation is accepted', fakeAsync(() => {
+            fixture.componentRef.setInput('filledPositionCount', 1);
+            fixture.detectChanges();
+            confirmationService.confirm.mockReturnValue(of(true));
+
+            const deletedSpy = jest.fn();
+            component.deleted.subscribe(deletedSpy);
+
+            fixture.debugElement.query(By.css('.btn-delete')).nativeElement.click();
+
+            tick(16);
+
+            expect(deletedSpy).toHaveBeenCalledTimes(1);
+        }));
+
+        it('should not emit deleted when confirmation is cancelled', fakeAsync(() => {
+            fixture.componentRef.setInput('filledPositionCount', 1);
+            fixture.detectChanges();
+            confirmationService.confirm.mockReturnValue(of(false));
+
+            const deletedSpy = jest.fn();
+            component.deleted.subscribe(deletedSpy);
+
+            fixture.debugElement.query(By.css('.btn-delete')).nativeElement.click();
+
+            tick(16);
+
+            expect(deletedSpy).not.toHaveBeenCalled();
+        }));
+
+        it('should not emit deleted when confirmation is dismissed', fakeAsync(() => {
+            fixture.componentRef.setInput('filledPositionCount', 1);
+            fixture.detectChanges();
+            confirmationService.confirm.mockReturnValue(EMPTY);
+
+            const deletedSpy = jest.fn();
+            component.deleted.subscribe(deletedSpy);
+
+            fixture.debugElement.query(By.css('.btn-delete')).nativeElement.click();
+
+            tick(16);
+
+            expect(deletedSpy).not.toHaveBeenCalled();
+        }));
+
+        it('should not show confirmation when minimal candidate selection in list is still met', () => {
+            fixture.componentRef.setInput('filledPositionCount', 2);
+            fixture.detectChanges();
+
+            fixture.debugElement.query(By.css('.btn-delete')).nativeElement.click();
+
+            expect(confirmationService.confirm).not.toHaveBeenCalled();
+        });
+    });
 });

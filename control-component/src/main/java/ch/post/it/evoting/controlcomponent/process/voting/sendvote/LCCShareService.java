@@ -1,21 +1,15 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
@@ -29,20 +23,22 @@ import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @Service
 public class LCCShareService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LCCShareService.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final VerificationCardService verificationCardService;
 	private final LCCShareRepository lccShareRepository;
 
 	public LCCShareService(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final VerificationCardService verificationCardService,
 			final LCCShareRepository lccShareRepository) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.verificationCardService = verificationCardService;
 		this.lccShareRepository = lccShareRepository;
 	}
@@ -54,12 +50,8 @@ public class LCCShareService {
 
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.verificationCardId());
 
-		final ImmutableByteArray longChoiceReturnCodeShareBytes;
-		try {
-			longChoiceReturnCodeShareBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(createLCCShareOutput.longChoiceReturnCodeShare()));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(String.format("Failed to serialize long Choice Return Code share. [contextId: %s]", contextIds), e);
-		}
+		final ImmutableByteArray longChoiceReturnCodeShareBytes = new ImmutableByteArray(
+				jsonMapper.writeValueAsBytes(createLCCShareOutput.longChoiceReturnCodeShare()));
 
 		final LCCShareEntity lccShareEntity = new LCCShareEntity(verificationCardEntity, longChoiceReturnCodeShareBytes);
 		lccShareRepository.save(lccShareEntity);
@@ -84,19 +76,13 @@ public class LCCShareService {
 
 		LOGGER.debug("Long Choice Return Code share retrieved. [contextIds: {}]", verificationCardId);
 
-		final GroupVector<GqElement, GqGroup> longChoiceReturnCodeShare;
-		try {
-			longChoiceReturnCodeShare = GroupVector.from(
-					ImmutableList.of(
-							objectMapper.reader()
-									.withAttribute("group", encryptionGroup)
-									.readValue(lccShareEntity.getLongChoiceReturnCodeShare().elements(), GqElement[].class)
-					)
-			);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize long Choice Return Code share. [verificationCardId: %s]", verificationCardId), e);
-		}
+		final GroupVector<GqElement, GqGroup> longChoiceReturnCodeShare = GroupVector.from(
+				ImmutableList.of(
+						jsonMapper.readerForArrayOf(GqElement.class)
+								.withAttribute("group", encryptionGroup)
+								.readValue(lccShareEntity.getLongChoiceReturnCodeShare().elements())
+				)
+		);
 
 		return new LongChoiceReturnCodeShare(contextIds.electionEventId(), contextIds.verificationCardSetId(), verificationCardId, nodeId,
 				longChoiceReturnCodeShare);

@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import {ActivatedRoute} from '@angular/router';
-import {TranslateModule} from '@ngx-translate/core';
+import {provideTranslateService} from '@ngx-translate/core';
 import {ToastService} from '@sdm/shared-ui-services';
 import {MockProvider} from 'ng-mocks';
 import {of} from 'rxjs';
@@ -16,8 +16,8 @@ describe('ImportComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
       providers: [
+        provideTranslateService(),
         MockProvider(ActivatedRoute, {
           data: of({
             exchangeIndex: 'testExchangeIndex',

@@ -1,12 +1,12 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -49,7 +49,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agr
 @DisplayName("A GenVerCardSetKeysAlgorithm calling genVerCardSetKeys with")
 class GenVerCardSetKeysAlgorithmTest {
 
-	private static final int NODES_NUMBER = ControlComponentNode.ids().size();
+	private static final int NODES_NUMBER = ControlComponentNode.numberOfIds();
 	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private static final int PSI_INF = 2;
 	private static final Random random = RandomFactory.createRandom();
@@ -89,7 +89,8 @@ class GenVerCardSetKeysAlgorithmTest {
 							.mapToObj(i -> {
 								final ZqElement EL_sk_j_i = CCRKeyPair.getPrivateKey().get(i);
 								final GqElement EL_pk_j_i = CCRKeyPair.getPublicKey().get(i);
-								return zeroKnowledgeProof.genSchnorrProof(EL_sk_j_i, EL_pk_j_i, i_aux);
+								final AuxiliaryInformation i_aux_prime = i_aux.append(integerToString(i));
+								return zeroKnowledgeProof.genSchnorrProof(EL_sk_j_i, EL_pk_j_i, i_aux_prime);
 							}).collect(toGroupVector());
 				})
 				.collect(toGroupVector());

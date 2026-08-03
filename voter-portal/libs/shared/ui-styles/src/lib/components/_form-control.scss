@@ -1,11 +1,14 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 @use "sass:map";
 @use "../bootstrap-overrides" as app;
 @use "../mixins/outline";
 
 .form-control {
+  font-size: 1rem;
+  padding-inline: 0.875rem;
+
   &-monospace {
     font-family: app.$font-family-monospace;
     letter-spacing: map.get(app.$spacers, 2);

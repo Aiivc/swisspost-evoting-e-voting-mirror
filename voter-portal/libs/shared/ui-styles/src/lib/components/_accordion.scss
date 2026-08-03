@@ -1,60 +1,154 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-@use "../bootstrap-overrides" as app;
-@use "../mixins/outline";
-@use "../functions/forced-colors";
+@use 'sass:map';
+@use '../bootstrap-overrides' as app;
+@use '../mixins/outline';
+@use '../functions/forced-colors';
+
+.accordion-item {
+    &:first-of-type {
+        > .accordion-header-block > .accordion-header .accordion-button {
+            @include app.border-top-radius(var(--#{app.$prefix}accordion-inner-border-radius));
+        }
+    }
+
+    &:last-of-type {
+        > .accordion-header-block > .accordion-header .accordion-button {
+            &.collapsed {
+                @include app.border-bottom-radius(
+                    var(--#{app.$prefix}accordion-inner-border-radius)
+                );
+            }
+        }
+    }
+}
 
 .accordion-button {
-  &:not(.collapsed) {
-    box-shadow: none;
-  }
+    color: app.$body-color !important;
+    font-size: map.get(app.$font-sizes, 5);
+    font-weight: app.$font-weight-bold;
 
-  &:focus-visible {
-    @include outline.inner;
-  }
-
-  @media (forced-colors: active) {
-    --ev-accordion-active-color: Highlight;
-    --ev-accordion-transition: none;
-    --ev-accordion-btn-icon: #{forced-colors.button-text(app.$accordion-button-icon, app.$accordion-icon-color)};
-    --ev-accordion-btn-active-icon: #{forced-colors.highlight(app.$accordion-button-active-icon, app.$accordion-icon-active-color)};
-  }
-
-  &[data-show][data-hide] {
-    display: flex;
-    align-items: center;
-
-    &::before {
-      content: attr(data-hide);
-      order: 1;
-      margin-left: auto;
-      padding-inline: app.$spacer;
+    &:not(.collapsed) {
+        box-shadow: none;
     }
 
-    &.collapsed::before {
-      content: attr(data-show);
+    &:focus-visible {
+        @include outline.inner;
     }
 
-    &::after {
-      order: 2;
-      margin: 0;
+    &:disabled {
+        &::after {
+            opacity: 0.3;
+        }
+
+        .accordion-subtitle {
+            display: none;
+        }
     }
 
-    > * {
-      display: flex;
-      flex-direction: column;
-      color: app.$body-color;
+    @media (forced-colors: active) {
+        --ev-accordion-active-color: Highlight;
+        --ev-accordion-transition: none;
+        --ev-accordion-btn-icon: #{forced-colors.button-text(
+                app.$accordion-button-icon,
+                app.$accordion-icon-color
+            )};
+        --ev-accordion-btn-active-icon: #{forced-colors.highlight(
+                app.$accordion-button-active-icon,
+                app.$accordion-icon-active-color
+            )};
     }
-  }
 }
 
 .accordion-header {
-  margin: 0;
+    margin: 0;
+}
+
+.accordion-header-block {
+    button > span {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &:not(:has([titleSuffix])) {
+        button {
+            gap: map.get(app.$spacers, 1) map.get(app.$spacers, 3);
+        }
+    }
+
+    &:has([titleSuffix]) {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        grid-template-areas: 'title suffix chevron';
+        align-items: center;
+        gap: map.get(app.$spacers, 1) map.get(app.$spacers, 3);
+
+        @include app.media-breakpoint-down(lg) {
+            grid-template-columns: 1fr auto;
+            grid-template-rows: auto auto;
+            grid-template-areas:
+                'title chevron'
+                'suffix chevron';
+        }
+
+        .accordion-header {
+            grid-row: 1;
+            grid-column: title / chevron;
+            display: grid;
+            grid-template-columns: subgrid;
+
+            @include app.media-breakpoint-down(lg) {
+                grid-row: 1 / -1;
+                grid-template-rows: subgrid;
+            }
+        }
+
+        button {
+            grid-row: 1;
+            grid-column: title / chevron;
+            display: grid;
+            grid-template-columns: subgrid;
+
+            @include app.media-breakpoint-down(lg) {
+                grid-row: 1 / -1;
+                grid-template-rows: subgrid;
+            }
+
+            &::after {
+                grid-row: 1;
+                grid-column: chevron;
+
+                @include app.media-breakpoint-down(lg) {
+                    grid-row: 1 / -1;
+                    align-self: center;
+                }
+            }
+
+            span {
+                display: flex;
+                flex-direction: column;
+            }
+        }
+
+        [titleSuffix] {
+            grid-row: 1;
+            grid-column: suffix;
+            z-index: 3;
+
+            @include app.media-breakpoint-down(lg) {
+                grid-row: 2;
+                grid-column: 1;
+                justify-self: flex-start;
+                padding-inline-start: app.$accordion-button-padding-x;
+                padding-block-end: app.$accordion-button-padding-y;
+            }
+        }
+    }
 }
 
 lp-root .accordion-button {
-  &.collapsed {
-    background-color: app.$accordion-button-active-bg;
-  }
+    &.collapsed {
+        background-color: app.$accordion-button-active-bg;
+    }
 }

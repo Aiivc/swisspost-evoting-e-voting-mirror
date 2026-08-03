@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -43,7 +43,11 @@ export class SharedStateEffects {
 			exhaustMap((action) => {
 				this.backendService.cleanSessionService();
 				return from(
-					this.backendService.configureVoterPortal(action.electionEventId, action.requestId, action.eGovToken),
+					this.backendService.configureVoterPortal(
+						action.electionEventId,
+						action.requestId,
+						action.eGovToken,
+					),
 				).pipe(
 					map((voterPortalConfig) =>
 						InitializationActions.initializationLoaded({
@@ -88,34 +92,26 @@ export class SharedStateEffects {
 			filter((response): response is AuthenticateVoterResponseForUnsentVote => {
 				return response.verificationCardState === VerificationCardState.INITIAL;
 			}),
-			map(({ votesTexts, electionsTexts, writeInAlphabet }) => {
+			map(({ presentationGroups, writeInAlphabet }) => {
 				return StartVotingActions.textsLoaded({
-					votesTexts: votesTexts,
-					electionsTexts: electionsTexts,
+					presentationGroups: presentationGroups,
 					writeInAlphabet,
 				});
 			}),
 		);
 
-		const shortChoiceReturnCodesLoaded$ = authenticateVoter$.pipe(
+		const choiceReturnCodesLoaded$ = authenticateVoter$.pipe(
 			filter((response): response is AuthenticateVoterResponseForSentVote => {
 				return response.verificationCardState === VerificationCardState.SENT;
 			}),
-			map(
-				({
+			map(({ abstentionChoiceReturnCodes, shortChoiceReturnCodes, presentationGroups, writeInAlphabet }) => {
+				return StartVotingActions.choiceReturnCodesLoaded({
+					abstentionChoiceReturnCodes,
 					shortChoiceReturnCodes,
-					votesTexts,
-					electionsTexts,
+					presentationGroups,
 					writeInAlphabet,
-				}) => {
-					return StartVotingActions.shortChoiceReturnCodesLoaded({
-						shortChoiceReturnCodes,
-						votesTexts: votesTexts,
-						electionsTexts: electionsTexts,
-						writeInAlphabet,
-					});
-				},
-			),
+				});
+			}),
 		);
 
 		const voteCastReturnCodeLoaded$ = authenticateVoter$.pipe(
@@ -133,7 +129,7 @@ export class SharedStateEffects {
 
 		return merge(
 			textsLoaded$,
-			shortChoiceReturnCodesLoaded$,
+			choiceReturnCodesLoaded$,
 			voteCastReturnCodeLoaded$,
 			authenticationFailed$,
 		);
@@ -144,16 +140,18 @@ export class SharedStateEffects {
 			concatLatestFrom(() => [
 				this.store.pipe(SharedOperators.getDefinedAnswers),
 			]),
-			exhaustMap(([_action, answers]) =>
-				from(this.backendService.sendVote(answers)).pipe(
-					map((shortChoiceReturnCodes) =>
-						ReviewActions.sealedVoteLoaded({ shortChoiceReturnCodes }),
+			exhaustMap(([_action, voterAnswers]) =>
+				from(
+					this.backendService.sendVote(voterAnswers.presentationGroupAnswers),
+				).pipe(
+					map(({ shortChoiceReturnCodes, abstentionChoiceReturnCodes }) =>
+						ReviewActions.sealedVoteLoaded({ shortChoiceReturnCodes, abstentionChoiceReturnCodes }),
 					),
 					catchConnectionError(this.configuration.requestTimeout.sendVote),
 					catchError((error) =>
 						of(ReviewActions.sealedVoteLoadFailed({ error })),
 					),
-				),
+				)
 			),
 		),
 	);

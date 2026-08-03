@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 
@@ -11,9 +11,9 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.UncheckedIOException;
 import java.util.Optional;
 
+import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -23,17 +23,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.base.Throwables;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.controlcomponent.process.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -42,7 +39,8 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @ExtendWith(MockitoExtension.class)
@@ -52,7 +50,7 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	@Spy
-	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private final JsonMapper jsonMapper = DomainJsonMapper.getNewInstance();
 
 	@Mock
 	private VerificationCardService verificationCardService;
@@ -90,22 +88,6 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 		@DisplayName("null partiallyDecryptedEncryptedPCC throws NullPointerException")
 		void nullPCCThrows() {
 			assertThrows(NullPointerException.class, () -> partiallyDecryptedPCCService.save(null));
-		}
-
-		@Test
-		@DisplayName("serialization failing throws UncheckedIOException")
-		void serializationFailingThrows() throws JsonProcessingException {
-			final String verificationCardId = partiallyDecryptedEncryptedPCC.contextIds().verificationCardId();
-
-			final VerificationCardEntity verificationCardEntity = new VerificationCardEntity();
-			when(verificationCardService.getVerificationCardEntity(verificationCardId)).thenReturn(verificationCardEntity);
-
-			when(objectMapper.writeValueAsBytes(partiallyDecryptedEncryptedPCC)).thenThrow(JsonProcessingException.class);
-
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-					() -> partiallyDecryptedPCCService.save(partiallyDecryptedEncryptedPCC));
-			final String errorMessage = String.format("Failed to serialize partially decrypted encrypted PCC. [contextId: %s]", contextIds);
-			assertEquals(errorMessage, exception.getMessage());
 		}
 
 		@Test
@@ -154,7 +136,7 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("deserialization failing throws UncheckIOException")
+		@DisplayName("deserialization failing throws JacksonException")
 		void deserializationFailingThrows() {
 			final String verificationCardSetId = uuidGenerator.generate();
 			final String electionEventId = uuidGenerator.generate();
@@ -163,7 +145,7 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 					.setVerificationCardSetDescription("Description " + verificationCardSetId)
-					.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
+					.setElectoralModelContext(ElectionEventContextPayloadGenerator.generateElectoralModelContext())
 					.setElectionEventEntity(electionEventEntity)
 					.build();
 
@@ -173,11 +155,8 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 					ImmutableByteArray.EMPTY);
 			when(partiallyDecryptedPCCRepository.findById(verificationCardId)).thenReturn(Optional.of(partiallyDecryptedPCCEntity));
 
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
+			assertThrows(JacksonException.class,
 					() -> partiallyDecryptedPCCService.get(verificationCardId));
-			final String errorMessage = String.format("Failed to deserialize partially decrypted encrypted PCC. [verificationCardId: %s]",
-					verificationCardId);
-			assertEquals(errorMessage, exception.getMessage());
 		}
 
 	}

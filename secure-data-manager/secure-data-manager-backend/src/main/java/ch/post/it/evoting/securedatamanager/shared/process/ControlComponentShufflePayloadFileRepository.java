@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -14,22 +14,22 @@ import java.nio.file.Path;
 
 import org.springframework.stereotype.Repository;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @Repository
 public class ControlComponentShufflePayloadFileRepository {
 
 	private static final String FILE_PREFIX = "controlComponentShufflePayload_";
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final PathResolver payloadResolver;
 
-	public ControlComponentShufflePayloadFileRepository(final ObjectMapper objectMapper, final PathResolver payloadResolver) {
-		this.objectMapper = objectMapper;
+	public ControlComponentShufflePayloadFileRepository(final JsonMapper jsonMapper, final PathResolver payloadResolver) {
+		this.jsonMapper = jsonMapper;
 		this.payloadResolver = payloadResolver;
 	}
 
@@ -48,13 +48,7 @@ public class ControlComponentShufflePayloadFileRepository {
 
 		final Path payloadPath = payloadPath(electionEventId, ballotBoxId, nodeId);
 
-		try {
-			return objectMapper.readValue(payloadPath.toFile(), ControlComponentShufflePayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Unable to read the control component shuffle payload file. [electionEventId: %s, ballotBoxId: %s, nodeId: %d]",
-							electionEventId, ballotBoxId, nodeId), e);
-		}
+		return jsonMapper.readValue(payloadPath.toFile(), ControlComponentShufflePayload.class);
 	}
 
 	/**
@@ -76,7 +70,7 @@ public class ControlComponentShufflePayloadFileRepository {
 
 		try {
 			final Path filePath = Files.createFile(payloadPath);
-			objectMapper.writeValue(filePath.toFile(), payload);
+			jsonMapper.writeValue(filePath.toFile(), payload);
 			return filePath;
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to write the mix net payload file", e);

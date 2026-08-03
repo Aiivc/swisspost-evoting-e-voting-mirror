@@ -1,55 +1,52 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AnswerComponent } from '@vp/voter-portal-ui-components';
 import {
 	Candidate,
-	CandidatePosition,
+	EmptyList,
 	List,
-	TranslatableText,
+	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-
-interface ListCandidate {
-	positionOnList: number;
-	displayCandidateLine1: TranslatableText;
-}
 
 @Component({
 	selector: 'vp-modal-list-selector',
 	templateUrl: './modal-list-selector.component.html',
-	standalone: false,
+	standalone: true,
+	imports: [
+		FormsModule,
+		NgbCollapse,
+		TranslatePipe,
+		TranslateTextPipe,
+		AnswerComponent,
+	],
 })
-export class ModalListSelectorComponent implements OnInit {
-	@Input({ required: true }) list!: List;
-	@Input({ required: true }) candidates!: Candidate[];
-	@Input({ required: true }) isSelected!: boolean;
+export class ModalListSelectorComponent {
+	readonly list = input.required<List | EmptyList>();
+	readonly candidates = input.required<Candidate[]>();
+	readonly isSelected = input.required<boolean>();
+	readonly showDetails = input.required<boolean>();
+	readonly wasPreviouslySelected = input.required<boolean>();
 
-	listCandidates: ListCandidate[] = [];
-	areDetailsCollapsed = true;
+	readonly displayLabel = computed(() => {
+		const list = this.list();
+		return 'displayListLine1' in list
+			? list.displayListLine1
+			: list.listDescription;
+	});
 
-	private readonly modal: NgbActiveModal = inject(NgbActiveModal);
+	readonly regularList = computed(() => {
+		const list = this.list();
+		return 'displayListLine1' in list ? list : null;
+	});
 
-	ngOnInit(): void {
-		this.listCandidates = this.list.candidatePositions
-			.map(
-				(candidatePosition: CandidatePosition) =>
-					({
-						positionOnList: candidatePosition.positionOnList,
-						displayCandidateLine1: this.candidates.find(
-							(candidate) =>
-								candidate.candidateIdentification ===
-								candidatePosition.candidateIdentification,
-						)?.displayCandidateLine1,
-					}) as ListCandidate,
-			)
-			.filter(
-				(listCandidate: ListCandidate) =>
-					listCandidate.displayCandidateLine1 !== undefined,
-			);
-	}
+	selectedChange = output<void>();
 
 	selectList(): void {
-		this.modal.close(this.list);
+		this.selectedChange.emit();
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {Injectable} from '@angular/core';
@@ -27,7 +27,7 @@ export class DataExchangeService {
 	}
 
 	export(exchangeIndex: string): Observable<unknown> {
-		return this.httpClient.post(this.exportUrl, parseInt(exchangeIndex, 10));
+		return this.httpClient.post(this.exportUrl, Number.parseInt(exchangeIndex, 10));
 	}
 
 	import(sdmZipFile: File, exchangeIndex: string): Observable<any> {

@@ -1,11 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { TestBed } from '@angular/core/testing';
-import { RandomDate, RandomDateStruct } from '@vp/shared-util-testing';
-import { TranslateTestingModule } from 'ngx-translate-testing';
+import {TestBed} from '@angular/core/testing';
+import {MockTranslateServiceProvider, RandomDate, RandomDateStruct} from '@vp/shared-util-testing';
 
-import { SwpDatepickerI18n } from './datepicker-i18n.service';
+import {SwpDatepickerI18n} from './datepicker-i18n.service';
 
 describe('DatepickerI18nService', () => {
 	let service: SwpDatepickerI18n;
@@ -13,8 +12,11 @@ describe('DatepickerI18nService', () => {
 
 	beforeEach(() => {
 		TestBed.configureTestingModule({
-			imports: [TranslateTestingModule.withTranslations({})],
-			providers: [SwpDatepickerI18n],
+			imports: [],
+			providers: [
+				SwpDatepickerI18n,
+				MockTranslateServiceProvider({})
+			],
 		});
 		service = TestBed.inject(SwpDatepickerI18n);
 		date = RandomDate();
@@ -43,7 +45,7 @@ describe('DatepickerI18nService', () => {
 
 	it('should return a proper aria label for the day of any given date', () => {
 		const dateStruct = RandomDateStruct();
-		const { day, month, year } = dateStruct;
+		const {day, month, year} = dateStruct;
 
 		[day, month, year].forEach((dateElement) => {
 			expect(service.getDayAriaLabel(dateStruct)).toContain(

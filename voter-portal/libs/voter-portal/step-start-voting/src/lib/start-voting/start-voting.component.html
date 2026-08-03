@@ -1,7 +1,7 @@
 <!--
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<h1 class="mb-4 fs-inherit d-flex align-items-center">
+<h1 class="mb-4 fs-5 d-flex align-items-center">
 	<span aria-hidden="true" class="stepper-indicator">2</span>
 	{{ 'startvoting.title' | translate }}
 </h1>
@@ -12,7 +12,7 @@
 		ErrorMessage.ExtendedFactorInvalid,
 	]"
 	class="sticky-top pt-1"
-></vp-backenderror>
+/>
 
 @if (cancelProcessService.cancelState === CancelState.CANCEL_VOTE) {
 	<p
@@ -20,7 +20,7 @@
 		id="cancelMessage"
 		role="alert"
 	>
-		<vp-icon name="check-lg"></vp-icon>
+		<vp-icon name="check-lg" />
 		<span [innerHTML]="'startvoting.cancel' | translate"></span>
 	</p>
 }
@@ -31,10 +31,11 @@
 		id="leaveMessage"
 		role="alert"
 	>
-		<vp-icon name="check-lg"></vp-icon>
+		<vp-icon name="check-lg" />
 		<span
 			[innerHTML]="
-				'startvoting.leave.' + configuration.identification | translate
+				'startvoting.leave.' + configuration.extendedAuthenticationFactorType.toLowerCase()
+					| translate
 			"
 		></span>
 	</p>
@@ -50,14 +51,10 @@
 >
 	<!-- start voting key -->
 	<h2>{{ 'startvoting.enterstartvotingkey' | translate }}</h2>
-	<p>{{ 'startvoting.explanation' | translate }}</p>
 	<div class="section-title">
 		<h3 class="m-0">
 			<label class="d-flex align-items-center gap-3" for="startVotingKey">
-				<vp-icon
-					class="voting-card-symbol"
-					name="voting-card-triangle"
-				></vp-icon>
+				<vp-icon class="voting-card-symbol" name="voting-card-triangle" />
 				<span>{{ 'startvoting.key.label' | translate }}</span>
 			</label>
 		</h3>
@@ -67,14 +64,13 @@
 			id="show-faq-link"
 			type="button"
 		>
-			<vp-icon name="question-circle"></vp-icon>
+			<vp-icon name="question-circle" />
 			<span>{{ 'startvoting.key.help' | translate }}</span>
 		</button>
 	</div>
 
 	<vp-clearable-input buttonLabel="startvoting.key.clear">
 		<textarea
-			#startVotingInput
 			(keydown.enter)="submitFormOnEnter()"
 			[class.is-invalid]="
 				(formSubmitted && startVotingKey.invalid) ||
@@ -82,7 +78,7 @@
 			"
 			[formControl]="startVotingKey"
 			aria-describedby="startVotingKey-charcaseinfo startVotingKey-required startVotingKey-invalid"
-			class="form-control form-control-monospace"
+			class="form-control form-control-lg form-control-monospace"
 			id="startVotingKey"
 			mask="AAAA AAAA AAAA AAAA AAAA AAAA"
 			[showMaskTyped]="true"
@@ -92,7 +88,7 @@
 		></textarea>
 	</vp-clearable-input>
 
-	<p class="mt-3 small" id="startVotingKey-charcaseinfo">
+	<p class="form-text my-2" id="startVotingKey-charcaseinfo">
 		{{ 'startvoting.key.charcaseinfo' | translate }}
 	</p>
 
@@ -101,7 +97,7 @@
 		formSubmitted &&
 		!startVotingKeyBackendError.error
 	) {
-		<p class="alert alert-warning mt-3" id="startVotingKey-required">
+		<p class="alert alert-warning" id="startVotingKey-required">
 			{{ 'startvoting.key.required' | translate }}
 		</p>
 	}
@@ -111,13 +107,10 @@
 		[includeOnly]="ErrorMessage.StartVotingKeyInvalid"
 		alertId="startVotingKey-invalid"
 		class="mt-3"
-	></vp-backenderror>
+	/>
 
-	<vp-extended-factor
-		[formSubmitted]="formSubmitted"
-		[isStartBlocked]="(isStartBlocked$ | async) === true"
-		[voterForm]="voterForm"
-	></vp-extended-factor>
+	<vp-extended-factor [formSubmitted]="formSubmitted" [isStartBlocked]="(isStartBlocked$ | async) === true"
+		[voterForm]="voterForm" />
 
 	<vp-footer>
 		<section aria-live="polite" class="visually-hidden">
@@ -127,8 +120,8 @@
 		</section>
 
 		<button
-				[disabled]="(isLoading$ | async) || (isStartBlocked$ | async)"
-				class="btn btn-dark"
+			[disabled]="(isLoading$ | async) || (isStartBlocked$ | async)"
+			class="btn btn-dark"
 			id="btn_start_voting"
 			type="submit"
 		>

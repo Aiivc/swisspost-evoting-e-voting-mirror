@@ -223,4 +223,78 @@ describe('ModalCandidateComponent', () => {
             ]);
         });
     });
+
+    describe('selection and accumulation behavior', () => {
+        beforeEach(() => {
+            component.electionInformation = MockElectionInformation({ hasLists: false });
+            component.ngAfterContentInit();
+        });
+
+        it('should keep accumulation of existing candidates when adding a new candidate', () => {
+            const [first, second, third] = (component as any).sortedCandidates;
+            expect(first).toBeDefined();
+            expect(second).toBeDefined();
+            expect(third).toBeDefined();
+            component.addedCandidates.set([first, first, second, second]);
+
+            component.toggleCandidate(third);
+
+            expect(component.addedCandidates().map(c => c.candidateIdentification)).toEqual([
+                first.candidateIdentification,
+                first.candidateIdentification,
+                second.candidateIdentification,
+                second.candidateIdentification,
+                third.candidateIdentification,
+            ]);
+        });
+
+        it('should keep accumulation of another candidate when deselecting a different candidate', () => {
+            const [first, second] = (component as any).sortedCandidates;
+            expect(first).toBeDefined();
+            expect(second).toBeDefined();
+            component.addedCandidates.set([first, first, second]);
+
+            component.toggleCandidate(second);
+
+            expect(component.addedCandidates().map(c => c.candidateIdentification)).toEqual([
+                first.candidateIdentification,
+                first.candidateIdentification,
+            ]);
+        });
+
+        it('should keep existing accumulations when selecting another candidate through modal actions', () => {
+            const [first, second, third] = (component as any).sortedCandidates;
+            expect(first).toBeDefined();
+            expect(second).toBeDefined();
+            expect(third).toBeDefined();
+
+            component.toggleCandidate(first);
+            component.toggleCandidate(second);
+            component.accumulateCandidate(first);
+            component.toggleCandidate(third);
+
+            expect(component.addedCandidates().map(c => c.candidateIdentification)).toEqual([
+                first.candidateIdentification,
+                first.candidateIdentification,
+                second.candidateIdentification,
+                third.candidateIdentification,
+            ]);
+        });
+
+        it('should keep accumulated candidate when deselecting another candidate through modal actions', () => {
+            const [first, second] = (component as any).sortedCandidates;
+            expect(first).toBeDefined();
+            expect(second).toBeDefined();
+
+            component.toggleCandidate(first);
+            component.toggleCandidate(second);
+            component.accumulateCandidate(first);
+            component.toggleCandidate(second);
+
+            expect(component.addedCandidates().map(c => c.candidateIdentification)).toEqual([
+                first.candidateIdentification,
+                first.candidateIdentification,
+            ]);
+        });
+    });
 });

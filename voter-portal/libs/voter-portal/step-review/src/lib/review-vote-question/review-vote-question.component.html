@@ -12,7 +12,7 @@
 	This content will be replaced.
 </h4>
 
-@if (chosenAnswer) {
+@if (chosenAnswer && !hideAnswer()) {
 	<vp-answer class="my-2" [isActive]="!isEmptyAnswer">
 		{{ chosenAnswer.answerInformation | translateText }}
 

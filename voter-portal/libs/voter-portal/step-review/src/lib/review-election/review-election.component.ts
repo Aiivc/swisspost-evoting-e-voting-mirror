@@ -43,6 +43,7 @@ type SortableChosenCandidate = ChosenCandidate & {
 export class ReviewElectionComponent implements AfterContentInit {
 	readonly electionGroupIdentification = input.required<string>();
 	readonly electionInformation = input.required<ElectionInformation>();
+	readonly hasAbstained = input(false);
 
 	private electionInformationAnswersSignal?: Signal<ElectionInformationAnswers | undefined>;
 	readonly candidateSortMode = signal<CandidateSortMode>('selection');

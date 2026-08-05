@@ -13,6 +13,7 @@ import { PageNotFoundComponent } from './page-not-found.component';
 describe('PageNotFoundComponent', () => {
 	let component: PageNotFoundComponent;
 	let fixture: ComponentFixture<PageNotFoundComponent>;
+	let pushStateSpy: jest.SpyInstance;
 
 	const translations: Record<string, string> = {
 		'pagenotfound.explanation': 'Message with <strong>bold</strong> text.',
@@ -37,6 +38,7 @@ describe('PageNotFoundComponent', () => {
 	});
 
 	beforeEach(() => {
+		pushStateSpy = jest.spyOn(window.history, 'pushState');
 		fixture = TestBed.createComponent(PageNotFoundComponent);
 		component = fixture.componentInstance;
 		fixture.detectChanges();
@@ -51,5 +53,17 @@ describe('PageNotFoundComponent', () => {
 			'#explanation > strong',
 		);
 		expect(strongText).toBeTruthy();
+	});
+
+	it('should push a history state on init', () => {
+		expect(pushStateSpy).toHaveBeenCalled();
+	});
+
+	it('should push a history state when browser back or forward is triggered', () => {
+		pushStateSpy.mockClear();
+
+		window.dispatchEvent(new PopStateEvent('popstate'));
+
+		expect(pushStateSpy).toHaveBeenCalled();
 	});
 });

@@ -6,7 +6,14 @@ import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
 import {FinalizationPageComponent} from "./finalization-page/finalization-page.component";
 import {InitializationPageComponent} from "./intialization-page/initialization-page.component";
 import {NavigateAwayAction, RouteData, VotingRoutePath} from "@vp/voter-portal-util-types";
-import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isConfigLoaded, isEGovParamsValid, isElectionEventIdValid} from "@vp/voter-portal-ui-guards";
+import {
+	areLegalTermsAccepted,
+	confirmDeactivationIfNeeded,
+	isConfigLoaded,
+	isEGovParamsValid,
+	isElectionEventIdValid,
+	isNotBrowserRefresh
+} from "@vp/voter-portal-ui-guards";
 import {ChooseComponent} from "@vp/voter-portal-step-choose";
 import {ConfirmComponent} from "@vp/voter-portal-step-confirm";
 import {LegalTermsComponent} from "@vp/voter-portal-step-legal-terms";
@@ -29,7 +36,7 @@ export const routes: Routes = [
 		data: {
 			noHeader: true
 		} as RouteData,
-		canActivate: [isElectionEventIdValid, isEGovParamsValid],
+		canActivate: [isNotBrowserRefresh, isElectionEventIdValid, isEGovParamsValid],
 		component: InitializationPageComponent,
 	},
 	{
@@ -37,7 +44,7 @@ export const routes: Routes = [
 		data: {
 			noHeader: true
 		} as RouteData,
-		canActivate: [isElectionEventIdValid],
+		canActivate: [isNotBrowserRefresh, isElectionEventIdValid],
 		component: InitializationPageComponent,
 	},
 	{
@@ -45,12 +52,13 @@ export const routes: Routes = [
 		data: {
 			reachablePaths: [VotingRoutePath.Init],
 		} as RouteData,
-		canActivate: [isConfigLoaded],
+		canActivate: [isNotBrowserRefresh, isConfigLoaded],
 		canDeactivate: [confirmDeactivationIfNeeded],
 		component: LegalTermsComponent,
 	},
 	{
 		path: '',
+		canActivate: [isNotBrowserRefresh],
 		canActivateChild: [areLegalTermsAccepted],
 		children: [
 			{
@@ -112,7 +120,7 @@ export const routes: Routes = [
 			reachablePaths: [VotingRoutePath.Init],
 			navigateAwayAction:  NavigateAwayAction.GoToStartVotingPage,
 		} as RouteData,
-		canActivate: [areLegalTermsAccepted],
+		canActivate: [isNotBrowserRefresh, areLegalTermsAccepted],
 		canDeactivate: [confirmDeactivationIfNeeded],
 		component: FinalizationPageComponent
 	},

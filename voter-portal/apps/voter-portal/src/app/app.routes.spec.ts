@@ -14,6 +14,7 @@ import {
 	confirmDeactivationIfNeeded,
 	isConfigLoaded,
 	isElectionEventIdValid,
+	isNotBrowserRefresh,
 } from '@vp/voter-portal-ui-guards';
 import { VotingRoutePath } from '@vp/voter-portal-util-types';
 import { MockComponent } from 'ng-mocks';
@@ -25,6 +26,7 @@ jest.mock('@vp/voter-portal-ui-guards', () => ({
 	isElectionEventIdValid: jest.fn(),
 	areLegalTermsAccepted: jest.fn(),
 	confirmDeactivationIfNeeded: jest.fn(),
+	isNotBrowserRefresh: jest.fn(() => true),
 }));
 
 @Component({

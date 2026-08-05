@@ -129,20 +129,18 @@ export class ModalCandidateComponent implements AfterContentInit {
     }
 
     toggleCandidate(candidate: ChosenCandidate): void {
+
         this.addedCandidates.update(candidates => {
             const candidateId = candidate.candidateIdentification;
-            const selectedCandidateIds = new Set(candidates.map(c => c.candidateIdentification));
+            const isSelected = candidates.some(
+                c => c.candidateIdentification === candidateId,
+            );
 
-            if (selectedCandidateIds.has(candidateId)) {
-                selectedCandidateIds.delete(candidateId);
-            } else {
-                selectedCandidateIds.add(candidateId);
+            if (isSelected) {
+                return candidates.filter(c => c.candidateIdentification !== candidateId);
             }
 
-            // use the sorted candidates to maintain the order of candidates in the selection
-            return this.sortedCandidates.filter(c =>
-                selectedCandidateIds.has(c.candidateIdentification),
-            );
+            return this.sortByElectionOrder([...candidates, candidate]);
         });
     }
 
@@ -234,5 +232,28 @@ export class ModalCandidateComponent implements AfterContentInit {
             ...candidates.filter(c => c.eligibility !== Eligibility.EXPLICIT),
             ...candidates.filter(c => c.eligibility === Eligibility.EXPLICIT),
         ].map(c => ({ candidateIdentification: c.candidateIdentification }));
+    }
+
+    private sortByElectionOrder(candidates: ChosenCandidate[]): ChosenCandidate[] {
+        const candidateOrder = new Map<string, number>();
+        this.sortedCandidates.forEach((candidate, index) => {
+            const candidateIdentification = candidate.candidateIdentification;
+            if (candidateIdentification) {
+                candidateOrder.set(
+                    `${candidateIdentification}::${candidate.candidateListIdentification ?? ''}`,
+                    index,
+                );
+            }
+        });
+
+        return [...candidates].sort((a, b) => {
+            const aOrder = candidateOrder.get(
+                `${a.candidateIdentification ?? ''}::${a.candidateListIdentification ?? ''}`,
+            );
+            const bOrder = candidateOrder.get(
+                `${b.candidateIdentification ?? ''}::${b.candidateListIdentification ?? ''}`,
+            );
+            return (aOrder ?? Number.MAX_SAFE_INTEGER) - (bOrder ?? Number.MAX_SAFE_INTEGER);
+        });
     }
 }

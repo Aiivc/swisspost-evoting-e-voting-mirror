@@ -10,6 +10,7 @@ import {
 	ReactiveFormsModule,
 } from '@angular/forms';
 import { Store } from '@ngrx/store';
+import { By } from '@angular/platform-browser';
 import { AnswerComponent } from '@vp/voter-portal-ui-components';
 import {
 	RichTextPipe,
@@ -68,5 +69,27 @@ describe('ReviewVoteQuestionComponent', () => {
 
 	it('should create', () => {
 		expect(component).toBeTruthy();
+	});
+
+	it('should render answer when hideAnswer is false', () => {
+		component.chosenAnswer = {
+			answerIdentification: 'answer-id',
+			answerInformation: {},
+		} as unknown as TestAnswerType;
+		fixture.componentRef.setInput('hideAnswer', false);
+		fixture.detectChanges();
+
+		expect(fixture.debugElement.query(By.css('vp-answer'))).toBeTruthy();
+	});
+
+	it('should hide answer when hideAnswer is true', () => {
+		component.chosenAnswer = {
+			answerIdentification: 'answer-id',
+			answerInformation: {},
+		} as unknown as TestAnswerType;
+		fixture.componentRef.setInput('hideAnswer', true);
+		fixture.detectChanges();
+
+		expect(fixture.debugElement.query(By.css('vp-answer'))).toBeFalsy();
 	});
 });

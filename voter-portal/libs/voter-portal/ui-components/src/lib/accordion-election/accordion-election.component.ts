@@ -61,6 +61,8 @@ export class AccordionElectionComponent {
     readonly electionInformation = input.required<ElectionInformation>();
     readonly filledPositionCount = input<number>();
     readonly showCandidates = input(true);
+    readonly collapsed = input<boolean | undefined>();
+    readonly disabled = input<boolean | undefined>();
     readonly candidateSortEnabled = input(false);
     readonly selectedCandidatesCount = input(0);
     readonly sortedEmptyPositions = input<EmptyPosition[] | undefined>();

@@ -55,6 +55,8 @@ class MockAccordionElectionComponent implements AfterContentInit {
 	@Input() candidateSortEnabled?: boolean;
 	@Input() selectedCandidatesCount?: number;
 	@Input() sortedEmptyPositions?: EmptyPosition[];
+	@Input() collapsed?: boolean;
+	@Input() disabled?: boolean;
 	@Output() candidateSortChanged = new EventEmitter<string>();
 
 	ngAfterContentInit() {
@@ -102,6 +104,7 @@ describe('ReviewElectionComponent', () => {
 			'electionInformation',
 			MockElectionInformation(),
 		);
+		fixture.componentRef.setInput('hasAbstained', false);
 
 		fixture.detectChanges();
 	});
@@ -128,6 +131,19 @@ describe('ReviewElectionComponent', () => {
 		expect(electionAccordion.componentInstance.sortedEmptyPositions).toEqual(
 			component.sortedEmptyPositions(),
 		);
+		expect(electionAccordion.componentInstance.collapsed).toBe(false);
+		expect(electionAccordion.componentInstance.disabled).toBe(false);
+	});
+
+	it('should disable and collapse the accordion when abstained', () => {
+		fixture.componentRef.setInput('hasAbstained', true);
+		fixture.detectChanges();
+
+		const electionAccordion = fixture.debugElement.query(
+			By.css('vp-accordion-election'),
+		);
+		expect(electionAccordion.componentInstance.collapsed).toBe(true);
+		expect(electionAccordion.componentInstance.disabled).toBe(true);
 	});
 
 	it('should pass expected inputs to the list component', () => {

@@ -38,6 +38,7 @@
                             [voteIdentification]="voteTexts.voteIdentification"
                             [ballotIdentification]="ballotIdentification"
                             [question]="question"
+                            [hideAnswer]="!!hasAbstained"
                         />
                     </ng-template>
                 </vp-accordion-vote>
@@ -46,6 +47,7 @@
             @if (isElectionTexts(texts) && texts; as electionTexts) {
                 <vp-review-election-group
                     [electionTexts]="electionTexts"
+                    [hasAbstained]="!!hasAbstained"
                     class="d-flex flex-column gap-5"
                 />
             }

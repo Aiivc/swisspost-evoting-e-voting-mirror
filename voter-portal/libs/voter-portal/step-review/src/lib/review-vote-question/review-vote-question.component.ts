@@ -26,6 +26,7 @@ export class ReviewVoteQuestionComponent<
 	readonly voteIdentification = input.required<string>();
 	readonly ballotIdentification = input.required<string>();
 	readonly question = input.required<TQuestion>();
+	readonly hideAnswer = input(false);
 
 	chosenAnswer?: TAnswer;
 

@@ -12,4 +12,5 @@ import { ReviewElectionComponent } from '../review-election/review-election.comp
 })
 export class ReviewElectionGroupComponent {
 	readonly electionTexts = input.required<ElectionTexts>();
+	readonly hasAbstained = input(false);
 }

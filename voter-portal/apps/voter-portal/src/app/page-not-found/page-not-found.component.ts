@@ -12,6 +12,7 @@ import {
 	ErrorStatus,
 	Nullable,
 } from '@vp/voter-portal-util-types';
+import { fromEvent } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
 @Component({
@@ -25,6 +26,16 @@ export class PageNotFoundComponent implements OnInit {
 	error: Nullable<BackendError>;
 
 	public ngOnInit(): void {
+		if (typeof window !== 'undefined') {
+			// Keep user on the error page and block browser back/forward navigation.
+			window.history.pushState(null, '', window.location.href);
+			fromEvent(window, 'popstate')
+				.pipe(takeUntilDestroyed(this.destroyRef))
+				.subscribe(() => {
+					window.history.pushState(null, '', window.location.href);
+				});
+		}
+
 		this.store
 			.select(getBackendError)
 			.pipe(

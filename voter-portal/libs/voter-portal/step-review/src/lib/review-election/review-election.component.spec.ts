@@ -6,9 +6,7 @@ import {
 	AfterContentInit,
 	Component,
 	ContentChildren,
-	EventEmitter,
 	Input,
-	Output,
 	QueryList,
 	signal,
 	TemplateRef,
@@ -27,11 +25,7 @@ import {
 	AnswerCandidateComponent,
 	AnswerListComponent,
 } from '@vp/voter-portal-ui-components';
-import {
-	ElectionInformation,
-	ElectionInformationAnswers,
-	EmptyPosition,
-} from 'e-voting-libraries-ui-kit';
+import { ElectionInformation, ElectionInformationAnswers } from 'e-voting-libraries-ui-kit';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { ReviewElectionComponent } from './review-election.component';
 
@@ -52,12 +46,8 @@ class MockAccordionElectionComponent implements AfterContentInit {
 	readonly emptyPosition = MockEmptyPosition();
 
 	@Input() electionInformation?: ElectionInformation;
-	@Input() candidateSortEnabled?: boolean;
-	@Input() selectedCandidatesCount?: number;
-	@Input() sortedEmptyPositions?: EmptyPosition[];
 	@Input() collapsed?: boolean;
 	@Input() disabled?: boolean;
-	@Output() candidateSortChanged = new EventEmitter<string>();
 
 	ngAfterContentInit() {
 		this.templates.set(this.templateQueryList.toArray());
@@ -123,13 +113,6 @@ describe('ReviewElectionComponent', () => {
 		expect(electionAccordion).toBeTruthy();
 		expect(electionAccordion.componentInstance.electionInformation).toEqual(
 			component.electionInformation(),
-		);
-		expect(electionAccordion.componentInstance.candidateSortEnabled).toBe(true);
-		expect(electionAccordion.componentInstance.selectedCandidatesCount).toBe(
-			component.selectedCandidatesCount,
-		);
-		expect(electionAccordion.componentInstance.sortedEmptyPositions).toEqual(
-			component.sortedEmptyPositions(),
 		);
 		expect(electionAccordion.componentInstance.collapsed).toBe(false);
 		expect(electionAccordion.componentInstance.disabled).toBe(false);

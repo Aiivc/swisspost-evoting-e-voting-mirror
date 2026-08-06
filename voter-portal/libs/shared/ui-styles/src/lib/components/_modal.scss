@@ -142,6 +142,7 @@
 
         @include app.media-breakpoint-down(lg) {
             display: flex;
+            flex-wrap: wrap;
             border-block-end: 1px solid app.$gray-300;
         }
     }

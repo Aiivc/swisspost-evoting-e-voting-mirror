@@ -457,10 +457,11 @@ describe('ChooseElectionComponent', () => {
         expect(chosenCandidates[1].candidateListIdentification).toBeNull();
     }));
 
-    it('should not throw when focusElement is called with fallback missing', fakeAsync(() => {
-        const focus = jest.fn();
+    it('should not throw when focusElement is called without delete buttons', fakeAsync(() => {
+        const addFocus = jest.fn();
         const host = {
-            querySelector: jest.fn().mockReturnValueOnce({ focus }),
+            querySelectorAll: jest.fn().mockReturnValue([]),
+            querySelector: jest.fn().mockReturnValue({ focus: addFocus }),
         };
 
         (
@@ -469,20 +470,21 @@ describe('ChooseElectionComponent', () => {
             }
         ).electionAccordion = () => ({ nativeElement: host });
 
-        component['focusElement']('.btn-add', '.btn-delete');
+        component['focusElement']();
         tick();
-        expect(focus).toHaveBeenCalledTimes(1);
+        expect(addFocus).toHaveBeenCalledTimes(1);
     }));
 
-    it('should focus selector element and fallback element when needed', fakeAsync(() => {
-        const focus = jest.fn();
-        const fallbackFocus = jest.fn();
+    it('should focus closest delete button and clamp to previous when deleting last', fakeAsync(() => {
+        const firstDeleteFocus = jest.fn();
+        const secondDeleteFocus = jest.fn();
+        const remainingDeleteFocus = jest.fn();
         const host = {
-            querySelector: jest
+            querySelectorAll: jest
                 .fn()
-                .mockReturnValueOnce({ focus })
-                .mockReturnValueOnce(null)
-                .mockReturnValueOnce({ focus: fallbackFocus }),
+                .mockReturnValueOnce([{ focus: firstDeleteFocus }, { focus: secondDeleteFocus }])
+                .mockReturnValueOnce([{ focus: remainingDeleteFocus }]),
+            querySelector: jest.fn(),
         };
 
         (
@@ -491,14 +493,13 @@ describe('ChooseElectionComponent', () => {
             }
         ).electionAccordion = () => ({ nativeElement: host });
 
-        component['focusElement']('.btn-add', '.btn-delete');
+        component['focusElement'](1);
         tick();
-        expect(focus).toHaveBeenCalledTimes(1);
+        expect(secondDeleteFocus).toHaveBeenCalledTimes(1);
 
-        host.querySelector.mockReturnValueOnce(null);
-        component['focusElement']('.btn-add', '.btn-delete');
+        component['focusElement'](1);
         tick();
-        expect(fallbackFocus).toHaveBeenCalledTimes(1);
+        expect(remainingDeleteFocus).toHaveBeenCalledTimes(1);
     }));
 
     it('should leave candidates unchanged when all are allowed', fakeAsync(() => {
@@ -537,9 +538,9 @@ describe('ChooseElectionComponent', () => {
         expect(() => {
             (
                 component as unknown as {
-                    focusElement: (selector: string, fallbackSelector: string) => void;
+                    focusElement: (previousFocusedIndex?: number) => void;
                 }
-            ).focusElement('.btn-add', '.btn-delete');
+            ).focusElement();
             tick();
         }).not.toThrow();
     }));

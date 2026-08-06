@@ -41,6 +41,7 @@ import {
 } from 'e-voting-libraries-ui-kit';
 import { NgxMaskDirective } from 'ngx-mask';
 import { take } from 'rxjs/operators';
+import { moveCaretToStartOnFocus } from '@vp/voter-portal-util-helpers';
 
 @Component({
 	selector: 'vp-cast',
@@ -86,6 +87,10 @@ export class CastComponent {
 
 	showFAQ(section: FAQSection): void {
 		this.faqService.showFAQ(section);
+	}
+
+	onConfirmationKeyFocus(event: FocusEvent): void {
+		moveCaretToStartOnFocus(event, this.confirmationKey.value);
 	}
 
 	cast(): void {

@@ -95,6 +95,7 @@
 
         <div class="d-flex align-items-start flex-column flex-sm-row column-gap-3 row-gap-2">
             @let isWriteInConfirmDisabled = !writeInValue() || isAtMandateLimit();
+            @let writeInConfirmDisabledDescriptionId = id + '-confirm-disabled-description';
 
             <vp-write-in-input
                 #writeIn="ngModel"
@@ -114,16 +115,21 @@
             <button
                 type="button"
                 class="btn btn-dark"
-                [disabled]="isWriteInConfirmDisabled"
+                [attr.aria-describedby]="
+                    isWriteInConfirmDisabled ? writeInConfirmDisabledDescriptionId : null
+                "
                 (click)="addWriteInOption(writeIn)"
+                [class.disabled]="isWriteInConfirmDisabled"
+                [aria-disabled]="isWriteInConfirmDisabled"
             >
-                {{
-                    (isWriteInConfirmDisabled
-                        ? 'listandcandidates.writein.confirm.disabled'
-                        : 'listandcandidates.writein.confirm'
-                    ) | translate
-                }}
+                {{ 'listandcandidates.writein.confirm' | translate }}
             </button>
+
+            @if (isWriteInConfirmDisabled) {
+                <span class="visually-hidden" [id]="writeInConfirmDisabledDescriptionId">
+                    {{ 'listandcandidates.writein.confirm.disabled' | translate }}
+                </span>
+            }
         </div>
 
         <ng-template #writeInTooltip>

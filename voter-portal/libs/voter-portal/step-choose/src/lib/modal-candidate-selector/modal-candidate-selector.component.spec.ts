@@ -84,6 +84,9 @@ describe('ModalCandidateSelectorComponent', () => {
 
 		expect(component.isEligible()).toBe(false);
 		expect(getCheckbox().disabled).toBe(true);
+		expect(getCheckbox().getAttribute('aria-describedby')).toBe(
+			`selector-disabled-message-${candidate.candidateIdentification}-not-eligible`,
+		);
 	});
 
 	it('should render a disabled checkbox when selection is full and candidate is not selected', () => {
@@ -92,6 +95,9 @@ describe('ModalCandidateSelectorComponent', () => {
 		fixture.detectChanges();
 
 		expect(getCheckbox().disabled).toBe(true);
+		expect(getCheckbox().getAttribute('aria-describedby')).toBe(
+			`selector-disabled-message-${candidate.candidateIdentification}-selection-full`,
+		);
 	});
 
 	it('should render enabled checkbox when candidate is eligible and not at limit', () => {
@@ -119,6 +125,7 @@ describe('ModalCandidateSelectorComponent', () => {
 
 		expect(getCheckbox().disabled).toBe(false);
 		expect(getCheckbox().checked).toBe(true);
+		expect(getCheckbox().getAttribute('aria-describedby')).toBeNull();
 	});
 
 	it('should render a disabled checkbox when selection is full and candidate is not selected on the current position', () => {
@@ -128,6 +135,33 @@ describe('ModalCandidateSelectorComponent', () => {
 		fixture.detectChanges();
 
 		expect(getCheckbox().disabled).toBe(true);
+		expect(getCheckbox().getAttribute('aria-describedby')).toBe(
+			`selector-disabled-message-${candidate.candidateIdentification}-selection-full`,
+		);
+	});
+
+	it('should reference already-selected message when candidate is readonly', () => {
+		fixture.componentRef.setInput('readonlyCandidates', [
+			{ candidateIdentification: candidate.candidateIdentification },
+		]);
+		fixture.detectChanges();
+
+		expect(getCheckbox().disabled).toBe(true);
+		expect(getCheckbox().getAttribute('aria-describedby')).toBe(
+			`selector-disabled-message-${candidate.candidateIdentification}-already-selected`,
+		);
+	});
+
+	it('should reference both messages when not eligible and selection is full', () => {
+		fixture.componentRef.setInput('readonlyCandidates', []);
+		fixture.componentRef.setInput('allowedCandidateIds', new Set(['other-id']));
+		fixture.componentRef.setInput('isSelectionFull', true);
+		fixture.componentRef.setInput('allChosenCandidates', []);
+		fixture.detectChanges();
+
+		expect(getCheckbox().getAttribute('aria-describedby')).toBe(
+			`selector-disabled-message-${candidate.candidateIdentification}-not-eligible selector-disabled-message-${candidate.candidateIdentification}-selection-full`,
+		);
 	});
 
 	it('should emit selectedChange when an enabled checkbox is clicked', () => {

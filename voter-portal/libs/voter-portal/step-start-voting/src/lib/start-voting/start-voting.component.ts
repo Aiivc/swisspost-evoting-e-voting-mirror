@@ -2,7 +2,7 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { AsyncPipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, OnInit } from '@angular/core';
 import {
 	FormBuilder,
 	FormControl,
@@ -38,8 +38,10 @@ import {
 import {
 	focusBackendErrorMessage,
 	focusFirstInvalidControl,
+	moveCaretToStartOnFocus,
 } from '@vp/voter-portal-util-helpers';
 import {
+	BackendError,
 	ErrorStatus,
 	ExtendedAuthenticationFactorType,
 	FAQSection,
@@ -67,6 +69,7 @@ import { ExtendedFactorComponent } from '../extended-factor/extended-factor.comp
 })
 export class StartVotingComponent implements OnInit {
 	readonly configuration = inject(ConfigurationService);
+	private readonly hostElement = inject(ElementRef<HTMLElement>);
 	private readonly store = inject(Store);
 	private readonly fb = inject(FormBuilder);
 	private readonly faqService = inject(FAQService);
@@ -122,6 +125,10 @@ export class StartVotingComponent implements OnInit {
 		}
 	}
 
+	onStartVotingKeyFocus(event: FocusEvent): void {
+		moveCaretToStartOnFocus(event, this.startVotingKey.value);
+	}
+
 	start(): void {
 		this.formSubmitted = true;
 		if (this.voterForm.invalid) {
@@ -137,11 +144,13 @@ export class StartVotingComponent implements OnInit {
 		this.store
 			.select(getBackendError)
 			.pipe(
-				filter((error) => error !== null),
+				filter((error): error is BackendError => error !== null),
 				take(1),
 			)
-			.subscribe(() => {
-				focusBackendErrorMessage();
+			.subscribe((error) => {
+				if (!this.focusBackendErrorField(error)) {
+					focusBackendErrorMessage();
+				}
 			});
 	}
 
@@ -153,5 +162,27 @@ export class StartVotingComponent implements OnInit {
 		Object.values(this.voterForm.controls)
 			.filter((control) => control.invalid)
 			.forEach((control) => control.reset());
+	}
+
+	private focusBackendErrorField(error: BackendError): boolean {
+		const host = this.hostElement.nativeElement as HTMLElement;
+
+		if (error.errorStatus === ErrorStatus.StartVotingKeyInvalid) {
+			const startVotingKeyElement = host.querySelector(
+				'#startVotingKey',
+			) as HTMLElement | null;
+			startVotingKeyElement?.focus();
+			return !!startVotingKeyElement;
+		}
+
+		if (error.errorStatus === ErrorStatus.ExtendedFactorInvalid) {
+			const extendedFactorElement = host.querySelector(
+				'#dateOfBirth, #yearOfBirth',
+			) as HTMLElement | null;
+			extendedFactorElement?.focus();
+			return !!extendedFactorElement;
+		}
+
+		return false;
 	}
 }

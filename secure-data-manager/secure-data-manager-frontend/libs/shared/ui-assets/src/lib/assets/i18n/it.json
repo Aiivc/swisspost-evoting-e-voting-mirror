@@ -6,11 +6,11 @@
         "loading": "Caricamento",
         "previous": "Precedente",
         "next": "Avanti",
-        "finish": "Terminare",
+        "finish": "Termina",
         "cancel": "Annulla",
         "confirm": "Conferma",
-        "save": "Salvare",
-        "delete": "Eliminare",
+        "save": "Salva",
+        "delete": "Elimina",
         "close": "Chiudi",
         "hide": "Nascondi",
         "show": "Mostra"
@@ -19,10 +19,16 @@
         "generic": "Qualcosa è andato storto. Contattare il supporto.",
         "TIME_OUT": "La richiesta è scaduta. Si prega di riprovare.",
         "CONNECTION_ERROR": "Errore di connessione. Si prega di riprovare.",
-        "BALLOT_BOX_MIXING_ERROR": "La miscelazione dell'urna è fallita a causa di una controversia. Si prega di risolvere la controversia e riprovare."
+        "BALLOT_BOX_MIXING_ERROR": "Il mescolamento dell'urna è fallito a causa di una controversia. Si prega di risolvere la controversia e riprovare."
     },
     "progress": {
-        "estimatedRemaining": "~{{minutes}} min rimanenti"
+        "estimatedRemaining": "Ancora ca. {{minutes}} min",
+        "elapsedTime": "Durata",
+        "processedOperations": "Operazioni elaborate",
+        "started": "Avviato",
+        "ended": "Terminato",
+        "cpuUsage": "Utilizzo della CPU",
+        "memory": "Memoria"
     },
     "header": {
         "votingServerConnection": {
@@ -54,7 +60,7 @@
         "UPLOAD_CONFIGURATION_1": "Carica configurazione 1",
         "VERIFY_CCR_EXPONENTIATION_PROOFS": "Verifica prove CCR",
         "CONSTITUTE_ELECTORAL_BOARD": "Commissione elettorale",
-        "COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
+        "COLLECT_DATA_VERIFIER_SETUP": "Verificatore (Setup)",
         "EXPORT_TO_ONLINE_4": "Esporta [4]",
         "IMPORT_FROM_SETUP_4": "Importa [4]",
         "CONFIGURE_VOTER_PORTAL": "Configura il portale di voto",
@@ -105,13 +111,13 @@
         }
     },
     "preConfigure": {
-        "title": "Preconfigurazione dell’Evento Elettorale",
+        "title": "Preconfigurazione dell’evento elettorale",
         "instruction": "Si prega di validare l’evento elettorale e avviare la preconfigurazione.",
         "encryptionGroupSeed": "Seed del parametro di crittografia",
         "confirmation": "Confermo che tutte le informazioni sono corrette.",
         "pageActions": {
             "instruction": "Si prega di validare l’evento elettorale e avviare la preconfigurazione.",
-            "loadingSummary": "Caricamento riepilogo scrutinio...",
+            "loadingSummary": "Caricamento riepilogo dell’evento elettorale...",
             "preConfigure": "Preconfigura",
             "reload": "Ricarica",
             "inProgress": "Preconfigurazione in corso...",
@@ -119,7 +125,7 @@
             "error": {
                 "DEFAULT": "La preconfigurazione non è riuscita. Riprovare.",
                 "LOADING_SUMMARY_ERROR": "Il caricamento del riepilogo dell’evento elettorale è fallito. Riprovare.",
-                "IO_EXCEPTION": "Il caricamento del file di preconfigurazione è fallito. Si prega di verificare che la cartella di input esista e riprovare.",
+                "IO_EXCEPTION": "Impossibile leggere il file. Si prega di verificare il file e riprovare.",
                 "UNCHECKED_IO_EXCEPTION": "Il caricamento del file di preconfigurazione è fallito. Si prega di verificare che la cartella di input esista e riprovare."
             }
         }
@@ -128,13 +134,13 @@
         "title": "Precalcolo delle carte di legittimazione",
         "instruction": "Si prega di avviare il precalcolo delle carte di legittimazione.",
         "pageActions": {
-            "preCompute": "Precalcolo",
+            "preCompute": "Precalcola",
             "instruction": "Si prega di avviare il precalcolo.",
             "inProgress": "Precalcolo in corso...",
             "processCompleted": "Il precalcolo è stato completato con successo!",
             "error": {
                 "DEFAULT": "Il precalcolo non è riuscito. Riprovare.",
-                "NEGATIVE_CHUNK_SIZE": "La dimensione del chunk non può essere negativa."
+                "NEGATIVE_CHUNK_SIZE": "Impossibile avviare il precalcolo. Si prega di verificare la dimensione del chunk e riprovare."
             }
         }
     },
@@ -146,11 +152,11 @@
         },
         "export": {
             "title": {
-                "1": "Esporta Evento Elettorale [1]",
-                "2": "Esporta Evento Elettorale [2]",
-                "3": "Esporta Evento Elettorale [3]",
-                "4": "Esporta Evento Elettorale [4]",
-                "5": "Esporta Evento Elettorale [5]"
+                "1": "Esporta evento elettorale [1]",
+                "2": "Esporta evento elettorale [2]",
+                "3": "Esporta evento elettorale [3]",
+                "4": "Esporta evento elettorale [4]",
+                "5": "Esporta evento elettorale [5]"
             },
             "instruction": "Si prega di verificare la cartella di esportazione.",
             "pageActions": {
@@ -173,11 +179,11 @@
         },
         "import": {
             "title": {
-                "1": "Importa Evento Elettorale [1]",
-                "2": "Importa Evento Elettorale [2]",
-                "3": "Importa Evento Elettorale [3]",
-                "4": "Importa Evento Elettorale [4]",
-                "5": "Importa Evento Elettorale [5]"
+                "1": "Importa evento elettorale [1]",
+                "2": "Importa evento elettorale [2]",
+                "3": "Importa evento elettorale [3]",
+                "4": "Importa evento elettorale [4]",
+                "5": "Importa evento elettorale [5]"
             },
             "instruction": "Si prega di selezionare il file di importazione corrispondente per continuare il processo.",
             "from": {
@@ -214,7 +220,6 @@
     "generate": {
         "title": "Generazione delle carte di legittimazione",
         "instruction": "Si prega di attendere il completamento della generazione.",
-        "description": "Si prega di attendere fino al termine della generazione.",
         "pageActions": {
             "generate": "Genera",
             "instruction": "Si prega di avviare la generazione.",
@@ -224,10 +229,10 @@
         }
     },
     "requestCcKeys": {
-        "title": "Richiesta Chiavi di Crittografia dei Componenti di Controllo",
+        "title": "Richiesta chiavi di crittografia dei componenti di controllo",
         "instruction": "Si prega di attendere il completamento della richiesta delle chiavi CC.",
         "pageActions": {
-            "request": "Richiesta",
+            "request": "Richiedi",
             "instruction": "Si prega di avviare la richiesta delle chiavi CC.",
             "inProgress": "Richiesta delle chiavi CC in corso...",
             "processCompleted": "La richiesta delle chiavi CC è stata completata.",
@@ -236,16 +241,16 @@
     },
     "upload": {
         "title": {
-            "1": "Carica Configurazione 1",
-            "2": "Carica Configurazione 2"
+            "1": "Carica configurazione 1",
+            "2": "Carica configurazione 2"
         },
         "instruction": "Si prega di attendere il completamento del caricamento della configurazione.",
         "pageActions": {
             "upload": "Carica",
             "instruction": "Si prega di avviare il caricamento.",
             "inProgress": {
-                "1": "Carica Configurazione 1 in corso...",
-                "2": "Carica Configurazione 2 in corso..."
+                "1": "Caricamento della configurazione 1 in corso...",
+                "2": "Caricamento della configurazione 2 in corso..."
             },
             "processCompleted": "La configurazione è stata caricata.",
             "error": "Il caricamento della configurazione non è riuscito. Riprovare."
@@ -333,7 +338,7 @@
         }
     },
     "download": {
-        "title": "Scarica le carte di legittimazione",
+        "title": "Scaricamento delle carte di legittimazione",
         "instruction": "Si prega di avviare lo scaricamento delle carte di legittimazione.",
         "pageActions": {
             "download": "Scarica",
@@ -344,7 +349,7 @@
         }
     },
     "generatePrintFile": {
-        "title": "Generazione del File di Stampa",
+        "title": "Generazione del file di stampa",
         "instruction": "Si prega di avviare la generazione del file di stampa.",
         "pageActions": {
             "generate": "Genera",
@@ -364,7 +369,7 @@
         }
     },
     "configureVoterPortal": {
-        "title": "Configura il portale di voto",
+        "title": "Configurazione del portale di voto",
         "instruction": "Si prega di configurare il portale di voto fornendo i file di configurazione, favicon e logo.",
         "pageActions": {
             "instruction": "Si prega di configurare il portale di voto.",
@@ -425,16 +430,16 @@
         },
         "confirmation": {
             "title": "Conferma mescolamento e scaricamento urne",
-            "body": "Per favore conferma il mescolamento e lo scaricamento della/e {{productiveBallotBoxCount}} urna/e produttiva/e e della/e {{testBallotBoxCount}} urna/e di prova:"
+            "body": "Si prega di confermare il mescolamento e lo scaricamento della/e {{productiveBallotBoxCount}} urna/e produttiva/e e della/e {{testBallotBoxCount}} urna/e di test:"
         }
     },
     "authoriseDecrypt": {
-        "title": "Autorizza decrittazione della commissione elettorale",
+        "title": "Autorizzazione della decrittazione della commissione elettorale",
         "instruction": "Si prega di inserire la propria password della commissione elettorale.",
         "pageActions": {
             "setAllPasswords": "Si prega di inserire tutte le password.",
             "allPasswordsSet": "È ora possibile decrittare.",
-            "decrypt": "Decrittazione",
+            "decrypt": "Decritta",
             "back": "Indietro"
         },
         "error": {
@@ -446,7 +451,7 @@
         "instruction": "È possibile decrittare urne di test e regolari.",
         "mixedAndDownloadedBoxesSection": {
             "decryptionReady": "Si prega di selezionare le urne da decrittare",
-            "decryption": "Decrittazione urne",
+            "decryption": "Decritta",
             "decryptionInProgress": "Decrittazione in corso...",
             "error": {
                 "DEFAULT": "La decrittazione non è riuscita.",
@@ -454,7 +459,7 @@
             }
         },
         "tallySection": {
-            "fullTallyNotReady": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne decrittate. Per contare l’evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
+            "fullTallyNotReady": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne decrittate. Per il conteggio dell’evento elettorale, si prega di decrittare le urne rimanenti.",
             "fullTallyReady": "Tutte le urne sono state decrittate, si prega di raccogliere il dataset di conteggio del verificatore."
         }
     },
@@ -490,13 +495,13 @@
                 "DEFAULT": "Errore",
                 "TIME_OUT": "Timeout",
                 "CONNECTION_ERROR": "Errore di connessione",
-                "BALLOT_BOX_MIXING_ERROR": "Miscelazione non riuscita"
+                "BALLOT_BOX_MIXING_ERROR": "Mescolamento non riuscito"
             }
         },
         "results": "Risultati"
     },
     "selectSettings": {
-        "title": "Seleziona evento elettorale",
+        "title": "Selezione dell’evento elettorale",
         "instruction": "Si prega di selezionare le impostazioni di seguito.",
         "existingSettings": "Evento elettorale esistente:",
         "pageActions": {
@@ -509,14 +514,14 @@
         }
     },
     "manageSettings": {
-        "title": "Gestisci proprietà dell’evento elettorale",
-        "instruction": "Verifica la configurazione SDM per l’evento elettorale di seguito.",
+        "title": "Gestione delle proprietà dell’evento elettorale",
+        "instruction": "Si prega di verificare la configurazione SDM per l’evento elettorale di seguito.",
         "pageActions": {
             "instruction": "Si prega di controllare la configurazione.",
             "delete": "Elimina",
             "save": "Salva",
             "start": "Avvia SDM",
-            "starting": "SDM sta partendo con la tua configurazione."
+            "starting": "SDM si sta avviando con la Sua configurazione."
         },
         "properties": {
             "overallSection": {
@@ -526,7 +531,7 @@
                     "policy": {
                         "instruction": "Il valore del seed dovrebbe corrispondere al seguente formato: CT_YYYYMMDD_XY01.",
                         "prefix": "CT: abbreviazione cantonale, ad esempio SG, TG...",
-                        "date": "Data del sondaggio nel formato ’YYYYMMDD’.",
+                        "date": "Data dell’evento elettorale nel formato ’YYYYMMDD’.",
                         "suffix": "XY01: Test a Test (TT) / Test a Prod (TP) / Prod a Prod (PP), seguito dal numero di sequenza ascendente.",
                         "delimiter": "Un delimitatore di trattino basso \"_\" tra ogni parte.",
                         "ruleMet": "Soddisfatto:",
@@ -539,9 +544,9 @@
                 "title": "Configurazione della connessione",
                 "voterPortalHost": "URL del portale di voto",
                 "votingServerHost": "URL del server di voto",
-                "twoWaySSLLocation": "Posizione del keystore TLS bidirezionale (.file p12)",
-                "twoWaySSLPwdLocation": "Posizione della password TLS bidirezionale (.file txt)",
-                "useProxy": "Utilizare un proxy",
+                "twoWaySSLLocation": "Posizione del keystore TLS bidirezionale (file .p12)",
+                "twoWaySSLPwdLocation": "Posizione della password TLS bidirezionale (file .txt)",
+                "useProxy": "Utilizzare un proxy",
                 "proxyConfig": "Configurazione del proxy",
                 "proxyConfigPlaceholder": "http.proxyHost=proxy.example.com",
                 "proxyConfigError": "Configurazione proxy non valida. Ogni riga deve utilizzare una proprietà proxy nota (ad es. http.proxyHost, http.proxyPort) con un valore valido. I caratteri speciali non sono consentiti."

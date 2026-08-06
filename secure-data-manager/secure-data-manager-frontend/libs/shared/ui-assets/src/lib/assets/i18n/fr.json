@@ -17,12 +17,18 @@
     },
     "error": {
         "generic": "Quelque chose s’est mal passé. Contactez le support.",
-        "TIME_OUT": "La demande a expiré. Veuillez réessayer s’il vous plaît.",
+        "TIME_OUT": "La demande a expiré. Veuillez réessayer.",
         "CONNECTION_ERROR": "Une erreur de connexion s’est produite. Veuillez vérifier votre connexion et réessayer.",
-        "BALLOT_BOX_MIXING_ERROR": "Le brassage de l'urne a échoué en raison d'un conflit. Veuillez résoudre le conflit et réessayer."
+        "BALLOT_BOX_MIXING_ERROR": "Le brassage de l’urne a échoué en raison d’un conflit. Veuillez résoudre le conflit et réessayer."
     },
     "progress": {
-        "estimatedRemaining": "~{{minutes}} min restantes"
+        "estimatedRemaining": "Env. {{minutes}} min restantes",
+        "elapsedTime": "Durée",
+        "processedOperations": "Opérations traitées",
+        "started": "Démarré",
+        "ended": "Terminé",
+        "cpuUsage": "Utilisation du processeur",
+        "memory": "Mémoire"
     },
     "header": {
         "votingServerConnection": {
@@ -39,7 +45,7 @@
     "stepper": {
         "UPLOAD_PRE_CONFIGURATION": "Transférer",
         "PRE_CONFIGURE": "Préconfigurer",
-        "PRE_COMPUTE": "Précalcul",
+        "PRE_COMPUTE": "Précalculer",
         "EXPORT_TO_ONLINE_1": "Exporter [1]",
         "IMPORT_FROM_SETUP_1": "Importer [1]",
         "REQUEST_CC_KEYS": "Demander des clés CC",
@@ -68,9 +74,9 @@
     "passwords": {
         "boardMembers": {
             "password": "Mot de passe défini :",
-            "activeMember": "Le membre actuel du conseil est :",
-            "membersWithoutPassword": "Membres suivants du conseil",
-            "membersWithPassword": "Anciens membres du conseil",
+            "activeMember": "Le membre actuel de la commission électorale est :",
+            "membersWithoutPassword": "Membres suivants de la commission électorale",
+            "membersWithPassword": "Anciens membres de la commission électorale",
             "allPasswordsSet": "Tous les mots de passe sont définis, veuillez continuer.",
             "allPasswordsSetTitle": "Mot de passe"
         },
@@ -117,8 +123,8 @@
             "inProgress": "Préconfiguration en cours...",
             "complete": "La préconfiguration a été traitée avec succès !",
             "error": {
-                "DEFAULT": "La préconfiguration a échoué. Veuillez réessayer s’il vous plaît.",
-                "LOADING_SUMMARY_ERROR": "Le chargement des informations du scrutin a échoué. Veuillez réessayer s’il vous plaît.",
+                "DEFAULT": "La préconfiguration a échoué. Veuillez réessayer.",
+                "LOADING_SUMMARY_ERROR": "Le chargement des informations du scrutin a échoué. Veuillez réessayer.",
                 "IO_EXCEPTION": "La lecture du fichier a échoué. Veuillez vérifier le fichier et réessayer.",
                 "UNCHECKED_IO_EXCEPTION": "Le téléversement a échoué. Veuillez vérifier que le dossier input existe et réessayer."
             }
@@ -128,12 +134,12 @@
         "title": "Précalcul des cartes de vote",
         "instruction": "Veuillez démarrer le précalcul des cartes de vote.",
         "pageActions": {
-            "preCompute": "Précalcul",
+            "preCompute": "Précalculer",
             "instruction": "Veuillez démarrer le précalcul.",
             "inProgress": "Précalcul en cours...",
             "processCompleted": "Le précalcul a été traité avec succès !",
             "error": {
-                "DEFAULT": "Le précalcul a échoué. Veuillez réessayer s’il vous plaît.",
+                "DEFAULT": "Le précalcul a échoué. Veuillez réessayer.",
                 "NEGATIVE_CHUNK_SIZE": "Le précalcul n’a pas pu être démarré. Veuillez vérifier la taille du chunk et réessayer."
             }
         }
@@ -146,11 +152,11 @@
         },
         "export": {
             "title": {
-                "1": "Exporter Scrutin [1]",
-                "2": "Exporter Scrutin [2]",
-                "3": "Exporter Scrutin [3]",
-                "4": "Exporter Scrutin [4]",
-                "5": "Exporter Scrutin [5]"
+                "1": "Exporter le scrutin [1]",
+                "2": "Exporter le scrutin [2]",
+                "3": "Exporter le scrutin [3]",
+                "4": "Exporter le scrutin [4]",
+                "5": "Exporter le scrutin [5]"
             },
             "instruction": "Veuillez vérifier le dossier d’exportation.",
             "pageActions": {
@@ -166,26 +172,26 @@
                 "instruction": "Veuillez vérifier le dossier d’exportation.",
                 "inProgress": "Exportation en cours...",
                 "error": {
-                    "DEFAULT": "L’exportation a échoué. Veuillez réessayer s’il vous plaît.",
+                    "DEFAULT": "L’exportation a échoué. Veuillez réessayer.",
                     "OUTPUT_FOLDER_MISSING": "L’exportation a échoué. Veuillez vérifier que le dossier output existe et réessayer."
                 }
             }
         },
         "import": {
             "title": {
-                "1": "Importer scrutin [1]",
-                "2": "Importer scrutin [2]",
-                "3": "Importer scrutin [3]",
-                "4": "Importer scrutin [4]",
-                "5": "Importer scrutin[5]"
+                "1": "Importer le scrutin [1]",
+                "2": "Importer le scrutin [2]",
+                "3": "Importer le scrutin [3]",
+                "4": "Importer le scrutin [4]",
+                "5": "Importer le scrutin [5]"
             },
             "instruction": "Veuillez sélectionner le fichier d’importation correspondant pour continuer le processus.",
             "from": {
-                "1": "depuis la configuration.",
-                "2": "depuis en ligne.",
-                "3": "depuis la configuration.",
-                "4": "depuis la configuration.",
-                "5": "depuis en ligne."
+                "1": "depuis Setup.",
+                "2": "depuis Online.",
+                "3": "depuis Setup.",
+                "4": "depuis Setup.",
+                "5": "depuis Online."
             },
             "pageActions": {
                 "import": "Importer",
@@ -200,7 +206,7 @@
                 },
                 "inProgress": "Importation en cours...",
                 "error": {
-                    "DEFAULT": "L’import a échoué. Veuillez réessayer s’il vous plaît.",
+                    "DEFAULT": "L’import a échoué. Veuillez réessayer.",
                     "CHECK_ZIP_PASSWORD": "L’import a échoué. Veuillez vérifier le mot de passe du fichier zip et réessayer.",
                     "USB_DIRECTORY_NOT_EXIST": "L’import a échoué. Veuillez vérifier que le dossier USB existe et réessayer.",
                     "IMPORT_STEP_NOT_EXIST": "Le contenu de l’importation ne correspond pas à une importation valide. Veuillez vérifier le contenu et réessayer.",
@@ -214,24 +220,23 @@
     "generate": {
         "title": "Génération de cartes de vote",
         "instruction": "Veuillez patienter pendant que la génération se termine.",
-        "description": "Veuillez patienter jusqu’à ce que la génération soit terminée.",
         "pageActions": {
             "generate": "Générer",
             "instruction": "Veuillez démarrer la génération.",
             "inProgress": "Génération en cours...",
             "processCompleted": "Toutes les cartes de vote ont été générées.",
-            "error": "La génération a échoué. Veuillez réessayer s’il vous plaît."
+            "error": "La génération a échoué. Veuillez réessayer."
         }
     },
     "requestCcKeys": {
         "title": "Demander des clés de chiffrement des composants de contrôle",
         "instruction": "Veuillez patienter pendant que la demande de clés CC se termine.",
         "pageActions": {
-            "request": "Demande",
+            "request": "Demander",
             "instruction": "Veuillez démarrer la demande de clés CC.",
             "inProgress": "Demande de clés CC en cours...",
             "processCompleted": "La demande de clés CC est terminée.",
-            "error": "La demande de clés CC a échoué. Veuillez réessayer s’il vous plaît."
+            "error": "La demande de clés CC a échoué. Veuillez réessayer."
         }
     },
     "upload": {
@@ -248,27 +253,27 @@
                 "2": "Transfert de la configuration 2 en cours..."
             },
             "processCompleted": "La configuration a été téléversée.",
-            "error": "Le transfert a échoué. Veuillez réessayer s’il vous plaît."
+            "error": "Le transfert a échoué. Veuillez réessayer."
         },
         "voterPortalUrlSection": {
-            "title": "URL du Portail de vote",
+            "title": "URL du portail de vote",
             "ready": "Le portail de vote est prêt, veuillez copier l’URL.",
             "url": "URL",
             "copy": "Copier l’URL"
         }
     },
     "verifyCcrExponentiationProofs": {
-        "title": "Vérification des preuves d'exponentiation CCR",
-        "instruction": "Veuillez démarrer la vérification des preuves d'exponentiation CCR.",
+        "title": "Vérification des preuves d’exponentiation CCR",
+        "instruction": "Veuillez démarrer la vérification des preuves d’exponentiation CCR.",
         "pageActions": {
             "verify": "Vérifier",
             "instruction": "Veuillez démarrer la vérification.",
             "inProgress": "Vérification en cours...",
             "continueReady": "Dès que la vérification a démarré, allez à Online-PC.",
             "continueProgress": "Pendant la vérification, vous pouvez continuer le processus en parallèle.",
-            "processCompleted": "Les preuves d'exponentiation CCR ont été vérifiées avec succès !",
+            "processCompleted": "Les preuves d’exponentiation CCR ont été vérifiées avec succès !",
             "error": {
-                "DEFAULT": "La vérification des preuves d'exponentiation CCR a échoué. Veuillez réessayer."
+                "DEFAULT": "La vérification des preuves d’exponentiation CCR a échoué. Veuillez réessayer."
             }
         }
     },
@@ -279,10 +284,10 @@
             "setAllPasswords": "Veuillez définir tous les mots de passe.",
             "allPasswordsSet": "Vous pouvez constituer la commission électorale.",
             "constitute": "Constituer",
-            "instruction": "Veuillez commencer la constitution du bureau électoral.",
+            "instruction": "Veuillez commencer la constitution de la commission électorale.",
             "inProgress": "Constitution en cours...",
             "complete": "La commission électorale a été constituée avec succès.",
-            "error": "La constitution a échoué. Veuillez réessayer s’il vous plaît."
+            "error": "La constitution a échoué. Veuillez réessayer."
         }
     },
     "compute": {
@@ -293,7 +298,7 @@
             "instruction": "Veuillez démarrer le calcul.",
             "inProgress": "Calcul en cours...",
             "processCompleted": "Le calcul a été traité avec succès !",
-            "error": "Le calcul a échoué. Veuillez réessayer s’il vous plaît."
+            "error": "Le calcul a échoué. Veuillez réessayer."
         }
     },
     "dataCollection": {
@@ -340,7 +345,7 @@
             "instruction": "Veuillez commencer le téléchargement.",
             "inProgress": "Téléchargement en cours...",
             "complete": "Les cartes de vote ont été téléchargées avec succès.",
-            "error": "Le téléchargement a échoué. Veuillez réessayer s’il vous plaît."
+            "error": "Le téléchargement a échoué. Veuillez réessayer."
         }
     },
     "generatePrintFile": {
@@ -369,13 +374,13 @@
         "pageActions": {
             "instruction": "Veuillez configurer le portail de vote.",
             "inProgress": "Transfert de la configuration en cours...",
-            "processCompleted": "La configuration a été transféré avec succès.",
+            "processCompleted": "La configuration a été transférée avec succès.",
             "warning": {
                 "NOT_SYNCHRONIZED": "La configuration locale n’est pas synchronisée avec celle du serveur.",
                 "NO_CONFIGURATION": "Le fichier de configuration et/ou les images du portail de vote sont absents ou corrompus."
             },
             "submit": "Transférer",
-            "reload": "Rafraîchir",
+            "reload": "Recharger",
             "SearchConfiguration": "Recherche de la configuration en cours...",
             "error": {
                 "DEFAULT": "Le transfert de la configuration du portail de vote a échoué.",
@@ -397,8 +402,8 @@
         "displayWriteInFAQ": {
             "label": "FAQ sur les votes manuscrits",
             "show": "Affichée",
-            "showNot": "Pas affichée",
-            "unknown": "Inconnu"
+            "showNot": "Non affichée",
+            "unknown": "Inconnue"
         },
         "extendedAuthenticationFactorType": {
             "label": "Caractéristique d’authentification étendue",
@@ -418,14 +423,14 @@
             "error": "Le brassage et le téléchargement ont échoué."
         },
         "exportSection": {
-            "mixAndDownloadNotComplete": "<strong>{{count}}</strong> sur <strong>{{total}}</strong> urnes mélangées et téléchargées.",
-            "mixAndDownloadComplete": "Toutes les urnes sont mélangées et téléchargées.",
+            "mixAndDownloadNotComplete": "<strong>{{count}}</strong> sur <strong>{{total}}</strong> urnes brassées et téléchargées.",
+            "mixAndDownloadComplete": "Toutes les urnes sont brassées et téléchargées.",
             "exportTemporary": "Exportation partielle",
             "error": "L’exportation a échoué."
         },
         "confirmation": {
             "title": "Confirmation du brassage et du téléchargement des urnes",
-            "body": "Veuillez s’il vous plaît confirmer le brassage et le téléchargement de(s) {{productiveBallotBoxCount}} urne(s) productive(s) et de(s) {{testBallotBoxCount}} urne(s) de test :"
+            "body": "Veuillez confirmer le brassage et le téléchargement de(s) {{productiveBallotBoxCount}} urne(s) productive(s) et de(s) {{testBallotBoxCount}} urne(s) de test :"
         }
     },
     "authoriseDecrypt": {
@@ -449,13 +454,13 @@
             "decryption": "Déchiffrer les urnes",
             "decryptionInProgress": "Déchiffrement en cours...",
             "error": {
-                "DEFAULT": "La déchiffrement a échoué.",
+                "DEFAULT": "Le déchiffrement a échoué.",
                 "INVALID_SIGNATURE": "Impossible de valider la signature du hachage du mot de passe."
             }
         },
         "tallySection": {
             "fullTallyNotReady": "<strong>{{count}}</strong> sur <strong>{{total}}</strong> urnes déchiffrées. Pour dépouiller le scrutin, veuillez déchiffrer les urnes restantes.",
-            "fullTallyReady": "Toutes les urnes sont déchiffrées, veuillez collecter le dataset de dépouillement du Verifier."
+            "fullTallyReady": "Toutes les urnes sont déchiffrées, veuillez collecter le jeu de données de dépouillement du Verifier."
         }
     },
     "semanticInformation": {
@@ -484,8 +489,8 @@
             "uploaded": "Transférée",
             "mixing": "Brassage...",
             "downloading": "Téléchargement...",
-            "mixedAndDownloaded": "Mélangée et téléchargée",
-            "decrypting": "Déchiffrer...",
+            "mixedAndDownloaded": "Brassée et téléchargée",
+            "decrypting": "Déchiffrement...",
             "decrypted": "Déchiffrée",
             "error": {
                 "DEFAULT": "Erreur",
@@ -555,7 +560,7 @@
                 "externalConfigurationFolder": "Emplacement du fichier de configuration externe (configuration-anonymized.xml).",
                 "printFolder": "Dossier du fichier d’impression",
                 "verifierFolder": "Dossier des données du Verifier",
-                "tallyFolder": "Dossier du fichier du dépouillement",
+                "tallyFolder": "Dossier du fichier de dépouillement",
                 "voterPortalConfigurationFolder": "Dossier de configuration du portail de vote",
                 "disFolder": "Dossier des données du DIS",
                 "password": "Mot de passe de chiffrement pour l’import/export SDM et les datasets du Verifier"

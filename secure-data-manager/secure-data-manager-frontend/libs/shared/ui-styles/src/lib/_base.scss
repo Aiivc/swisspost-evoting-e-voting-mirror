@@ -26,6 +26,8 @@ $alert-margin-bottom: 0;
 // Theming variables specific to each sdm application
 @import 'theme';
 
+$progress-border-radius: var(--bs-border-radius-pill);
+
 @import 'bootstrap/scss/variables';
 @import 'bootstrap/scss/variables-dark';
 

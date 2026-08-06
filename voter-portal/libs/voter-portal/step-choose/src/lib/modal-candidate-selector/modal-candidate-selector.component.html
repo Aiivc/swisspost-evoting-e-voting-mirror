@@ -2,15 +2,11 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
-@let messageId = 'selector-disabled-message-' + candidateId();
-
 <vp-answer class="d-flex gap-3 align-items-center" [class.readonly]="isReadonly()">
     <input
         [checked]="isSelected()"
         [disabled]="!isEnabled()"
-        [attr.aria-describedby]="
-            isReadonly() || !isEnabled() || isSelectionFull() ? messageId : null
-        "
+        [attr.aria-describedby]="describedBy()"
         (change)="selectedChange.emit()"
         class="form-check-input flex-shrink-0 mt-1"
         id="candidate-item--{{ candidateId() }}"
@@ -49,18 +45,18 @@
     </div>
 
     @if (isReadonly()) {
-        <p class="m-0 text-muted fs-small" [id]="messageId + '-already-selected'">
+        <p class="m-0 text-muted fs-small" [id]="alreadySelectedMessageId()">
             {{ 'candidateselection.candidateresult.alreadyselected' | translate }}
         </p>
     } @else {
         @if (!isEligible()) {
-            <p class="visually-hidden" [id]="messageId + '-not-eligible'">
+            <p class="visually-hidden" [id]="notEligibleMessageId()">
                 {{ 'candidateselection.candidateresult.noteligible' | translate }}
             </p>
         }
 
-        @if (isSelectionFull()) {
-            <p class="visually-hidden" [id]="messageId + '-selection-full'">
+        @if (!isSelected() && isSelectionFull()) {
+            <p class="visually-hidden" [id]="selectionFullMessageId()">
                 {{ 'candidateselection.candidateresult.selectionfull' | translate }}
             </p>
         }

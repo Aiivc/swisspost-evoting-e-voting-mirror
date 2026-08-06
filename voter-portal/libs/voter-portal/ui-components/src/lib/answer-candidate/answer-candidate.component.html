@@ -36,6 +36,12 @@
 			candidateShortChoiceReturnCode()?.shortChoiceReturnCode;
 		as shortChoiceReturnCode
 	) {
+        @if (writeIn && writeInPosition?.returnCodeWriteInDescription; as returnCodeWriteInDescription) {
+            <p class="mb-0 fs-small">
+                {{ returnCodeWriteInDescription | translateText }}
+            </p>
+        }
+
 		<p
 			class="shortChoiceReturnCode word-break mb-0 fw-bold d-flex align-items-center gap-2 mt-2"
 		>
@@ -45,5 +51,9 @@
 			}}</span>
 			{{ shortChoiceReturnCode }}
 		</p>
-	}
+	} @else if (writeIn && writeInPosition?.returnCodeWriteInDescription; as returnCodeWriteInDescription) {
+        <p class="mb-0 fs-small">
+            {{'listandcandidates.writein' | translate }}
+        </p>
+    }
 </vp-answer>

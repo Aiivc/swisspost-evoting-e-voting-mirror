@@ -13,16 +13,22 @@
         "delete": "Löschen",
         "close": "Schliessen",
         "hide": "Verbergen",
-        "show": "Angezeigt"
+        "show": "Anzeigen"
     },
     "error": {
         "generic": "Etwas ist schiefgelaufen. Kontaktieren Sie den Support.",
         "TIME_OUT": "Zeitüberschreitung. Bitte versuchen Sie es erneut.",
         "CONNECTION_ERROR": "Verbindungsfehler. Bitte versuchen Sie es erneut.",
-        "BALLOT_BOX_MIXING_ERROR": "Stimmabgabeurne konnte nicht gemixt werden. Ein Konflikt wurde erkannt. Bitte lösen Sie den Konflikt und versuchen Sie es erneut."
+        "BALLOT_BOX_MIXING_ERROR": "Urne konnte nicht gemischt werden. Ein Konflikt wurde erkannt. Bitte lösen Sie den Konflikt und versuchen Sie es erneut."
     },
     "progress": {
-        "estimatedRemaining": "~{{minutes}} Min. verbleibend"
+        "estimatedRemaining": "Noch ca. {{minutes}} Min.",
+        "elapsedTime": "Dauer",
+        "processedOperations": "Verarbeitete Operationen",
+        "started": "Gestartet",
+        "ended": "Beendet",
+        "cpuUsage": "CPU-Auslastung",
+        "memory": "Arbeitsspeicher"
     },
     "header": {
         "votingServerConnection": {
@@ -201,7 +207,7 @@
                 "inProgress": "Import läuft...",
                 "error": {
                     "DEFAULT": "Der Import ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
-                    "CHECK_ZIP_PASSWORD": "Der Import ist fehlgeschlagen. Bitte überprüfen Sie das ZIP Passwort und versuchen Sie es erneut.",
+                    "CHECK_ZIP_PASSWORD": "Der Import ist fehlgeschlagen. Bitte überprüfen Sie das ZIP-Passwort und versuchen Sie es erneut.",
                     "USB_DIRECTORY_NOT_EXIST": "Der Import des Urnengangs ist fehlgeschlagen. Bitte überprüfen Sie, dass der USB-Ordner existiert und versuchen Sie es erneut.",
                     "IMPORT_STEP_NOT_EXIST": "Der Import des Urnengangs ist fehlgeschlagen. Bitte überprüfen Sie den Urnengang und versuchen Sie es erneut.",
                     "IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "Der Importinhalt entspricht nicht dem aktuellen Import-Schritt. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut.",
@@ -214,7 +220,6 @@
     "generate": {
         "title": "Generierung der Stimmrechtsausweise",
         "instruction": "Bitte warten Sie, bis die Generierung abgeschlossen ist.",
-        "description": "Bitte warten Sie, bis die Generierung abgeschlossen ist.",
         "pageActions": {
             "generate": "Generieren",
             "instruction": "Bitte starten Sie die Generierung.",
@@ -251,7 +256,7 @@
             "error": "Der Upload ist fehlgeschlagen. Bitte versuchen Sie es erneut."
         },
         "voterPortalUrlSection": {
-            "title": "Wahl- und Abstimmungsportal - URL",
+            "title": "URL des Wahl- und Abstimmungsportals",
             "ready": "Das Wahl- und Abstimmungsportal ist bereit, bitte kopieren Sie die URL.",
             "url": "URL",
             "copy": "URL kopieren"
@@ -279,7 +284,7 @@
             "setAllPasswords": "Bitte setzen Sie alle Passwörter.",
             "allPasswordsSet": "Sie können die Wahlbehörde konstituieren.",
             "constitute": "Konstituieren",
-            "instruction": "Bitte beginnen Sie mit der Bildung des Wahlvorstands.",
+            "instruction": "Bitte beginnen Sie mit der Konstituierung der Wahlbehörde.",
             "inProgress": "Konstituierung läuft...",
             "complete": "Die Wahlbehörde wurde erfolgreich konstituiert.",
             "error": "Die Konstituierung ist fehlgeschlagen. Bitte versuchen Sie es erneut."
@@ -309,7 +314,7 @@
             "collect": "Daten sammeln",
             "complete": {
                 "setup": "Dataset wurde erfolgreich erstellt.",
-                "tally": "Dataset und Auszählungsdatei wurde erfolgreich erstellt."
+                "tally": "Dataset und Auszählungsdatei wurden erfolgreich erstellt."
             },
             "instruction": {
                 "setup": "Bitte starten Sie die Datensammlung für den Verifier.",
@@ -318,7 +323,7 @@
             "inProgress": "Datensammlung läuft...",
             "error": {
                 "DEFAULT": "Die Datensammlung ist fehlgeschlagen.",
-                "OUTPUT_FOLDER_MISSING": "Die Datensammlung ist fehlgeschlagen. Bitte überprüfen Sie, dass der verifier-output Ordner existiert und versuchen Sie es erneut."
+                "OUTPUT_FOLDER_MISSING": "Die Datensammlung ist fehlgeschlagen. Bitte überprüfen Sie, dass der verifier-output-Ordner existiert und versuchen Sie es erneut."
             }
         },
         "datasetInfo": {
@@ -372,7 +377,7 @@
             "processCompleted": "Die Konfiguration wurde erfolgreich hochgeladen.",
             "warning": {
                 "NOT_SYNCHRONIZED": "Die lokale Konfiguration ist nicht mit der Serverkonfiguration synchronisiert.",
-                "NO_CONFIGURATION": "Die Konfigurationsdatei und/oder die Bilder des Wahlportals fehlen oder sind beschädigt."
+                "NO_CONFIGURATION": "Die Konfigurationsdatei und/oder die Bilder des Wahl- und Abstimmungsportals fehlen oder sind beschädigt."
             },
             "submit": "Hochladen",
             "reload": "Neu laden",
@@ -410,7 +415,7 @@
     },
     "mixAndDownload": {
         "title": "Mischen und Herunterladen von Urnen",
-        "instruction": "Sie können Test- und reguläre Urnen mischen und herunterladen, Test Urnen exportieren.",
+        "instruction": "Sie können Test- und reguläre Urnen mischen und herunterladen, Test-Urnen exportieren.",
         "uploadedBoxesSection": {
             "mixAndDownloadReady": "Bitte wählen Sie Urnen zum Mischen und Herunterladen aus",
             "mixAndDownload": "Urnen mischen und herunterladen",
@@ -501,7 +506,7 @@
         "existingSettings": "Bestehende Urnengänge:",
         "pageActions": {
             "selectInstruction": "Bitte wählen Sie einen Urnengang aus.",
-            "add": "Neuer hinzufügen",
+            "add": "Neuen hinzufügen",
             "copy": "Kopieren",
             "select": "Auswählen",
             "addSettingsInstruction": "Keine vorhandene Konfiguration, bitte fügen Sie eine neue hinzu.",
@@ -509,13 +514,13 @@
         }
     },
     "manageSettings": {
-        "title": "Verwalten Sie die Eigenschaften des Urnengangs",
+        "title": "Verwaltung der Eigenschaften des Urnengangs",
         "instruction": "Überprüfen Sie die SDM-Konfiguration des Urnengangs.",
         "pageActions": {
             "instruction": "Bitte überprüfen Sie die Konfiguration.",
             "delete": "Löschen",
             "save": "Speichern",
-            "start": "Starten Sie SDM",
+            "start": "SDM starten",
             "starting": "SDM wird mit Ihrer Konfiguration gestartet."
         },
         "properties": {

@@ -143,11 +143,20 @@ export class ChooseElectionDirect implements OnInit {
     }
 
     toggleWriteIn(index: number, shouldSelect: boolean): void {
-        this.selectedWriteIns.update(selectedWriteIns =>
-            this.writeInOptions().filter((writeIn, i) =>
-                i === index ? shouldSelect : selectedWriteIns.includes(writeIn),
-            ),
-        );
+        const writeIn = this.writeInOptions()[index];
+        if (!writeIn) {
+            return;
+        }
+
+        this.selectedWriteIns.update(selectedWriteIns => {
+            if (shouldSelect) {
+                return selectedWriteIns.includes(writeIn)
+                    ? selectedWriteIns
+                    : [...selectedWriteIns, writeIn];
+            }
+
+            return selectedWriteIns.filter((selectedWriteIn) => selectedWriteIn !== writeIn);
+        });
 
         this.resetFormPositionAligned();
     }
@@ -173,7 +182,16 @@ export class ChooseElectionDirect implements OnInit {
     }
 
     removeWriteInOption(index: number): void {
-        this.toggleWriteIn(index, false);
+        const writeInToRemove = this.writeInOptions()[index];
+        if (!writeInToRemove) {
+            return;
+        }
+
+        this.writeInOptions.update(options => options.filter((_, i) => i !== index));
+        this.selectedWriteIns.update(selectedWriteIns =>
+            selectedWriteIns.filter(writeIn => writeIn !== writeInToRemove),
+        );
+        this.resetFormPositionAligned();
         setTimeout(() => this.writeInInput().focus());
     }
 
@@ -204,6 +222,9 @@ export class ChooseElectionDirect implements OnInit {
 
         if (!chosenWriteIns) return;
 
+        this.writeInOptions.update(writeInOptions =>
+            writeInOptions.filter(writeIn => allowedWriteIns.has(writeIn)),
+        );
         this.selectedWriteIns.update(selectedWriteIns =>
             selectedWriteIns.filter(writeIn => allowedWriteIns.has(writeIn)),
         );
@@ -235,6 +256,7 @@ export class ChooseElectionDirect implements OnInit {
 
         this.electionInformationAnswerFormGroup.controls.chosenCandidates.reset(
             chosenCandidates,
+            { emitEvent: false },
         );
 
         const { chosenWriteIns } = this.electionInformationAnswerFormGroup.controls;
@@ -252,8 +274,12 @@ export class ChooseElectionDirect implements OnInit {
                 },
             );
 
-            chosenWriteIns.reset(writeInValues);
+            chosenWriteIns.reset(writeInValues, { emitEvent: false });
         }
+
+        this.electionInformationAnswerFormGroup.updateValueAndValidity({
+            emitEvent: true,
+        });
     }
 
     private syncSelectionStateFromAnswer(answer: ElectionInformationAnswers): void {
@@ -273,7 +299,12 @@ export class ChooseElectionDirect implements OnInit {
                 .filter((writeIn): writeIn is string => !!writeIn);
 
             this.selectedWriteIns.set(selectedWriteIns);
-            this.writeInOptions.set(selectedWriteIns);
+            this.writeInOptions.update(writeInOptions => {
+                const selectedWriteInsToAdd = selectedWriteIns.filter(
+                    selectedWriteIn => !writeInOptions.includes(selectedWriteIn),
+                );
+                return [...writeInOptions, ...selectedWriteInsToAdd];
+            });
         }
     }
 }

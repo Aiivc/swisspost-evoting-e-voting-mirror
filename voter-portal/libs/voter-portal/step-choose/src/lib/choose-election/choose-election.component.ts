@@ -211,8 +211,6 @@ export class ChooseElectionComponent implements AfterContentInit {
 
     removeWriteIn(writeIn: FormControl<string | null>): void {
         this.writeIns.update(writeIns => writeIns.filter(w => w !== writeIn));
-
-        this.focusElement('.btn-delete', '.btn-add');
     }
 
     accumulateCandidate(index: number): void {
@@ -246,7 +244,7 @@ export class ChooseElectionComponent implements AfterContentInit {
             `${this.translateService.instant('listandcandidates.clearcomplete.screenreader')} ${candidateName}`,
         );
 
-        this.focusElement('.btn-delete', '.btn-add');
+        this.focusElement(index);
     }
 
     openCandidateSelectionModal() {
@@ -409,19 +407,26 @@ export class ChooseElectionComponent implements AfterContentInit {
         setTimeout(() => this.liveAnnouncement.set(message));
     }
 
-    private focusElement(selector: string, fallbackSelector: string) {
+    private focusElement(deleteButtonIndex?: number) {
         setTimeout(() => {
             const host: HTMLElement = this.electionAccordion()?.nativeElement;
 
             if (!host) return;
 
-            const element = host.querySelector<HTMLElement>(selector);
-            if (element) {
-                element.focus();
-            } else {
-                const fallbackElement = host.querySelector<HTMLElement>(fallbackSelector);
-                fallbackElement?.focus();
+            const deleteButtons = Array.from(host.querySelectorAll<HTMLElement>('.btn-delete'));
+
+            if (deleteButtons.length > 0) {
+                const targetIndex =
+                    deleteButtonIndex === undefined
+                        ? 0
+                        : Math.min(Math.max(deleteButtonIndex, 0), deleteButtons.length - 1);
+
+                deleteButtons[targetIndex].focus();
+                return;
             }
+
+            const addButton = host.querySelector<HTMLElement>('.btn-add');
+            addButton?.focus();
         });
     }
 }

@@ -47,6 +47,7 @@
 
 	<vp-clearable-input buttonLabel="cast.confirmationkey.clear">
 		<textarea
+			(focus)="onConfirmationKeyFocus($event)"
 			[class.is-invalid]="
 				(keyForm.submitted && confirmationKey?.invalid) ||
 				confirmationKeyInvalidBackendError.error ||

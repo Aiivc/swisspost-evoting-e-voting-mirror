@@ -1,7 +1,11 @@
 <!--
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<vp-accordion-election [electionInformation]="electionInformation()" [candidateSortEnabled]="true" [selectedCandidatesCount]="selectedCandidatesCount" [sortedEmptyPositions]="sortedEmptyPositions()" [collapsed]="hasAbstained()" [disabled]="hasAbstained()" (candidateSortChanged)="onCandidateSortChanged($event)">
+<vp-accordion-election
+	[electionInformation]="electionInformation()"
+	[collapsed]="hasAbstained()"
+	[disabled]="hasAbstained()"
+>
 	<ng-template #listTemplate>
 		<vp-answer-list
 			[electionInformationAnswers]="electionInformationAnswers"

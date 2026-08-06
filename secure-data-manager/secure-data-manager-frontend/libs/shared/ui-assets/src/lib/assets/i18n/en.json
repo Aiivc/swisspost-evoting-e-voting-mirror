@@ -22,7 +22,13 @@
         "BALLOT_BOX_MIXING_ERROR": "Ballot box mixing failed due to a dispute. Please resolve the dispute and retry."
     },
     "progress": {
-        "estimatedRemaining": "~{{minutes}} min remaining"
+        "estimatedRemaining": "Approx. {{minutes}} min remaining",
+        "elapsedTime": "Duration",
+        "processedOperations": "Processed operations",
+        "started": "Started",
+        "ended": "Ended",
+        "cpuUsage": "CPU usage",
+        "memory": "Memory"
     },
     "header": {
         "votingServerConnection": {
@@ -133,8 +139,8 @@
             "inProgress": "Precomputation in progress...",
             "processCompleted": "Precomputation has been processed successfully!",
             "error": {
-                "DEFAULT": "The pre-computation of the verification card sets has failed. Please try again.",
-                "NEGATIVE_CHUNK_SIZE": "The pre-computation could not be started. Please check the chunk size and try again."
+                "DEFAULT": "The precomputation of the verification card sets has failed. Please try again.",
+                "NEGATIVE_CHUNK_SIZE": "The precomputation could not be started. Please check the chunk size and try again."
             }
         }
     },
@@ -190,7 +196,7 @@
             "pageActions": {
                 "import": "Import",
                 "complete": "Import has been successfully processed!",
-                "instruction": "Please select to requested import file",
+                "instruction": "Please select the requested import file.",
                 "importNumber": {
                     "1": "[1]",
                     "2": "[2]",
@@ -214,7 +220,6 @@
     "generate": {
         "title": "Generation of Verification Card Sets",
         "instruction": "Please wait for the generation to complete.",
-        "description": "Please wait until the generation is finished.",
         "pageActions": {
             "generate": "Generate",
             "instruction": "Please start the generation.",
@@ -328,7 +333,7 @@
         },
         "tallyFileInfo": {
             "title": "Tally File Information",
-            "targetFolder": "Target Folder",
+            "targetFolder": "Target folder",
             "filename": "Filename"
         }
     },
@@ -542,7 +547,7 @@
                 "twoWaySSLLocation": "Two way TLS keystore location (.p12 file)",
                 "twoWaySSLPwdLocation": "Two way TLS password location (.txt file)",
                 "useProxy": "Use a proxy",
-                "proxyConfig": "Proxy configuration.",
+                "proxyConfig": "Proxy configuration",
                 "proxyConfigPlaceholder": "http.proxyHost=proxy.example.com",
                 "proxyConfigError": "Invalid proxy configuration. Each line must use a known proxy property (e.g., http.proxyHost, http.proxyPort) with a valid value. Special characters are not allowed."
             },

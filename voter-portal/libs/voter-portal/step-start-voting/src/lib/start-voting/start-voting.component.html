@@ -71,6 +71,7 @@
 
 	<vp-clearable-input buttonLabel="startvoting.key.clear">
 		<textarea
+			(focus)="onStartVotingKeyFocus($event)"
 			(keydown.enter)="submitFormOnEnter()"
 			[class.is-invalid]="
 				(formSubmitted && startVotingKey.invalid) ||

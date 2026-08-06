@@ -176,6 +176,40 @@ describe('ChooseElectionDirect', () => {
 	});
 
 	describe('write-ins', () => {
+		it('should expose disabled confirmation text only as aria description when confirm is disabled', () => {
+			createComponent({ writeInsAllowed: true });
+
+			const confirmButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+				'button.btn-dark',
+			);
+			const disabledDescription: HTMLElement =
+				fixture.nativeElement.querySelector(
+					'.visually-hidden[id$="-confirm-disabled-description"]',
+				);
+
+			expect(confirmButton.getAttribute('aria-describedby')).toBe(
+				`${electionInformation.election.electionIdentification}-write-in-confirm-disabled-description`,
+			);
+			expect(confirmButton.getAttribute('aria-label')).toBeNull();
+			expect(disabledDescription).toBeTruthy();
+		});
+
+		it('should remove disabled confirmation aria description when confirm is enabled', () => {
+			createComponent({ writeInsAllowed: true });
+			component.writeInValue.set('Jane Doe');
+			fixture.detectChanges();
+
+			const confirmButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+				'button.btn-dark',
+			);
+			const disabledDescription = fixture.nativeElement.querySelector(
+				'.visually-hidden[id$="-confirm-disabled-description"]',
+			);
+
+			expect(confirmButton.getAttribute('aria-describedby')).toBeNull();
+			expect(disabledDescription).toBeNull();
+		});
+
 		it('should add and auto-select write-in when space is available', fakeAsync(() => {
 			createComponent({ writeInsAllowed: true });
 
@@ -190,6 +224,31 @@ describe('ChooseElectionDirect', () => {
 			flushMicrotasks();
 
 			expect(component.writeInOptions()).toEqual(['Jane Doe']);
+		}));
+
+		it('should keep write-in option visible when deselected', fakeAsync(() => {
+			createComponent({ writeInsAllowed: true });
+
+			const writeInModel = {
+				invalid: false,
+				value: 'Jane Doe',
+				reset: jest.fn(),
+			} as unknown as NgModel;
+
+			component.writeInValue.set('Jane Doe');
+			component.addWriteInOption(writeInModel);
+			flushMicrotasks();
+
+			component.toggleWriteIn(0, false);
+			flushMicrotasks();
+
+			expect(component.writeInOptions()).toEqual(['Jane Doe']);
+			expect(component.selectedWriteIns()).toEqual([]);
+			expect(
+				component.electionInformationAnswerFormGroup.controls.chosenWriteIns
+					?.getRawValue()
+					.every(entry => entry.writeIn === null),
+			).toBe(true);
 		}));
 
 		it('should show errors and not add invalid write-in', () => {

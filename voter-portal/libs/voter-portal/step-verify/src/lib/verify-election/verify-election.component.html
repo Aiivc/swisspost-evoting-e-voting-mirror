@@ -4,6 +4,10 @@
 
 <vp-accordion-election
 	[electionInformation]="electionInformation()"
+	[candidateSortEnabled]="true"
+	[selectedCandidatesCount]="selectedCandidatesCount"
+	[sortedEmptyPositions]="sortedEmptyPositions()"
+	(candidateSortChanged)="onCandidateSortChanged($event)"
 >
 	<ng-template #listTemplate>
 		<vp-answer-list

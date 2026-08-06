@@ -6,5 +6,6 @@ export * from './lib/focus-first-invalid-control';
 export * from './lib/focus-backend-error-message';
 export * from './lib/get-accumulation';
 export * from './lib/is-eligible';
+export * from './lib/move-caret-to-start-on-focus';
 export * from './lib/normalize-for-search';
 export * from './lib/get-raw-value-observer';

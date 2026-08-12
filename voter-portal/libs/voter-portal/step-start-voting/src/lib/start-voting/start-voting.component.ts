@@ -2,7 +2,14 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { AsyncPipe } from '@angular/common';
-import { Component, ElementRef, inject, OnInit } from '@angular/core';
+import {
+	AfterViewInit,
+	Component,
+	ElementRef,
+	inject,
+	OnInit,
+	viewChild,
+} from '@angular/core';
 import {
 	FormBuilder,
 	FormControl,
@@ -67,12 +74,15 @@ import { ExtendedFactorComponent } from '../extended-factor/extended-factor.comp
 		TranslatePipe,
 	],
 })
-export class StartVotingComponent implements OnInit {
+export class StartVotingComponent implements OnInit, AfterViewInit {
 	readonly configuration = inject(ConfigurationService);
 	private readonly hostElement = inject(ElementRef<HTMLElement>);
 	private readonly store = inject(Store);
 	private readonly fb = inject(FormBuilder);
 	private readonly faqService = inject(FAQService);
+	private readonly showFaqButton = viewChild('showFaqButton', {
+		read: ElementRef,
+	});
 	readonly cancelProcessService = inject(ProcessCancellationService);
 
 	readonly CancelState = CancelState;
@@ -113,6 +123,10 @@ export class StartVotingComponent implements OnInit {
 		) {
 			this.store.dispatch(SharedActions.serverErrorCleared());
 		}
+	}
+
+	ngAfterViewInit(): void {
+		this.focusFaqButtonOnStart();
 	}
 
 	submitFormOnEnter(): void {
@@ -156,6 +170,10 @@ export class StartVotingComponent implements OnInit {
 
 	showFAQ(): void {
 		this.faqService.showFAQ(FAQSection.WhatIsStartVotingKey);
+	}
+
+	private focusFaqButtonOnStart(): void {
+		setTimeout(() => this.showFaqButton()?.nativeElement.focus());
 	}
 
 	private resetInvalidControls() {

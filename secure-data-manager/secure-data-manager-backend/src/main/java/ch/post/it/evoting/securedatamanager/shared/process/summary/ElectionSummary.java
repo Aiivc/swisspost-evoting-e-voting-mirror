@@ -43,7 +43,7 @@ public class ElectionSummary {
 		this.writeInsAllowed = writeInsAllowed;
 		checkArgument(candidateAccumulation >= 0, "The candidate accumulation must be positive.");
 		this.candidateAccumulation = candidateAccumulation;
-		checkArgument(numberOfCandidates >= 1, "The number of candidates must be greater or equal to 1.");
+		checkArgument(numberOfCandidates >= 0, "The number of candidates must be positive.");
 		this.numberOfCandidates = numberOfCandidates;
 		checkArgument(numberOfNonEmptyLists >= 0, "The number of non-empty lists must be positive.");
 		this.numberOfNonEmptyLists = numberOfNonEmptyLists;

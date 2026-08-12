@@ -1,7 +1,15 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Component, computed, inject, Signal } from '@angular/core';
+import {
+    AfterViewInit,
+    Component,
+    computed,
+    ElementRef,
+    inject,
+    Signal,
+    viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Store } from '@ngrx/store';
@@ -55,7 +63,7 @@ import { VerifyVoteQuestionComponent } from '../verify-vote-question/verify-vote
         SortByPipe,
     ],
 })
-export class VerifyComponent {
+export class VerifyComponent implements AfterViewInit {
     private readonly store = inject(Store);
     private readonly faqService = inject(FAQService);
 
@@ -65,6 +73,9 @@ export class VerifyComponent {
     protected readonly isElectionTexts = isElectionTexts;
 
     private readonly modalService = inject(NgbModal);
+    private readonly showFaqChoiceCodesButton = viewChild('showFaqChoiceCodesButton', {
+        read: ElementRef,
+    });
 
     presentationGroups: Signal<PresentationGroup[]> =
         this.store.selectSignal(getPresentationGroups);
@@ -72,6 +83,10 @@ export class VerifyComponent {
     voteSentButNotCastInPreviousSession: Signal<boolean> = this.store.selectSignal(
         getVoteSentButNotCastInPreviousSession,
     );
+
+    ngAfterViewInit(): void {
+        setTimeout(() => this.showFaqChoiceCodesButton()?.nativeElement.focus());
+    }
 
     readonly abstentionCodeByGroup = computed(() => {
         const abstentionCodes = this.store.selectSignal(getAbstentionChoiceReturnCodes)() ?? [];

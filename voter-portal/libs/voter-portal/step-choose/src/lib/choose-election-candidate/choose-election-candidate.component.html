@@ -30,20 +30,22 @@
     </div>
 
     <div class="flex-shrink-0">
-        <button
-            (click)="accumulated.emit()"
-            [disabled]="!canAccumulateCandidate()"
-            [attr.aria-describedby]="disabledAccumulationFeedback()?.id"
-            class="btn btn-link text-decoration-none btn-accumulate"
-            type="button"
-        >
-            <vp-icon name="plus-lg" />
-            {{ 'listandcandidates.cumulate' | translate }}
-            <span class="visually-hidden">
+        @if (isAccumulationAllowed()) {
+            <button
+                (click)="accumulated.emit()"
+                [disabled]="!canAccumulateCandidate()"
+                [attr.aria-describedby]="disabledAccumulationFeedback()?.id"
+                class="btn btn-link text-decoration-none btn-accumulate"
+                type="button"
+            >
+                <vp-icon name="plus-lg" />
+                {{ 'listandcandidates.cumulate' | translate }}
+                <span class="visually-hidden">
                 {{ 'listandcandidates.currentcandidateis' | translate }}
-                {{ candidate().displayCandidateLine1 | translateText }}
+                    {{ candidate().displayCandidateLine1 | translateText }}
             </span>
-        </button>
+            </button>
+        }
 
         <button
             (click)="unselectCandidate()"

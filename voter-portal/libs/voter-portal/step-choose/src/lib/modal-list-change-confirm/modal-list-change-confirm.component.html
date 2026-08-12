@@ -25,7 +25,13 @@
 </div>
 
 <div class="modal-footer flex-column flex-sm-row-reverse align-items-stretch justify-content-start">
-    <button (click)="activeModal.close(true)" class="btn btn-dark" ngbAutofocus type="button">
+    <button
+        #changeListButton
+        (click)="activeModal.close(true)"
+        class="btn btn-dark"
+        ngbAutofocus
+        type="button"
+    >
         {{ 'listandcandidates.changelistquestion.yes' | translate }}
     </button>
 

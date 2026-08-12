@@ -13,7 +13,7 @@ import {
 	NgbActiveModal,
 	NgbCollapse,
 } from '@ng-bootstrap/ng-bootstrap';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { TranslationListDirective } from '@vp/voter-portal-ui-directives';
 import { ConfigurationService } from '@vp/voter-portal-ui-services';
 import {
@@ -27,6 +27,7 @@ import { Observable } from 'rxjs';
 @Component({
 	selector: 'vp-faq',
 	templateUrl: './faq-modal.component.html',
+	styles: [`.accordion-button { font-weight: normal }`],
 	imports: [
 		NgbAccordionDirective,
 		NgbAccordionItem,
@@ -45,7 +46,6 @@ import { Observable } from 'rxjs';
 export class FAQModalComponent implements AfterViewInit {
 	readonly configuration = inject(ConfigurationService);
 	readonly activeModal = inject(NgbActiveModal);
-	private readonly translate = inject(TranslateService);
 
 	additionalFAQs$!: Observable<FAQSectionContent[]>;
 	activeFAQSection: FAQSection | undefined;

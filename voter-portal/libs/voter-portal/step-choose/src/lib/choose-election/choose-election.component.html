@@ -42,6 +42,7 @@
                     @if (emptyPositions().length > 0) {
                         <button
                             (click)="openCandidateSelectionModal()"
+                            [id]="'select-candidates-btn-' + electionInformation().election.electionIdentification"
                             class="btn btn-link text-decoration-none py-1"
                             type="button"
                         >

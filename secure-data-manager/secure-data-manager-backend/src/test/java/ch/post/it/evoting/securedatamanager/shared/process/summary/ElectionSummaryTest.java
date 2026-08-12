@@ -278,16 +278,16 @@ class ElectionSummaryTest {
 				.setNumberOfMandates(numberOfMandates)
 				.setWriteInsAllowed(writeInsAllowed)
 				.setCandidateAccumulation(candidateAccumulation)
-				.setNumberOfCandidates(-50)
+				.setNumberOfCandidates(-1)
 				.setNumberOfNonEmptyLists(numberOfNonEmptyLists)
 				.setNumberOfUnionLists(numberOfUnionLists);
 		assertThrows(IllegalArgumentException.class, builder::build);
 	}
 
 	@Test
-	@DisplayName("should throw exception when numberOfCandidates is zero")
-	void shouldThrowExceptionWhenNumberOfCandidatesIsZero() {
-		final ElectionSummary.Builder builder = new ElectionSummary.Builder()
+	@DisplayName("should create instance when numberOfCandidates is zero")
+	void shouldCreateInstanceWhenNumberOfCandidatesIsZero() {
+		assertDoesNotThrow(() -> new ElectionSummary.Builder()
 				.setElectionIdentification(electionId)
 				.setElectionPosition(electionPosition)
 				.setElectionType(electionType)
@@ -298,8 +298,8 @@ class ElectionSummaryTest {
 				.setCandidateAccumulation(candidateAccumulation)
 				.setNumberOfCandidates(0)
 				.setNumberOfNonEmptyLists(numberOfNonEmptyLists)
-				.setNumberOfUnionLists(numberOfUnionLists);
-		assertThrows(IllegalArgumentException.class, builder::build);
+				.setNumberOfUnionLists(numberOfUnionLists)
+				.build());
 	}
 
 	@Test

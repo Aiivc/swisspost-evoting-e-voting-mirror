@@ -21,7 +21,13 @@
 </div>
 
 <div class="modal-footer flex-column flex-sm-row-reverse align-items-stretch justify-content-start">
-    <button (click)="activeModal.close(true)" class="btn btn-dark" ngbAutofocus type="button">
+    <button
+        #confirmButton
+        id="confirm-button"
+        (click)="activeModal.close(true)"
+        class="btn btn-dark"
+        type="button"
+    >
         @if (confirmIcon) {
             <vp-icon [name]="confirmIcon" />
         }

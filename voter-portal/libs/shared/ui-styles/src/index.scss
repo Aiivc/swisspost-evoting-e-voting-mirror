@@ -13,6 +13,8 @@
 html,
 body {
     overscroll-behavior: none;
+    // Prevents iOS Safari from zooming in on double-tap
+    touch-action: manipulation;
 }
 
 .position-sticky {

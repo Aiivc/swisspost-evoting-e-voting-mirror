@@ -1,7 +1,13 @@
 /*!
  * (c) Copyright 2026 Swiss Post Ltd.
  */
+@use '../bootstrap-overrides' as app;
+
 .voting-card-symbol {
     font-size: 2.25rem;
     color: black;
+    
+    @include app.media-breakpoint-down(lg) {
+        font-size: 1.75rem;
+    }
 }

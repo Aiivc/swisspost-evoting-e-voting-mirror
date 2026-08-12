@@ -20,13 +20,14 @@
     <vp-icon class="voting-card-symbol" name="voting-card-diamond" />
     <h3 class="flex-fill">{{ 'verify.main.choicecodes' | translate }}</h3>
     <button
+        #showFaqChoiceCodesButton
         (click)="showFAQ(FAQSection.WhatAreChoiceReturnCodes)"
         class="btn btn-link btn-faq"
         id="show-faq-choice-codes-link"
         type="button"
     >
         <vp-icon name="question-circle" />
-        <span>{{ 'verify.main.choicecodes.help' | translate }}</span>
+        <span class="mobile-hidden-label">{{ 'verify.main.choicecodes.help' | translate }}</span>
     </button>
 </div>
 

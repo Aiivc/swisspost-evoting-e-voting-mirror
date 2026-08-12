@@ -59,13 +59,14 @@
 			</label>
 		</h3>
 		<button
+			#showFaqButton
 			(click)="showFAQ()"
 			class="btn btn-link btn-faq"
 			id="show-faq-link"
 			type="button"
 		>
 			<vp-icon name="question-circle" />
-			<span>{{ 'startvoting.key.help' | translate }}</span>
+			<span class="mobile-hidden-label">{{ 'startvoting.key.help' | translate }}</span>
 		</button>
 	</div>
 

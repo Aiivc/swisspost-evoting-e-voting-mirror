@@ -216,4 +216,108 @@ describe('ChooseElectionListComponent', () => {
         expect(modalService.open).toHaveBeenCalledTimes(1);
         expect(modalService.open.mock.calls[0][0]).toBe(ModalListComponent);
     });
+
+    it('should open the list modal directly when minimalCandidateSelectionInList > 0 and no candidates selected', async () => {
+        const electionInformation = MockElectionInformation({ hasLists: true });
+        const selectedList = electionInformation.lists[0] as List;
+        electionInformation.election.typeOfElection = 1;
+        electionInformation.election.numberOfMandates = 3;
+        electionInformation.election.minimalCandidateSelectionInList = 1;
+
+        fixture.componentRef.setInput('electionInformation', electionInformation);
+        fixture.componentRef.setInput('filledPositionCount', 0);
+        fixture.detectChanges();
+        component
+            .chosenListFormGroup()
+            .controls.listIdentification.setValue(selectedList.listIdentification);
+
+        const listModalRef = {
+            componentInstance: {},
+            result: Promise.reject('dismissed'),
+        };
+
+        modalService.open.mockReturnValue(listModalRef as never);
+
+        component.openListSelectionModal();
+        await fixture.whenStable();
+
+        expect(modalService.open).toHaveBeenCalledTimes(1);
+        expect(modalService.open.mock.calls[0][0]).toBe(ModalListComponent);
+    });
+
+    it('should open the selection mode modal when minimalCandidateSelectionInList > 0 and candidates are selected', async () => {
+        const electionInformation = MockElectionInformation({ hasLists: true });
+        const selectedList = electionInformation.lists[0] as List;
+        electionInformation.election.typeOfElection = 1;
+        electionInformation.election.numberOfMandates = 3;
+        electionInformation.election.minimalCandidateSelectionInList = 1;
+
+        fixture.componentRef.setInput('electionInformation', electionInformation);
+        fixture.componentRef.setInput('filledPositionCount', 1);
+        fixture.detectChanges();
+        component
+            .chosenListFormGroup()
+            .controls.listIdentification.setValue(selectedList.listIdentification);
+
+        const selectionModeModalRef = {
+            componentInstance: {},
+            result: Promise.resolve(ListSelectionMode.AssignEmptyVotes),
+        };
+        const listModalRef = {
+            componentInstance: {},
+            result: Promise.reject('dismissed'),
+        };
+
+        modalService.open.mockReturnValueOnce(selectionModeModalRef as never);
+        modalService.open.mockReturnValueOnce(listModalRef as never);
+
+        component.openListSelectionModal();
+        await fixture.whenStable();
+
+        expect(modalService.open.mock.calls[0]).toEqual([
+            ModalListSelectionModeComponent,
+            {
+                centered: true,
+                size: 'md',
+            },
+        ]);
+    });
+
+    it('should open the selection mode modal when minimalCandidateSelectionInList = 0 and no candidates selected', async () => {
+        const electionInformation = MockElectionInformation({ hasLists: true });
+        const selectedList = electionInformation.lists[0] as List;
+        electionInformation.election.typeOfElection = 1;
+        electionInformation.election.numberOfMandates = 3;
+        electionInformation.election.minimalCandidateSelectionInList = 0;
+
+        fixture.componentRef.setInput('electionInformation', electionInformation);
+        fixture.componentRef.setInput('filledPositionCount', 0);
+        fixture.detectChanges();
+        component
+            .chosenListFormGroup()
+            .controls.listIdentification.setValue(selectedList.listIdentification);
+
+        const selectionModeModalRef = {
+            componentInstance: {},
+            result: Promise.resolve(ListSelectionMode.AssignEmptyVotes),
+        };
+        const listModalRef = {
+            componentInstance: {},
+            result: Promise.reject('dismissed'),
+        };
+
+        modalService.open.mockReturnValueOnce(selectionModeModalRef as never);
+        modalService.open.mockReturnValueOnce(listModalRef as never);
+
+        component.openListSelectionModal();
+        await fixture.whenStable();
+
+        expect(modalService.open.mock.calls[0]).toEqual([
+            ModalListSelectionModeComponent,
+            {
+                centered: true,
+                size: 'md',
+            },
+        ]);
+    });
 });

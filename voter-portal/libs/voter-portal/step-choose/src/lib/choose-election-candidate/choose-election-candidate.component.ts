@@ -2,13 +2,13 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {
-	ChangeDetectionStrategy,
-	Component,
-	computed,
-	ElementRef,
-	inject,
-	input,
-	output,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    ElementRef,
+    inject,
+    input,
+    output,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
@@ -53,9 +53,16 @@ export class ChooseElectionCandidateComponent {
         );
     });
 
+    readonly isAccumulationAllowed = computed(() => {
+        return this.electionInformation().election.candidateAccumulation > 1;
+    });
+
     readonly canAccumulateCandidate = computed(() => {
-        const isAccumulationAllowed = this.electionInformation().election.candidateAccumulation > 1;
-        return isAccumulationAllowed && !this.isAtMandateLimit() && !this.isAtAccumulationLimit();
+        return (
+            this.isAccumulationAllowed() &&
+            !this.isAtMandateLimit() &&
+            !this.isAtAccumulationLimit()
+        );
     });
 
     readonly disabledAccumulationFeedback = computed(() => {

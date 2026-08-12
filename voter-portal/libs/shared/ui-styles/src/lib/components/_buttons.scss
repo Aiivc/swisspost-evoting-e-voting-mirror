@@ -54,6 +54,14 @@ $breakpoint: md;
 		--ev-btn-line-height: 1.5;
 		text-align: start;
 		align-items: baseline;
+
+		@include app.media-breakpoint-down(lg) {
+			--ev-btn-padding-y: 0.25rem;
+
+			.mobile-hidden-label {
+            	@include app.visually-hidden;
+        	}
+		}
 	}
 
 	&.disabled {

@@ -205,6 +205,16 @@ export class ChooseElectionComponent implements AfterContentInit {
                     this.announce(
                         this.translateService.instant('listandcandidates.liveregion.listrestored'),
                     );
+                    // Restore button is now gone → focus the first candidate if there are any, or the button to select candidates if list is empty
+                    setTimeout(() => {
+                        if (this.candidates().length > 0) {
+                            this.focusFirstNewCandidate(0);
+                        } else {
+                            const host: HTMLElement = this.electionAccordion()?.nativeElement;
+                            const id = `select-candidates-btn-${this.electionInformation().election.electionIdentification}`;
+                            host?.querySelector<HTMLElement>(`#${id}`)?.focus();
+                        }
+                    });
                 }
             });
     }
@@ -236,7 +246,12 @@ export class ChooseElectionComponent implements AfterContentInit {
             chosenCandidates.splice(index, 1);
         });
 
-        if (this.filledPositionCount() === 0) {
+        // If minimalCandidateSelectionInList equals 1 and no candidates are selected,
+        // set selected list to empty list.
+        if (
+            this.electionInformation().election.minimalCandidateSelectionInList === 1 &&
+            this.filledPositionCount() === 0
+        ) {
             this.selectList(this.electionInformation().emptyList);
         }
 
@@ -291,11 +306,29 @@ export class ChooseElectionComponent implements AfterContentInit {
                 setTimeout(() => {
                     this.showNewCandidate();
                     this.shouldAnimateCandidateEntry.set(false);
+
+                    if (addedCandidates.length > 0 && this.emptyPositions().length === 0) {
+                        // Select button is now gone → focus on the first newly added element
+                        this.focusFirstNewCandidate(readonlyCandidates.length);
+                    }
                 });
             })
             .catch(() => {
                 /* do nothing when modal is dismissed */
             });
+    }
+
+    private focusFirstNewCandidate(index: number): void {
+        const host: HTMLElement = this.electionAccordion()?.nativeElement;
+        if (!host) return;
+
+        const candidateElements = Array.from(
+            host.querySelectorAll<HTMLElement>('vp-choose-election-candidate'),
+        );
+        const targetCandidate = candidateElements[index];
+        if (!targetCandidate) return;
+
+        targetCandidate.querySelector<HTMLElement>('.btn-delete')?.focus();
     }
 
     private showNewCandidate(): void {

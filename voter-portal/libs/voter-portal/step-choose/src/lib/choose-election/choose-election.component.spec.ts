@@ -391,8 +391,15 @@ describe('ChooseElectionComponent', () => {
         ]);
     }));
 
-    it('should reset to empty list when deleting the last candidate', fakeAsync(() => {
-        const selectedCandidate = electionInformation.candidates[0] as Candidate;
+    it('should reset to empty list when deleting the last candidate and minimalCandidateSelectionInList = 1', fakeAsync(() => {
+        const testElectionInformation = createElectionInformation();
+        testElectionInformation.election.minimalCandidateSelectionInList = 1;
+        
+        fixture.componentRef.setInput('electionInformation', testElectionInformation);
+        fixture.detectChanges();
+        flushMicrotasks();
+        
+        const selectedCandidate = testElectionInformation.candidates[0] as Candidate;
 
         electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
             { candidateIdentification: selectedCandidate.candidateIdentification },
@@ -405,7 +412,7 @@ describe('ChooseElectionComponent', () => {
 
         const chosenList = electionInformationAnswerFormGroup.controls['chosenList'] as FormGroup;
         expect(chosenList.controls['listIdentification'].value).toBe(
-            electionInformation.emptyList.listIdentification,
+            testElectionInformation.emptyList.listIdentification,
         );
         expect(
             electionInformationAnswerFormGroup.controls['chosenCandidates'].value.every(
@@ -413,6 +420,31 @@ describe('ChooseElectionComponent', () => {
                     v.candidateIdentification === null,
             ),
         ).toBe(true);
+    }));
+
+    it('should NOT reset to empty list when deleting the last candidate and minimalCandidateSelectionInList = 0', fakeAsync(() => {
+        const selectedCandidate = electionInformation.candidates[0] as Candidate;
+        const list = electionInformation.lists[0] as List;
+
+        electionInformationAnswerFormGroup.controls['chosenList'].patchValue({
+            listIdentification: list.listIdentification,
+        });
+        electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
+            { candidateIdentification: selectedCandidate.candidateIdentification },
+            { candidateIdentification: null },
+        ]);
+        flushMicrotasks();
+
+        const listIdBefore = (electionInformationAnswerFormGroup.controls['chosenList'] as FormGroup).controls['listIdentification'].value;
+
+        component.deleteCandidate(0);
+        flushMicrotasks();
+
+        const chosenList = electionInformationAnswerFormGroup.controls['chosenList'] as FormGroup;
+        expect(chosenList.controls['listIdentification'].value).toBe(listIdBefore);
+        expect(chosenList.controls['listIdentification'].value).not.toBe(
+            electionInformation.emptyList.listIdentification,
+        );
     }));
 
     it('should not reset to empty list when other candidates remain after deletion', fakeAsync(() => {

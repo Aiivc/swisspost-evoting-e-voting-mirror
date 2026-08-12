@@ -8,10 +8,12 @@ import {
     Component,
     computed,
     DestroyRef,
+    ElementRef,
     inject,
     input,
     output,
     signal,
+    viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -61,6 +63,10 @@ export class ChooseElectionListComponent implements AfterContentInit {
     readonly chosenActualList = computed((): List | undefined => {
         const chosenList = this.chosenList();
         return chosenList && 'displayListLine1' in chosenList ? chosenList : undefined;
+    });
+
+    private readonly changeListButton = viewChild('changeListButton', {
+        read: ElementRef,
     });
 
     private readonly modalService: NgbModal = inject(NgbModal);
@@ -143,12 +149,22 @@ export class ChooseElectionListComponent implements AfterContentInit {
             })
             .catch(() => {
                 /* do nothing when modal is dismissed */
+            })
+            .finally(() => {
+                this.focusChangeListButton();
             });
     }
 
     private shouldOpenListSelectionModeModal(): boolean {
         const { election } = this.electionInformation();
         const hasSelectedList = this.chosenList() !== undefined;
+
+        // If minimalCandidateSelectionInList equals 1 and no candidates are selected,
+        // don't show the modal (would allow selecting list without candidates).
+        if (election.minimalCandidateSelectionInList === 1 && this.filledPositionCount() === 0) {
+            return false;
+        }
+
         // List selection mode should only appear if candidate spots open + election is proportional
         return (
             hasSelectedList &&
@@ -176,7 +192,14 @@ export class ChooseElectionListComponent implements AfterContentInit {
             })
             .catch(() => {
                 /* do nothing when modal is dismissed */
+            })
+            .finally(() => {
+                this.focusChangeListButton();
             });
+    }
+
+    private focusChangeListButton(): void {
+        setTimeout(() => this.changeListButton()?.nativeElement.focus());
     }
 
     private restoreDirtyState(): void {

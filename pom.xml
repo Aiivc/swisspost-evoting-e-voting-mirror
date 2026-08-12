@@ -8,7 +8,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.6.1.0</version>
+	<version>1.6.1.1</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -55,7 +55,7 @@
 		<sonar-maven-plugin.version>5.7.0.6970</sonar-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2026-08-06T16:08:25+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-08-12T13:14:11+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

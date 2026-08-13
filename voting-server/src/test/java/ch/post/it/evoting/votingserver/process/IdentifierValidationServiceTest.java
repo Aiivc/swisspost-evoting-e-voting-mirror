@@ -35,6 +35,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.caching.GqGroupCacheWarmUpProperties;
 import ch.post.it.evoting.votingserver.process.voting.CredentialIdNotFoundException;
 
 @DisplayName("IdentifierValidationService calling")
@@ -56,7 +57,8 @@ class IdentifierValidationServiceTest {
 		final VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 		final ElectionEventRepository electionEventRepository = mock(ElectionEventRepository.class);
-		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
+		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository,
+				new GqGroupCacheWarmUpProperties(false, false));
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
 		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
 				verificationCardSetRepository);

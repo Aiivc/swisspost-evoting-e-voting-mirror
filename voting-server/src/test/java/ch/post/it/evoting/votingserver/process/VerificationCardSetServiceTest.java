@@ -27,6 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.caching.GqGroupCacheWarmUpProperties;
 
 class VerificationCardSetServiceTest {
 
@@ -43,7 +44,7 @@ class VerificationCardSetServiceTest {
 	@BeforeAll
 	static void setupAll() {
 		electionEventRepository = mock(ElectionEventRepository.class);
-		electionEventService = spy(new ElectionEventService(electionEventRepository));
+		electionEventService = spy(new ElectionEventService(electionEventRepository, new GqGroupCacheWarmUpProperties(false, false)));
 		verificationCardSetRepository = mock(VerificationCardSetRepository.class);
 		verificationCardSetService = new VerificationCardSetService(electionEventService, verificationCardSetRepository);
 	}

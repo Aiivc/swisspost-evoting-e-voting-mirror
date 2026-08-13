@@ -54,6 +54,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.votingserver.caching.GqGroupCacheWarmUpProperties;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessage;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessageService;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
@@ -61,6 +62,7 @@ import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 import ch.post.it.evoting.votingserver.process.BallotBoxRepository;
 import ch.post.it.evoting.votingserver.process.BallotBoxService;
+import ch.post.it.evoting.votingserver.process.BallotBoxStateService;
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.process.ElectionEventRepository;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -76,7 +78,6 @@ import ch.post.it.evoting.votingserver.process.VerificationCardSetService;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateEntity;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateRepository;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateService;
-import ch.post.it.evoting.votingserver.process.BallotBoxStateService;
 import ch.post.it.evoting.votingserver.process.voting.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTableSupplier;
 import ch.post.it.evoting.votingserver.process.voting.sendvote.EncryptedAbstentionVector;
@@ -113,7 +114,8 @@ class VoteCastReturnCodeServiceTest {
 	@BeforeAll
 	static void setupAll() {
 		electionEventRepository = mock(ElectionEventRepository.class);
-		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
+		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository,
+				new GqGroupCacheWarmUpProperties(false, false));
 		verificationCardRepository = mock(VerificationCardRepository.class);
 		final VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		verificationCardStateService = spy(new VerificationCardStateService(verificationCardStateRepository));

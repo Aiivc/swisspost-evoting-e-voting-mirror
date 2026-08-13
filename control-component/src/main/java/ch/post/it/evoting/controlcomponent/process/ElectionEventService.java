@@ -13,8 +13,10 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.controlcomponent.caching.GqGroupCacheWarmUpProperties;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCacheWarmer;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -27,12 +29,15 @@ public class ElectionEventService {
 
 	private final ElectionEventRepository electionEventRepository;
 	private final ElectionEventStateRepository electionEventStateRepository;
+	private final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties;
 
 	public ElectionEventService(
 			final ElectionEventRepository electionEventRepository,
-			final ElectionEventStateRepository electionEventStateRepository) {
+			final ElectionEventStateRepository electionEventStateRepository,
+			final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties) {
 		this.electionEventRepository = electionEventRepository;
 		this.electionEventStateRepository = electionEventStateRepository;
+		this.gqGroupCacheWarmUpProperties = gqGroupCacheWarmUpProperties;
 	}
 
 	/**
@@ -107,7 +112,12 @@ public class ElectionEventService {
 	public GqGroup getEncryptionGroup(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return getElectionEventEntity(electionEventId).getEncryptionGroup();
+		final GqGroup encryptionGroup = getElectionEventEntity(electionEventId).getEncryptionGroup();
+
+		GqGroupCacheWarmer.warmUpCaches(encryptionGroup, gqGroupCacheWarmUpProperties.deserializationCacheEnabled(),
+				gqGroupCacheWarmUpProperties.vmgjCacheEnabled());
+
+		return encryptionGroup;
 	}
 
 	public ImmutableList<GqGroup> getAllGqGroups() {

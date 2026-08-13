@@ -14,15 +14,21 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCacheWarmer;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.caching.GqGroupCacheWarmUpProperties;
 
 @Service
 public class ElectionEventService {
 
 	private final ElectionEventRepository electionEventRepository;
+	private final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties;
 
-	public ElectionEventService(final ElectionEventRepository electionEventRepository) {
+	public ElectionEventService(
+			final ElectionEventRepository electionEventRepository,
+			final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties) {
 		this.electionEventRepository = electionEventRepository;
+		this.gqGroupCacheWarmUpProperties = gqGroupCacheWarmUpProperties;
 	}
 
 	/**
@@ -83,9 +89,14 @@ public class ElectionEventService {
 
 		final Optional<ElectionEventEntity> electionEventEntity = electionEventRepository.findById(electionEventId);
 
-		return electionEventEntity
+		final GqGroup encryptionGroup = electionEventEntity
 				.orElseThrow(() -> new IllegalStateException(String.format("Election event not found. [electionEventId: %s]", electionEventId)))
 				.getEncryptionGroup();
+
+		GqGroupCacheWarmer.warmUpCaches(encryptionGroup, gqGroupCacheWarmUpProperties.deserializationCacheEnabled(),
+				gqGroupCacheWarmUpProperties.vmgjCacheEnabled());
+
+		return encryptionGroup;
 	}
 
 	public ImmutableList<GqGroup> getAllGqGroups() {

@@ -302,6 +302,8 @@ public class WorkflowStepRunner {
 							// Do not notify in case of success, because there are still the workflow tasks to run.
 							LOGGER.info("The Pre-workflow task of workflow step [{}] has been executed successfully.", workflowStep.name());
 						} else {
+							// Execute the pre-workflow task's failure action before notifying the error.
+							preWorkflowTask.failureAction().accept(throwable);
 							notifyError(workflowStep, throwable);
 						}
 					}));

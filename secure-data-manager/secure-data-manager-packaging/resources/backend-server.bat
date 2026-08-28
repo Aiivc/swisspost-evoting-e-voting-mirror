@@ -29,7 +29,7 @@ if not "%PROFILE%" == "true" echo Missing "-p [profile]" & goto :end
 
 REM Java configuration
 set "JAVA_BIN=embedded-jre\bin\java"
-set "JVM_OPTIONS=-Xms20G -Xmx20G -Dmemory.chunk.size=1024000 -Dstorage.diskCache.bufferSize=7800 -XX:+UseAllWindowsProcessorGroups"
+set "JVM_OPTIONS=-Xms20G -Xmx20G -XX:+UseAllWindowsProcessorGroups"
 
 REM Debug
 if "%DEBUG_ENABLED%" == "true" set "SDM_DEBUG=-Djava.rmi.server.hostname=localhost -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=%DEBUG_PORT%"

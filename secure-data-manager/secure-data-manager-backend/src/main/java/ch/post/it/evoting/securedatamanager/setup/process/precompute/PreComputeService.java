@@ -75,8 +75,9 @@ public class PreComputeService {
 	 * </ul>
 	 *
 	 * @param electionEventId the election event id. Must be non-null and valid.
+	 * @return true if the pre-computation process has been started, false if there is no verification card set ready to be pre-computed.
 	 */
-	public void preCompute(final String electionEventId) {
+	public boolean preCompute(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		LOGGER.debug("Pre-computing the election event... [electionEventId: {}]", electionEventId);
@@ -87,15 +88,29 @@ public class PreComputeService {
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = electionEventContextPayload.getSmallPrimes();
 		final ElGamalMultiRecipientPublicKey setupPublicKey = setupKeyPairService.load(electionEventId).getPublicKey();
 
-		// Preparation work done before the actual pre-computation.
-		final PreWorkflowTask<Void> preWorkflowTask = new PreWorkflowTask<>(() -> {
-			addOptimizations(encryptionGroup, smallPrimes, setupPublicKey);
-			return null;
-		});
-
 		// Verification card sets pre-computation.
 		// Retrieve all verification card sets not yet pre-computed.
-		final ImmutableList<VerificationCardSetEntity> verificationCardSets = verificationCardSetService.getVerificationCardSets(Status.READY);
+		final ImmutableList<VerificationCardSetEntity> verificationCardSets = verificationCardSetService.getVerificationCardSetsForPreComputation();
+
+		if (verificationCardSets.isEmpty()) {
+			LOGGER.info("No verification card set is ready to be pre-computed. Ignoring the request. [electionEventId: {}]", electionEventId);
+			return false;
+		}
+
+		// Preparation work done before the actual pre-computation.
+		final PreWorkflowTask<Void> preWorkflowTask = new PreWorkflowTask<>(
+				() -> {
+					addOptimizations(encryptionGroup, smallPrimes, setupPublicKey);
+					return null;
+				},
+				throwable -> {
+					// Reset the status to READY so the verification card sets can be pre-computed again after this failure.
+					verificationCardSets.forEach(
+							verificationCardSet -> verificationCardSetService.updateStatus(verificationCardSet.getVerificationCardSetId(),
+									Status.READY));
+					LOGGER.error("Pre-compute of election event failed. [electionEventId: {}]", electionEventId, throwable);
+				}
+		);
 
 		final ImmutableList<WorkflowTask> workflowTasks = verificationCardSets.stream()
 				.map(verificationCardSet ->
@@ -104,14 +119,19 @@ public class PreComputeService {
 										verificationCardSet.getBallotBoxEntity().getBallotBoxId()),
 								() -> LOGGER.info("Pre-compute of verification card set successful. [electionEventId: {}, verificationCardSetId: {}]",
 										electionEventId, verificationCardSet.getVerificationCardSetId()),
-								throwable -> LOGGER.error(
-										"Pre-compute of verification card set failed. [electionEventId: {}, verificationCardSetId: {}]",
-										electionEventId, verificationCardSet.getVerificationCardSetId(), throwable)
+								throwable -> {
+									// Reset the status to READY so the verification card set can be pre-computed again after this failure.
+									verificationCardSetService.updateStatus(verificationCardSet.getVerificationCardSetId(), Status.READY);
+									LOGGER.error("Pre-compute of verification card set failed. [electionEventId: {}, verificationCardSetId: {}]",
+											electionEventId, verificationCardSet.getVerificationCardSetId(), throwable);
+								}
 						)
 				)
 				.collect(toImmutableList());
 
 		workflowStepRunner.run(PRE_COMPUTE, preWorkflowTask, workflowTasks);
+
+		return true;
 	}
 
 	private void addOptimizations(final GqGroup encryptionGroup, final GroupVector<PrimeGqElement, GqGroup> smallPrimes,

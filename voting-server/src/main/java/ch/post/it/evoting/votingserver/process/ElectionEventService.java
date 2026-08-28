@@ -14,21 +14,15 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCacheWarmer;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.votingserver.caching.GqGroupCacheWarmUpProperties;
 
 @Service
 public class ElectionEventService {
 
 	private final ElectionEventRepository electionEventRepository;
-	private final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties;
 
-	public ElectionEventService(
-			final ElectionEventRepository electionEventRepository,
-			final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties) {
+	public ElectionEventService(final ElectionEventRepository electionEventRepository) {
 		this.electionEventRepository = electionEventRepository;
-		this.gqGroupCacheWarmUpProperties = gqGroupCacheWarmUpProperties;
 	}
 
 	/**
@@ -89,20 +83,26 @@ public class ElectionEventService {
 
 		final Optional<ElectionEventEntity> electionEventEntity = electionEventRepository.findById(electionEventId);
 
-		final GqGroup encryptionGroup = electionEventEntity
+		return electionEventEntity
 				.orElseThrow(() -> new IllegalStateException(String.format("Election event not found. [electionEventId: %s]", electionEventId)))
 				.getEncryptionGroup();
-
-		GqGroupCacheWarmer.warmUpCaches(encryptionGroup, gqGroupCacheWarmUpProperties.deserializationCacheEnabled(),
-				gqGroupCacheWarmUpProperties.vmgjCacheEnabled());
-
-		return encryptionGroup;
 	}
 
 	public ImmutableList<GqGroup> getAllGqGroups() {
 		return electionEventRepository.findAll().stream()
 				.map(ElectionEventEntity::getEncryptionGroup)
 				.collect(ImmutableList.toImmutableList());
+	}
+
+	/**
+	 * Counts the number of {@link GqGroup} in the database.
+	 * <p>
+	 * Since there is 1-1 mapping between election events and groups, it is enough to count the number of election events.
+	 *
+	 * @return the number of {@code GqGroup}.
+	 */
+	public long countGqGroups() {
+		return electionEventRepository.count();
 	}
 
 }

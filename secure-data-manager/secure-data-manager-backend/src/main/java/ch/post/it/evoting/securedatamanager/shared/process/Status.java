@@ -8,9 +8,8 @@ package ch.post.it.evoting.securedatamanager.shared.process;
  */
 public enum Status {
 	READY(1),
-	PRECOMPUTING(2), // Still needed?
+	PRECOMPUTING(2),
 	PRECOMPUTED(3),
-
 	COMPUTING(4),
 	COMPUTED(5),
 	VCS_DOWNLOADED(6),

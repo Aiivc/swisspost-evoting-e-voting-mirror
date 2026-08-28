@@ -35,7 +35,6 @@ import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthentication
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
-import ch.post.it.evoting.votingserver.caching.GqGroupCacheWarmUpProperties;
 import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeException;
 import ch.post.it.evoting.votingserver.process.voting.sendvote.EncryptedAbstentionVector;
 import ch.post.it.evoting.votingserver.process.votingcardmanagement.InvalidVerificationCardStateException;
@@ -69,8 +68,7 @@ class VerificationCardServiceTest {
 		verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
 		final ElectionEventRepository electionEventRepository = mock(ElectionEventRepository.class);
-		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository,
-				new GqGroupCacheWarmUpProperties(false, false));
+		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
 		final JsonMapper jsonMapper = DomainJsonMapper.getNewInstance();
 		final BallotBoxRepository ballotBoxRepository = mock(BallotBoxRepository.class);
 		final BallotBoxService ballotBoxService = spy(

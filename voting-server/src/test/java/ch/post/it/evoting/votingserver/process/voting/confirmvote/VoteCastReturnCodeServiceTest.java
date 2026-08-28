@@ -54,7 +54,6 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.votingserver.caching.GqGroupCacheWarmUpProperties;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessage;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessageService;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
@@ -114,8 +113,7 @@ class VoteCastReturnCodeServiceTest {
 	@BeforeAll
 	static void setupAll() {
 		electionEventRepository = mock(ElectionEventRepository.class);
-		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository,
-				new GqGroupCacheWarmUpProperties(false, false));
+		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
 		verificationCardRepository = mock(VerificationCardRepository.class);
 		final VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		verificationCardStateService = spy(new VerificationCardStateService(verificationCardStateRepository));

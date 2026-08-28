@@ -17,7 +17,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.votingserver.caching.GqGroupCacheWarmUpProperties;
 
 class ElectionEventServiceTest {
 
@@ -30,7 +29,7 @@ class ElectionEventServiceTest {
 	@BeforeEach
 	void setup() {
 		electionEventRepositoryMock = mock(ElectionEventRepository.class);
-		electionEventService = new ElectionEventService(electionEventRepositoryMock, new GqGroupCacheWarmUpProperties(false, false));
+		electionEventService = new ElectionEventService(electionEventRepositoryMock);
 
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		electionEventId = uuidGenerator.generate();

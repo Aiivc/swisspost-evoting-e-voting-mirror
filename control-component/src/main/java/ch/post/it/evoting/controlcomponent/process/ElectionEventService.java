@@ -13,10 +13,8 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.controlcomponent.caching.GqGroupCacheWarmUpProperties;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCacheWarmer;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -29,15 +27,12 @@ public class ElectionEventService {
 
 	private final ElectionEventRepository electionEventRepository;
 	private final ElectionEventStateRepository electionEventStateRepository;
-	private final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties;
 
 	public ElectionEventService(
 			final ElectionEventRepository electionEventRepository,
-			final ElectionEventStateRepository electionEventStateRepository,
-			final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties) {
+			final ElectionEventStateRepository electionEventStateRepository) {
 		this.electionEventRepository = electionEventRepository;
 		this.electionEventStateRepository = electionEventStateRepository;
-		this.gqGroupCacheWarmUpProperties = gqGroupCacheWarmUpProperties;
 	}
 
 	/**
@@ -112,18 +107,24 @@ public class ElectionEventService {
 	public GqGroup getEncryptionGroup(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final GqGroup encryptionGroup = getElectionEventEntity(electionEventId).getEncryptionGroup();
-
-		GqGroupCacheWarmer.warmUpCaches(encryptionGroup, gqGroupCacheWarmUpProperties.deserializationCacheEnabled(),
-				gqGroupCacheWarmUpProperties.vmgjCacheEnabled());
-
-		return encryptionGroup;
+		return getElectionEventEntity(electionEventId).getEncryptionGroup();
 	}
 
 	public ImmutableList<GqGroup> getAllGqGroups() {
 		return electionEventRepository.findAll().stream()
 				.map(ElectionEventEntity::getEncryptionGroup)
 				.collect(ImmutableList.toImmutableList());
+	}
+
+	/**
+	 * Counts the number of {@link GqGroup} in the database.
+	 * <p>
+	 * Since there is 1-1 mapping between election events and groups, it is enough to count the number of election events.
+	 *
+	 * @return the number of {@code GqGroup}.
+	 */
+	public long countGqGroups() {
+		return electionEventRepository.count();
 	}
 
 }

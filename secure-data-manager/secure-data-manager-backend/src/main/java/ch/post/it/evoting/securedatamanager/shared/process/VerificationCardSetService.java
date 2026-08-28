@@ -76,4 +76,18 @@ public class VerificationCardSetService {
 		verificationCardSetStateRepository.save(verificationCardSetStateEntity);
 	}
 
+	/**
+	 * Atomically gets for pre-computation all verification card sets currently in {@link Status#READY} by transitioning them to
+	 * {@link Status#PRECOMPUTING}, and returns them.
+	 *
+	 * @return the verification card sets that were claimed for pre-computation.
+	 */
+	@Transactional // Single transaction so the selection of the READY sets and their transition to PRECOMPUTING is atomic against a concurrent request.
+	public ImmutableList<VerificationCardSetEntity> getVerificationCardSetsForPreComputation() {
+		final List<String> readyVerificationCardSetIds = verificationCardSetStateRepository.findAllIdsByStatus(Status.READY.name());
+		readyVerificationCardSetIds.forEach(verificationCardSetId -> updateStatus(verificationCardSetId, Status.PRECOMPUTING.name()));
+
+		return ImmutableList.from(verificationCardSetRepository.findAllByVerificationCardSetIdIn(readyVerificationCardSetIds));
+	}
+
 }

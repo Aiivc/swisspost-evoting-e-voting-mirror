@@ -32,8 +32,12 @@ public class PreComputeController {
 		LOGGER.debug("Starting pre-computation...");
 
 		final String electionEventId = electionEventService.findElectionEventId();
-		preComputeService.preCompute(electionEventId);
+		final boolean preComputationStarted = preComputeService.preCompute(electionEventId);
 
-		LOGGER.info("The pre-computation has been started. [electionEventId: {}]", electionEventId);
+		if (preComputationStarted) {
+			LOGGER.info("The pre-computation has been started. [electionEventId: {}]", electionEventId);
+		} else {
+			LOGGER.info("The pre-computation has not been started. [electionEventId: {}]", electionEventId);
+		}
 	}
 }

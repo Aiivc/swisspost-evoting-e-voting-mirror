@@ -8,31 +8,28 @@ import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent, provideHeadingLevel } from '@vp/shared-ui-components';
 import {
-	AccordionVoteComponent,
-	BackendErrorComponent,
-	FooterComponentComponent,
-	PresentationGroupComponent,
+    AccordionVoteComponent,
+    BackendErrorComponent,
+    FooterComponentComponent,
+    PresentationGroupComponent,
 } from '@vp/voter-portal-ui-components';
 import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
+import { ConditionallyDescribedByDirective } from '@vp/voter-portal-ui-directives';
 import {
-	ConditionallyDescribedByDirective,
-	TranslationListDirective,
-} from '@vp/voter-portal-ui-directives';
-import {
-	getLoading,
-	getPresentationGroups,
-	getVoterAnswers,
-	ReviewActions,
+    getLoading,
+    getPresentationGroups,
+    getVoterAnswers,
+    ReviewActions,
 } from '@vp/voter-portal-ui-state';
 import { CancelMode, ConfirmationModalConfig } from '@vp/voter-portal-util-types';
 import {
-	ConcatPipe,
-	isElectionTexts,
-	isVoteTexts,
-	PresentationGroup,
-	RichTextPipe,
-	SortByPipe,
-	VoterAnswers,
+    ConcatPipe,
+    isElectionTexts,
+    isVoteTexts,
+    PresentationGroup,
+    RichTextPipe,
+    SortByPipe,
+    VoterAnswers,
 } from 'e-voting-libraries-ui-kit';
 import { partition } from 'rxjs';
 import { ReviewElectionGroupComponent } from '../review-election-group/review-election-group.component';
@@ -49,7 +46,6 @@ import { SendVoteModalComponent } from '../send-vote-modal/send-vote-modal.compo
         ReviewVoteQuestionComponent,
         ReviewElectionGroupComponent,
         IconComponent,
-        TranslationListDirective,
         FooterComponentComponent,
         PresentationGroupComponent,
         ConditionallyDescribedByDirective,

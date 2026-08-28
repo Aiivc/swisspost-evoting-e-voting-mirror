@@ -3,22 +3,23 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
+
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
-import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import com.google.common.collect.MoreCollectors;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,8 +27,7 @@ import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Component;
 
-import com.google.common.collect.MoreCollectors;
-
+import ch.post.it.evoting.controlcomponent.caching.GqGroupCacheInitializer;
 import ch.post.it.evoting.controlcomponent.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -45,6 +45,7 @@ public class MessageHandler {
 	private final ContextHolder contextHolder;
 	private final int defaultTransactionTimeout;
 	private final Hash hash;
+	private final GqGroupCacheInitializer gqGroupCacheInitializer;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -56,13 +57,15 @@ public class MessageHandler {
 			final ContextHolder contextHolder,
 			@Value("${spring.transaction.default-timeout}")
 			final int defaultTransactionTimeout,
-			final Hash hash) {
+			final Hash hash,
+			final GqGroupCacheInitializer gqGroupCacheInitializer) {
 		this.configurations = configurations;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.jmsTemplate = jmsTemplate;
 		this.defaultTransactionTimeout = defaultTransactionTimeout;
 		this.contextHolder = contextHolder;
 		this.hash = hash;
+		this.gqGroupCacheInitializer = gqGroupCacheInitializer;
 	}
 
 	@JmsListener(
@@ -78,6 +81,9 @@ public class MessageHandler {
 			final String correlationId = checkNotNull(message.getJMSCorrelationID());
 
 			LOGGER.info("Received new request. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
+
+			// Warmup GqGroup cache if needed.
+			gqGroupCacheInitializer.ensureCachesWarmed();
 
 			@SuppressWarnings("unchecked")
 			final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(requestMessageType);

@@ -147,15 +147,15 @@ public class VerifyMixOfflineService {
 			final GqElement choiceReturnCodesEncryptionPublicKeyTilde = setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey().stream()
 					.limit(numberOfSelections)
 					.reduce(encryptionGroup.getIdentity(), GqElement::multiply);
-			bigIntegerExponentiationOptimizer.addOptimization(choiceReturnCodesEncryptionPublicKeyTilde, encryptionGroup, blockWidth);
-
-			checkState(verifyVotingClientProofsService.verifyVotingClientProofs(verificationCardSetContext, setupComponentPublicKeys,
+			final boolean votingClientProofsValid = bigIntegerExponentiationOptimizer.processWithOptimization(
+					() -> verifyVotingClientProofsService.verifyVotingClientProofs(verificationCardSetContext, setupComponentPublicKeys,
 							setupComponentTallyDataPayload, confirmedEncryptedVotes),
+					choiceReturnCodesEncryptionPublicKeyTilde, encryptionGroup, blockWidth);
+
+			checkState(votingClientProofsValid,
 					"The voting client's zero-knowledge proofs are invalid. [electionEventId: %s, ballotBoxId: %s]", electionEventId, ballotBoxId);
 
 			LOGGER.info("The voting client's zero-knowledge proofs are valid. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
-
-			bigIntegerExponentiationOptimizer.removeOptimization(choiceReturnCodesEncryptionPublicKeyTilde, encryptionGroup);
 		}
 
 		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(

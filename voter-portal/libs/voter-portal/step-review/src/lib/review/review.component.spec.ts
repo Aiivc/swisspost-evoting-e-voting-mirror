@@ -11,103 +11,89 @@ import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { mockConcat, mockSortBy } from '@vp/shared-util-testing';
 import {
-	AccordionVoteComponent,
-	BackendErrorComponent,
-	FooterComponentComponent,
-	PresentationGroupComponent,
+    AccordionVoteComponent,
+    BackendErrorComponent,
+    FooterComponentComponent,
+    PresentationGroupComponent,
 } from '@vp/voter-portal-ui-components';
 import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
-import {
-	ConditionallyDescribedByDirective,
-	TranslationListDirective,
-} from '@vp/voter-portal-ui-directives';
-import {
-	ConcatPipe,
-	RichTextPipe,
-	SortByPipe,
-} from 'e-voting-libraries-ui-kit';
-import {
-	MockComponent,
-	MockDirective,
-	MockModule,
-	MockPipe,
-	MockProvider,
-} from 'ng-mocks';
+import { ConditionallyDescribedByDirective } from '@vp/voter-portal-ui-directives';
+import { ConcatPipe, RichTextPipe, SortByPipe } from 'e-voting-libraries-ui-kit';
+import { MockComponent, MockDirective, MockModule, MockPipe, MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ReviewElectionGroupComponent } from '../review-election-group/review-election-group.component';
 import { ReviewVoteQuestionComponent } from '../review-vote-question/review-vote-question.component';
 import { ReviewComponent } from './review.component';
 
 describe('ReviewComponent', () => {
-	let component: ReviewComponent;
-	let fixture: ComponentFixture<ReviewComponent>;
-	let confirmationService: ConfirmationService;
+    let component: ReviewComponent;
+    let fixture: ComponentFixture<ReviewComponent>;
+    let confirmationService: ConfirmationService;
 
-	beforeEach(async () => {
-		await TestBed.configureTestingModule({
-			imports: [
-				ReviewComponent,
-				RouterTestingModule,
-				MockModule(TranslateModule),
-				MockComponent(IconComponent),
-				MockComponent(BackendErrorComponent),
-				MockComponent(AccordionVoteComponent),
-				MockComponent(ReviewVoteQuestionComponent),
-				MockComponent(ReviewElectionGroupComponent),
-				MockComponent(IconComponent),
-				MockComponent(FooterComponentComponent),
-				MockComponent(PresentationGroupComponent),
-				MockDirective(TranslationListDirective),
-				MockDirective(ConditionallyDescribedByDirective),
-				MockPipe(TranslatePipe),
-				MockPipe(ConcatPipe, mockConcat),
-				MockPipe(SortByPipe, mockSortBy),
-				MockPipe(RichTextPipe),
-			],
-			providers: [
-				MockProvider(Store, {
-					selectSignal: <K>() => signal(<K>null) as Signal<K>,
-				}),
-				MockProvider(ConfirmationService, { confirm: () => of(true) }),
-				MockProvider(NgbModal, {
-					open: () => ({ shown: of(null) }) as unknown as NgbModalRef,
-				}),
-			],
-		}).compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [
+                ReviewComponent,
+                RouterTestingModule,
+                MockModule(TranslateModule),
+                MockComponent(IconComponent),
+                MockComponent(BackendErrorComponent),
+                MockComponent(AccordionVoteComponent),
+                MockComponent(ReviewVoteQuestionComponent),
+                MockComponent(ReviewElectionGroupComponent),
+                MockComponent(IconComponent),
+                MockComponent(FooterComponentComponent),
+                MockComponent(PresentationGroupComponent),
+                MockDirective(ConditionallyDescribedByDirective),
+                MockPipe(TranslatePipe),
+                MockPipe(ConcatPipe, mockConcat),
+                MockPipe(SortByPipe, mockSortBy),
+                MockPipe(RichTextPipe),
+            ],
+            providers: [
+                MockProvider(Store, {
+                    selectSignal: <K>() => signal(<K>null) as Signal<K>,
+                }),
+                MockProvider(ConfirmationService, { confirm: () => of(true) }),
+                MockProvider(NgbModal, {
+                    open: () => ({ shown: of(null) }) as unknown as NgbModalRef,
+                }),
+            ],
+        }).compileComponents();
 
-		confirmationService = TestBed.inject(ConfirmationService);
-		fixture = TestBed.createComponent(ReviewComponent);
-		component = fixture.componentInstance;
-		fixture.detectChanges();
-	});
+        confirmationService = TestBed.inject(ConfirmationService);
+        fixture = TestBed.createComponent(ReviewComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-	describe('sealing vote', () => {
-		it('should call confirmSeal on seal button click', () => {
-			jest.spyOn(confirmationService, 'confirm');
-			const buttonElement = fixture.debugElement.query(
-				By.css('#btn_seal_vote'),
-			).nativeElement;
-			buttonElement.click();
-			fixture.detectChanges();
+    describe('sealing vote', () => {
+        it('should call confirmSeal on seal button click', () => {
+            jest.spyOn(confirmationService, 'confirm');
+            const buttonElement = fixture.debugElement.query(
+                By.css('#btn_seal_vote'),
+            ).nativeElement;
+            buttonElement.click();
+            fixture.detectChanges();
 
-			expect(confirmationService.confirm).toHaveBeenCalled();
-		});
-	});
+            expect(confirmationService.confirm).toHaveBeenCalled();
+        });
+    });
 
-	describe('buttons', () => {
-		it('should show the sealing confirmation modal when the "Seal" button is clicked', () => {
-			jest.spyOn(confirmationService, 'confirm');
-			const buttonElement = fixture.debugElement.query(
-				By.css('#btn_seal_vote'),
-			).nativeElement;
-			buttonElement.click();
-			fixture.detectChanges();
+    describe('buttons', () => {
+        it('should show the sealing confirmation modal when the "Seal" button is clicked', () => {
+            jest.spyOn(confirmationService, 'confirm');
+            const buttonElement = fixture.debugElement.query(
+                By.css('#btn_seal_vote'),
+            ).nativeElement;
+            buttonElement.click();
+            fixture.detectChanges();
 
-			expect(confirmationService.confirm).toHaveBeenCalled();
-		});
-	});
+            expect(confirmationService.confirm).toHaveBeenCalled();
+        });
+    });
 });

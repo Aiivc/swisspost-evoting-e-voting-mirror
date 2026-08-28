@@ -12,6 +12,13 @@
     {{ 'review.main.review' | translate }}
 </h2>
 
+<p
+    class="mt-3"
+    [innerHTML]="
+        'review.main.aftersealingnochange.information' | translate | richText: { allowLinks: true }
+    "
+></p>
+
 @for (group of presentationGroups(); track group.presentationGroupIdentification) {
     @let hasAbstained = abstentionByGroup().get(group.presentationGroupIdentification);
 
@@ -57,23 +64,21 @@
 
 <div
     class="alert alert-primary d-flex align-items-start gap-3"
-    id="review-main-warning-aftersealingnochange"
+    id="review-main-aftersealingnochange-warning"
 >
     <vp-icon name="info-circle-fill" />
-    <div>
-        <ng-container
-            *vpTranslationList="'review.main.warning.aftersealingnochange'; key as warningParagraph"
-        >
-            <p [innerHTML]="warningParagraph | translate | richText: { allowLinks: true }"></p>
-        </ng-container>
-    </div>
+    <p
+        [innerHTML]="
+            'review.main.aftersealingnochange.warning' | translate | richText: { allowLinks: true }
+        "
+    ></p>
 </div>
 
 <vp-footer [cancelMode]="CancelMode.CancelVote">
     <button
         (click)="confirmSeal()"
         [disabled]="isLoading()"
-        aria-describedby="review-main-warning-aftersealingnochange"
+        aria-describedby="review-main-aftersealingnochange-warning"
         class="btn btn-dark"
         id="btn_seal_vote"
         type="button"

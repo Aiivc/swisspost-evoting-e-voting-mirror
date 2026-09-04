@@ -27,7 +27,6 @@ import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.controlcomponent.caching.GqGroupCacheInitializer;
 import ch.post.it.evoting.controlcomponent.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -45,7 +44,6 @@ public class MessageHandler {
 	private final ContextHolder contextHolder;
 	private final int defaultTransactionTimeout;
 	private final Hash hash;
-	private final GqGroupCacheInitializer gqGroupCacheInitializer;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -57,15 +55,13 @@ public class MessageHandler {
 			final ContextHolder contextHolder,
 			@Value("${spring.transaction.default-timeout}")
 			final int defaultTransactionTimeout,
-			final Hash hash,
-			final GqGroupCacheInitializer gqGroupCacheInitializer) {
+			final Hash hash) {
 		this.configurations = configurations;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.jmsTemplate = jmsTemplate;
 		this.defaultTransactionTimeout = defaultTransactionTimeout;
 		this.contextHolder = contextHolder;
 		this.hash = hash;
-		this.gqGroupCacheInitializer = gqGroupCacheInitializer;
 	}
 
 	@JmsListener(
@@ -81,9 +77,6 @@ public class MessageHandler {
 			final String correlationId = checkNotNull(message.getJMSCorrelationID());
 
 			LOGGER.info("Received new request. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
-
-			// Warmup GqGroup cache if needed.
-			gqGroupCacheInitializer.ensureCachesWarmed();
 
 			@SuppressWarnings("unchecked")
 			final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(requestMessageType);

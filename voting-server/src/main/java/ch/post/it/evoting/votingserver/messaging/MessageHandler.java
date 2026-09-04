@@ -40,7 +40,6 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
-import ch.post.it.evoting.votingserver.caching.GqGroupCacheInitializer;
 
 @Component
 public class MessageHandler {
@@ -54,7 +53,6 @@ public class MessageHandler {
 	private final ContextHolder contextHolder;
 	private final JmsTemplate mutlicastJmsTemplate;
 	private final Serializer serializer;
-	private final GqGroupCacheInitializer gqGroupCacheInitializer;
 
 	public MessageHandler(
 			@Qualifier("multicastJmsTemplate")
@@ -66,8 +64,7 @@ public class MessageHandler {
 			final EntityManager entityManager,
 			@Lazy
 			final MessageHandler messageHandler,
-			final ContextHolder contextHolder,
-			final GqGroupCacheInitializer gqGroupCacheInitializer) {
+			final ContextHolder contextHolder) {
 		this.mutlicastJmsTemplate = multicastJmsTemplate;
 		this.serializer = serializer;
 		this.configurations = configurations;
@@ -75,7 +72,6 @@ public class MessageHandler {
 		this.entityManager = entityManager;
 		this.self = messageHandler;
 		this.contextHolder = contextHolder;
-		this.gqGroupCacheInitializer = gqGroupCacheInitializer;
 	}
 
 	public String generateCorrelationId() {
@@ -185,9 +181,6 @@ public class MessageHandler {
 			final String correlationId = checkNotNull(message.getJMSCorrelationID());
 
 			LOGGER.info("Received new response. [messageType: {}, correlationId: {}]", messageType, correlationId);
-
-			// Warmup GqGroup cache if needed.
-			gqGroupCacheInitializer.ensureCachesWarmed();
 
 			final ImmutableByteArray messageBody = new ImmutableByteArray(message.getBody(byte[].class));
 

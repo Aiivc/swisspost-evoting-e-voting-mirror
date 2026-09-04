@@ -47,6 +47,8 @@ control-component:
   warmup:
     deserialization-cache-enabled: true
     vmgj-cache-enabled: true
+    cache-delay: 5m
+    cache-initial-delay: 5m
   heartbeat:
     cron: 0 */30 * * * *
   jms:

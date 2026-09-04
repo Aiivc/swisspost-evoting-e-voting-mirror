@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.6.1.3</version>
+		<version>1.6.1.4</version>
 	</parent>
 
 	<artifactId>secure-data-manager-packaging</artifactId>

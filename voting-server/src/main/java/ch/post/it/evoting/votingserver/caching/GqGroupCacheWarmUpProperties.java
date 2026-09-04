@@ -8,5 +8,5 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties(prefix = "voting-server.warmup")
 public record GqGroupCacheWarmUpProperties(@DefaultValue("false") boolean deserializationCacheEnabled,
-                                           @DefaultValue("false") boolean vmgjCacheEnabled) {
+										   @DefaultValue("false") boolean vmgjCacheEnabled) {
 }

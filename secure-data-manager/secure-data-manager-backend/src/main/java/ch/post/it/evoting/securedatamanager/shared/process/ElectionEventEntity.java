@@ -1,23 +1,18 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.domain.converters.EncryptionGroupConverter;
 
 @Entity
 @Table(name = "ELECTION_EVENT")
@@ -44,10 +39,6 @@ public class ElectionEventEntity {
 
 	@Column(name = "GRACE_PERIOD")
 	private int gracePeriod;
-
-	@Column(name = "ENCRYPTION_GROUP")
-	@Convert(converter = EncryptionGroupConverter.class)
-	private GqGroup encryptionGroup;
 
 	@Version
 	private int changeControlId;
@@ -94,16 +85,4 @@ public class ElectionEventEntity {
 		return gracePeriod;
 	}
 
-	public GqGroup getEncryptionGroup() {
-		return encryptionGroup;
-	}
-
-	public void setEncryptionGroup(final GqGroup encryptionGroup) {
-		checkNotNull(encryptionGroup);
-		this.encryptionGroup = encryptionGroup;
-	}
-
-	public int getChangeControlId() {
-		return changeControlId;
-	}
 }

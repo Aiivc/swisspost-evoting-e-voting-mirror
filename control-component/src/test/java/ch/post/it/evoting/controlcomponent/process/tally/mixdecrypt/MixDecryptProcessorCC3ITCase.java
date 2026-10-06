@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.tally.mixdecrypt;
 
@@ -18,6 +18,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+import java.io.IOException;
 import java.security.SignatureException;
 import java.util.UUID;
 
@@ -34,6 +35,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.controlcomponent.process.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.VerifyMixDecOnlineService;
@@ -45,9 +48,6 @@ import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
-import tools.jackson.databind.ObjectReader;
-import tools.jackson.databind.json.JsonMapper;
-
 @TestClassOrder(ClassOrderer.OrderAnnotation.class)
 @Order(3)
 @TestPropertySource(properties = "nodeID=3")
@@ -58,7 +58,7 @@ class MixDecryptProcessorCC3ITCase extends MixDecryptProcessorTestBase {
 	private static final String ELECTION_EVENT_ID = electionEventContext.electionEventId();
 
 	@Autowired
-	private JsonMapper jsonMapper;
+	private ObjectMapper objectMapper;
 
 	@Autowired
 	private ElectionEventService electionEventService;
@@ -86,7 +86,7 @@ class MixDecryptProcessorCC3ITCase extends MixDecryptProcessorTestBase {
 
 	@Test
 	@DisplayName("a mixDecryptOnlineRequestPayload correctly mixes")
-	void request() throws SignatureException, JMSException {
+	void request() throws IOException, SignatureException, JMSException {
 		doReturn(true).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
 
 		final MixDecryptResponse mixDecryptResponseNode1 = getResponseMessage(1);
@@ -98,20 +98,18 @@ class MixDecryptProcessorCC3ITCase extends MixDecryptProcessorTestBase {
 		final ImmutableByteArray responseMessageNode2 = mixDecryptResponseNode2.getMessage();
 		final GqGroup gqGroup = electionEventService.getEncryptionGroup(payloadElectionEventId);
 
-		final ObjectReader reader = jsonMapper.readerFor(MixDecryptOnlineResponsePayload.class);
-
-		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload1 = reader
+		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload1 = objectMapper.reader()
 				.withAttribute("group", gqGroup)
-				.readValue(responseMessageNode1.elements());
-		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload2 = reader
+				.readValue(responseMessageNode1.elements(), MixDecryptOnlineResponsePayload.class);
+		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload2 = objectMapper.reader()
 				.withAttribute("group", gqGroup)
-				.readValue(responseMessageNode2.elements());
+				.readValue(responseMessageNode2.elements(), MixDecryptOnlineResponsePayload.class);
 
 		// Send to node 3.
 		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(payloadElectionEventId, ballotBoxIdToMix, NODE_ID_3,
 				controlComponentVotesHashPayloads, ImmutableList.of(mixDecryptOnlineResponsePayload1.controlComponentShufflePayload(),
 				mixDecryptOnlineResponsePayload2.controlComponentShufflePayload()));
-		final byte[] requestBytes = jsonMapper.writeValueAsBytes(request);
+		final byte[] requestBytes = objectMapper.writeValueAsBytes(request);
 
 		// Sends a request to the processor.
 		final String correlationId = UUID.randomUUID().toString();

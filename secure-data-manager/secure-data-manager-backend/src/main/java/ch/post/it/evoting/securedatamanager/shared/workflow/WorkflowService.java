@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
@@ -244,7 +244,7 @@ public class WorkflowService {
 		try {
 			emitter.send(state);
 			LOGGER.info("Message sent. [step: {}, status: {}, contextId: {}]", state.step(), state.status(), state.contextId());
-		} catch (final IOException _) {
+		} catch (final IOException e) {
 			emitter.complete();
 		}
 	}

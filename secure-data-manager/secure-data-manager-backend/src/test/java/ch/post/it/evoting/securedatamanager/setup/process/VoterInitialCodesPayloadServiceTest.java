@@ -1,11 +1,9 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BALLOT_CASTING_KEY_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactorType.BIRTH_YEAR;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,7 +14,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,21 +23,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Base10Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-
-import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("A VoterInitialCodesPayloadService")
 class VoterInitialCodesPayloadServiceTest {
@@ -53,7 +47,7 @@ class VoterInitialCodesPayloadServiceTest {
 	private static final String INVALID_ID = "invalidId";
 	private static final int NUMBER_OF_VOTER_INITIAL_CODES = 3;
 
-	private static JsonMapper mapper;
+	private static ObjectMapper objectMapper;
 	private static SetupPathResolver pathResolver;
 	private static VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 
@@ -61,12 +55,12 @@ class VoterInitialCodesPayloadServiceTest {
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-		mapper = DomainJsonMapper.getNewInstance();
+		objectMapper = DomainObjectMapper.getNewInstance();
 
 		final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final VoterInitialCodesPayloadFileRepository voterInitialCodesPayloadFileRepository =
-				new VoterInitialCodesPayloadFileRepository(mapper, pathResolver);
+				new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);
 
 		final VoterInitialCodesPayload voterInitialCodesPayload = validVoterInitialCodesPayload();
 		voterInitialCodesPayloadFileRepository.save(voterInitialCodesPayload, EXISTING_VERIFICATION_CARD_SET_ID);
@@ -85,11 +79,8 @@ class VoterInitialCodesPayloadServiceTest {
 				ElectionSetupUtils.genStartVotingKey(),
 				ElectionSetupUtils.genStartVotingKey(),
 				ElectionSetupUtils.genStartVotingKey());
-		final ImmutableList<ExtendedAuthenticationFactor> extendedAuthenticationFactor = Stream.generate(
-						() -> new ExtendedAuthenticationFactor(random.genRandomString(4, Base10Alphabet.getInstance()), BIRTH_YEAR))
-				.limit(NUMBER_OF_VOTER_INITIAL_CODES)
-				.collect(ImmutableList.toImmutableList());
-		final ImmutableList<String> BCKs = random.genUniqueDecimalStrings(BALLOT_CASTING_KEY_LENGTH, NUMBER_OF_VOTER_INITIAL_CODES);
+		final ImmutableList<String> extendedAuthenticationFactor = random.genUniqueDecimalStrings(8, NUMBER_OF_VOTER_INITIAL_CODES);
+		final ImmutableList<String> BCKs = random.genUniqueDecimalStrings(9, NUMBER_OF_VOTER_INITIAL_CODES);
 
 		final ImmutableList<VoterInitialCodes> voterInitialCodes = IntStream.range(0, NUMBER_OF_VOTER_INITIAL_CODES)
 				.mapToObj(i -> new VoterInitialCodes(
@@ -116,7 +107,7 @@ class VoterInitialCodesPayloadServiceTest {
 			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 			final VoterInitialCodesPayloadFileRepository voterInitialCodesPayloadFileRepositoryTemp =
-					new VoterInitialCodesPayloadFileRepository(mapper, pathResolver);
+					new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);
 
 			voterInitialCodesPayloadServiceTemp = new VoterInitialCodesPayloadService(voterInitialCodesPayloadFileRepositoryTemp);
 		}

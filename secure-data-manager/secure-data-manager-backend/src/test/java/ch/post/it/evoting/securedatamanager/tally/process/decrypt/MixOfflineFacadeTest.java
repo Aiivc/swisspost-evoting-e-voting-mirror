@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
+import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOX_CANNOT_BE_MIXED_MESSAGE;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -11,12 +12,9 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOX_CANNOT_BE_MIXED_MESSAGE;
-
 import java.security.SignatureException;
 import java.time.LocalDateTime;
 
-import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -28,12 +26,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.google.common.base.Throwables;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
@@ -46,7 +45,6 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.toolbox.BigIntegerExponentiationOptimizer;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
@@ -131,13 +129,9 @@ class MixOfflineFacadeTest {
 					getMixnetInitialCiphertextsAlgorithm);
 			final ProcessPlaintextsService processPlaintextsService = mock(ProcessPlaintextsService.class);
 			final MixDecOfflineService mixDecOfflineService = mock(MixDecOfflineService.class);
-			final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer = new BigIntegerExponentiationOptimizer(
-					BigIntegersOptimizations.BlockWidth.MICRO);
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 			final VerifyMixOfflineService verifyMixOfflineService = new VerifyMixOfflineService(signatureKeystoreSdmTallyService,
 					verifyMixDecOfflineService, identifierValidationService, verifyVotingClientProofsService, getMixnetInitialCiphertextsService,
-					setupComponentTallyDataPayloadService, setupComponentPublicKeysPayloadService, BigIntegersOptimizations.BlockWidth.MICRO,
-					bigIntegerExponentiationOptimizer, primesMappingTableAlgorithms, controlComponentShufflePayloadFileRepository,
+					setupComponentTallyDataPayloadService, setupComponentPublicKeysPayloadService, controlComponentShufflePayloadFileRepository,
 					controlComponentBallotBoxPayloadFileRepository);
 
 			mixFacade = new MixOfflineFacade(ballotBoxService, mixDecOfflineService, verifyMixOfflineService, processPlaintextsService,
@@ -241,7 +235,7 @@ class MixOfflineFacadeTest {
 					.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 					.setGracePeriod(verificationCardSetContext.getGracePeriod())
 					.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
-					.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext());
+					.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence());
 		}
 
 		@Test

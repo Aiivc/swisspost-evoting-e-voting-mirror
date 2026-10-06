@@ -1,92 +1,32 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { AsyncPipe } from '@angular/common';
-import {
-	AfterViewInit,
-	Component,
-	ElementRef,
-	inject,
-	OnInit,
-	viewChild,
-} from '@angular/core';
-import {
-	FormBuilder,
-	FormControl,
-	FormGroup,
-	ReactiveFormsModule,
-	Validators,
-} from '@angular/forms';
-import { Store } from '@ngrx/store';
-import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
-import { FAQService } from '@vp/voter-portal-feature-faq';
-import {
-	BackendErrorComponent,
-	ClearableInputComponent,
-	FooterComponentComponent,
-} from '@vp/voter-portal-ui-components';
-import {
-	ConditionallyDescribedByDirective,
-	MultilineInputDirective,
-} from '@vp/voter-portal-ui-directives';
-import {
-	CancelState,
-	ConfigurationService,
-	ProcessCancellationService,
-} from '@vp/voter-portal-ui-services';
-import {
-	getBackendError,
-	getLoading,
-	getStartBlocked,
-	SharedActions,
-	StartVotingActions,
-} from '@vp/voter-portal-ui-state';
-import {
-	focusBackendErrorMessage,
-	focusFirstInvalidControl,
-	moveCaretToStartOnFocus,
-} from '@vp/voter-portal-util-helpers';
-import {
-	BackendError,
-	ErrorStatus,
-	ExtendedAuthenticationFactorType,
-	FAQSection,
-} from '@vp/voter-portal-util-types';
-import { NgxMaskDirective } from 'ngx-mask';
-import { filter, Observable, take } from 'rxjs';
-import { ExtendedFactorComponent } from '../extended-factor/extended-factor.component';
+import {Component, ElementRef, inject, OnInit, ViewChild,} from '@angular/core';
+import {FormBuilder, FormControl, FormGroup, Validators,} from '@angular/forms';
+import {Store} from '@ngrx/store';
+import {FAQService} from '@vp/voter-portal-feature-faq';
+import {CancelState, ConfigurationService, ProcessCancellationService,} from '@vp/voter-portal-ui-services';
+import {getBackendError, getLoading, getStartBlocked, SharedActions, StartVotingActions,} from '@vp/voter-portal-ui-state';
+import {ErrorStatus, ExtendedFactor, FAQSection} from '@vp/voter-portal-util-types';
+import {Observable, take} from 'rxjs';
+import {focusFirstInvalidControl} from "@vp/voter-portal-util-helpers";
 
 @Component({
 	selector: 'vp-start-voting',
 	templateUrl: './start-voting.component.html',
-	imports: [
-		BackendErrorComponent,
-		IconComponent,
-		ReactiveFormsModule,
-		ClearableInputComponent,
-		NgxMaskDirective,
-		MultilineInputDirective,
-		ConditionallyDescribedByDirective,
-		ExtendedFactorComponent,
-		FooterComponentComponent,
-		AsyncPipe,
-		TranslatePipe,
-	],
+	standalone: false,
 })
-export class StartVotingComponent implements OnInit, AfterViewInit {
+export class StartVotingComponent implements OnInit {
 	readonly configuration = inject(ConfigurationService);
-	private readonly hostElement = inject(ElementRef<HTMLElement>);
 	private readonly store = inject(Store);
 	private readonly fb = inject(FormBuilder);
 	private readonly faqService = inject(FAQService);
-	private readonly showFaqButton = viewChild('showFaqButton', {
-		read: ElementRef,
-	});
 	readonly cancelProcessService = inject(ProcessCancellationService);
 
+	@ViewChild('startVotingInput')
+	startVotingInput: ElementRef<HTMLInputElement> | null = null;
+
 	readonly CancelState = CancelState;
-	readonly ExtendedAuthenticationFactorType = ExtendedAuthenticationFactorType;
 	readonly ErrorMessage = ErrorStatus;
 	isLoading$: Observable<boolean> = this.store.select(getLoading);
 	isStartBlocked$: Observable<boolean> = this.store.select(getStartBlocked);
@@ -101,10 +41,7 @@ export class StartVotingComponent implements OnInit, AfterViewInit {
 			],
 		});
 
-		if (
-			this.configuration.extendedAuthenticationFactorType !==
-			ExtendedAuthenticationFactorType.EGovToken
-		) {
+		if (this.configuration.identification !== ExtendedFactor.EGovToken) {
 			this.voterForm.addControl(
 				'extendedFactor',
 				this.fb.control('', Validators.required),
@@ -125,22 +62,10 @@ export class StartVotingComponent implements OnInit, AfterViewInit {
 		}
 	}
 
-	ngAfterViewInit(): void {
-		this.focusFaqButtonOnStart();
-	}
-
 	submitFormOnEnter(): void {
-		if (
-			this.voterForm.get('extendedFactor')?.value ||
-			this.configuration.extendedAuthenticationFactorType ===
-				ExtendedAuthenticationFactorType.EGovToken
-		) {
+		if (this.voterForm.get('extendedFactor')?.value || this.configuration.identification === ExtendedFactor.EGovToken) {
 			this.start();
 		}
-	}
-
-	onStartVotingKeyFocus(event: FocusEvent): void {
-		moveCaretToStartOnFocus(event, this.startVotingKey.value);
 	}
 
 	start(): void {
@@ -157,23 +82,14 @@ export class StartVotingComponent implements OnInit, AfterViewInit {
 		);
 		this.store
 			.select(getBackendError)
-			.pipe(
-				filter((error): error is BackendError => error !== null),
-				take(1),
-			)
-			.subscribe((error) => {
-				if (!this.focusBackendErrorField(error)) {
-					focusBackendErrorMessage();
-				}
+			.pipe(take(1))
+			.subscribe(() => {
+				focusFirstInvalidControl();
 			});
 	}
 
 	showFAQ(): void {
 		this.faqService.showFAQ(FAQSection.WhatIsStartVotingKey);
-	}
-
-	private focusFaqButtonOnStart(): void {
-		setTimeout(() => this.showFaqButton()?.nativeElement.focus());
 	}
 
 	private resetInvalidControls() {
@@ -182,25 +98,5 @@ export class StartVotingComponent implements OnInit, AfterViewInit {
 			.forEach((control) => control.reset());
 	}
 
-	private focusBackendErrorField(error: BackendError): boolean {
-		const host = this.hostElement.nativeElement as HTMLElement;
-
-		if (error.errorStatus === ErrorStatus.StartVotingKeyInvalid) {
-			const startVotingKeyElement = host.querySelector(
-				'#startVotingKey',
-			) as HTMLElement | null;
-			startVotingKeyElement?.focus();
-			return !!startVotingKeyElement;
-		}
-
-		if (error.errorStatus === ErrorStatus.ExtendedFactorInvalid) {
-			const extendedFactorElement = host.querySelector(
-				'#dateOfBirth, #yearOfBirth',
-			) as HTMLElement | null;
-			extendedFactorElement?.focus();
-			return !!extendedFactorElement;
-		}
-
-		return false;
-	}
+	protected readonly ExtendedFactor = ExtendedFactor;
 }

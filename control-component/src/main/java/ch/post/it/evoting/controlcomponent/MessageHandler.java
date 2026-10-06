@@ -1,31 +1,32 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
-
-import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import com.google.common.collect.MoreCollectors;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Component;
+
+import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.controlcomponent.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -66,7 +67,7 @@ public class MessageHandler {
 
 	@JmsListener(
 			destination = CONTROL_COMPONENT_QUEUE + "${nodeID}",
-			concurrency = "${control-component.jms.listener.concurrency}",
+			concurrency = "${jms.listener.concurrency}",
 			containerFactory = "customFactory"
 	)
 	public <T extends Hashable, U extends Hashable> void onMessage(final Message message) throws JMSException {

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -21,26 +21,26 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
-import tools.jackson.databind.json.JsonMapper;
-
 @Repository
 public class SetupComponentCMTablePayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentCMTablePayloadFileRepository.class);
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 
 	public SetupComponentCMTablePayloadFileRepository(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final PathResolver pathResolver) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
 	}
 
@@ -60,9 +60,9 @@ public class SetupComponentCMTablePayloadFileRepository {
 		final int chunkId = payload.getChunkId();
 
 		final Path payloadPath = payloadPath(electionEventId, verificationCardSetId, chunkId);
-		final byte[] payloadBytes = jsonMapper.writeValueAsBytes(payload);
 
 		try {
+			final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
 			final Path filePath = Files.write(payloadPath, payloadBytes);
 
 			LOGGER.debug("Successfully persisted setup component CMTable payload. [electionEventId: {}, verificationCardSetId: {}, chunkId {}]",
@@ -97,7 +97,16 @@ public class SetupComponentCMTablePayloadFileRepository {
 		try (final DirectoryStream<Path> payloadPaths = newDirectoryStream(verificationCardSetPath, filter)) {
 			final ImmutableList<SetupComponentCMTablePayload> setupComponentCMTablePayloads = StreamSupport.stream(payloadPaths.spliterator(), true)
 					.sorted(Comparator.comparing(SetupComponentCMTablePayloadFileRepository::getChunkId))
-					.map(payloadPath -> jsonMapper.readValue(payloadPath.toFile(), SetupComponentCMTablePayload.class))
+					.map(payloadPath -> {
+						try {
+							return objectMapper.readValue(payloadPath.toFile(), SetupComponentCMTablePayload.class);
+						} catch (final IOException e) {
+							throw new UncheckedIOException(
+									String.format(
+											"Failed to deserialize setup component CMTable payload. [electionEventId: %s, verificationCardSetId: %s]",
+											electionEventId, verificationCardSetId), e);
+						}
+					})
 					.collect(toImmutableList());
 			if (setupComponentCMTablePayloads.isEmpty()) {
 				LOGGER.warn("No setup component CMTable payloads found. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
@@ -105,7 +114,7 @@ public class SetupComponentCMTablePayloadFileRepository {
 				return Optional.empty();
 			}
 			return Optional.of(new SetupComponentCMTablePayloadChunks(setupComponentCMTablePayloads));
-		} catch (final IOException _) {
+		} catch (final IOException e) {
 			LOGGER.warn("Failed to find the setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}]",
 					electionEventId, verificationCardSetId);
 			return Optional.empty();

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.protocol;
 
@@ -40,14 +40,14 @@ public class CheckVoteConsistencyAlgorithm {
 	@SuppressWarnings("java:S117")
 	public boolean checkVoteConsistency(final ImmutableList<ImmutableList<ExtractedVerificationCard>> input) {
 		checkNotNull(input);
-		checkArgument(input.size() == ControlComponentNode.numberOfIds(),
+		checkArgument(input.size() == ControlComponentNode.ids().size(),
 				"There must be as many CCR's extracted verification cards as node ids.");
 
 		// Input.
 		final ImmutableList<ImmutableList<ExtractedVerificationCard>> evc_vector = input;
 
 		// Operation.
-		final ImmutableList<String> d_vector = evc_vector.stream()
+		return evc_vector.stream()
 				// for j in [1, 4]
 				.map(evc_j -> {
 					final ImmutableList<HashableList> h_evc_j_vector = evc_j.stream()
@@ -64,14 +64,8 @@ public class CheckVoteConsistencyAlgorithm {
 
 					return base64.base64Encode(hash.recursiveHash(h_j));
 				})
-				.collect(toImmutableList());
-
-		final String d_1 = d_vector.get(0);
-		final String d_2 = d_vector.get(1);
-		final String d_3 = d_vector.get(2);
-		final String d_4 = d_vector.get(3);
-
-		// d_1 = d_2 = d_3 = d_4
-		return d_1.equals(d_2) && d_2.equals(d_3) && d_3.equals(d_4);
+				// d_1 = d_2 = d_3 = d_4
+				.distinct()
+				.count() == 1;
 	}
 }

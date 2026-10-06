@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
@@ -25,7 +25,7 @@ describe("GetWriteInEncodedVotingOptions algorithm", (): void => {
 
 		test("the correct number of write-in encoded voting options", (): void => {
 			const writeInEncodedVotingOptions: GroupVector<PrimeGqElement, GqGroup> = getWriteInEncodedVotingOptions(primitivesParams.primesMappingTable);
-			const numberOfWriteInOptions = 0;
+			const numberOfWriteInOptions = 1;
 
 			expect(writeInEncodedVotingOptions.size).toEqual(numberOfWriteInOptions);
 		});

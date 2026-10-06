@@ -1,12 +1,7 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
-
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.entry;
@@ -15,7 +10,10 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
-//import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ABSTENTION_CHOICE_RETURN_CODE_LENGTH;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
 import java.util.Map;
@@ -30,7 +28,6 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base10Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -40,14 +37,11 @@ class GenCMTableOutputTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
-	private static final Alphabet base10Alphabet = Base10Alphabet.getInstance();
 	private static final SecureRandom secureRandom = new SecureRandom();
-	private static final int ACC_LENGTH = 6; // ABSTENTION_CHOICE_RETURN_CODE_LENGTH;
 
 	private ImmutableList<ImmutableList<String>> shortChoiceReturnCodes;
 	private ImmutableList<String> shortVoteCastReturnCodes;
 	private ImmutableMap<String, String> returnCodesMappingTable;
-	private ImmutableList<ImmutableList<String>> abstentionChoiceReturnCodes;
 
 	@BeforeEach
 	void setUp() {
@@ -72,24 +66,17 @@ class GenCMTableOutputTest {
 				.mapToObj(i -> random.genUniqueDecimalStrings(SHORT_CHOICE_RETURN_CODE_LENGTH, n))
 				.collect(toImmutableList());
 		shortVoteCastReturnCodes = random.genUniqueDecimalStrings(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, N_e);
-		abstentionChoiceReturnCodes = IntStream.range(0, N_e)
-				.mapToObj(i -> IntStream.range(0, n)
-						.mapToObj(j -> random.genRandomString(ACC_LENGTH, base10Alphabet))
-						.collect(toImmutableList()))
-				.collect(toImmutableList());
 	}
 
 	@Test
 	@DisplayName("any null parameter throws NullPointerException")
 	void anyNullParamThrows() {
 		assertThrows(NullPointerException.class,
-				() -> new GenCMTableOutput(null, shortChoiceReturnCodes, shortVoteCastReturnCodes, abstentionChoiceReturnCodes));
+				() -> new GenCMTableOutput(null, shortChoiceReturnCodes, shortVoteCastReturnCodes));
 		assertThrows(NullPointerException.class,
-				() -> new GenCMTableOutput(returnCodesMappingTable, null, shortVoteCastReturnCodes, abstentionChoiceReturnCodes));
+				() -> new GenCMTableOutput(returnCodesMappingTable, null, shortVoteCastReturnCodes));
 		assertThrows(NullPointerException.class,
-				() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, null, abstentionChoiceReturnCodes));
-		assertThrows(NullPointerException.class,
-				() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes, null));
+				() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, null));
 	}
 
 	@Test
@@ -100,32 +87,28 @@ class GenCMTableOutputTest {
 					final ImmutableMap<String, String> emptyReturnCodesMappingTable = ImmutableMap.emptyMap();
 
 					final IllegalArgumentException returnCodesMappingTableException = assertThrows(IllegalArgumentException.class,
-								() -> new GenCMTableOutput(emptyReturnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes,
-										abstentionChoiceReturnCodes));
+							() -> new GenCMTableOutput(emptyReturnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes));
 					assertEquals("Return Codes Mapping table must not be empty.", returnCodesMappingTableException.getMessage());
 				},
 				() -> {
 					final ImmutableList<ImmutableList<String>> emptyShortChoiceReturnCodes = ImmutableList.emptyList();
 
 					final IllegalArgumentException shortChoiceReturnCodesException = assertThrows(IllegalArgumentException.class,
-								() -> new GenCMTableOutput(returnCodesMappingTable, emptyShortChoiceReturnCodes, shortVoteCastReturnCodes,
-										abstentionChoiceReturnCodes));
+							() -> new GenCMTableOutput(returnCodesMappingTable, emptyShortChoiceReturnCodes, shortVoteCastReturnCodes));
 					assertEquals("Short Choice Return Codes must not be empty.", shortChoiceReturnCodesException.getMessage());
 				},
 				() -> {
 					final ImmutableList<ImmutableList<String>> emptyShortChoiceReturnCodes = ImmutableList.of(ImmutableList.emptyList());
 
 					final IllegalArgumentException shortChoiceReturnCodesElementsException = assertThrows(IllegalArgumentException.class,
-								() -> new GenCMTableOutput(returnCodesMappingTable, emptyShortChoiceReturnCodes, shortVoteCastReturnCodes,
-										abstentionChoiceReturnCodes));
+							() -> new GenCMTableOutput(returnCodesMappingTable, emptyShortChoiceReturnCodes, shortVoteCastReturnCodes));
 					assertEquals("Short Choice Return Codes must not contain empty lists.", shortChoiceReturnCodesElementsException.getMessage());
 				},
 				() -> {
 					final ImmutableList<String> emptyShortVoteCastReturnCodes = ImmutableList.emptyList();
 
 					final IllegalArgumentException shortVoteCastReturnCodesException = assertThrows(IllegalArgumentException.class,
-								() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, emptyShortVoteCastReturnCodes,
-										abstentionChoiceReturnCodes));
+							() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, emptyShortVoteCastReturnCodes));
 					assertEquals("Vote Cast Return Codes must not be empty.", shortVoteCastReturnCodesException.getMessage());
 				}
 		);
@@ -142,8 +125,7 @@ class GenCMTableOutputTest {
 		);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new GenCMTableOutput(invalidReturnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes,
-						abstentionChoiceReturnCodes));
+				() -> new GenCMTableOutput(invalidReturnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes));
 		assertEquals(String.format("The CM table's keys must be valid Base64 string of length %s.", BASE64_ENCODED_HASH_OUTPUT_LENGTH),
 				exception.getMessage());
 	}
@@ -157,8 +139,7 @@ class GenCMTableOutputTest {
 		final ImmutableList<ImmutableList<String>> invalidShortChoiceReturnCodes = ImmutableList.of(choiceCodes, choiceCodes);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new GenCMTableOutput(returnCodesMappingTable, invalidShortChoiceReturnCodes, shortVoteCastReturnCodes,
-						abstentionChoiceReturnCodes));
+				() -> new GenCMTableOutput(returnCodesMappingTable, invalidShortChoiceReturnCodes, shortVoteCastReturnCodes));
 		assertEquals(String.format("Short Choice Return Codes values must have a length of %s.", SHORT_CHOICE_RETURN_CODE_LENGTH),
 				exception.getMessage());
 	}
@@ -171,8 +152,7 @@ class GenCMTableOutputTest {
 				random.genRandomString(SHORT_VOTE_CAST_RETURN_CODE_LENGTH + 1, base64Alphabet));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, invalidShortVoteCastReturnCodes,
-						abstentionChoiceReturnCodes));
+				() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, invalidShortVoteCastReturnCodes));
 		assertEquals(String.format("Short Vote Cast Return Codes values must have a length of %s.", SHORT_VOTE_CAST_RETURN_CODE_LENGTH),
 				exception.getMessage());
 	}
@@ -184,8 +164,7 @@ class GenCMTableOutputTest {
 				random.genRandomString(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, base64Alphabet));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, invalidShortVoteCastReturnCodes,
-						abstentionChoiceReturnCodes));
+				() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, invalidShortVoteCastReturnCodes));
 		assertEquals("Short Choice Return Codes and short Vote Cast Return Codes must have the same number of elements.", exception.getMessage());
 	}
 
@@ -202,8 +181,7 @@ class GenCMTableOutputTest {
 		final int expectedReturnCodesMappingTableSize = shortChoiceReturnCodes.size() * (shortChoiceReturnCodes.get(0).size() + 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new GenCMTableOutput(invalidReturnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes,
-						abstentionChoiceReturnCodes));
+				() -> new GenCMTableOutput(invalidReturnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes));
 		assertEquals(String.format("Return Codes Mapping table must have a size of %s.", expectedReturnCodesMappingTableSize),
 				exception.getMessage());
 	}
@@ -212,8 +190,7 @@ class GenCMTableOutputTest {
 	@DisplayName("valid parameters does not throw")
 	void validParamsDoesNotThrow() {
 		final GenCMTableOutput genCMTableOutput = assertDoesNotThrow(
-				() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes,
-						abstentionChoiceReturnCodes));
+				() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes));
 
 		assertEquals(returnCodesMappingTable, genCMTableOutput.returnCodesMappingTable());
 		assertEquals(shortChoiceReturnCodes, genCMTableOutput.shortChoiceReturnCodes());

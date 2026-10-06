@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.configuration.generatecckeys;
 
@@ -7,6 +7,8 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.security.SignatureException;
 
 import org.slf4j.Logger;
@@ -14,9 +16,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.json.JsonMapper;
 
-import ch.post.it.evoting.controlcomponent.caching.GqGroupCacheWarmUpProperties;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -24,7 +26,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
-import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCacheWarmer;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
@@ -38,29 +39,25 @@ public class GenerateCcKeysProcessor {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenerateCcKeysProcessor.class);
 
-	private final JsonMapper jsonMapper;
-	private final ElectionEventService electionEventService;
+	private final ObjectMapper objectMapper;
 	private final GenerateCcKeysService generateCcKeysService;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ElectionEventService electionEventService;
 	private final ElectionEventContextService electionEventContextService;
-	private final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
-	GenerateCcKeysProcessor(
-			final JsonMapper jsonMapper,
-			final ElectionEventService electionEventService,
+	GenerateCcKeysProcessor(final ObjectMapper objectMapper,
 			final GenerateCcKeysService generateCcKeysService,
-			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ElectionEventService electionEventService,
 			final ElectionEventContextService electionEventContextService,
-			final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties) {
-		this.jsonMapper = jsonMapper;
-		this.electionEventService = electionEventService;
+			final SignatureKeystore<Alias> signatureKeystoreService) {
+		this.objectMapper = objectMapper;
 		this.generateCcKeysService = generateCcKeysService;
-		this.signatureKeystoreService = signatureKeystoreService;
+		this.electionEventService = electionEventService;
 		this.electionEventContextService = electionEventContextService;
-		this.gqGroupCacheWarmUpProperties = gqGroupCacheWarmUpProperties;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	@Transactional
@@ -76,13 +73,6 @@ public class GenerateCcKeysProcessor {
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		electionEventService.save(electionEventId, encryptionGroup);
 		LOGGER.info("Saved encryption parameters. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
-
-		// Put Gq group in the caches.
-		final boolean deserializationCacheEnabled = gqGroupCacheWarmUpProperties.deserializationCacheEnabled();
-		final boolean vmgjCacheEnabled = gqGroupCacheWarmUpProperties.vmgjCacheEnabled();
-
-		GqGroupCacheWarmer.warmUpCaches(encryptionGroup, deserializationCacheEnabled, vmgjCacheEnabled);
-		LOGGER.info("Warmed up Gq group caches if needed.");
 
 		// Save the election event context.
 		electionEventContextService.save(electionEventContext);
@@ -119,14 +109,21 @@ public class GenerateCcKeysProcessor {
 
 	public ElectionEventContextPayload deserializeRequest(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-
-		return jsonMapper.readValue(messageBytes.elements(), ElectionEventContextPayload.class);
+		try {
+			return objectMapper.readValue(messageBytes.elements(), ElectionEventContextPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Unable to deserialize Election Event Context payload", e);
+		}
 	}
 
 	public ImmutableByteArray serializeResponse(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
 		checkNotNull(controlComponentPublicKeysPayload);
+		try {
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload));
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Unable to serialize Control Component Public Keys Payload", e);
+		}
 
-		return new ImmutableByteArray(jsonMapper.writeValueAsBytes(controlComponentPublicKeysPayload));
 	}
 
 	public boolean verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
@@ -144,7 +141,7 @@ public class GenerateCcKeysProcessor {
 		try {
 			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload, additionalContextData,
 					signature.signatureContents());
-		} catch (final SignatureException _) {
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the election event context payload. [electionEventId: %s, nodeId: %s]",
 							electionEventId, nodeId));
@@ -162,7 +159,7 @@ public class GenerateCcKeysProcessor {
 			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
-		} catch (final SignatureException _) {
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not generate control component public keys payload signature. [contextIds: %s, nodeId: %s]", electionEventId,
 							nodeId));

@@ -1,12 +1,11 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,7 +21,6 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.securedatamanager.setup.process.VerificationCardSecretKeyPayload;
 
@@ -43,16 +41,14 @@ public class GenCredDatService {
 	 *
 	 * @param setupComponentTallyDataPayload       the setup component tally data payload. Must be non-null.
 	 * @param primesMappingTable                   the primes mapping table. Must be non-null.
-	 * @param electoralModelContext                the electoral model context. Must be non-null.
 	 * @param voterInitialCodesPayload             the voter initial codes payload. Must be non-null.
 	 * @param electionPublicKey                    the election public key. Must be non-null.
 	 * @param choiceReturnCodesEncryptionPublicKey the choice return codes encryption public key. Must be non-null.
 	 * @param verificationCardSecretKeyPayload     the verification card secret key payload. Must be non-null.
 	 */
 	public GenCredDatOutput genCredDat(final SetupComponentTallyDataPayload setupComponentTallyDataPayload,
-			final PrimesMappingTable primesMappingTable, final ElectoralModelContext electoralModelContext,
-			final VoterInitialCodesPayload voterInitialCodesPayload, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
+			final PrimesMappingTable primesMappingTable, final VoterInitialCodesPayload voterInitialCodesPayload,
+			final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
 			final VerificationCardSecretKeyPayload verificationCardSecretKeyPayload) {
 		checkNotNull(setupComponentTallyDataPayload);
 		checkNotNull(primesMappingTable);
@@ -82,7 +78,6 @@ public class GenCredDatService {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardIds(verificationCardIds)
 				.setPrimesMappingTable(primesMappingTable)
-				.setElectoralModelContext(electoralModelContext)
 				.setElectionPublicKey(electionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.build();

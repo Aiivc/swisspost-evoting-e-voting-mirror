@@ -1,29 +1,25 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { AsyncPipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
-import { BackendService } from '@vp/voter-portal-data-access';
-import { from, Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import {Component, inject} from '@angular/core';
+import {BackendService} from "@vp/voter-portal-data-access";
+import {from, Observable} from "rxjs";
+import {map, take} from "rxjs/operators";
 
 @Component({
 	selector: 'vp-compatibility-check',
 	templateUrl: './compatibility-check.component.html',
-	imports: [AsyncPipe, TranslatePipe],
+	standalone: false
 })
-export class CompatibilityCheckComponent implements OnInit {
+export class CompatibilityCheckComponent {
 	private readonly backendService = inject(BackendService);
 
-	isBrowserCompatible$!: Observable<boolean>;
+	isBrowserCompatible$: Observable<boolean>;
 
-	ngOnInit(): void {
-		this.isBrowserCompatible$ = from(
-			this.backendService.isBrowserCompatible(),
-		).pipe(
+	constructor() {
+		this.isBrowserCompatible$ = from(this.backendService.isBrowserCompatible()).pipe(
 			take(1),
-			map((isBrowserCompatible) => isBrowserCompatible),
+			map(isBrowserCompatible => isBrowserCompatible)
 		);
 	}
 }

@@ -1,13 +1,14 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -22,13 +23,12 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
-import reactor.core.publisher.Flux;
-import tools.jackson.databind.json.JsonMapper;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -37,9 +37,7 @@ import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.domain.generators.ControlComponentCodeSharesPayloadGenerator;
 import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
 import ch.post.it.evoting.domain.reactor.Box;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.votingserver.ArtemisSupport;
@@ -49,12 +47,13 @@ import ch.post.it.evoting.votingserver.process.ElectionEventService;
 import ch.post.it.evoting.votingserver.process.VerificationCardSetEntity;
 import ch.post.it.evoting.votingserver.process.VerificationCardSetRepository;
 
+import reactor.core.publisher.Flux;
+
 @DisplayName("ComputeDownloadEncryptedLongCodeSharesController integration test")
-@AutoConfigureWebTestClient
 class ComputeDownloadEncryptedLongCodeSharesControllerIT extends ArtemisSupport {
 
 	private static SetupComponentVerificationDataPayload requestPayload;
-	private final JsonMapper jsonMapper = DomainJsonMapper.getNewInstance();
+	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
 	@Autowired
@@ -77,14 +76,12 @@ class ComputeDownloadEncryptedLongCodeSharesControllerIT extends ArtemisSupport 
 		// Save election event.
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 
-		final ElectoralModelContext electoralModelContext = ElectionEventContextPayloadGenerator.generateElectoralModelContext();
-
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)
 				.setElectionEventEntity(savedElectionEventEntity)
 				.setVerificationCardSetDescription("description")
 				.setVerificationCardSetAlias("alias-123")
-				.setElectoralModelContext(electoralModelContext)
+				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.build();
 
 		verificationCardSetRepository.save(verificationCardSetEntity);
@@ -174,9 +171,13 @@ class ComputeDownloadEncryptedLongCodeSharesControllerIT extends ArtemisSupport 
 				.getResponseBody()
 				.next()
 				.map(Box::boxed)
-				.map(controlComponentCodeSharesPayloadBytes -> controlComponentCodeSharesPayloadBytes.stream()
-						.map(immutableByteArray -> jsonMapper.readValue(immutableByteArray.elements(), ControlComponentCodeSharesPayload.class))
-						.collect(toImmutableList()))
+				.map(controlComponentCodeSharesPayloadBytes -> controlComponentCodeSharesPayloadBytes.stream().map(immutableByteArray -> {
+					try {
+						return objectMapper.readValue(immutableByteArray.elements(), ControlComponentCodeSharesPayload.class);
+					} catch (final IOException e) {
+						throw new UncheckedIOException(e);
+					}
+				}).collect(toImmutableList()))
 				.block();
 
 		assertEquals(controlComponentCodeSharesPayloads, downloadedControlComponentCodeSharesPayloads);

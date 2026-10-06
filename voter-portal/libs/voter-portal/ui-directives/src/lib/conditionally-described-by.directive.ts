@@ -1,30 +1,21 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {
-	Directive,
-	ElementRef,
-	inject,
-	input,
-	OnDestroy,
-	OnInit,
-} from '@angular/core';
+import {Directive, ElementRef, inject, Input, OnDestroy, OnInit,} from '@angular/core';
 
 @Directive({
 	// Extends the basic HTML aria-describedby attribute
 	// eslint-disable-next-line @angular-eslint/directive-selector
 	selector: '[aria-describedby]',
+	standalone: false,
 })
 export class ConditionallyDescribedByDirective implements OnInit, OnDestroy {
-	readonly ariaDescribedby = input<string>(undefined, {
-		alias: 'aria-describedby',
-	});
+	@Input('aria-describedby') ariaDescribedby: string | undefined;
 	observer = new MutationObserver(() => this.updateAriaDescribedBy());
 	private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 
 	get isLabelValid(): boolean {
-		const ariaDescribedby = this.ariaDescribedby();
-		return !!ariaDescribedby && !!ariaDescribedby.trim().length;
+		return !!this.ariaDescribedby && !!this.ariaDescribedby.trim().length;
 	}
 
 	get ariaDescribedbyIds(): string[] {
@@ -39,7 +30,7 @@ export class ConditionallyDescribedByDirective implements OnInit, OnDestroy {
 
 	public ngOnInit(): void {
 		if (this.isLabelValid) {
-			this.observer.observe(document, { subtree: true, childList: true });
+			this.observer.observe(document, {subtree: true, childList: true});
 		}
 	}
 
@@ -48,7 +39,7 @@ export class ConditionallyDescribedByDirective implements OnInit, OnDestroy {
 	}
 
 	private updateAriaDescribedBy(): void {
-		const ids = this.ariaDescribedby()?.split(' ') || [];
+		const ids = this.ariaDescribedby?.split(' ') || [];
 		ids.forEach((id) => {
 			const referenceExists = !!document.querySelector(`#${id}`);
 			const idAlreadyRegistered = this.ariaDescribedbyIds.includes(id);

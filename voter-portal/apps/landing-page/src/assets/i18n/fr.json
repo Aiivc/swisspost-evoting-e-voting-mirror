@@ -1,7 +1,7 @@
 {
-    "common.pageTitle": "Portail de vote",
-    "common.show": "Afficher",
-    "common.hide": "Réduire",
-    "hashTable.file": "Fichier",
-    "hashTable.hashValue": "Hash"
+	"common.pageTitle": "Portail de vote",
+	"common.show": "Afficher",
+	"common.hide": "Réduire",
+	"hashTable.file": "Fichier",
+	"hashTable.hashValue": "Hash"
 }

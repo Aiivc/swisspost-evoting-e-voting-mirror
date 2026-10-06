@@ -1,10 +1,9 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { Component, inject, OnInit } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { Store } from '@ngrx/store';
-import { TranslatePipe } from '@ngx-translate/core';
 import {
 	getDefinedBackendError,
 	getDefinedShortChoiceReturnCodes,
@@ -15,7 +14,7 @@ import { take } from 'rxjs/operators';
 @Component({
 	selector: 'vp-progress',
 	templateUrl: './send-vote-modal.component.html',
-	imports: [TranslatePipe],
+	standalone: false,
 })
 export class SendVoteModalComponent implements OnInit {
 	private readonly store = inject(Store);

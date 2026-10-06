@@ -76,3 +76,19 @@ In contrast to the productive infrastructure, the development environment omits 
 as [HTTP security headers](https://owasp.org/www-project-secure-headers/), [DNSSEC](https://www.nic.ch/security/dnssec/)
 , [OCSP](https://www.ietf.org/rfc/rfc2560.txt), and [CAA records](https://support.dnsimple.com/articles/caa-record/). You can check the voter portal
 README to check our productive configuration of [HTTP security headers](https://owasp.org/www-project-secure-headers/).
+
+## Known issues
+
+Docker Desktop 4.56.0 and newer can break Testcontainers-based integration tests.
+
+See:
+
+* https://forums.docker.com/t/testcontainer-stopped-working-after-updating-docker-desktop-to-v4-56-0/150823
+* https://github.com/testcontainers/testcontainers-java/issues/11212
+
+If you encounter this issue, you can temporarily skip integration tests using:
+
+
+```sh
+-Dskip.it=true
+```

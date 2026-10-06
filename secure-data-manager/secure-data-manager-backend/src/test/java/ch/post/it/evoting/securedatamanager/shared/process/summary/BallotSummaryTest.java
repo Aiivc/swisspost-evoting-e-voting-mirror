@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
@@ -12,20 +12,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 class BallotSummaryTest {
 
 	private String ballotId;
 	private int ballotPosition;
-	private ImmutableMap<String, String> ballotDescription;
+	private ImmutableList<DescriptionSummary> ballotDescription;
 	private ImmutableList<QuestionSummary> questions;
 
 	@BeforeEach
 	void setUp() {
 		final SummaryGenerator summaryGenerator = new SummaryGenerator();
 		final BallotSummary ballotSummary = summaryGenerator.generateBallotSummary();
-		ballotId = ballotSummary.ballotIdentification();
+		ballotId = ballotSummary.ballotId();
 		ballotPosition = ballotSummary.ballotPosition();
 		ballotDescription = ballotSummary.ballotDescription();
 		questions = ballotSummary.questions();
@@ -38,7 +37,7 @@ class BallotSummaryTest {
 	}
 
 	@Test
-	@DisplayName("should throw exception when ballotIdentification is null")
+	@DisplayName("should throw exception when ballotId is null")
 	void shouldThrowExceptionWhenBallotIdIsNull() {
 		assertThrows(NullPointerException.class, () -> new BallotSummary(null, ballotPosition, ballotDescription, questions));
 	}

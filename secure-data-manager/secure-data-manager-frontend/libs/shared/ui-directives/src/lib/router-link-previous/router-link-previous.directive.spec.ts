@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {RouterLinkPreviousDirective} from './router-link-previous.directive';
 import {RouterLink} from "@angular/router";

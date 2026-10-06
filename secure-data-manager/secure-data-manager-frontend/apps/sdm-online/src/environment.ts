@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 // The file contents for the current environment will overwrite these during build.
@@ -18,7 +18,7 @@ export const environment: Environment = {
   workflowEnabled: true,
   backendPath: '',
   remoteServerAvailable: true,
-  fallbackLang: 'de',
+  defaultLang: 'de',
   locales: [
     {
       id: 'de',

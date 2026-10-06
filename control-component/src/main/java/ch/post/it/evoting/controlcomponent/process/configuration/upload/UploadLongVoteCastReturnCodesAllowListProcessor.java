@@ -1,11 +1,13 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.configuration.upload;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
 
@@ -14,6 +16,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventState;
@@ -30,14 +35,12 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextD
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
-import tools.jackson.databind.json.JsonMapper;
-
 @Service
 public class UploadLongVoteCastReturnCodesAllowListProcessor {
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(UploadLongVoteCastReturnCodesAllowListProcessor.class);
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final ElectionEventContextService electionEventContextService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
@@ -47,12 +50,12 @@ public class UploadLongVoteCastReturnCodesAllowListProcessor {
 	private int nodeId;
 
 	public UploadLongVoteCastReturnCodesAllowListProcessor(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final ElectionEventContextService electionEventContextService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
 			final VerificationCardSetService verificationCardSetService) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.electionEventContextService = electionEventContextService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventStateService = electionEventStateService;
@@ -122,14 +125,20 @@ public class UploadLongVoteCastReturnCodesAllowListProcessor {
 
 	public SetupComponentLVCCAllowListPayload deserializeRequest(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-
-		return jsonMapper.readValue(bytes.elements(), SetupComponentLVCCAllowListPayload.class);
+		try {
+			return objectMapper.readValue(bytes.elements(), SetupComponentLVCCAllowListPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	public ImmutableByteArray serializeResponse(
 			final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload) {
 		checkNotNull(longVoteCastReturnCodesAllowListResponsePayload);
-
-		return new ImmutableByteArray(jsonMapper.writeValueAsBytes(longVoteCastReturnCodesAllowListResponsePayload));
+		try {
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(longVoteCastReturnCodesAllowListResponsePayload));
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 }

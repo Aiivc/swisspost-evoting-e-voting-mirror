@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -31,7 +31,8 @@ describe('NavigationEffects', () => {
 	it('should navigate to the start voting page after a logout', () => {
 		actions$ = of(
 			StartVotingActions.textsLoaded({
-				presentationGroups: [],
+				votesTexts: [],
+				electionsTexts: [],
 				writeInAlphabet: '',
 			}),
 		);
@@ -42,7 +43,8 @@ describe('NavigationEffects', () => {
 	it('should navigate to the start voting page after the legal terms have been agreed', () => {
 		actions$ = of(
 			StartVotingActions.textsLoaded({
-				presentationGroups: [],
+				votesTexts: [],
+				electionsTexts: [],
 				writeInAlphabet: '',
 			}),
 		);
@@ -53,7 +55,8 @@ describe('NavigationEffects', () => {
 	it('should navigate to the choose page after the ballot has been loaded', () => {
 		actions$ = of(
 			StartVotingActions.textsLoaded({
-				presentationGroups: [],
+				votesTexts: [],
+				electionsTexts: [],
 				writeInAlphabet: '',
 			}),
 		);
@@ -69,11 +72,11 @@ describe('NavigationEffects', () => {
 
 	it('should navigate to the verify page after the short choice return codes have been loaded', () => {
 		actions$ = of(
-			StartVotingActions.choiceReturnCodesLoaded({
-				abstentionChoiceReturnCodes: [],
-				presentationGroups: [],
-				shortChoiceReturnCodes: [],
+			StartVotingActions.shortChoiceReturnCodesLoaded({
+				votesTexts: [],
+				electionsTexts: [],
 				writeInAlphabet: '',
+				shortChoiceReturnCodes: [],
 			}),
 		);
 		effects.navigateToVerify$.subscribe();

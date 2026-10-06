@@ -1,29 +1,21 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {
-	Component,
-	DestroyRef,
-	inject,
-	input,
-	OnChanges,
-	SimpleChanges,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Title } from '@angular/platform-browser';
-import { ActivatedRouteSnapshot } from '@angular/router';
-import { concatLatestFrom } from '@ngrx/operators';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { IconComponent, VotingCardIconName } from '@vp/shared-ui-components';
-import { ConfigurationService } from '@vp/voter-portal-ui-services';
-import { VotingStep } from '@vp/voter-portal-util-types';
-import { TranslateTextPipe } from 'e-voting-libraries-ui-kit';
-import { Subscription } from 'rxjs';
+import {Component, DestroyRef, inject, Input, OnChanges, SimpleChanges} from '@angular/core';
+import {Title} from '@angular/platform-browser';
+import {ActivatedRouteSnapshot} from '@angular/router';
+import {concatLatestFrom} from '@ngrx/operators';
+import {TranslateService} from '@ngx-translate/core';
+import {VotingStep} from '@vp/voter-portal-util-types';
+import {Subscription} from 'rxjs';
+import {ConfigurationService} from '@vp/voter-portal-ui-services';
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {VotingCardIconName} from "@vp/shared-ui-components";
 
 @Component({
 	selector: 'vp-stepper',
 	templateUrl: './stepper.component.html',
-	imports: [IconComponent, TranslatePipe, TranslateTextPipe],
+	standalone: false
 })
 export class StepperComponent implements OnChanges {
 	private readonly translate = inject(TranslateService);
@@ -31,7 +23,7 @@ export class StepperComponent implements OnChanges {
 	private readonly destroyRef = inject(DestroyRef);
 	protected readonly configuration = inject(ConfigurationService);
 
-	readonly childRouteSnapshot = input.required<ActivatedRouteSnapshot>();
+	@Input({required: true}) childRouteSnapshot!: ActivatedRouteSnapshot;
 	steps = Object.values(VotingStep);
 	currentStep: string | undefined;
 	currentStepIndex: number | undefined;
@@ -46,10 +38,7 @@ export class StepperComponent implements OnChanges {
 	private pageTitleSubscription?: Subscription;
 
 	ngOnChanges(changes: SimpleChanges) {
-		const childRouteSnapshot = this?.childRouteSnapshot();
-		const currentStep = childRouteSnapshot?.url[0]
-			? childRouteSnapshot?.url[0].path
-			: undefined;
+		const currentStep = this?.childRouteSnapshot?.url[0] ? this.childRouteSnapshot?.url[0].path : undefined;
 
 		this.setCurrentStep(currentStep);
 		this.setPageTitle(currentStep);
@@ -61,7 +50,7 @@ export class StepperComponent implements OnChanges {
 	private setFirstFocus(): void {
 		window.requestAnimationFrame(() => {
 			const stepper = document.querySelector<HTMLElement>(
-				'#voting-progress-stepper [aria-current="step"]',
+				'#voting-progress-stepper [aria-current="step"]'
 			);
 
 			if (stepper) {
@@ -75,23 +64,20 @@ export class StepperComponent implements OnChanges {
 
 		if (this.pageTitleSubscription) this.pageTitleSubscription.unsubscribe();
 
-		this.pageTitleSubscription = this.translate
-			.stream(`stepper.${currentStep}`)
-			.pipe(
-				concatLatestFrom(() => this.translate.get('common.pageTitle')),
-				takeUntilDestroyed(this.destroyRef),
-			)
-			.subscribe(([stepName, pageTitle]) => {
-				this.titleService.setTitle(
-					pageTitle + (stepName ? ` - ${stepName}` : ''),
-				);
-			});
+		this.pageTitleSubscription = this.translate.stream(`stepper.${currentStep}`).pipe(
+			concatLatestFrom(() => this.translate.get('common.pageTitle')),
+			takeUntilDestroyed(this.destroyRef)
+		).subscribe(([stepName, pageTitle]) => {
+			this.titleService.setTitle(
+				pageTitle + (stepName ? ` - ${stepName}` : '')
+			);
+		});
 	}
 
 	private setCurrentStep(currentStep: string | undefined) {
 		this.currentStep = currentStep;
 		this.currentStepIndex = this.steps.findIndex(
-			(step) => step === currentStep,
+			(step) => step === currentStep
 		);
 	}
 }

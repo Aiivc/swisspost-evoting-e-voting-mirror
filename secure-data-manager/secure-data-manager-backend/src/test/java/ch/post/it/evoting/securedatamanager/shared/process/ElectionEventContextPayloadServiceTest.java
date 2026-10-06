@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -33,7 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -41,8 +42,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService.CacheableAllPrimesMappingTableLoader;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService.CacheableElectionEventContextPayloadLoader;
-
-import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("An ElectionEventContextPayloadService")
 class ElectionEventContextPayloadServiceTest {
@@ -53,7 +52,7 @@ class ElectionEventContextPayloadServiceTest {
 	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD_MESSAGE = "Requested election event context payload is not present. [electionEventId: %s]";
 	private static final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 	private static String electionEventId;
-	private static JsonMapper mapper;
+	private static ObjectMapper objectMapper;
 	private static PathResolver pathResolver;
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static ElectionEventContextPayloadService electionEventContextPayloadService;
@@ -62,7 +61,7 @@ class ElectionEventContextPayloadServiceTest {
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-		mapper = DomainJsonMapper.getNewInstance();
+		objectMapper = DomainObjectMapper.getNewInstance();
 
 		electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		electionEventContextPayload.setSignature(new CryptoPrimitivesSignature(createHash().recursiveHash(electionEventContextPayload)));
@@ -71,7 +70,7 @@ class ElectionEventContextPayloadServiceTest {
 		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(
-				mapper, pathResolver);
+				objectMapper, pathResolver);
 
 		final CacheableElectionEventContextPayloadLoader cacheableElectionEventContextPayloadLoader = new CacheableElectionEventContextPayloadLoader(
 				electionEventContextPayloadFileRepository);
@@ -100,7 +99,7 @@ class ElectionEventContextPayloadServiceTest {
 
 			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(
-					mapper, pathResolver);
+					objectMapper, pathResolver);
 
 			final CacheableElectionEventContextPayloadLoader cacheableElectionEventContextPayloadLoader = new CacheableElectionEventContextPayloadLoader(
 					electionEventContextPayloadFileRepositoryTemp);

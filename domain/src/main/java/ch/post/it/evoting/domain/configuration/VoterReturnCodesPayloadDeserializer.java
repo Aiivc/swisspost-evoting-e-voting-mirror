@@ -1,33 +1,39 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
-import tools.jackson.core.JsonParser;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.DeserializationContext;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ValueDeserializer;
+import java.io.IOException;
+
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 
-public class VoterReturnCodesPayloadDeserializer extends ValueDeserializer<VoterReturnCodesPayload> {
+public class VoterReturnCodesPayloadDeserializer extends JsonDeserializer<VoterReturnCodesPayload> {
 
 	@Override
-	public VoterReturnCodesPayload deserialize(final JsonParser parser, final DeserializationContext deserializationContext) {
+	public VoterReturnCodesPayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 
-		final JsonNode node = parser.readValueAsTree();
+		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
+
+		final JsonNode node = mapper.readTree(parser);
 
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(deserializationContext, encryptionGroupNode);
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 
-		final String electionEventId = node.get("electionEventId").asString();
-		final String verificationCardSetId = node.get("verificationCardSetId").asString();
+		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
+		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
 
-		final ImmutableList<VoterReturnCodes> voterReturnCodes = ImmutableList.from(deserializationContext.setAttribute("group", encryptionGroup)
-				.readValue(node.get("voterReturnCodes").traverse(parser.objectReadContext()), new TypeReference<>() {}));
+		final ImmutableList<VoterReturnCodes> voterReturnCodes = ImmutableList.of(mapper.reader()
+				.withAttribute("group", encryptionGroup)
+				.readValue(node.get("voterReturnCodes").toString(), VoterReturnCodes[].class));
 
 		return new VoterReturnCodesPayload(encryptionGroup, electionEventId, verificationCardSetId, voterReturnCodes);
 	}

@@ -1,5 +1,5 @@
 #
-# (c) Copyright 2026 Swiss Post Ltd.
+# (c) Copyright 2025 Swiss Post Ltd.
 #
 
 server:
@@ -35,40 +35,26 @@ spring:
   jms:
     listener:
       auto-startup: false
-
-control-component:
-  big-integer-exponentiation-optimizer:
-    block-width:
-      indefinite:
-        gqgroup: STANDARD
-        election-public-key-zero: STANDARD
-        ccr-public-key-tilde: STANDARD
-        election-public-key-bar: SMALL
-  warmup:
-    deserialization-cache-enabled: true
-    vmgj-cache-enabled: true
-    cache-delay: 5m
-    cache-initial-delay: 5m
-  heartbeat:
-    cron: 0 */30 * * * *
-  jms:
-    listener:
-      concurrency: 4-8
+jms:
+  listener:
+    concurrency: 4-8
 
 # Actuator
 management:
   endpoints:
-    access:
-      default: none
+    enabled-by-default: false
+  endpoint:
+    health:
+      enabled: true
+      probes:
+        enabled: true
     jmx:
       exposure:
         exclude: "*"
-  endpoint:
-    health:
-      access: read_only
-      probes:
-        enabled: true
 
 logging:
   pattern:
     correlation: "%clr([tenantId: %X{tenantId:---}]){faint} "
+
+heartbeat:
+  cron: 0 */30 * * * *

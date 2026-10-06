@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component} from '@angular/core';
@@ -33,7 +33,6 @@ export class AuthoriseDecryptComponent {
 	passwords: string[] = [];
 	areAllPasswordsSet = false;
 	cannotValidatePassword = false;
-	readonly isPartialDecrypt: boolean = history.state['isPartialDecrypt'] ?? false;
 
 	constructor(
 		private readonly authoriseDecryptService: AuthoriseDecryptService,

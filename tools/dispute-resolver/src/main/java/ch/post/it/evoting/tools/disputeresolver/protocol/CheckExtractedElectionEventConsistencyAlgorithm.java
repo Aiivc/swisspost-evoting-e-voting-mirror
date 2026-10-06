@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.protocol;
 
@@ -38,7 +38,7 @@ public class CheckExtractedElectionEventConsistencyAlgorithm {
 		// Input.
 		final ImmutableList<ExtractedElectionEvent> eee_vector = checkNotNull(input);
 
-		checkArgument(eee_vector.size() == ControlComponentNode.numberOfIds(),
+		checkArgument(eee_vector.size() == ControlComponentNode.ids().size(),
 				"There must be as many CCR's extracted election events as node ids.");
 
 		// Operation.

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.tally.mixdecrypt;
 
@@ -15,5 +15,7 @@ public interface ControlComponentShufflePayloadRepository extends CrudRepository
 
 	List<ControlComponentShufflePayloadEntity> findByElectionEventIdAndBallotBoxIdOrderByNodeId(final String electionEventId,
 			final String ballotBoxId);
+
+	Integer countByElectionEventIdAndBallotBoxId(final String electionEventId, final String ballotBoxId);
 
 }

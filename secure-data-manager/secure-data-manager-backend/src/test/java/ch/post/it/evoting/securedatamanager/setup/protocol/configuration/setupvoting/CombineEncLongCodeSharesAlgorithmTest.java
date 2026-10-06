@@ -1,15 +1,17 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,6 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
@@ -40,6 +43,8 @@ class CombineEncLongCodeSharesAlgorithmTest {
 	private CombineEncLongCodeSharesContext context;
 	private CombineEncLongCodeSharesInput input;
 	private CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm;
+	private VerifyEncryptedPCCExponentiationProofsAlgorithm verifyEncryptedPCCExponentiationProofsAlgorithm;
+	private VerifyEncryptedCKExponentiationProofsAlgorithm verifyEncryptedCKExponentiationProofsAlgorithm;
 
 	@BeforeEach
 	void setUp() {
@@ -52,7 +57,13 @@ class CombineEncLongCodeSharesAlgorithmTest {
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
 		final Hash hash = HashFactory.createHash();
 		final Base64 base64 = BaseEncodingFactory.createBase64();
-		combineEncLongCodeSharesAlgorithm = new CombineEncLongCodeSharesAlgorithm(hash, elGamal, base64);
+		verifyEncryptedPCCExponentiationProofsAlgorithm = mock(VerifyEncryptedPCCExponentiationProofsAlgorithm.class);
+		verifyEncryptedCKExponentiationProofsAlgorithm = mock(VerifyEncryptedCKExponentiationProofsAlgorithm.class);
+		combineEncLongCodeSharesAlgorithm = new CombineEncLongCodeSharesAlgorithm(hash, elGamal, base64,
+				verifyEncryptedPCCExponentiationProofsAlgorithm, verifyEncryptedCKExponentiationProofsAlgorithm);
+
+		when(verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(any(), any())).thenReturn(true);
+		when(verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(any(), any())).thenReturn(true);
 	}
 
 	@Test
@@ -87,13 +98,45 @@ class CombineEncLongCodeSharesAlgorithmTest {
 	}
 
 	@Test
+	@DisplayName("invalid pCC proofs throws IllegalStateException")
+	void invalidPCCProofsThrows() {
+		when(verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(any(), any())).thenReturn(false);
+
+		final IllegalStateException exception = assertThrows(IllegalStateException.class,
+				() -> combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(context, input));
+
+		final String expectedMessage = String.format(
+				"The proofs of correct exponentiation of the partial Choice Return Codes or of the Confirmation Keys are invalid. [j: %s, ee: %s, vcs: %s]",
+				1, context.getElectionEventId(), context.getVerificationCardSetId());
+		final String actualMessage = exception.getMessage();
+
+		assertEquals(expectedMessage, actualMessage);
+	}
+
+	@Test
+	@DisplayName("invalid CK proofs throws IllegalStateException")
+	void invalidCKProofsThrows() {
+		when(verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(any(), any())).thenReturn(false);
+
+		final IllegalStateException exception = assertThrows(IllegalStateException.class,
+				() -> combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(context, input));
+
+		final String expectedMessage = String.format(
+				"The proofs of correct exponentiation of the partial Choice Return Codes or of the Confirmation Keys are invalid. [j: %s, ee: %s, vcs: %s]",
+				1, context.getElectionEventId(), context.getVerificationCardSetId());
+		final String actualMessage = exception.getMessage();
+
+		assertEquals(expectedMessage, actualMessage);
+	}
+
+	@Test
 	@DisplayName("The context and input are not null")
 	void testWithNonNullContextAndInput() {
 		final CombineEncLongCodeSharesOutput output = combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(context, input);
 
 		assertNotNull(output);
 
-		final int N_E = input.exponentiatedEncryptedHashedPartialChoiceReturnCodesVectors().getElementSize();
+		final int N_E = input.getExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix().numRows();
 
 		final ImmutableList<Integer> sizes = ImmutableList.of(output.getEncryptedPreChoiceReturnCodesVector().size(),
 				output.getPreVoteCastReturnCodesVector().size(), output.getLongVoteCastReturnCodesAllowList().size());
@@ -133,12 +176,35 @@ class CombineEncLongCodeSharesAlgorithmTest {
 		final ElGamalMultiRecipientPrivateKey setupSecretKey = new ElGamalGenerator(encryptionGroup)
 				.genRandomPrivateKey(context.getMaximumNumberOfVotingOptions());
 
-		return new CombineEncLongCodeSharesInput(setupSecretKey,
-				controlComponentCodeSharesPayloads.stream().map(ControlComponentCodeSharesPayload::getControlComponentCodeShares)
-						.map(share -> share.stream().map(ControlComponentCodeShare::exponentiatedEncryptedPartialChoiceReturnCodes)
-								.collect(toGroupVector())).collect(toGroupVector()),
-				controlComponentCodeSharesPayloads.stream().map(ControlComponentCodeSharesPayload::getControlComponentCodeShares)
-						.map(share -> share.stream().map(ControlComponentCodeShare::exponentiatedEncryptedConfirmationKey)
-								.collect(toGroupVector())).collect(toGroupVector()));
+		final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData = payload.getSetupComponentVerificationData();
+
+		return new CombineEncLongCodeSharesInput.Builder().setSetupSecretKey(setupSecretKey).setEncryptedHashedPartialChoiceReturnCodes(
+						setupComponentVerificationData.stream().map(SetupComponentVerificationData::encryptedHashedSquaredPartialChoiceReturnCodes)
+								.collect(toGroupVector())).setEncryptedHashedConfirmationKeys(
+						setupComponentVerificationData.stream().map(SetupComponentVerificationData::encryptedHashedSquaredConfirmationKey)
+								.collect(toGroupVector())).setVoterChoiceReturnCodeGenerationPublicKeysVectors(
+						controlComponentCodeSharesPayloads.stream().map(ControlComponentCodeSharesPayload::getControlComponentCodeShares)
+								.map(share -> share.stream().map(ControlComponentCodeShare::voterChoiceReturnCodeGenerationPublicKey)
+										.collect(toGroupVector())).collect(toGroupVector())).setVoterVoteCastReturnCodeGenerationPublicKeysVectors(
+						controlComponentCodeSharesPayloads.stream().map(ControlComponentCodeSharesPayload::getControlComponentCodeShares)
+								.map(share -> share.stream().map(ControlComponentCodeShare::voterVoteCastReturnCodeGenerationPublicKey)
+										.collect(toGroupVector())).collect(toGroupVector())).setExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix(
+						GroupMatrix.fromColumns(
+								controlComponentCodeSharesPayloads.stream().map(ControlComponentCodeSharesPayload::getControlComponentCodeShares)
+										.map(share -> share.stream().map(ControlComponentCodeShare::exponentiatedEncryptedPartialChoiceReturnCodes)
+												.collect(toGroupVector())).collect(toGroupVector())))
+				.setProofsOfCorrectPartialChoiceReturnCodesExponentiation(
+						controlComponentCodeSharesPayloads.stream().map(ControlComponentCodeSharesPayload::getControlComponentCodeShares)
+								.map(share -> share.stream().map(ControlComponentCodeShare::encryptedPartialChoiceReturnCodeExponentiationProof)
+										.collect(toGroupVector())).collect(toGroupVector())).setExponentiatedEncryptedHashedConfirmationKeysMatrix(
+						GroupMatrix.fromColumns(
+								controlComponentCodeSharesPayloads.stream().map(ControlComponentCodeSharesPayload::getControlComponentCodeShares)
+										.map(share -> share.stream().map(ControlComponentCodeShare::exponentiatedEncryptedConfirmationKey)
+												.collect(toGroupVector())).collect(toGroupVector())))
+				.setProofsOfCorrectConfirmationKeysExponentiation(
+						controlComponentCodeSharesPayloads.stream().map(ControlComponentCodeSharesPayload::getControlComponentCodeShares)
+								.map(share -> share.stream().map(ControlComponentCodeShare::encryptedConfirmationKeyExponentiationProof)
+										.collect(toGroupVector())).collect(toGroupVector())).build();
+
 	}
 }

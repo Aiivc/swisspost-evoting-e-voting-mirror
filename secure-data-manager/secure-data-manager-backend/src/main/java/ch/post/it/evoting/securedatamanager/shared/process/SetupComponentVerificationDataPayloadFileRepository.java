@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -36,7 +36,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Repository;
 
-import tools.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -61,12 +61,12 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 		throw new IllegalStateException(String.format("No chunk id found. [path: %s]", chunkFilePath));
 	};
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 
 	@Autowired
-	public SetupComponentVerificationDataPayloadFileRepository(final JsonMapper jsonMapper, final PathResolver pathResolver) {
-		this.jsonMapper = jsonMapper;
+	public SetupComponentVerificationDataPayloadFileRepository(final ObjectMapper objectMapper, final PathResolver pathResolver) {
+		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
 	}
 
@@ -108,7 +108,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 				createDirectories(file.getParent());
 			}
 			try (final OutputStream stream = newOutputStream(file)) {
-				jsonMapper.writeValue(stream, setupComponentVerificationDataPayload);
+				objectMapper.writeValue(stream, setupComponentVerificationDataPayload);
 			}
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
@@ -139,7 +139,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 
 		final SetupComponentVerificationDataPayload payload;
 		try (final InputStream stream = newInputStream(file)) {
-			payload = jsonMapper.readValue(stream, SetupComponentVerificationDataPayload.class);
+			payload = objectMapper.readValue(stream, SetupComponentVerificationDataPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}

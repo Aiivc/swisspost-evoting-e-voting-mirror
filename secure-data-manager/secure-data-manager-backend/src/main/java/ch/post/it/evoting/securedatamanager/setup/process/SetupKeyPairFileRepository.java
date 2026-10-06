@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
@@ -17,14 +17,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
-
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Allows performing operations with the setup key pair of an election. The key pair are retrieved from the file system of the SDM, in its workspace.
@@ -35,15 +35,15 @@ public class SetupKeyPairFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupKeyPairFileRepository.class);
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public SetupKeyPairFileRepository(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final PathResolver pathResolver,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
@@ -64,7 +64,7 @@ public class SetupKeyPairFileRepository {
 
 		final Path setupKeyPairPath = pathResolver.resolveElectionEventPath(electionEventId).resolve(Constants.SETUP_KEY_PAIR_FILE_NAME);
 		try {
-			final Path writePath = Files.write(setupKeyPairPath, jsonMapper.writeValueAsBytes(setupKeyPair));
+			final Path writePath = Files.write(setupKeyPairPath, objectMapper.writeValueAsBytes(setupKeyPair));
 			LOGGER.debug("Successfully persisted setup key pair. [electionEventId: {}, path: {}]", electionEventId, setupKeyPairPath);
 
 			return writePath;
@@ -94,9 +94,14 @@ public class SetupKeyPairFileRepository {
 
 		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
 
-		return Optional.of(jsonMapper.readerFor(ElGamalMultiRecipientKeyPair.class)
-				.withAttribute("group", encryptionGroup)
-				.readValue(setupKeyPairPath.toFile()));
+		try {
+			return Optional.of(objectMapper.reader()
+					.withAttribute("group", encryptionGroup)
+					.readValue(setupKeyPairPath.toFile(), ElGamalMultiRecipientKeyPair.class));
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to deserialize setup key pair. [electionEventId: %s, path: %s]", electionEventId, setupKeyPairPath), e);
+		}
 	}
 
 }

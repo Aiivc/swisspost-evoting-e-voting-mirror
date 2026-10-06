@@ -1,13 +1,19 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.IOException;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -18,21 +24,18 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("A SetupComponentVerificationCardKeystoresPayload")
 class SetupComponentVerificationCardKeystoresPayloadTest {
 
-	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload;
 	private static ObjectNode rootNode;
 
 	@BeforeAll
-	static void setupAll() {
+	static void setupAll() throws JsonProcessingException {
 
 		// Create payload.
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
@@ -68,14 +71,14 @@ class SetupComponentVerificationCardKeystoresPayloadTest {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() {
+	void serializePayload() throws JsonProcessingException {
 		final String serializedPayload = mapper.writeValueAsString(setupComponentVerificationCardKeystoresPayload);
 		assertEquals(rootNode.toString(), serializedPayload);
 	}
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
-	void deserializePayload() {
+	void deserializePayload() throws IOException {
 		final SetupComponentVerificationCardKeystoresPayload deserializedPayload = mapper.readValue(rootNode.toString(),
 				SetupComponentVerificationCardKeystoresPayload.class);
 		assertEquals(setupComponentVerificationCardKeystoresPayload, deserializedPayload);
@@ -83,7 +86,7 @@ class SetupComponentVerificationCardKeystoresPayloadTest {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
-	void cycle() {
+	void cycle() throws IOException {
 		final SetupComponentVerificationCardKeystoresPayload deserializedPayload = mapper
 				.readValue(mapper.writeValueAsString(setupComponentVerificationCardKeystoresPayload),
 						SetupComponentVerificationCardKeystoresPayload.class);

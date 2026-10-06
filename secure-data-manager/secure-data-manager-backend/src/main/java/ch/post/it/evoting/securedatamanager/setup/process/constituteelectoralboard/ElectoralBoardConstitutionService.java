@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
@@ -22,7 +22,6 @@ import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.setup.process.verifyproofs.CCRExponentiationProofsVerificationResultService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerCardSetKeysService;
@@ -42,16 +41,12 @@ public class ElectoralBoardConstitutionService {
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService;
 	private final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService;
-	private final CCRExponentiationProofsVerificationResultService ccrExponentiationProofsVerificationResultService;
 
 	public ElectoralBoardConstitutionService(
 			final SetupTallyEBService setupTallyEBService, final ElectionEventService electionEventService,
-			final GenVerCardSetKeysService genVerCardSetKeysService,
-			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
-			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
-			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService,
-			final CCRExponentiationProofsVerificationResultService ccrExponentiationProofsVerificationResultService) {
+			final GenVerCardSetKeysService genVerCardSetKeysService, final ElectoralBoardPersistenceService electoralBoardPersistenceService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService, final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
+			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService) {
 		this.setupTallyEBService = setupTallyEBService;
 		this.electionEventService = electionEventService;
 		this.genVerCardSetKeysService = genVerCardSetKeysService;
@@ -59,7 +54,6 @@ public class ElectoralBoardConstitutionService {
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.controlComponentPublicKeysConfigService = controlComponentPublicKeysConfigService;
 		this.setupComponentVerificationCardKeystoresPayloadGenerationService = setupComponentVerificationCardKeystoresPayloadGenerationService;
-		this.ccrExponentiationProofsVerificationResultService = ccrExponentiationProofsVerificationResultService;
 	}
 
 	/**
@@ -92,10 +86,6 @@ public class ElectoralBoardConstitutionService {
 		LOGGER.debug("Loading election event context payload... [electionEventId: {}]", electionEventId);
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		LOGGER.debug("Loaded election event context payload. [electionEventId: {}]", electionEventId);
-
-		LOGGER.debug("Verifying persisted CCR exponentiation proofs verification results... [electionEventId: {}]", electionEventId);
-		ccrExponentiationProofsVerificationResultService.verifyAllResults(electionEventId);
-		LOGGER.info("All CCR exponentiation proofs verification results successfully validated. [electionEventId: {}]", electionEventId);
 
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = genVerCardSetKeysService.genVerCardSetKeys(
 				electionEventContextPayload, controlComponentPublicKeys);

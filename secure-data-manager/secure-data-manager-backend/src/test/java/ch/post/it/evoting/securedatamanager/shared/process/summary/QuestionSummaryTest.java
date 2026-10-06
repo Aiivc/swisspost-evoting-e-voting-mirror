@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
@@ -12,13 +12,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 class QuestionSummaryTest {
 
 	private int questionPosition;
 	private String questionNumber;
-	private ImmutableMap<String, String> questionInfo;
+	private ImmutableList<DescriptionSummary> questionInfo;
 	private ImmutableList<AnswerSummary> answers;
 
 	@BeforeEach
@@ -41,7 +40,7 @@ class QuestionSummaryTest {
 	@DisplayName("should throw exception when questionPosition is negative")
 	void shouldThrowExceptionWhenQuestionPositionIsNegative() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new QuestionSummary(-1, questionNumber, questionInfo, answers));
+				() -> new QuestionSummary( -1, questionNumber, questionInfo, answers));
 
 		final String expected = "The questionPosition must be positive.";
 		assertEquals(expected, exception.getMessage());
@@ -51,7 +50,7 @@ class QuestionSummaryTest {
 	@DisplayName("should throw exception when questionNumber is blank")
 	void shouldThrowExceptionWhenQuestionNumberIsBlank() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new QuestionSummary(questionPosition, " ", questionInfo, answers));
+				() -> new QuestionSummary( questionPosition, " ", questionInfo, answers));
 
 		final String expected = "String to validate must not be blank.";
 		assertEquals(expected, exception.getMessage());

@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.precompute;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.securedatamanager.shared.process.Status.PRECOMPUTED;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
@@ -42,7 +41,7 @@ public class VerificationCardSetPreComputeService {
 	private final VerificationCardSetService verificationCardSetService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final VerificationCardSetPreComputationPersistenceService verificationCardSetPrecomputationPersistenceService;
-	private int chunkSize;
+	private final int chunkSize;
 
 	public VerificationCardSetPreComputeService(
 			final GenVerDatService genVerDatService,
@@ -51,7 +50,7 @@ public class VerificationCardSetPreComputeService {
 			final VerificationCardSetService verificationCardSetService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final VerificationCardSetPreComputationPersistenceService verificationCardSetPrecomputationPersistenceService,
-			@Value("${sdm.process.precompute.genVerDat-chunk-size}")
+			@Value("${sdm.process.precompute.genVerDat-chunk-size:100}")
 			final int chunkSize) {
 		this.genVerDatService = genVerDatService;
 		this.setupKeyPairService = setupKeyPairService;
@@ -59,7 +58,6 @@ public class VerificationCardSetPreComputeService {
 		this.verificationCardSetService = verificationCardSetService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.verificationCardSetPrecomputationPersistenceService = verificationCardSetPrecomputationPersistenceService;
-		checkArgument(chunkSize >= 0, "The chunk size must be non-negative. [chunkSize: %s]", chunkSize);
 		this.chunkSize = chunkSize;
 	}
 
@@ -83,17 +81,10 @@ public class VerificationCardSetPreComputeService {
 		LOGGER.debug("Generating the verification data... [numberOfEligibleVoters: {}, electionEventId: {}, verificationCardSetId: {}]",
 				numberOfEligibleVoters, electionEventId, verificationCardSetId);
 
-		if (chunkSize == 0) {
-			final int maximumNumberOfVotingOptions = electionEventContextPayload.getElectionEventContext().maximumNumberOfVotingOptions();
-			chunkSize = Math.min(100, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS / maximumNumberOfVotingOptions);
-			LOGGER.debug("Chunk size not set. Automatically calculated chunk size. [chunkSize: {}, electionEventId: {}, verificationCardSetId: {}]",
-					chunkSize, electionEventId, verificationCardSetId);
-		}
-
 		final ImmutableList<GenVerDatOutput> genVerDatOutputs = genVerDatService.genVerDat(precomputeContext, numberOfEligibleVoters, chunkSize,
 				electionEventContextPayload, setupPublicKey, primesMappingTable);
 
-		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
 		checkState(genVerDatOutputs.stream().parallel().map(GenVerDatOutput::getGroup).allMatch(group -> group.equals(encryptionGroup)),
 				"The group from the GenVerDat outputs does not correspond to the encryption group.");
 

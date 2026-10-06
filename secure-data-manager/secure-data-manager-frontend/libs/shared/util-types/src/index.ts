@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 export * from './lib/app-tokens';
 export * from './lib/ballot-box';
@@ -19,7 +19,6 @@ export * from './lib/print-info';
 export * from './lib/settings-api';
 export * from './lib/sdm-route';
 export * from './lib/tally-file-info';
-export * from './lib/task-progress';
 export * from './lib/voter-portal-sdm-config';
 export * from './lib/voting-server-health';
 export * from './lib/workflow-exception-code';

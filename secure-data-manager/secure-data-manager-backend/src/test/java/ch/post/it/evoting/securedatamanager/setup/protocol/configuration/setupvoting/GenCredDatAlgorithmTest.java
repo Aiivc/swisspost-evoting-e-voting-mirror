@@ -1,13 +1,12 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 
 import java.security.SecureRandom;
 import java.util.stream.Stream;
@@ -37,10 +36,8 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 
@@ -80,7 +77,6 @@ class GenCredDatAlgorithmTest {
 			.distinct()
 			.collect(GroupVector.toGroupVector());
 	private final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(encodedVotingOptions);
-	private final ElectoralModelContext electoralModelContext = ElectionEventContextPayloadGenerator.generateElectoralModelContext();
 	private final String electionEventId = uuidGenerator.generate();
 	private final String verificationCardSetId = uuidGenerator.generate();
 	private final Hash hash = HashFactory.createHash();
@@ -133,7 +129,6 @@ class GenCredDatAlgorithmTest {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardIds(verificationCardIds)
 				.setPrimesMappingTable(primesMappingTable)
-				.setElectoralModelContext(electoralModelContext)
 				.setElectionPublicKey(electionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.build();

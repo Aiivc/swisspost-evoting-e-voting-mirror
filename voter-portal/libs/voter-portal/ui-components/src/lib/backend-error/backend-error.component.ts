@@ -1,22 +1,14 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { AsyncPipe } from '@angular/common';
-import { Component, inject, input, OnDestroy, OnInit } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { TranslationListDirective } from '@vp/voter-portal-ui-directives';
-import { ConfigurationService } from '@vp/voter-portal-ui-services';
-import { getBackendError, getLoading } from '@vp/voter-portal-ui-state';
-import {
-	BackendError,
-	ErrorStatus,
-	ExtendedAuthenticationFactorType,
-	Nullable,
-} from '@vp/voter-portal-util-types';
-import { RichTextPipe } from 'e-voting-libraries-ui-kit';
-import { Observable, Subscription } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import {Component, inject, Input, OnDestroy, OnInit} from '@angular/core';
+import {Store} from '@ngrx/store';
+import {TranslateService} from '@ngx-translate/core';
+import {ConfigurationService} from '@vp/voter-portal-ui-services';
+import {getBackendError, getLoading} from '@vp/voter-portal-ui-state';
+import {BackendError, ErrorStatus, Nullable} from '@vp/voter-portal-util-types';
+import {Observable, Subscription} from 'rxjs';
+import {filter} from 'rxjs/operators';
 
 function matches(
 	error: BackendError,
@@ -30,19 +22,18 @@ function matches(
 @Component({
 	selector: 'vp-backenderror',
 	templateUrl: './backend-error.component.html',
-	imports: [TranslationListDirective, AsyncPipe, TranslatePipe, RichTextPipe],
+	standalone: false,
 })
 export class BackendErrorComponent implements OnInit, OnDestroy {
 	readonly translate = inject(TranslateService);
 	private readonly configuration = inject(ConfigurationService);
 	private readonly store = inject(Store);
 
-	readonly exclude = input<ErrorStatus | ErrorStatus[]>([]);
-	readonly includeOnly = input<ErrorStatus | ErrorStatus[]>(
-		Object.values(ErrorStatus),
-	);
-	readonly alertId = input<string>();
-	readonly isStartBlocked = input<boolean>(false);
+	@Input() exclude: ErrorStatus | ErrorStatus[] = [];
+	@Input() includeOnly: ErrorStatus | ErrorStatus[] =
+		Object.values(ErrorStatus);
+	@Input() alertId: string | undefined;
+	@Input() isStartBlocked?: boolean = false;
     loading$: Observable<boolean> = this.store.select(getLoading);
 	error: Nullable<BackendError>;
 	private subscription$!: Subscription;
@@ -54,8 +45,7 @@ export class BackendErrorComponent implements OnInit, OnDestroy {
 				filter((error) => {
 					return (
 						!error ||
-						(matches(error, this.includeOnly()) &&
-							!matches(error, this.exclude()))
+						(matches(error, this.includeOnly) && !matches(error, this.exclude))
 					);
 				}),
 			)
@@ -73,7 +63,6 @@ export class BackendErrorComponent implements OnInit, OnDestroy {
 			case ErrorStatus.StartVotingKeyInvalid:
 			case ErrorStatus.BallotBoxEnded:
 			case ErrorStatus.BallotBoxNotStarted:
-			case ErrorStatus.BallotBoxMixed:
 			case ErrorStatus.AuthenticationAttemptsExceeded:
 			case ErrorStatus.VotingCardBlocked:
 			case ErrorStatus.ConnectionError:
@@ -92,19 +81,16 @@ export class BackendErrorComponent implements OnInit, OnDestroy {
 	}
 
 	private getExtendedFactorInvalidKey(errorStatus: ErrorStatus): string {
-		const factorType = this.configuration.extendedAuthenticationFactorType;
 
-		if (factorType === ExtendedAuthenticationFactorType.EGovToken) {
-			return this.isStartBlocked() ?
-				`backenderror.${errorStatus}.${factorType.toLowerCase()}.blocked` :
-				`backenderror.${errorStatus}.${factorType.toLowerCase()}`;
+		if (this.configuration.identification === "egovtoken") {
+			return this.isStartBlocked ?
+				`backenderror.${errorStatus}.${this.configuration.identification}.blocked` :
+				`backenderror.${errorStatus}.${this.configuration.identification}`;
 		}
 
-		const attemptsSuffix = this.getAttemptsSuffix(
-			this.error?.numberOfRemainingAttempts,
-			this.isStartBlocked()
-		);
-		return `backenderror.${errorStatus}.${factorType.toLowerCase()}.${attemptsSuffix}`;
+		const identificationKey = this.configuration.identification === 'yob' ? 'birthyear' : 'birthdate';
+		const attemptsSuffix = this.getAttemptsSuffix(this.error?.numberOfRemainingAttempts, this.isStartBlocked);
+		return `backenderror.${errorStatus}.${identificationKey}.${attemptsSuffix}`;
 	}
 
 	private getAttemptsSuffix(remainingAttempts: number | undefined, isStartBlocked: boolean | undefined): string {

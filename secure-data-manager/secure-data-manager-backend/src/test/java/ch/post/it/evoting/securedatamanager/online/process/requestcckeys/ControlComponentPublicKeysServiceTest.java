@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -32,11 +34,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.online.process.OnlinePathResolver;
-
-import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("A ControlComponentPublicKeysService")
 class ControlComponentPublicKeysServiceTest {
@@ -48,7 +48,7 @@ class ControlComponentPublicKeysServiceTest {
 	private static final int NODE_ID = 1;
 
 	private static GqGroup gqGroup;
-	private static JsonMapper mapper;
+	private static ObjectMapper objectMapper;
 	private static ElGamalGenerator elGamalGenerator;
 	private static ControlComponentPublicKeysService controlComponentPublicKeysService;
 
@@ -56,13 +56,13 @@ class ControlComponentPublicKeysServiceTest {
 	static void setUpAll() throws URISyntaxException, IOException {
 		gqGroup = SerializationUtils.getGqGroup();
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
-		mapper = DomainJsonMapper.getNewInstance();
+		objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysServiceTest.class.getResource("/controlComponentPublicKeysTest/")).toURI());
 		final OnlinePathResolver pathResolver = new OnlinePathResolver(path, Path.of(""), Path.of(""));
 
 		final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(
-				mapper, pathResolver);
+				objectMapper, pathResolver);
 
 		controlComponentPublicKeysService = new ControlComponentPublicKeysService(controlComponentPublicKeysPayloadFileRepository);
 	}
@@ -83,7 +83,7 @@ class ControlComponentPublicKeysServiceTest {
 
 			final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""), Path.of(""));
 			final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepositoryTemp = new ControlComponentPublicKeysPayloadFileRepository(
-					mapper, pathResolver);
+					objectMapper, pathResolver);
 
 			controlComponentPublicKeysServiceTemp = new ControlComponentPublicKeysService(controlComponentPublicKeysPayloadFileRepositoryTemp);
 		}

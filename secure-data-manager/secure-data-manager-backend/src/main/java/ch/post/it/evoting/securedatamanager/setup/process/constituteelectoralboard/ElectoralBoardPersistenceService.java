@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
@@ -127,7 +127,7 @@ public class ElectoralBoardPersistenceService {
 		try {
 			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 			return new CryptoPrimitivesSignature(signature);
-		} catch (final SignatureException _) {
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Failed to generate payload signature. [%s, %s]", payload.getClass().getName(), additionalContextData));
 		}

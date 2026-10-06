@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
@@ -19,7 +19,7 @@ describe("GetDelta algorithm", (): void => {
 	describe("should return", (): void => {
 
 		test("the correct number of write-in encoded voting options", (): void => {
-			const numberOfWriteInOptions = 0;
+			const numberOfWriteInOptions = 1;
 
 			expect(getDelta(primitivesParams.primesMappingTable)).toEqual(numberOfWriteInOptions + 1);
 		});

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
@@ -8,21 +8,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ObjectNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A longVoteCastReturnCodesAllowListResponsePayload")
 class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 
-	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final int NODE_ID = 1;
 	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
@@ -32,7 +35,7 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 	private static ObjectNode rootNode;
 
 	@BeforeAll
-	static void setupAll() {
+	static void setupAll() throws JsonProcessingException {
 
 		// Create payload.
 		longVoteCastReturnCodesAllowListResponsePayload = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, ELECTION_EVENT_ID,
@@ -47,14 +50,14 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() {
+	void serializePayload() throws JsonProcessingException {
 		final String serializedPayload = mapper.writeValueAsString(longVoteCastReturnCodesAllowListResponsePayload);
 		assertEquals(rootNode.toString(), serializedPayload);
 	}
 
 	@Test
 	@DisplayName("deserialized gives expected result")
-	void deserializePayload() {
+	void deserializePayload() throws IOException {
 		final LongVoteCastReturnCodesAllowListResponsePayload deserializedPayload = mapper.readValue(rootNode.toString(),
 				LongVoteCastReturnCodesAllowListResponsePayload.class);
 		assertEquals(longVoteCastReturnCodesAllowListResponsePayload, deserializedPayload);
@@ -65,7 +68,7 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original object")
-	void cycle() {
+	void cycle() throws IOException {
 		final LongVoteCastReturnCodesAllowListResponsePayload deserializedPayload = mapper.readValue(
 				mapper.writeValueAsString(longVoteCastReturnCodesAllowListResponsePayload), LongVoteCastReturnCodesAllowListResponsePayload.class);
 

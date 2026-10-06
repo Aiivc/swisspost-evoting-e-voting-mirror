@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -13,11 +13,7 @@ import java.util.Objects;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
-import ch.post.it.evoting.evotinglibraries.domain.election.AbstentionGroupsVector;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
-import ch.post.it.evoting.evotinglibraries.domain.election.PresentationGroupsVector;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.validations.CorrectnessInformationValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
@@ -28,11 +24,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  *     <li>(p, q, g), the encryption group. Non-null.</li>
  *     <li>ee, the election event ID. Non-null and a valid UUID.</li>
  *     <li>vc, the vector of verification card ids. Non-null and a list of valid UUIDs.</li>
- *     <li>&tau;, the list of correctness information. Non-null.</li>
+ *     <li>&tau;, the list of correctness information. Non-null and contains valid correctness information.</li>
  *     <li>n<sub>max</sub>, the maximum number of voting options. In range [1, n<sub>sup</sub>].</li>
- *     <li>pg, the presentation groups mapping (elections &rarr; group index). Non-null.</li>
- *     <li>ag, the abstention groups vector. Non-null.</li>
- *     <li>pTable, the primes mapping table. Non-null.</li>
  * </ul>
  */
 public class GenCMTableContext {
@@ -40,24 +33,16 @@ public class GenCMTableContext {
 	private final GqGroup encryptionGroup;
 	private final String electionEventId;
 	private final ImmutableList<String> verificationCardIds;
-	private final ImmutableList<CorrectnessInformation> correctnessInformation;
+	private final ImmutableList<String> correctnessInformation;
 	private final int maximumNumberOfVotingOptions;
-	private final PresentationGroupsVector presentationGroups;
-	private final AbstentionGroupsVector abstentionGroups;
-	private final PrimesMappingTable primesMappingTable;
 
 	private GenCMTableContext(final GqGroup encryptionGroup, final String electionEventId, final ImmutableList<String> verificationCardIds,
-			final ImmutableList<CorrectnessInformation> correctnessInformation, final int maximumNumberOfVotingOptions,
-			final PresentationGroupsVector presentationGroups, final AbstentionGroupsVector abstentionGroups,
-			final PrimesMappingTable primesMappingTable) {
+			final ImmutableList<String> correctnessInformation, final int maximumNumberOfVotingOptions) {
 		this.encryptionGroup = encryptionGroup;
 		this.electionEventId = electionEventId;
 		this.verificationCardIds = verificationCardIds;
 		this.correctnessInformation = correctnessInformation;
 		this.maximumNumberOfVotingOptions = maximumNumberOfVotingOptions;
-		this.presentationGroups = presentationGroups;
-		this.abstentionGroups = abstentionGroups;
-		this.primesMappingTable = primesMappingTable;
 	}
 
 	public GqGroup getEncryptionGroup() {
@@ -72,24 +57,12 @@ public class GenCMTableContext {
 		return verificationCardIds;
 	}
 
-	public ImmutableList<CorrectnessInformation> getCorrectnessInformation() {
+	public ImmutableList<String> getCorrectnessInformation() {
 		return correctnessInformation;
 	}
 
 	public int getMaximumNumberOfVotingOptions() {
 		return maximumNumberOfVotingOptions;
-	}
-
-	public PresentationGroupsVector getPresentationGroups() {
-		return presentationGroups;
-	}
-
-	public AbstentionGroupsVector getAbstentionGroups() {
-		return abstentionGroups;
-	}
-
-	public PrimesMappingTable getPrimesMappingTable() {
-		return primesMappingTable;
 	}
 
 	@Override
@@ -103,14 +76,13 @@ public class GenCMTableContext {
 		final GenCMTableContext that = (GenCMTableContext) o;
 		return maximumNumberOfVotingOptions == that.maximumNumberOfVotingOptions && encryptionGroup.equals(that.encryptionGroup)
 				&& electionEventId.equals(that.electionEventId) && verificationCardIds.equals(that.verificationCardIds)
-				&& correctnessInformation.equals(that.correctnessInformation) && presentationGroups.equals(that.presentationGroups)
-				&& abstentionGroups.equals(that.abstentionGroups) && primesMappingTable.equals(that.primesMappingTable);
+				&& correctnessInformation.equals(
+				that.correctnessInformation);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, electionEventId, verificationCardIds, correctnessInformation, maximumNumberOfVotingOptions,
-				presentationGroups, abstentionGroups, primesMappingTable);
+		return Objects.hash(encryptionGroup, electionEventId, verificationCardIds, correctnessInformation, maximumNumberOfVotingOptions);
 	}
 
 	public static class Builder {
@@ -118,11 +90,8 @@ public class GenCMTableContext {
 		private GqGroup encryptionGroup;
 		private String electionEventId;
 		private ImmutableList<String> verificationCardIds;
-		private ImmutableList<CorrectnessInformation> correctnessInformation;
+		private ImmutableList<String> correctnessInformation;
 		private int maximumNumberOfVotingOptions;
-		private PresentationGroupsVector presentationGroups;
-		private AbstentionGroupsVector abstentionGroups;
-		private PrimesMappingTable primesMappingTable;
 
 		public Builder setEncryptionGroup(final GqGroup encryptionGroup) {
 			this.encryptionGroup = encryptionGroup;
@@ -139,28 +108,13 @@ public class GenCMTableContext {
 			return this;
 		}
 
-		public Builder setCorrectnessInformation(final ImmutableList<CorrectnessInformation> correctnessInformation) {
+		public Builder setCorrectnessInformation(final ImmutableList<String> correctnessInformation) {
 			this.correctnessInformation = correctnessInformation;
 			return this;
 		}
 
 		public Builder setMaximumNumberOfVotingOptions(final int maximumNumberOfVotingOptions) {
 			this.maximumNumberOfVotingOptions = maximumNumberOfVotingOptions;
-			return this;
-		}
-
-		public Builder setPresentationGroups(final PresentationGroupsVector presentationGroups) {
-			this.presentationGroups = presentationGroups;
-			return this;
-		}
-
-		public Builder setAbstentionGroups(final AbstentionGroupsVector abstentionGroups) {
-			this.abstentionGroups = abstentionGroups;
-			return this;
-		}
-
-		public Builder setPrimesMappingTable(final PrimesMappingTable primesMappingTable) {
-			this.primesMappingTable = primesMappingTable;
 			return this;
 		}
 
@@ -171,8 +125,8 @@ public class GenCMTableContext {
 		 * @throws IllegalArgumentException  if
 		 *                                   <ul>
 		 *                                       <li>The {@code encryptionGroup} and {@code setupSecretKey} do not have the same group order.</li>
-		 *                                       <li>The {@code correctnessInformation} is not in range [1, {@value Constants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS}].</li>
-		 *                                       <li>The {@code maximumNumberOfVotingOptions} is not in range [1, {@value Constants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS}].</li>
+		 *                                       <li>The {@code correctnessInformation} is not in range [1, {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS}].</li>
+		 *                                       <li>The {@code maximumNumberOfVotingOptions} is not in range [1, {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS}].</li>
 		 *                                   </ul>
 		 * @throws FailedValidationException if the {@code electionEventId} or {@code verificationCardIds} do not comply with the UUID format.
 		 */
@@ -183,7 +137,7 @@ public class GenCMTableContext {
 			checkArgument(hasNoDuplicates(verificationCardIds), "All verificationCardIds must be unique.");
 			checkArgument(!verificationCardIds.isEmpty(), "The vector of verification card Ids must have at least one element.");
 
-			checkNotNull(correctnessInformation);
+			checkNotNull(correctnessInformation).forEach(CorrectnessInformationValidation::validate);
 			checkArgument(!correctnessInformation.isEmpty(), "The correctness information must not be empty.");
 			checkArgument(correctnessInformation.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
 					"The correctness information must be smaller or equal to the maximum supported number of voting options. [n: %s, n_sup: %s]",
@@ -194,12 +148,7 @@ public class GenCMTableContext {
 					"The maximum number of voting options must be smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
 					maximumNumberOfVotingOptions, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
-			checkNotNull(presentationGroups);
-			checkNotNull(abstentionGroups);
-			checkNotNull(primesMappingTable);
-
-			return new GenCMTableContext(encryptionGroup, electionEventId, verificationCardIds, correctnessInformation, maximumNumberOfVotingOptions,
-					presentationGroups, abstentionGroups, primesMappingTable);
+			return new GenCMTableContext(encryptionGroup, electionEventId, verificationCardIds, correctnessInformation, maximumNumberOfVotingOptions);
 		}
 	}
 }

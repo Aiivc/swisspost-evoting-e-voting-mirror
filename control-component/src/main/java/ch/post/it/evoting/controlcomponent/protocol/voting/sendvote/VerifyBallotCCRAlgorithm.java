@@ -1,19 +1,19 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.util.stream.Stream;
 
-import com.google.common.collect.Streams;
 import org.springframework.stereotype.Service;
+
+import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -25,7 +25,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
@@ -80,7 +79,6 @@ public class VerifyBallotCCRAlgorithm {
 		final String vcs = context.getVerificationCardSetId();
 		final String vc_id = context.getVerificationCardId();
 		final PrimesMappingTable pTable = context.getPrimesMappingTable();
-		final ElectoralModelContext Lambda = context.getElectoralModelContext();
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
 		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
 		final GqElement K_id = context.getVerificationCardPublicKey();
@@ -110,7 +108,7 @@ public class VerifyBallotCCRAlgorithm {
 		final GqElement pk_CCR_tilde = pk_CCR.stream().sequential().limit(psi).reduce(one_vector, GqElement::multiply);
 
 		final AuxiliaryInformation i_aux = AuxiliaryInformation.from(Streams.concat(
-				Stream.of("CreateVote", vc_id, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, Lambda, EL_pk, pk_CCR)),
+				Stream.of("CreateVote", vc_id, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 				Stream.of(integerToString(E1.getGamma().getValue())), E1.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue())),
 				Stream.of(integerToString(E2.getGamma().getValue())), E2.getPhis().stream().map(Phi_2_i -> integerToString(Phi_2_i.getValue()))
 		).collect(toImmutableList()));

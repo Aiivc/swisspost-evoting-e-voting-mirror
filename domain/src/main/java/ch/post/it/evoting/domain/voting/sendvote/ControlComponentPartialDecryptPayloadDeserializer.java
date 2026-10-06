@@ -1,31 +1,37 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
-import tools.jackson.core.JsonParser;
-import tools.jackson.databind.DeserializationContext;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ValueDeserializer;
+import java.io.IOException;
+
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
-public class ControlComponentPartialDecryptPayloadDeserializer extends ValueDeserializer<ControlComponentPartialDecryptPayload> {
+public class ControlComponentPartialDecryptPayloadDeserializer extends JsonDeserializer<ControlComponentPartialDecryptPayload> {
 
 	@Override
-	public ControlComponentPartialDecryptPayload deserialize(final JsonParser parser, final DeserializationContext deserializationContext) {
+	public ControlComponentPartialDecryptPayload deserialize(final JsonParser parser, final DeserializationContext deserializationContext)
+			throws IOException {
 
-		final JsonNode node = parser.readValueAsTree();
+		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
+
+		final JsonNode node = mapper.readTree(parser);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(deserializationContext, encryptionGroupNode);
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 
-		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = deserializationContext
-				.setAttribute("group", encryptionGroup)
-				.readTreeAsValue(node.get("partiallyDecryptedEncryptedPCC"), PartiallyDecryptedEncryptedPCC.class);
+		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = mapper.reader().withAttribute("group", encryptionGroup)
+				.readValue(node.get("partiallyDecryptedEncryptedPCC"), PartiallyDecryptedEncryptedPCC.class);
 
-		final CryptoPrimitivesSignature signature = deserializationContext.readTreeAsValue(node.get("signature"), CryptoPrimitivesSignature.class);
+		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
 		return new ControlComponentPartialDecryptPayload(encryptionGroup, partiallyDecryptedEncryptedPCC, signature);
 	}

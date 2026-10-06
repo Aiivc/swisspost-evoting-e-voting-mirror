@@ -1,13 +1,12 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactorType.BIRTH_YEAR;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -20,8 +19,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
-import com.google.common.base.Throwables;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
@@ -33,7 +30,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
@@ -49,13 +45,15 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	private static final ImmutableList<String> startVotingKeys = IntStream.range(0, NUMBER_OF_ELIGIBLE_VOTERS)
 			.mapToObj(ignored -> ElectionSetupUtils.genStartVotingKey())
 			.collect(toImmutableList());
-	private static final ImmutableList<ExtendedAuthenticationFactor> extendedAuthenticationFactors = IntStream.range(0, NUMBER_OF_ELIGIBLE_VOTERS)
-			.mapToObj(i -> new ExtendedAuthenticationFactor("1944", BIRTH_YEAR))
+	private static final ImmutableList<String> extendedAuthenticationFactors = IntStream.range(0, NUMBER_OF_ELIGIBLE_VOTERS)
+			.mapToObj(i -> "1944")
 			.collect(toImmutableList());
 	private static final GetVoterAuthenticationDataInput input = new GetVoterAuthenticationDataInput(startVotingKeys, extendedAuthenticationFactors);
+	private static final int EXTENDED_AUTHENTICATION_FACTOR_LENGTH = 4;
 	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
 	private static final GetVoterAuthenticationDataContext context = new GetVoterAuthenticationDataContext(ELECTION_EVENT_ID,
-			NUMBER_OF_ELIGIBLE_VOTERS);
+			NUMBER_OF_ELIGIBLE_VOTERS,
+			EXTENDED_AUTHENTICATION_FACTOR_LENGTH);
 	private static final Hash hash = HashFactory.createHash();
 	private static final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private static final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash,
@@ -68,7 +66,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	static void setUp() {
 		evotingConfigService = mock(EvotingConfigService.class);
 
-		when(evotingConfigService.load()).thenReturn(getConfiguration(BIRTH_YEAR.getName()));
+		when(evotingConfigService.load()).thenReturn(getConfiguration(BIRTH_YEAR));
 
 		final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
 				hash, argon2, BaseEncodingFactory.createBase64());
@@ -86,13 +84,28 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	@Test
 	@DisplayName("calling getVoterAuthenticationData with invalid election event id throws a FailedValidationException.")
 	void getVoterAuthenticationDataWithInvalidParametersThrows() {
-		assertThrows(FailedValidationException.class, () -> new GetVoterAuthenticationDataContext("not UUID", NUMBER_OF_ELIGIBLE_VOTERS));
+		assertThrows(FailedValidationException.class,
+				() -> new GetVoterAuthenticationDataContext("not UUID", NUMBER_OF_ELIGIBLE_VOTERS, EXTENDED_AUTHENTICATION_FACTOR_LENGTH));
+	}
+
+	@Test
+	@DisplayName("invalid extended authentication factors throws a FailedValidationException.")
+	void invalidExtendedAuthenticationFactorsThrowsFailedValidation() {
+		final GetVoterAuthenticationDataInput notDigitExtendedAuthenticationFactors = new GetVoterAuthenticationDataInput(startVotingKeys,
+				extendedAuthenticationFactors.stream().map(ignored -> "notdigit").collect(toImmutableList()));
+		assertThrows(FailedValidationException.class,
+				() -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(context, notDigitExtendedAuthenticationFactors));
+
+		final GetVoterAuthenticationDataInput wrongSizeExtendedAuthenticationFactors = new GetVoterAuthenticationDataInput(startVotingKeys,
+				extendedAuthenticationFactors.stream().map(ignored -> "123").collect(toImmutableList()));
+		assertThrows(FailedValidationException.class,
+				() -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(context, wrongSizeExtendedAuthenticationFactors));
 	}
 
 	@Test
 	@DisplayName("calling getVoterAuthenticationData with correct parameters does not throw.")
 	void getVoterAuthenticationData() {
-		when(evotingConfigService.load()).thenReturn(getConfiguration(BIRTH_YEAR.getName()));
+		when(evotingConfigService.load()).thenReturn(getConfiguration(BIRTH_YEAR));
 
 		assertDoesNotThrow(() -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(context, input));
 	}
@@ -128,11 +141,10 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		@Test
 		@DisplayName("empty extended authentication factors throws an IllegalArgumentException.")
 		void emptyExtendedAuthenticationFactorsThrowsIllegalArgument() {
-			final ImmutableList<ExtendedAuthenticationFactor> emptyExtendedAuthenticationFactors = ImmutableList.emptyList();
+			final ImmutableList<String> emptyExtendedAuthenticationFactors = ImmutableList.emptyList();
 
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+			assertThrows(IllegalArgumentException.class,
 					() -> new GetVoterAuthenticationDataInput(startVotingKeys, emptyExtendedAuthenticationFactors));
-			assertEquals("The extended authentication factors must not be empty.", Throwables.getRootCause(exception).getMessage());
 		}
 
 		@Test

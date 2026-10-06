@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.download;
 
@@ -10,6 +10,8 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.DOWNLOAD_UNS
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.IntStream;
@@ -21,6 +23,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -37,7 +41,6 @@ import reactor.core.publisher.Mono;
 import reactor.core.publisher.ParallelFlux;
 import reactor.core.scheduler.Schedulers;
 import reactor.util.retry.RetryBackoffSpec;
-import tools.jackson.databind.json.JsonMapper;
 
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
@@ -48,7 +51,7 @@ public class DownloadEncryptedLongReturnCodeSharesService {
 	private final int splitConcurrency;
 	private final boolean downloadRSocket;
 	private final long maxRequestBodySize;
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final boolean deleteControlComponentCodeShares;
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
@@ -62,7 +65,7 @@ public class DownloadEncryptedLongReturnCodeSharesService {
 			final boolean downloadRSocket,
 			@Value("${sdm.process.download.split.max-request-size}")
 			final long maxRequestBodySize,
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			@Value("${sdm.process.download.delete}")
 			final boolean deleteControlComponentCodeShares,
 			final WebClientFactory webClientFactory,
@@ -72,7 +75,7 @@ public class DownloadEncryptedLongReturnCodeSharesService {
 		this.splitConcurrency = splitConcurrency;
 		this.downloadRSocket = downloadRSocket;
 		this.maxRequestBodySize = maxRequestBodySize;
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.deleteControlComponentCodeShares = deleteControlComponentCodeShares;
 		this.webClientFactory = webClientFactory;
 		this.retryBackoffSpec = retryBackoffSpec;
@@ -144,10 +147,10 @@ public class DownloadEncryptedLongReturnCodeSharesService {
 
 	private Flux<ImmutableList<Integer>> splitFluxBySize(final Flux<Integer> flux, final String electionEventId, final String verificationCardSetId,
 			final AtomicLong consumedBytes, final long maxSize) {
-		return flux.bufferUntil(_ -> {
+		return flux.bufferUntil(payload -> {
 					final long requestPayloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(electionEventId,
 							verificationCardSetId);
-					final long responsePayloadSize = ControlComponentNode.numberOfIds() * requestPayloadSize;
+					final long responsePayloadSize = ControlComponentNode.ids().size() * requestPayloadSize;
 					final long actualConsumption = consumedBytes.addAndGet(responsePayloadSize);
 					if (actualConsumption > maxSize) {
 						LOGGER.debug("size limit reached, cutting the flux after this element [actualConsumption: {}, limit: {}]", actualConsumption,
@@ -181,7 +184,11 @@ public class DownloadEncryptedLongReturnCodeSharesService {
 
 	private ControlComponentCodeSharesPayload deserializePayload(final ImmutableByteArray bytes) {
 		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload;
-		controlComponentCodeSharesPayload = jsonMapper.readValue(bytes.elements(), ControlComponentCodeSharesPayload.class);
+		try {
+			controlComponentCodeSharesPayload = objectMapper.readValue(bytes.elements(), ControlComponentCodeSharesPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
+		}
 
 		LOGGER.debug("Control Component Code Shares Payload deserialized. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, nodeId: {}]",
 				controlComponentCodeSharesPayload.getElectionEventId(), controlComponentCodeSharesPayload.getVerificationCardSetId(),

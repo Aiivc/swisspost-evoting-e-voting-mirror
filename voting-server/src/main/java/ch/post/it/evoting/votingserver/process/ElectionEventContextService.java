@@ -1,16 +1,16 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
+import java.util.stream.StreamSupport;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,14 +21,11 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.electoralmodel.PresentationGroupsFilter;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -93,24 +90,29 @@ public class ElectionEventContextService {
 		ballotBoxService.saveAllFromContexts(verificationCardSetContexts);
 	}
 
-	/**
-	 * Gets the presentation groups, votes texts and elections texts a given verification card set is eligible for, filtered and re-indexed according
-	 * to that verification card set's domains of influence.
-	 *
-	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
-	 * @param verificationCardSetId the verification card set id. Must be non-null.
-	 * @return the filtered and re-indexed presentation groups.
-	 */
-	public ImmutableList<PresentationGroup> getPresentationGroups(final String electionEventId, final String verificationCardSetId) {
+	public VotesElectionsTexts getVerificationCardSetTexts(final String electionEventId, final String verificationCardSetId) {
 		final ElectionEventContextEntity electionEventContextEntity = electionEventContextRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("No election event context entity found. [electionEventId: %s]", electionEventId)));
 
-		final ElectoralModelContext electoralModelContext = verificationCardSetService.getElectoralModelContext(verificationCardSetId);
-		final ImmutableList<String> domainsOfInfluence = electoralModelContext.domainsOfInfluence();
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
 
-		return PresentationGroupsFilter.filterAndReindexByDomainOfInfluence(electionEventContextEntity.getPresentationGroups(), domainsOfInfluence);
+		final ImmutableList<String> domainsOfInfluence = verificationCardSetEntity.getDomainsOfInfluence();
+
+		final ImmutableList<VoteTexts> votesTexts = electionEventContextEntity.getVotesTexts().stream()
+				.filter(voteTexts -> domainsOfInfluence.contains(voteTexts.domainOfInfluence()))
+				.collect(toImmutableList());
+		final ImmutableList<ElectionTexts> electionsTexts = electionEventContextEntity.getElectionsTexts().stream()
+				.filter(electionTexts -> domainsOfInfluence.contains(electionTexts.domainOfInfluence()))
+				.collect(toImmutableList());
+
+		return new VotesElectionsTexts(votesTexts, electionsTexts);
 	}
+
+	/**
+	 * Encapsulates the {@link VoteTexts} and {@link ElectionTexts} lists.
+	 */
+	public record VotesElectionsTexts(ImmutableList<VoteTexts> votesTexts, ImmutableList<ElectionTexts> electionsTexts) {}
 
 	/**
 	 * Gets the election event context entity.
@@ -132,15 +134,15 @@ public class ElectionEventContextService {
 		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.electionEventId());
 
 		return new ElectionEventContextEntity(electionEventEntity, electionEventContext.startTime(), electionEventContext.finishTime(),
-				electionEventContext.electionEventAlias(), electionEventContext.electionEventDescription(),
-				electionEventContext.presentationGroups());
+				electionEventContext.electionEventAlias(), electionEventContext.electionEventDescription(), electionEventContext.votesTexts(),
+				electionEventContext.electionsTexts());
 	}
 
 	/**
 	 * Retrieves all election events.
 	 */
 	public ImmutableList<ElectionEventDto> retrieveAll() {
-		return electionEventContextRepository.findAll().stream()
+		return StreamSupport.stream(electionEventContextRepository.findAll().spliterator(), false)
 				.map(electionEventContextEntity -> new ElectionEventDto(
 						electionEventContextEntity.getElectionEventId(),
 						electionEventContextEntity.getElectionEventAlias(),
@@ -171,7 +173,7 @@ public class ElectionEventContextService {
 		try {
 			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
 					additionalContextData, signature.signatureContents());
-		} catch (final SignatureException _) {
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
 		}
@@ -180,10 +182,5 @@ public class ElectionEventContextService {
 			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class, String.format("[electionEventId: %s]", electionEventId));
 		}
 	}
-
-	/**
-	 * Encapsulates the {@link VoteTexts} and {@link ElectionTexts} lists.
-	 */
-	public record VotesElectionsTexts(ImmutableList<VoteTexts> votesTexts, ImmutableList<ElectionTexts> electionsTexts) {}
 
 }

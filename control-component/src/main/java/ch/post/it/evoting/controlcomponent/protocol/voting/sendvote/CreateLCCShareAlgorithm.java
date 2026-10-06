@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
@@ -25,7 +25,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 
 /**
  * Implements the CreateLCCShare algorithm.
@@ -84,7 +83,7 @@ public class CreateLCCShareAlgorithm {
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
 		final String vc_id = context.verificationCardId();
-		final ImmutableList<CorrectnessInformation> tau_hat = context.blankCorrectnessInformation();
+		final ImmutableList<String> tau_hat = context.blankCorrectnessInformation();
 		final int psi = tau_hat.size();
 
 		// Input.
@@ -117,7 +116,7 @@ public class CreateLCCShareAlgorithm {
 					final GqElement hpCC_id_i = hash.hashAndSquare(pCC_id_i.getValue(), pCC_id_i.getGroup());
 
 					final ImmutableByteArray lpCC_id_i = hash.recursiveHash(hpCC_id_i, HashableString.from(vc_id), HashableString.from(ee),
-							tau_hat.get(i));
+							HashableString.from(tau_hat.get(i)));
 
 					if (!L_pCC.exists(base64.base64Encode(lpCC_id_i))) {
 						throw new IllegalStateException(

@@ -1,16 +1,15 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
-
-import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,22 +28,18 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.caching.GqGroupCacheWarmUpProperties;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 @DisplayName("An electionEventService")
 @ExtendWith(MockitoExtension.class)
 class ElectionEventConfigServiceTest {
 
-	private static final String SEED = "NE_20231124_TT05";
+	public static final String SEED = "NE_20231124_TT05";
 	private static final Random random = RandomFactory.createRandom();
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
-
 	private static GenSetupDataOutput genSetupDataOutput;
 
 	@Mock
@@ -52,19 +47,14 @@ class ElectionEventConfigServiceTest {
 	@Mock
 	private SetupKeyPairService setupKeyPairService;
 	@Mock
-	private ElectionEventService electionEventService;
-	@Mock
-	private ElectionEventContextPayloadBuilder electionEventContextPayloadBuilder;
-	@Mock
-	private ElectionEventContextPayloadService electionEventContextPayloadService;
+	private ElectionEventContextPersistenceService electionEventContextPersistenceService;
 
 	private ElectionEventConfigService electionEventConfigService;
 
 	@BeforeEach
 	void setUp() {
-		final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties = new GqGroupCacheWarmUpProperties(false, false);
-		electionEventConfigService = new ElectionEventConfigService(SEED, genSetupDataService, setupKeyPairService, electionEventService,
-				gqGroupCacheWarmUpProperties, electionEventContextPayloadBuilder, electionEventContextPayloadService);
+		electionEventConfigService = new ElectionEventConfigService(SEED, genSetupDataService, setupKeyPairService,
+				electionEventContextPersistenceService);
 	}
 
 	@BeforeAll
@@ -95,8 +85,7 @@ class ElectionEventConfigServiceTest {
 		when(genSetupDataService.genSetupData(anyString(), anyString())).thenReturn(genSetupDataOutput);
 
 		doNothing().when(setupKeyPairService).save(anyString(), any());
-		when(electionEventContextPayloadBuilder.build(anyString(), anyString(), any())).thenReturn(null);
-		doNothing().when(electionEventContextPayloadService).save(any());
+		doNothing().when(electionEventContextPersistenceService).persist(anyString(), anyString(), any());
 
 		assertDoesNotThrow(() -> electionEventConfigService.create(ELECTION_EVENT_ID));
 	}

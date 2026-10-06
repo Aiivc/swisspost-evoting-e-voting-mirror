@@ -1,24 +1,22 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.google.common.annotations.VisibleForTesting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.common.annotations.VisibleForTesting;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @Service
 public class VerificationCardSetService {
@@ -67,7 +65,7 @@ public class VerificationCardSetService {
 						.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
 						.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
 						.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
-						.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
+						.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
 						.setElectionEventEntity(electionEventEntity)
 						.build())
 				.collect(toImmutableList());
@@ -129,20 +127,6 @@ public class VerificationCardSetService {
 		validateUUID(electionEventId);
 
 		return ImmutableList.from(verificationCardSetRepository.findAllByElectionEventId(electionEventId));
-	}
-
-	/**
-	 * Retrieves the {@link ElectoralModelContext} associated to the given {@code verificationCardSetId}.
-	 *
-	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
-	 * @return the electoral model context for this verification card set.
-	 * @throws NullPointerException      if {@code verificationCardSetId} is {@code null}.
-	 * @throws FailedValidationException if {@code verificationCardSetId} is not a valid UUID.
-	 */
-	public ElectoralModelContext getElectoralModelContext(final String verificationCardSetId) {
-		validateUUID(verificationCardSetId);
-
-		return getVerificationCardSet(verificationCardSetId).getElectoralModelContext();
 	}
 
 }

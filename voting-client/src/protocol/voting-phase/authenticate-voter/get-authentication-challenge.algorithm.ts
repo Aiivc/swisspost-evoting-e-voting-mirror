@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {HashService} from "crypto-primitives-ts/lib/esm/hashing/hash_service";
@@ -17,9 +17,9 @@ import {integerToByteArray, stringToByteArray} from "crypto-primitives-ts/lib/es
 import {AuthenticationChallengeContext, AuthenticationChallengeOutput} from "./get-authentication-challenge.types";
 import {validateUUID} from "../../../domain/validations/validations";
 import {validateSVK} from "../../../domain/validations/start-voting-key-validation";
-import {ExtendedAuthenticationFactor} from "../../../domain/extended-authentication-factor";
+import {validateEA} from "../../../domain/validations/extended-authentication-factor-validation";
 
-const AUTHENTICATION_STEPS: Set<string> = new Set(["authenticateVoter", "sendVote", "confirmVote"]);
+const AUTHENTICATION_STEPS: string[] = ["authenticateVoter", "sendVote", "confirmVote"];
 const TWO_POW_256: ImmutableBigInteger = ImmutableBigInteger.ONE.shiftLeft(256);
 
 /**
@@ -28,7 +28,7 @@ const TWO_POW_256: ImmutableBigInteger = ImmutableBigInteger.ONE.shiftLeft(256);
  * @param {AuthenticationChallengeContext} context - the AuthenticationChallenge context.
  * @param {string} authenticationStep - authStep, the corresponding authentication step.
  * @param {string} startVotingKey - svk_id, the start voting key.
- * @param {ExtendedAuthenticationFactor} extendedAuthenticationFactor - EA_id, the extended authentication factor. Must be non-null.
+ * @param {string} extendedAuthenticationFactor - EA_id, the extended authentication factor.
  *
  * @returns {AuthenticationChallengeOutput} - the AuthenticationChallenge output.
  */
@@ -36,22 +36,22 @@ export async function getAuthenticationChallenge(
 	context: AuthenticationChallengeContext,
 	authenticationStep: string,
 	startVotingKey: string,
-	extendedAuthenticationFactor: ExtendedAuthenticationFactor
+	extendedAuthenticationFactor: string
 ): Promise<AuthenticationChallengeOutput> {
 	checkNotNull(context);
 
 	// Context.
 	const ee: string = validateUUID(context.electionEventId);
+	const l_EA: number = context.extendedAuthenticationFactorLength;
 
 	// Input.
 	const authStep: string = checkNotNull(authenticationStep);
-	checkArgument(AUTHENTICATION_STEPS.has(authStep), "The authentication step must be one of the valid values.");
+	checkArgument(AUTHENTICATION_STEPS.includes(authStep), "The authentication step must be one of the valid values.");
 	const SVK_id: string = validateSVK(startVotingKey);
-	const EA_id: ExtendedAuthenticationFactor = checkNotNull(extendedAuthenticationFactor);
+	const EA_id: string = validateEA(extendedAuthenticationFactor, l_EA);
 
 	const hashService: HashService = new HashService();
-	const randomService: RandomService = new RandomService();
-	const argon2Service: Argon2Service = new Argon2Service(randomService, Argon2Profile.LESS_MEMORY);
+	const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
 	const base64Service: Base64Service = new Base64Service();
 
 	// Operation.
@@ -60,6 +60,7 @@ export async function getAuthenticationChallenge(
 	}, SVK_id);
 	const hAuth_id: string = await deriveBaseAuthenticationChallenge({
 		electionEventId: ee,
+		extendedAuthenticationFactorLength: l_EA
 	}, SVK_id, EA_id);
 	const nonce: ImmutableBigInteger = new RandomService().genRandomInteger(TWO_POW_256);
 	const TS: number = getTimestamp();

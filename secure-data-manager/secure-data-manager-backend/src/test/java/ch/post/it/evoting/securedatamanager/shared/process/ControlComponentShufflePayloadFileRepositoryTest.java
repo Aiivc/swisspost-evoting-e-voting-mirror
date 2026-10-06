@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -20,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
 
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
@@ -44,7 +44,7 @@ class ControlComponentShufflePayloadFileRepositoryTest {
 		final ControlComponentShufflePayloadGenerator controlComponentShufflePayloadGenerator = new ControlComponentShufflePayloadGenerator();
 		expectedControlComponentShufflePayload = controlComponentShufflePayloadGenerator.generate(NODE_ID, numVotes, voteSize);
 		payloadResolver = Mockito.mock(PathResolver.class);
-		controlComponentShufflePayloadFileRepository = new ControlComponentShufflePayloadFileRepository(DomainJsonMapper.getNewInstance(),
+		controlComponentShufflePayloadFileRepository = new ControlComponentShufflePayloadFileRepository(DomainObjectMapper.getNewInstance(),
 				payloadResolver);
 	}
 

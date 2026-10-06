@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -20,17 +20,11 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 public class VotingServerControllerAdvice {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingServerControllerAdvice.class);
-	private static final String FAILED_TO_PROCESS_REQUEST_TEMPLATE = "Failed to process request. [request: {}, reason: {}]";
 
 	@ExceptionHandler(value = { IllegalStateException.class, FailedValidationException.class, IllegalArgumentException.class,
 			InvalidPayloadSignatureException.class })
 	public ResponseEntity<Void> handleIllegalStateException(final ServerHttpRequest serverHttpRequest, final Exception exception) {
-		if (exception.getCause() != null) {
-			// In case the exception was triggered internally by a jdk or library method, we would like to see the full stack trace.
-			LOGGER.warn(FAILED_TO_PROCESS_REQUEST_TEMPLATE, serverHttpRequest.getURI(), exception.getMessage(), exception);
-		} else {
-			logInfo(serverHttpRequest, exception);
-		}
+		logInfo(serverHttpRequest, exception);
 
 		return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
 	}
@@ -45,7 +39,7 @@ public class VotingServerControllerAdvice {
 	private static void logWarn(final ServerHttpRequest serverHttpRequest, final Exception exception) {
 		final String parameters = extractParameters(serverHttpRequest);
 		if (parameters.isEmpty()) {
-			LOGGER.warn(FAILED_TO_PROCESS_REQUEST_TEMPLATE, serverHttpRequest.getURI(), exception.getMessage());
+			LOGGER.warn("Failed to process request. [request: {}, reason: {}]", serverHttpRequest.getURI(), exception.getMessage());
 		} else {
 			LOGGER.warn("Failed to process request. [request: {}, parameters: {}, reason: {}]", serverHttpRequest.getURI(), parameters,
 					exception.getMessage());
@@ -55,7 +49,7 @@ public class VotingServerControllerAdvice {
 	private static void logInfo(final ServerHttpRequest serverHttpRequest, final Exception exception) {
 		final String parameters = extractParameters(serverHttpRequest);
 		if (parameters.isEmpty()) {
-			LOGGER.info(FAILED_TO_PROCESS_REQUEST_TEMPLATE, serverHttpRequest.getURI(), exception.getMessage());
+			LOGGER.info("Failed to process request. [request: {}, reason: {}]", serverHttpRequest.getURI(), exception.getMessage());
 		} else {
 			LOGGER.info("Failed to process request. [request: {}, parameters: {}, reason: {}]", serverHttpRequest.getURI(), parameters,
 					exception.getMessage());

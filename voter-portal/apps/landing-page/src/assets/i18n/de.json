@@ -1,7 +1,7 @@
 {
-    "common.pageTitle": "Wahl- und Abstimmungsportal",
-    "common.show": "Anzeigen",
-    "common.hide": "Ausblenden",
-    "hashTable.file": "Datei",
-    "hashTable.hashValue": "Hash"
+	"common.pageTitle": "Wahl- und Abstimmungsportal",
+	"common.show": "Anzeigen",
+	"common.hide": "Ausblenden",
+	"hashTable.file": "Datei",
+	"hashTable.hashValue": "Hash"
 }

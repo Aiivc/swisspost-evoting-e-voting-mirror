@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import type {Config} from 'jest';
@@ -19,7 +19,7 @@ const config: Config = {
 			},
 		],
 	},
-	transformIgnorePatterns: ['node_modules/(?!marked/|.*\\.mjs|@angular/common)'],
+	transformIgnorePatterns: ['node_modules/(?!.*\\.mjs|@angular/common)'],
 	snapshotSerializers: [
 		'jest-preset-angular/build/serializers/no-ng-attributes',
 		'jest-preset-angular/build/serializers/ng-snapshot',

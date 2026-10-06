@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Title} from "@angular/platform-browser";
 import {AsyncPipe} from "@angular/common";
@@ -31,8 +31,7 @@ export class ContentPageComponent {
 				takeUntilDestroyed(),
 			)
 			.subscribe(([{lang, translations}, configuration]) => {
-				const pageTitleTranslation = translations['common.pageTitle'];
-				let pageTitle = typeof pageTitleTranslation === 'string' ? pageTitleTranslation : '';
+				let pageTitle = translations['common.pageTitle'];
 
 				const mainHeadingElement = configuration.find((el): el is { heading: HeadingContentElement } => 'heading' in el && el.heading.level === 1);
 				const mainHeadingText = mainHeadingElement?.heading.text;

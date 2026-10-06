@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.process.output;
 
@@ -15,24 +15,24 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.domain.tally.disputeresolver.DisputeResolverResolvedConfirmedVotesPayload;
 import ch.post.it.evoting.tools.disputeresolver.process.PathService;
-
-import tools.jackson.databind.json.JsonMapper;
 
 @Repository
 public class DisputeResolverResolvedConfirmedVotesPayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DisputeResolverResolvedConfirmedVotesPayloadFileRepository.class);
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final PathService pathService;
 
 	public DisputeResolverResolvedConfirmedVotesPayloadFileRepository(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final PathService pathService) {
 
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.pathService = pathService;
 	}
 
@@ -53,7 +53,7 @@ public class DisputeResolverResolvedConfirmedVotesPayloadFileRepository {
 		LOGGER.debug("Saving dispute resolver resolved confirmed votes payload... [path: {}]", disputeResolverResolvedConfirmedVotesPayloadPath);
 
 		try {
-			final byte[] payloadBytes = jsonMapper.writeValueAsBytes(disputeResolverResolvedConfirmedVotesPayload);
+			final byte[] payloadBytes = objectMapper.writeValueAsBytes(disputeResolverResolvedConfirmedVotesPayload);
 			Files.write(disputeResolverResolvedConfirmedVotesPayloadPath, payloadBytes, StandardOpenOption.CREATE_NEW);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to write dispute resolver resolved confirmed votes payload to file system.", e);

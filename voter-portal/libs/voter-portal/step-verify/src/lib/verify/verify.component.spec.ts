@@ -1,34 +1,31 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { DebugElement } from '@angular/core';
+import { VerifyComponent } from './verify.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { RouterTestingModule } from '@angular/router/testing';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { MockStore } from '@ngrx/store/testing';
-import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
+import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
+import { VerifyElectionGroupComponent } from '../verify-election-group/verify-election-group.component';
+import { ConcatPipe, SortByPipe } from 'e-voting-libraries-ui-kit';
 import {
 	mockConcat,
 	mockSortBy,
 	MockStoreProvider,
-	MockTranslateServiceProvider,
 	setState,
 } from '@vp/shared-util-testing';
-import { FAQService } from '@vp/voter-portal-feature-faq';
 import {
 	AccordionVoteComponent,
-	FooterComponentComponent,
 	ModalInvalidCodesComponent,
-	PresentationGroupComponent,
+	UiComponentsModule,
 } from '@vp/voter-portal-ui-components';
+import { DebugElement } from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { MockStore } from '@ngrx/store/testing';
+import { FAQService } from '@vp/voter-portal-feature-faq';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 import { FAQSection } from '@vp/voter-portal-util-types';
-import { ConcatPipe, SortByPipe } from 'e-voting-libraries-ui-kit';
-import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
-import { VerifyElectionGroupComponent } from '../verify-election-group/verify-election-group.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { VerifyVoteQuestionComponent } from '../verify-vote-question/verify-vote-question.component';
-import { VerifyComponent } from './verify.component';
+import { IconComponent } from "@vp/shared-ui-components";
 
 describe('VerifyComponent', () => {
 	let component: VerifyComponent;
@@ -39,28 +36,23 @@ describe('VerifyComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [
-				RouterTestingModule,
+			declarations: [
 				VerifyComponent,
-				TranslateModule,
 				MockComponent(AccordionVoteComponent),
 				MockComponent(VerifyVoteQuestionComponent),
 				MockComponent(VerifyElectionGroupComponent),
-				MockComponent(FooterComponentComponent),
-				MockComponent(IconComponent),
-				MockComponent(ModalInvalidCodesComponent),
-				MockComponent(PresentationGroupComponent),
-				MockPipe(TranslatePipe, (key: string) => key),
-				MockPipe(ConcatPipe, mockConcat),
 				MockPipe(SortByPipe, mockSortBy),
+				MockPipe(ConcatPipe, mockConcat),
+			],
+			imports: [
+				MockModule(UiComponentsModule),
+				TranslateTestingModule.withTranslations({}),
+				MockComponent(IconComponent)
 			],
 			providers: [
 				MockStoreProvider(),
 				MockProvider(FAQService),
-				MockProvider(NgbModal, {
-					open: jest.fn().mockReturnValue({ componentInstance: {} }),
-				}),
-				MockTranslateServiceProvider({}),
+				MockProvider(NgbModal, { open: jest.fn().mockReturnValue({componentInstance:{}}) }),
 			],
 		}).compileComponents();
 

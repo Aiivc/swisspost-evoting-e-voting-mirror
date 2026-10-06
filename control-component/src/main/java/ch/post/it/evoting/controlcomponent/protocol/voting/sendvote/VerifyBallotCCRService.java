@@ -1,12 +1,11 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -17,13 +16,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
-import ch.post.it.evoting.controlcomponent.process.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 @Service
@@ -33,18 +30,14 @@ public class VerifyBallotCCRService {
 
 	private final VerificationCardService verificationCardService;
 	private final VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm;
-	private final VerificationCardSetService verificationCardSetService;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
-	public VerifyBallotCCRService(
-			final VerificationCardService verificationCardService,
-			final VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm,
-			final VerificationCardSetService verificationCardSetService) {
+	public VerifyBallotCCRService(final VerificationCardService verificationCardService,
+			final VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm) {
 		this.verificationCardService = verificationCardService;
 		this.verifyBallotCCRAlgorithm = verifyBallotCCRAlgorithm;
-		this.verificationCardSetService = verificationCardSetService;
 	}
 
 	/**
@@ -76,8 +69,6 @@ public class VerifyBallotCCRService {
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final ElectoralModelContext electoralModelContext = verificationCardSetService.getElectoralModelContext(verificationCardSetId);
-
 		final GqElement verificationCardPublicKey = verificationCardService.getVerificationCard(verificationCardId)
 				.verificationCardPublicKey()
 				.get(0);
@@ -88,7 +79,6 @@ public class VerifyBallotCCRService {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardId(verificationCardId)
 				.setPrimesMappingTable(primesMappingTable)
-				.setElectoralModelContext(electoralModelContext)
 				.setVerificationCardPublicKey(verificationCardPublicKey)
 				.setElectionPublicKey(electionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)

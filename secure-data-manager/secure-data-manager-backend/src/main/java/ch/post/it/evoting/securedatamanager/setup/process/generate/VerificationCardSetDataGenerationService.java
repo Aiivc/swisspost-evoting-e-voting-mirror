@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
@@ -28,7 +28,6 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -116,8 +115,8 @@ public class VerificationCardSetDataGenerationService {
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
 				verificationCardSetId);
-		final ImmutableList<CorrectnessInformation> correctnessInformation = primesMappingTableAlgorithms.getCorrectnessInformation(
-				primesMappingTable, ImmutableList.emptyList());
+		final ImmutableList<String> correctnessInformation = primesMappingTableAlgorithms.getCorrectnessInformation(primesMappingTable,
+				ImmutableList.emptyList());
 		final ElGamalMultiRecipientPrivateKey setupSecretKey = setupKeyPairService.load(electionEventId).getPrivateKey();
 
 		final ImmutableList<ReturnCodesGenerationOutputChunk> returnCodesGenerationOutputChunks = controlComponentCodeSharesPayloadsChunkPaths.stream()
@@ -140,8 +139,7 @@ public class VerificationCardSetDataGenerationService {
 
 					final ImmutableList<String> verificationCardIds = encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds();
 					final GenCMTableOutput genCMTableOutput = genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation,
-							verificationCardSetId, verificationCardIds, primesMappingTable, chunkId, setupSecretKey,
-							combineEncLongCodeSharesOutput);
+							verificationCardSetId, verificationCardIds, chunkId, setupSecretKey, combineEncLongCodeSharesOutput);
 					LOGGER.info(
 							"Return codes mapping table successfully generated. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
 							electionEventId, verificationCardSetId, chunkId);
@@ -166,14 +164,12 @@ public class VerificationCardSetDataGenerationService {
 		final List<String> longVoteCastReturnCodesAllowList = new ArrayList<>();
 		final List<String> shortVoteCastReturnCodes = new ArrayList<>();
 		final List<ImmutableList<String>> shortChoiceReturnCodes = new ArrayList<>();
-		final List<ImmutableList<String>> abstentionChoiceReturnCodes = new ArrayList<>();
 		final Map<String, String> returnCodesMappingTable = new TreeMap<>();
 		returnCodesGenerationOutputChunks.forEach(returnCodesGenerationOutputChunk -> {
 			verificationCardIds.addAll(returnCodesGenerationOutputChunk.verificationCardIds().asList());
 			longVoteCastReturnCodesAllowList.addAll(returnCodesGenerationOutputChunk.longVoteCastReturnCodesAllowList().asList());
 			shortChoiceReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortChoiceReturnCodes().asList());
 			shortVoteCastReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortVoteCastReturnCodes().asList());
-			abstentionChoiceReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().abstentionChoiceReturnCodes().asList());
 			returnCodesMappingTable.putAll(returnCodesGenerationOutputChunk.genCMTableOutput().returnCodesMappingTable().asMap());
 		});
 
@@ -185,7 +181,6 @@ public class VerificationCardSetDataGenerationService {
 				.setLongVoteCastReturnCodesAllowList(ImmutableList.from(longVoteCastReturnCodesAllowList))
 				.setReturnCodesMappingTable(ImmutableMap.from(returnCodesMappingTable, TreeMap::new))
 				.setShortChoiceReturnCodes(ImmutableList.from(shortChoiceReturnCodes))
-				.setAbstentionChoiceReturnCodes(ImmutableList.from(abstentionChoiceReturnCodes))
 				.build();
 	}
 

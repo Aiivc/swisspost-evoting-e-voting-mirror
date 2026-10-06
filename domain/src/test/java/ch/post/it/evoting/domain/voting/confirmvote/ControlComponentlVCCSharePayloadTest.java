@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
@@ -13,8 +13,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -102,7 +103,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() {
+	void serializePayload() throws JsonProcessingException {
 		final String serializedPayload = mapper.writeValueAsString(controlComponentlVCCSharePayload);
 
 		assertEquals(rootNode.toString(), serializedPayload);
@@ -110,7 +111,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
-	void deserializePayload() {
+	void deserializePayload() throws JsonProcessingException {
 		final ControlComponentlVCCSharePayload deserializedPayload = mapper.readValue(rootNode.toString(),
 				ControlComponentlVCCSharePayload.class);
 
@@ -119,7 +120,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
-	void cycle() {
+	void cycle() throws JsonProcessingException {
 		final ControlComponentlVCCSharePayload deserializedPayload = mapper
 				.readValue(mapper.writeValueAsString(controlComponentlVCCSharePayload), ControlComponentlVCCSharePayload.class);
 
@@ -128,7 +129,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized optional gives expected json")
-	void serializePayloadOptional() {
+	void serializePayloadOptional() throws JsonProcessingException {
 
 		final ObjectNode rootNodeLocal = mapper.createObjectNode();
 		rootNodeLocal.put("electionEventId", ELECTION_EVENT_ID);
@@ -169,7 +170,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized then deserialized with optional gives original payload")
-	void cycleOptional() {
+	void cycleOptional() throws JsonProcessingException {
 		final ObjectNode rootNodeLocal = mapper.createObjectNode();
 		rootNodeLocal.put("electionEventId", ELECTION_EVENT_ID);
 		rootNodeLocal.put("verificationCardSetId", VERIFICATION_CARD_SET_ID);

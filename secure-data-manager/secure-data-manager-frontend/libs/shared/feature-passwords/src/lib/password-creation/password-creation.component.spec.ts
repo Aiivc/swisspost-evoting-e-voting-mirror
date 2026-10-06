@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {TranslateModule} from '@ngx-translate/core';
@@ -38,7 +38,6 @@ describe('PasswordCreationComponent', () => {
 
     // make password form valid
     component.password.setValue('Password');
-    component.passwordForm.controls.backupConfirmed.setValue(true);
     jest.spyOn(PasswordValidators, 'validate').mockReturnValue(null);
     jest.spyOn(PasswordValidators, 'confirm').mockReturnValue(null);
 
@@ -114,30 +113,5 @@ describe('PasswordCreationComponent', () => {
     fixture.detectChanges();
 
     expect(getPolicy('confirmation').componentInstance.isMet).toBeFalsy();
-  });
-
-  it('should keep the form invalid until the backup is confirmed', () => {
-    component.passwordForm.controls.backupConfirmed.setValue(false);
-
-    expect(component.passwordForm.invalid).toBeTruthy();
-
-    component.passwordForm.controls.backupConfirmed.setValue(true);
-
-    expect(component.passwordForm.valid).toBeTruthy();
-  });
-
-  it('should not set a password when the backup is not confirmed', () => {
-    const activeMember = component.activeMember as BoardMember;
-    component.passwordForm.controls.backupConfirmed.setValue(false);
-
-    passwordForm.nativeElement.submit();
-
-    expect(component.passwords.has(activeMember.id)).toBeFalsy();
-  });
-
-  it('should reset the backup confirmation when the form is submitted', () => {
-    passwordForm.nativeElement.submit();
-
-    expect(component.passwordForm.controls.backupConfirmed.value).toBe(false);
   });
 });

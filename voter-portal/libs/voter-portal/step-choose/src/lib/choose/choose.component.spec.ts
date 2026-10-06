@@ -1,127 +1,101 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
+import { ChooseComponent } from './choose.component';
+import { ChooseVoteComponent } from '../choose-vote/choose-vote.component';
+import { ChooseElectionGroupComponent } from '../choose-election-group/choose-election-group.component';
 import { By } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
 import {
 	mockConcat,
-	MockPresentationGroups,
+	MockElectionTexts,
 	mockSortBy,
 	MockStoreProvider,
+	MockVoteTexts,
 	RandomArray,
 } from '@vp/shared-util-testing';
 import {
-	AbstentionSwitchComponent,
-	FooterComponentComponent,
-	PresentationGroupComponent,
-} from '@vp/voter-portal-ui-components';
-import { ConcatPipe, PresentationGroup, SortByPipe } from 'e-voting-libraries-ui-kit';
-import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
-import { ChooseElectionGroupComponent } from '../choose-election-group/choose-election-group.component';
+	ConcatPipe,
+	ElectionTexts,
+	SortByPipe,
+	VoteTexts,
+} from 'e-voting-libraries-ui-kit';
+import { FooterComponentComponent } from '@vp/voter-portal-ui-components';
+import { TranslateModule } from '@ngx-translate/core';
 import { ChooseFormService } from '../choose-form.service';
-import { ChooseVoteComponent } from '../choose-vote/choose-vote.component';
-import { ChooseComponent } from './choose.component';
-
-const MockPresentationGroupComponent = MockComponent(PresentationGroupComponent);
-const MockAbstentionSwitchComponent = MockComponent(AbstentionSwitchComponent);
+import {IconComponent} from "@vp/shared-ui-components";
 
 class MockState {
-    presentationGroups: PresentationGroup[];
+	votesTexts: VoteTexts[];
+	electionsTexts: ElectionTexts[];
 
-    constructor() {
-        this.presentationGroups = RandomArray(() => MockPresentationGroups());
-    }
+	constructor() {
+		this.votesTexts = RandomArray(MockVoteTexts);
+		this.electionsTexts = RandomArray(MockElectionTexts);
+	}
 }
 
 const MockChooseFormService = {
-    buildVoterAnswers: jest.fn().mockImplementation(
-        (groups: PresentationGroup[]) =>
-            new FormGroup({
-                presentationGroupAnswers: new FormArray(
-                    groups.map(
-                        g =>
-                            new FormGroup({
-                                presentationGroupIdentification: new FormControl(
-                                    g.presentationGroupIdentification,
-                                ),
-                                position: new FormControl(g.position),
-                                abstention: new FormControl(false),
-                                voteAnswers: new FormArray([]),
-                                electionAnswers: new FormArray([]),
-                            }),
-                    ),
-                ),
-            }),
-    ),
+	createVoterAnswersFormGroup: jest.fn().mockReturnValue(
+		new FormGroup({
+			voteAnswers: new FormArray([]),
+			electionAnswers: new FormArray([]),
+		}),
+	),
 };
 
 describe('ChooseComponent', () => {
-    let component: ChooseComponent;
-    let fixture: ComponentFixture<ChooseComponent>;
-    let initialState: MockState;
+	let component: ChooseComponent;
+	let fixture: ComponentFixture<ChooseComponent>;
+	let initialState: MockState;
 
-    beforeEach(async () => {
-        initialState = new MockState();
+	beforeEach(async () => {
+		initialState = new MockState();
 
-        await TestBed.configureTestingModule({
-            declarations: [
-                ChooseComponent,
-                MockComponent(ChooseVoteComponent),
-                MockComponent(ChooseElectionGroupComponent),
-                MockComponent(FooterComponentComponent),
-                MockPipe(SortByPipe, mockSortBy),
-                MockPipe(ConcatPipe, mockConcat),
-            ],
-            imports: [
-                ReactiveFormsModule,
-                MockModule(TranslateModule),
-                MockComponent(IconComponent),
-            ],
-            providers: [MockStoreProvider(initialState)],
-        })
-            .overrideComponent(ChooseComponent, {
-                remove: {
-                    imports: [PresentationGroupComponent, AbstentionSwitchComponent],
-                },
-                add: {
-                    imports: [
-                        MockPresentationGroupComponent,
-                        MockAbstentionSwitchComponent,
-                        MockPipe(SortByPipe, mockSortBy),
-                        MockPipe(ConcatPipe, mockConcat),
-                    ],
-                },
-            })
-            .overrideComponent(ChooseComponent, {
-                set: {
-                    providers: [MockProvider(ChooseFormService, MockChooseFormService)],
-                },
-            })
-            .compileComponents();
+		await TestBed.configureTestingModule({
+			declarations: [
+				ChooseComponent,
+				MockComponent(ChooseVoteComponent),
+				MockComponent(ChooseElectionGroupComponent),
+				MockComponent(FooterComponentComponent),
+				MockPipe(SortByPipe, mockSortBy),
+				MockPipe(ConcatPipe, mockConcat),
+			],
+			imports: [ReactiveFormsModule, MockModule(TranslateModule),
+				MockComponent(IconComponent)],
+			providers: [MockStoreProvider(initialState)],
+		})
+			.overrideComponent(ChooseComponent, {
+				set: {
+					providers: [MockProvider(ChooseFormService, MockChooseFormService)],
+				},
+			})
+			.compileComponents();
 
-        fixture = TestBed.createComponent(ChooseComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-    });
+		fixture = TestBed.createComponent(ChooseComponent);
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 
-    it('should render a vp-presentation-group for each presentation group', () => {
-        const groupComponents = fixture.debugElement.queryAll(By.css('vp-presentation-group'));
-        expect(groupComponents).toHaveLength(initialState.presentationGroups.length);
-    });
+	it('should render the vp-choose-vote component when there are votes', () => {
+		const voteComponents = fixture.debugElement.queryAll(
+			By.css('vp-choose-vote'),
+		);
+		expect(voteComponents).toHaveLength(initialState.votesTexts.length);
+	});
 
-    it('should pass the group input to each vp-presentation-group', () => {
-        const groupComponents = fixture.debugElement.queryAll(
-            By.directive(MockPresentationGroupComponent),
-        );
-        groupComponents.forEach((groupEl, index) => {
-            expect(groupEl.componentInstance.group).toEqual(initialState.presentationGroups[index]);
-        });
-    });
+	it('should render the vp-choose-election-group component when there are election groups', () => {
+		const electionGroupComponents = fixture.debugElement.queryAll(
+			By.css('vp-choose-election-group'),
+		);
+		expect(electionGroupComponents).toHaveLength(
+			initialState.electionsTexts.length,
+		);
+	});
 });

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.process;
 
@@ -47,7 +47,6 @@ class PathServiceTest {
 	@Nested
 	@DisplayName("instantiated with")
 	class InstantiationTests {
-
 		@Test
 		@DisplayName("valid paths instantiates as expected.")
 		void instantiationHappyPath() {
@@ -63,10 +62,8 @@ class PathServiceTest {
 			assertEquals(controlComponentExtractedElectionEventPayloadsPaths, pathService.getControlComponentExtractedElectionEventPayloadsPaths());
 			assertEquals(controlComponentExtractedVerificationCardsPayloadsPaths.size(),
 					pathService.getControlComponentExtractedVerificationCardsPayloadsPaths().size());
-			assertTrue(controlComponentExtractedVerificationCardsPayloadsPaths.containsAll(
-					pathService.getControlComponentExtractedVerificationCardsPayloadsPaths()));
-			assertTrue(pathService.getControlComponentExtractedVerificationCardsPayloadsPaths()
-					.containsAll(controlComponentExtractedVerificationCardsPayloadsPaths));
+			assertTrue(controlComponentExtractedVerificationCardsPayloadsPaths.containsAll(pathService.getControlComponentExtractedVerificationCardsPayloadsPaths()));
+			assertTrue(pathService.getControlComponentExtractedVerificationCardsPayloadsPaths().containsAll(controlComponentExtractedVerificationCardsPayloadsPaths));
 		}
 
 		@Test
@@ -111,7 +108,7 @@ class PathServiceTest {
 		@DisplayName("an input directory without the expected control component extracted election event payloads throws an IllegalStateException.")
 		void instantiationWithInputDirectoryWithoutControlComponentExtractedElectionEventPayloadsThrows() {
 
-			final int numberOfPayloadsToSave = randomService.genRandomInteger(ControlComponentNode.numberOfIds());
+			final int numberOfPayloadsToSave = randomService.genRandomInteger(ControlComponentNode.ids().size());
 
 			// Save an unexpected number of payloads in the input directory.
 			savePayloads(CONTROL_COMPONENT_EXTRACTED_ELECTION_EVENT_PAYLOAD_NAME_FORMAT, inputDirectory, numberOfPayloadsToSave);
@@ -122,14 +119,14 @@ class PathServiceTest {
 
 			assertEquals(String.format(
 					"There must be exactly one control component extracted election event payload for each control component node. [expected: %s, found: %s]",
-					ControlComponentNode.numberOfIds(), numberOfPayloadsToSave), illegalStateException.getMessage());
+					ControlComponentNode.ids().size(), numberOfPayloadsToSave), illegalStateException.getMessage());
 		}
 
 		@Test
 		@DisplayName("an input directory without the expected control component extracted verification cards payloads throws an IllegalStateException.")
 		void instantiationWithInputDirectoryWithoutControlComponentExtractedVerificationCardsPayloadsThrows() {
 
-			final int numberOfPayloadsToSave = randomService.genRandomInteger(ControlComponentNode.numberOfIds());
+			final int numberOfPayloadsToSave = randomService.genRandomInteger(ControlComponentNode.ids().size());
 
 			// Save an unexpected number of payloads in the input directory.
 			savePayloads(CONTROL_COMPONENT_EXTRACTED_ELECTION_EVENT_PAYLOAD_NAME_FORMAT, inputDirectory);
@@ -140,16 +137,16 @@ class PathServiceTest {
 
 			assertEquals(String.format(
 					"There must be exactly one control component extracted verification cards payload for each control component node. [expected: %s, found: %s]",
-					ControlComponentNode.numberOfIds(), numberOfPayloadsToSave), illegalStateException.getMessage());
+					ControlComponentNode.ids().size(), numberOfPayloadsToSave), illegalStateException.getMessage());
 		}
 
 		private static ImmutableList<Path> savePayloads(final String payloadNameFormat, final Path directory) {
-			return savePayloads(payloadNameFormat, directory, ControlComponentNode.numberOfIds());
+			return savePayloads(payloadNameFormat, directory, ControlComponentNode.ids().size());
 		}
 
 		private static ImmutableList<Path> savePayloads(final String payloadNameFormat, final Path directory, final int numberOfPayloadsToSave) {
 			return ControlComponentNode.ids().stream()
-					.skip(ControlComponentNode.numberOfIds() - numberOfPayloadsToSave)
+					.skip(ControlComponentNode.ids().size() - numberOfPayloadsToSave)
 					.map(nodeId -> {
 						final Path payloadPath = directory.resolve(String.format(payloadNameFormat, nodeId));
 						try {
@@ -179,7 +176,7 @@ class PathServiceTest {
 		@Test
 		@DisplayName("a valid path returns the expected node id.")
 		void getNodeIdFromPathHappyPath() {
-			final int nodeId = randomService.genRandomInteger(ControlComponentNode.numberOfIds()) + 1;
+			final int nodeId = randomService.genRandomInteger(ControlComponentNode.ids().size()) + 1;
 			final Path path = createFile(String.format("file.%s.json", nodeId), tempDir);
 
 			assertEquals(nodeId, getNodeId(path));
@@ -218,7 +215,7 @@ class PathServiceTest {
 		@Test
 		@DisplayName("a path with unknown node id throws an IllegalArgumentException.")
 		void getNodeIdWithUnknownNodeIdThrows() {
-			final int unknownNodeId = ControlComponentNode.numberOfIds() + 1;
+			final int unknownNodeId = ControlComponentNode.ids().size() + 1;
 			final Path path = createFile(String.format("file.%s.json", unknownNodeId), tempDir);
 			final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 					() -> getNodeId(path));

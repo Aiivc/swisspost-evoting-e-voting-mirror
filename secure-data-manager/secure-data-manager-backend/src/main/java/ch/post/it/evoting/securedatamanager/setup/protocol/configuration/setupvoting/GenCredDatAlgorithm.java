@@ -1,16 +1,15 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
-
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray.concat;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableString.from;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToFixedLengthByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.stream.IntStream;
 
@@ -32,7 +31,6 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricCiphertext;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
 
@@ -49,8 +47,7 @@ public class GenCredDatAlgorithm {
 	private final Argon2 argon2;
 	private final GetHashContextAlgorithm getHashContextAlgorithm;
 
-	public GenCredDatAlgorithm(
-			final Hash hash,
+	public GenCredDatAlgorithm(final Hash hash,
 			final Symmetric symmetric,
 			final Base64 base64,
 			@Qualifier("argon2LessMemory")
@@ -66,8 +63,8 @@ public class GenCredDatAlgorithm {
 	/**
 	 * Generates the voter’s credential data.
 	 *
-	 * @param context the context data. Must be non-null.
-	 * @param input   the input data. Must be non-null.
+	 * @param context the context data.
+	 * @param input   the input data.
 	 * @return the generated verification card key stores data as a {@link GenVerDatOutput}.
 	 * @throws NullPointerException if {@code GenCredDatContext} or {@code GenCredDatInput} is null.
 	 */
@@ -86,7 +83,6 @@ public class GenCredDatAlgorithm {
 		final String vcs = context.verificationCardSetId();
 		final ImmutableList<String> vc = context.getVerificationCardIds();
 		final PrimesMappingTable pTable = context.primesMappingTable();
-		final ElectoralModelContext Lambda = context.getElectoralModelContext();
 		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
 		final ElGamalMultiRecipientPublicKey pk_CCR = context.choiceReturnCodesEncryptionPublicKey();
 
@@ -101,8 +97,7 @@ public class GenCredDatAlgorithm {
 				N_E);
 
 		// Operation.
-		final ImmutableList<String> i_aux = ImmutableList.of(
-				"GetKey", getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, Lambda, EL_pk, pk_CCR));
+		final ImmutableList<String> i_aux = ImmutableList.of("GetKey", getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR));
 
 		final ImmutableList<String> VCks = IntStream.range(0, N_E)
 				.parallel()

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {HashService} from "crypto-primitives-ts/lib/esm/hashing/hash_service";
@@ -13,7 +13,6 @@ import {validateUUID} from "../../../domain/validations/validations";
 import {validateSVK} from "../../../domain/validations/start-voting-key-validation";
 import {DeriveCredentialIdContext} from "./derive-credential-id.types";
 import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 
 /**
  * Derives a voter's identifier credentialId from the Start Voting Key SVK_id.
@@ -36,8 +35,7 @@ export async function deriveCredentialId(
 
 	const hashService: HashService = new HashService();
 	const base16Service: Base16Service = new Base16Service();
-	const randomService: RandomService = new RandomService();
-	const argon2Service: Argon2Service = new Argon2Service(randomService, Argon2Profile.LESS_MEMORY);
+	const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
 
 	// Operation.
 	const salt: ImmutableUint8Array = cutToBitLength(hashService.recursiveHash(ee, "credentialId"), 128);

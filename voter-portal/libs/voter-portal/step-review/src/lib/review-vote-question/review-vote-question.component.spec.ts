@@ -1,26 +1,25 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Signal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReviewVoteQuestionComponent } from './review-vote-question.component';
 import {
 	ControlContainer,
 	FormArray,
 	FormBuilder,
 	ReactiveFormsModule,
 } from '@angular/forms';
-import { Store } from '@ngrx/store';
-import { By } from '@angular/platform-browser';
-import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
 import {
-	RichTextPipe,
+	MarkdownPipe,
 	QuestionBase,
 	StandardAnswer,
 	TieBreakAnswer,
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
-import { ReviewVoteQuestionComponent } from './review-vote-question.component';
+import { Store } from '@ngrx/store';
+import { Signal, signal } from '@angular/core';
+import { AnswerComponent } from '@vp/voter-portal-ui-components';
 
 describe('ReviewVoteQuestionComponent', () => {
 	type TestAnswerType = StandardAnswer | TieBreakAnswer;
@@ -36,7 +35,7 @@ describe('ReviewVoteQuestionComponent', () => {
 			declarations: [
 				ReviewVoteQuestionComponent,
 				MockComponent(AnswerComponent),
-				MockPipe(RichTextPipe),
+				MockPipe(MarkdownPipe),
 				MockPipe(TranslateTextPipe),
 			],
 			imports: [MockModule(ReactiveFormsModule)],
@@ -56,40 +55,16 @@ describe('ReviewVoteQuestionComponent', () => {
 		);
 		component = fixture.componentInstance;
 
-		fixture.componentRef.setInput('voteIdentification', 'test-vote-id');
-		fixture.componentRef.setInput('ballotIdentification', 'test-ballot-id');
-		fixture.componentRef.setInput('question', {
+		component.question = {
 			questionIdentification: 'test-question-id',
 			ballotQuestion: {},
 			answers: [],
-		} as unknown as TestQuestionType);
+		} as unknown as TestQuestionType;
 
 		fixture.detectChanges();
 	});
 
 	it('should create', () => {
 		expect(component).toBeTruthy();
-	});
-
-	it('should render answer when hideAnswer is false', () => {
-		component.chosenAnswer = {
-			answerIdentification: 'answer-id',
-			answerInformation: {},
-		} as unknown as TestAnswerType;
-		fixture.componentRef.setInput('hideAnswer', false);
-		fixture.detectChanges();
-
-		expect(fixture.debugElement.query(By.css('vp-answer'))).toBeTruthy();
-	});
-
-	it('should hide answer when hideAnswer is true', () => {
-		component.chosenAnswer = {
-			answerIdentification: 'answer-id',
-			answerInformation: {},
-		} as unknown as TestAnswerType;
-		fixture.componentRef.setInput('hideAnswer', true);
-		fixture.detectChanges();
-
-		expect(fixture.debugElement.query(By.css('vp-answer'))).toBeFalsy();
 	});
 });

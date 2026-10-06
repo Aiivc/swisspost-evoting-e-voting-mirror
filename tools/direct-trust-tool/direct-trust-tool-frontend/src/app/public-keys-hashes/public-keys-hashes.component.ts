@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, inject} from '@angular/core';
+import {Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {SessionService} from '../session/session.service';
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
@@ -19,7 +19,6 @@ import {ConfigurationService} from "../configuration/configuration.service";
 })
 export class PublicKeysHashesComponent {
 
-  private readonly apiBasePath = inject(API_BASE_PATH);
   downloadForm: FormGroup;
   private fingerprints!: { [component: string]: string };
 
@@ -30,7 +29,7 @@ export class PublicKeysHashesComponent {
     });
 
     this.session.getSession().pipe(
-      switchMap(sessionId => this.http.get(`${this.apiBasePath}/public-keys/fingerprints/${sessionId}`, {responseType: "json"}))
+      switchMap(sessionId => this.http.get(`${API_BASE_PATH}/public-keys/fingerprints/${sessionId}`, {responseType: "json"}))
     ).subscribe(value => {
       this.fingerprints = <{ [component: string]: string }>value;
     });
@@ -38,7 +37,7 @@ export class PublicKeysHashesComponent {
 
   downloadKeystores() {
     this.session.getSession().pipe(
-      switchMap(sessionId => this.http.get<KeystoresDownloadDto>(`${this.apiBasePath}/key-store-download/${sessionId}`, {responseType: "json"})
+      switchMap(sessionId => this.http.get<KeystoresDownloadDto>(`${API_BASE_PATH}/key-store-download/${sessionId}`, {responseType: "json"})
       )
     ).subscribe(archive => {
       const src = `data:text/csv;base64,${archive.content}`;

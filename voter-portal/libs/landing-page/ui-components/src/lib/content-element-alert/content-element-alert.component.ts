@@ -1,15 +1,19 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, input } from '@angular/core';
-import { IconComponent } from '@vp/shared-ui-components';
+import { Component, Input } from '@angular/core';
+import {NgTemplateOutlet} from "@angular/common";
+import {IconComponent} from "@vp/shared-ui-components";
 
 @Component({
 	selector: 'vp-content-element-alert',
+	standalone: true,
 	templateUrl: './content-element-alert.component.html',
-	imports: [NgTemplateOutlet, IconComponent],
+	imports: [
+		NgTemplateOutlet,
+		IconComponent
+	]
 })
 export class ContentElementAlertComponent {
-	readonly level = input.required<string>();
+	@Input({ required: true }) level!: string;
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
@@ -45,7 +45,7 @@ class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		nodeId = SECURE_RANDOM.nextInt(2, ControlComponentNode.numberOfIds() + 1);
+		nodeId = SECURE_RANDOM.nextInt(2, ControlComponentNode.ids().size() + 1);
 		numberOfAllowedWriteInsPlusOne = SECURE_RANDOM.nextInt(5) + 1;
 
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
@@ -103,8 +103,7 @@ class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecOnlineContext(gqGroup, 7, electionEventId, ballotBoxId, 0, electionPublicKey,
 						ccmElectionPublicKeys, electoralBoardPublicKey));
-		final String expected = String.format("The control component index must be in range [2, %s].",
-				ControlComponentNode.numberOfIds());
+		final String expected = String.format("The control component index must be in range [2, %s].", ControlComponentNode.ids().size());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -114,8 +113,7 @@ class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecOnlineContext(gqGroup, 1, electionEventId, ballotBoxId, 0, electionPublicKey,
 						ccmElectionPublicKeys, electoralBoardPublicKey));
-		final String expected = String.format("The control component index must be in range [2, %s].",
-				ControlComponentNode.numberOfIds());
+		final String expected = String.format("The control component index must be in range [2, %s].", ControlComponentNode.ids().size());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -165,8 +163,8 @@ class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecOnlineContext(gqGroup, nodeId, electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, electionPublicKey,
 						tooFewCcmElectionPublicKeys, electoralBoardPublicKey));
-		assertEquals(String.format("There must be exactly %s CCM election public keys. [%s, 3]", ControlComponentNode.numberOfIds(),
-						ControlComponentNode.numberOfIds()),
+		assertEquals(String.format("There must be exactly %s CCM election public keys. [%s, 3]", ControlComponentNode.ids().size(),
+						ControlComponentNode.ids().size()),
 				Throwables.getRootCause(exception).getMessage());
 	}
 

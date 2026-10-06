@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component, inject, OnInit} from '@angular/core';
@@ -73,14 +73,9 @@ export class DecryptComponent implements OnInit {
 
 	decrypt() {
 		if (this.selectedBallotBoxes.length === 0) return;
-		const isPartialDecrypt =
-			this.exportableBallotBoxes.size + this.selectedBallotBoxes.length < this.ballotBoxById.size;
 		this.router.navigate(['./authorise'], {
 			relativeTo: this.route,
-			state: {
-				ballotBoxesToDecrypt: this.selectedBallotBoxes,
-				isPartialDecrypt: isPartialDecrypt,
-			},
+			state: {ballotBoxesToDecrypt: this.selectedBallotBoxes},
 		});
 	}
 

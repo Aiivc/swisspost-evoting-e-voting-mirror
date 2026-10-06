@@ -1,19 +1,9 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {
-	AfterViewInit,
-	Component,
-	ElementRef,
-	inject,
-	OnInit,
-	viewChild,
-} from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslatePipe } from '@ngx-translate/core';
-import { BootstrapIconName, IconComponent } from '@vp/shared-ui-components';
-import { TranslationListDirective } from '@vp/voter-portal-ui-directives';
-import { RichTextPipe } from 'e-voting-libraries-ui-kit';
+import { BootstrapIconName } from "@vp/shared-ui-components";
 
 function checkContents(contents: string | string[]) {
 	if (!contents || !contents.length) {
@@ -24,21 +14,15 @@ function checkContents(contents: string | string[]) {
 @Component({
 	selector: 'vp-confirmation-modal',
 	templateUrl: './confirmation-modal.component.html',
-	imports: [
-		TranslationListDirective,
-		IconComponent,
-		TranslatePipe,
-		RichTextPipe,
-	],
+	standalone: false,
 })
-export class ConfirmationModalComponent implements OnInit, AfterViewInit {
+export class ConfirmationModalComponent implements OnInit {
 	readonly activeModal = inject(NgbActiveModal);
-	private readonly confirmButton = viewChild('confirmButton', { read: ElementRef });
 
-	title!: string;
-	confirmIcon?: BootstrapIconName;
-	confirmLabel!: string;
-	cancelLabel!: string;
+	@Input() title!: string;
+	@Input() confirmIcon?: BootstrapIconName;
+	@Input() confirmLabel!: string;
+	@Input() cancelLabel!: string;
 
 	private _content: string[] = [];
 
@@ -46,16 +30,12 @@ export class ConfirmationModalComponent implements OnInit, AfterViewInit {
 		return this._content;
 	}
 
-	set content(value: string | string[]) {
+	@Input() set content(value: string | string[]) {
 		checkContents(value);
 		this._content = Array.isArray(value) ? value : [value];
 	}
 
 	ngOnInit() {
 		checkContents(this._content);
-	}
-
-	ngAfterViewInit(): void {
-		setTimeout(() => this.confirmButton()?.nativeElement.focus());
 	}
 }

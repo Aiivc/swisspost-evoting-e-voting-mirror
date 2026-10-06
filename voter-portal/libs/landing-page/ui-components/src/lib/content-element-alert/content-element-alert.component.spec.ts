@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { NgTemplateOutlet } from '@angular/common';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { IconComponent } from '@vp/shared-ui-components';
-import { ContentElementAlertComponent } from './content-element-alert.component';
+import {IconComponent} from '@vp/shared-ui-components';
+import {NgTemplateOutlet} from '@angular/common';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {ContentElementAlertComponent} from './content-element-alert.component';
 
 describe('ContentElementAlertComponent', () => {
 	let component: ContentElementAlertComponent;
@@ -12,7 +12,11 @@ describe('ContentElementAlertComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [ContentElementAlertComponent, IconComponent, NgTemplateOutlet],
+			imports: [
+				ContentElementAlertComponent,
+				IconComponent,
+				NgTemplateOutlet
+			]
 		}).compileComponents();
 
 		fixture = TestBed.createComponent(ContentElementAlertComponent);
@@ -24,7 +28,7 @@ describe('ContentElementAlertComponent', () => {
 	});
 
 	it('renders the info level', () => {
-		fixture.componentRef.setInput('level', 'info');
+		component.level = 'info';
 		fixture.detectChanges();
 		const alert = fixture.nativeElement.querySelector('div.alert');
 		expect(alert).toBeTruthy();
@@ -32,7 +36,7 @@ describe('ContentElementAlertComponent', () => {
 	});
 
 	it('renders the warning level', () => {
-		fixture.componentRef.setInput('level', 'warning');
+		component.level = 'warning';
 		fixture.detectChanges();
 		const alert = fixture.nativeElement.querySelector('div.alert');
 		expect(alert).toBeTruthy();
@@ -40,7 +44,7 @@ describe('ContentElementAlertComponent', () => {
 	});
 
 	it('renders the error level', () => {
-		fixture.componentRef.setInput('level', 'error');
+		component.level = 'error';
 		fixture.detectChanges();
 		const alert = fixture.nativeElement.querySelector('div.alert');
 		expect(alert).toBeTruthy();
@@ -48,7 +52,7 @@ describe('ContentElementAlertComponent', () => {
 	});
 
 	it('renders the success level', () => {
-		fixture.componentRef.setInput('level', 'success');
+		component.level = 'success';
 		fixture.detectChanges();
 		const alert = fixture.nativeElement.querySelector('div.alert');
 		expect(alert).toBeTruthy();

@@ -1,7 +1,7 @@
 {
 	"asar": false,
 	"buildVersion": "1",
-	"copyright": "(c) Copyright 2026 Swiss Post Ltd.",
+	"copyright": "(c) Copyright 2025 Swiss Post Ltd.",
 	"directories": {
 		"output": "target/electron"
 	},

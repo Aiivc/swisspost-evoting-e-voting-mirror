@@ -1,26 +1,24 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {
 	AfterViewInit,
 	Component,
 	ElementRef,
+	Input,
 	OnDestroy,
 	inject,
-	input,
 } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
 
 @Component({
 	selector: 'vp-clearable-input',
 	templateUrl: './clearable-input.component.html',
-	imports: [IconComponent, TranslatePipe],
+	standalone: false,
 })
 export class ClearableInputComponent implements AfterViewInit, OnDestroy {
 	private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-	readonly buttonLabel = input('common.clear');
+	@Input() buttonLabel = 'common.clear';
 	clearableInput: HTMLInputElement | undefined;
 	clearButton: HTMLButtonElement | undefined | null;
 	isButtonShown = false;

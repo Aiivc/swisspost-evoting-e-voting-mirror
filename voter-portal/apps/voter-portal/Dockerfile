@@ -1,6 +1,6 @@
 ARG DOCKER_REGISTRY
 ARG PROJECT_VERSION
-FROM ${DOCKER_REGISTRY}e-voting/e-voting-base-apache:${PROJECT_VERSION}
+FROM ${DOCKER_REGISTRY}e-voting/base-apache:${PROJECT_VERSION}
 
 ARG SECOND_FACTOR
 RUN mkdir -p ./htdocs/vote/

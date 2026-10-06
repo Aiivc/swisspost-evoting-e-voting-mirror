@@ -1,95 +1,47 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {
+	AfterContentInit,
 	ChangeDetectionStrategy,
 	Component,
 	ElementRef,
+	HostBinding,
 	HostListener,
 	inject,
-	input,
+	Input,
 } from '@angular/core';
-
-const interactiveElements = [
-	'a',
-	'button',
-	'input',
-	'select',
-	'textarea',
-	'label',
-	'fieldset',
-	'optgroup',
-	'option',
-];
-
-const supportedTargets = [
-	'a',
-	'label[for]',
-	'input[type="checkbox"]',
-	'input[type="radio"]',
-];
-
-function isDisabled(element: HTMLElement): boolean {
-	const fieldset = element.closest<HTMLFieldSetElement>('fieldset');
-	if (fieldset?.disabled) return true;
-
-	return 'disabled' in element && Boolean(element.disabled);
-}
 
 @Component({
 	selector: 'vp-answer',
+	standalone: false,
 	template: ` <ng-content /> `,
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	host: {
-		'[class.active]': 'isActive()',
-	},
 })
-export class AnswerComponent {
-	readonly isActive = input<boolean>();
-	private readonly el = inject(ElementRef, { self: true });
+export class AnswerComponent implements AfterContentInit {
+	@HostBinding('class.active') @Input() isActive?: boolean;
+
+	formControl: HTMLInputElement | null = null;
+	private readonly el = inject(ElementRef);
+
+	ngAfterContentInit() {
+		this.formControl = this.el.nativeElement.querySelector('input');
+	}
 
 	@HostListener('click', ['$event'])
-	dispatchClick(event: MouseEvent) {
-		// If a non-disabled interactive element was clicked directly, let the browser handle it
-		const directTarget = this.getDirectTarget(event);
-		if (directTarget && !isDisabled(directTarget)) return;
+	handleClick(e: MouseEvent) {
+		if (!this.formControl) return;
 
-		// No delegate target or delegate target is disabled — nothing to forward
-		const delegateTarget = this.getDelegateTarget();
-		if (!delegateTarget || isDisabled(delegateTarget)) return;
+		const target = e.target as Element;
+		const isFormControl = target.isEqualNode(this.formControl);
+		const isFormControlLabel =
+			target.localName === 'label' &&
+			target.getAttribute('for') === this.formControl.id;
 
-		const { ctrlKey, shiftKey, altKey, metaKey, button } = event;
-		delegateTarget.dispatchEvent(
-			new MouseEvent('click', {
-				cancelable: true,
-				ctrlKey,
-				shiftKey,
-				altKey,
-				metaKey,
-				button,
-			}),
-		);
-	}
+		this.formControl.focus();
 
-	private getDirectTarget(event: Event): HTMLElement | null {
-		for (const element of event.composedPath()) {
-			if (element instanceof HTMLSlotElement) break;
-			if (element === this.el.nativeElement) break;
-
-			if (
-				element instanceof HTMLElement &&
-				element.matches(`:is(${interactiveElements.join(',')})`)
-			) {
-				return element;
-			}
+		if (!isFormControl && !isFormControlLabel) {
+			this.formControl.click();
 		}
-
-		return null;
-	}
-
-	private getDelegateTarget(): HTMLElement | null {
-		return this.el.nativeElement.querySelector(
-			`:is(${supportedTargets.join(',')})`,
-		);
 	}
 }

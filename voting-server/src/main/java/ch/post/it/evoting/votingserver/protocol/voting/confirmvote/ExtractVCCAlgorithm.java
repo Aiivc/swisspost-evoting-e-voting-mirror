@@ -1,14 +1,14 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.confirmvote;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.byteArrayToString;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DERIVATION_BYTES_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.byteArrayToString;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DERIVATION_BYTES_LENGTH;
-
+import java.util.Base64;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -17,7 +17,6 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -32,17 +31,14 @@ import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTable;
 public class ExtractVCCAlgorithm {
 
 	private final Hash hash;
-	private final Base64 base64;
 	private final Symmetric symmetric;
 	private final KeyDerivation keyDerivation;
 
 	public ExtractVCCAlgorithm(
 			final Hash hash,
-			final Base64 base64,
 			final Symmetric symmetric,
 			final KeyDerivation keyDerivation) {
 		this.hash = hash;
-		this.base64 = base64;
 		this.symmetric = symmetric;
 		this.keyDerivation = keyDerivation;
 	}
@@ -80,7 +76,7 @@ public class ExtractVCCAlgorithm {
 
 		final ImmutableByteArray lVCC_id = hash.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
 
-		final String key = base64.base64Encode(hash.recursiveHash(lVCC_id));
+		final String key = Base64.getEncoder().encodeToString(hash.recursiveHash(lVCC_id).elements());
 
 		final Optional<String> ctVCC_id_encoded_optional = CMtable.get(key);
 		if (ctVCC_id_encoded_optional.isEmpty()) {
@@ -90,7 +86,7 @@ public class ExtractVCCAlgorithm {
 		} else {
 			final String ctVCC_id_encoded = ctVCC_id_encoded_optional.get();
 
-			final ImmutableByteArray ctVCC_id_combined = base64.base64Decode(ctVCC_id_encoded);
+			final ImmutableByteArray ctVCC_id_combined = new ImmutableByteArray(Base64.getDecoder().decode(ctVCC_id_encoded));
 
 			final int length = ctVCC_id_combined.length();
 
@@ -103,8 +99,7 @@ public class ExtractVCCAlgorithm {
 			final int l_KD = KEY_DERIVATION_BYTES_LENGTH;
 			final ImmutableByteArray skvcc_id = keyDerivation.KDF(lVCC_id, ImmutableList.emptyList(), l_KD);
 
-			final ImmutableByteArray VCC_id_bytes = symmetric.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce,
-					ImmutableList.emptyList());
+			final ImmutableByteArray VCC_id_bytes = symmetric.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce, ImmutableList.emptyList());
 
 			final String VCC_id = byteArrayToString(VCC_id_bytes);
 

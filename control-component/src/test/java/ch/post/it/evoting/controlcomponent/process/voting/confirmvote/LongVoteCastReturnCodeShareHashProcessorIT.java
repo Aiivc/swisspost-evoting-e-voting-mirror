@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.confirmvote;
 
@@ -26,6 +26,8 @@ import jakarta.jms.Message;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestSigner;
@@ -59,15 +61,13 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
-import tools.jackson.databind.json.JsonMapper;
-
 class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
 
 	private static ContextIds contextIds;
 	private static VotingServerConfirmPayload votingServerConfirmPayload;
 
 	@Autowired
-	private JsonMapper jsonMapper;
+	private ObjectMapper objectMapper;
 
 	@BeforeAll
 	static void setUpAll(
@@ -134,9 +134,9 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
 	}
 
 	@Test
-	void happyPath() throws JMSException {
+	void happyPath() throws IOException, JMSException {
 		final String correlationId = UUID.randomUUID().toString();
-		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, jsonMapper.writeValueAsBytes(votingServerConfirmPayload), jmsMessage -> {
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, objectMapper.writeValueAsBytes(votingServerConfirmPayload), jmsMessage -> {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, votingServerConfirmPayload.getClass().getName());
 			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
@@ -147,7 +147,7 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
 		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		assertNotNull(responseMessage);
 
-		final ControlComponenthlVCCSharePayload responsePayload = jsonMapper.readValue(responseMessage.getBody(byte[].class),
+		final ControlComponenthlVCCSharePayload responsePayload = objectMapper.readValue(responseMessage.getBody(byte[].class),
 				ControlComponenthlVCCSharePayload.class);
 
 		assertEquals(contextIds, responsePayload.getConfirmationKey().contextIds());

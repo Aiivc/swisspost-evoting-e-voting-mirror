@@ -1,97 +1,50 @@
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
-  -->
+~ (c) Copyright 2025 Swiss Post Ltd.
+-->
 @if (workflowState$ && (workflowState$ | async); as workflowState) {
 	@if (workflowState.startTimestamp) {
 		<div class="alert alert-light mt-2">
-            <div class="row g-0 gap-4">
-                <div class="col d-flex align-items-center gap-3">
-                    <i aria-hidden="true" class="bi bi-calendar-event fs-4"></i>
-                    <div>
-                        <div class="text-muted small">{{ 'progress.started' | translate }}</div>
-                        <div class="fw-semibold">{{ workflowState.startTimestamp | date:'medium' }}</div>
-                    </div>
-                </div>
-                <div class="col d-flex align-items-center gap-3">
-                    <i aria-hidden="true" class="bi bi-stopwatch fs-4"></i>
-                    <div>
-                        <div class="text-muted small">{{ 'progress.elapsedTime' | translate }}</div>
-                        <div class="fw-semibold">{{ runTime | date:"H'h' mm'm' ss's'" }}</div>
-                    </div>
-                </div>
-                <div class="col d-flex align-items-center gap-3 text-nowrap"
-                     [class.invisible]="!workflowState.endTimestamp && estimatedMinutesRemaining === null">
-                    @if (workflowState.endTimestamp) {
-                        <i aria-hidden="true" class="bi bi-flag fs-4"></i>
-                        <div>
-                            <div class="text-muted small">{{ 'progress.ended' | translate }}</div>
-                            <div class="fw-semibold">{{ workflowState.endTimestamp | date:'medium' }}</div>
-                        </div>
-                    } @else {
-                        <i aria-hidden="true" class="bi bi-hourglass-split fs-4"></i>
-                        <span class="fw-semibold">
-							{{ 'progress.estimatedRemaining' | translate:{minutes: estimatedMinutesRemaining} }}
-						</span>
-                    }
-                </div>
-            </div>
-
-            @if (taskProgress && taskProgress.totalItems > 1) {
-                <div class="row g-0 gap-4 mt-3">
-					<div class="col-auto d-flex align-items-center gap-3">
-						<i aria-hidden="true" class="bi bi-list-check fs-4"></i>
-						<div>
-							<div class="text-muted small">{{ 'progress.processedOperations' | translate }}</div>
-							<div class="fw-semibold">{{ taskProgress.completedItems }} / {{ taskProgress.totalItems }}</div>
-						</div>
+			<div class="row">
+				<div class="col-3 d-flex align-items-center gap-2 text-nowrap">
+					<i aria-hidden="true" class="bi bi-stopwatch fs-5"></i>
+					{{ runTime | date:"H'h' mm'm' ss's'" }}
+				</div>
+				<div class="col-9">
+					@if (workflowState.startTimestamp; ) {
+						<span>{{ workflowState.startTimestamp | date:'medium' }}</span>
+					}
+					@if (workflowState.endTimestamp; ) {
+						<span> - {{ workflowState.endTimestamp | date:'medium' }}</span>
+					}
+				</div>
+			</div>
+			@if (displayMetrics && workflowState.startTimestamp && !workflowState.endTimestamp) {
+				<div class="row mt-1">
+					<div class="col-3 d-flex align-items-center gap-2">
+						<i aria-hidden="true" class="bi bi-cpu fs-5"></i>
+						@if (usedCpuPercentage > 0) {
+							<span> {{ usedCpuPercentage }}%</span>
+						}
+						@if (processorName$ | async; as processorName) {
+							<span> ({{ processorName }})</span>
+						}
 					</div>
-                </div>
-            }
-            @if (taskProgress && taskProgress.totalItems > 1 && !workflowState.endTimestamp) {
-                <ngb-progressbar [animated]="true"
-                                 [showValue]="true"
-                                 [striped]="true"
-                                 [value]="taskProgress.percentComplete"
-                                 class="mt-1 d-block" />
-            }
-            @if (displayMetrics && workflowState.startTimestamp && !workflowState.endTimestamp) {
-                <hr class="my-3">
-                <div class="row align-items-center g-2">
-                    <div class="col-4 d-flex align-items-center gap-3">
-                        <i aria-hidden="true" class="bi bi-cpu fs-4"></i>
-                        <div>
-                            <div class="text-muted small">{{ 'progress.cpuUsage' | translate }}</div>
-                            <div>
-                                @if (usedCpuPercentage > 0) {
-                                    <span>{{ usedCpuPercentage }}%</span>
-                                }
-                                @if (processorName$ | async; as processorName) {
-                                    <span> ({{ processorName }})</span>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-8">
-                        <ngb-progressbar [value]="usedCpuPercentage" />
-                    </div>
-                </div>
-                <div class="row align-items-center g-2 mt-2">
-                    <div class="col-4 d-flex align-items-center gap-3">
-                        <i aria-hidden="true" class="bi bi-memory fs-4"></i>
-                        <div>
-                            <div class="text-muted small">{{ 'progress.memory' | translate }}</div>
-                            <div>
-                                @if (usedMemoryPercentage > 0) {
-                                    <span>{{ usedMemoryPercentage }}%</span>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-8">
-                        <ngb-progressbar [value]="usedMemoryPercentage" />
-                    </div>
-                </div>
-            }
+					<div class="col-9">
+						<ngb-progressbar [value]="usedCpuPercentage"/>
+					</div>
+				</div>
+				<div class="row mt-1">
+					<div class="col-3 d-flex align-items-center gap-2">
+						<i aria-hidden="true" class="bi bi-memory fs-5"></i>
+						@if (usedMemoryPercentage > 0) {
+							<span> {{ usedMemoryPercentage }}%</span>
+						}
+					</div>
+					<div class="col-9">
+						<ngb-progressbar [value]="usedMemoryPercentage"/>
+					</div>
+				</div>
+			}
 		</div>
 	}
 }

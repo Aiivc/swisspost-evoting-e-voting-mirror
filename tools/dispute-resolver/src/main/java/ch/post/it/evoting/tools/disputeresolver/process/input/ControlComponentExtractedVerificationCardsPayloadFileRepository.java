@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.process.input;
 
@@ -8,6 +8,7 @@ import static ch.post.it.evoting.tools.disputeresolver.process.PathService.getNo
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 
@@ -15,22 +16,22 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.disputeresolver.ControlComponentExtractedVerificationCardsPayload;
 import ch.post.it.evoting.tools.disputeresolver.process.PathService;
-
-import tools.jackson.databind.json.JsonMapper;
 
 @Repository
 public class ControlComponentExtractedVerificationCardsPayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentExtractedVerificationCardsPayloadFileRepository.class);
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final PathService pathService;
 
-	public ControlComponentExtractedVerificationCardsPayloadFileRepository(final JsonMapper jsonMapper, final PathService pathService) {
-		this.jsonMapper = jsonMapper;
+	public ControlComponentExtractedVerificationCardsPayloadFileRepository(final ObjectMapper objectMapper, final PathService pathService) {
+		this.objectMapper = objectMapper;
 		this.pathService = pathService;
 	}
 
@@ -60,8 +61,14 @@ public class ControlComponentExtractedVerificationCardsPayloadFileRepository {
 		LOGGER.debug("Loading control component extracted verification cards payload... [path: {}]",
 				controlComponentExtractedVerificationCardsPayloadPath);
 
-		final ControlComponentExtractedVerificationCardsPayload payload = jsonMapper.readValue(controlComponentExtractedVerificationCardsPayloadPath.toFile(),
+		final ControlComponentExtractedVerificationCardsPayload payload;
+		try {
+			payload = objectMapper.readValue(controlComponentExtractedVerificationCardsPayloadPath.toFile(),
 					ControlComponentExtractedVerificationCardsPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Unable to deserialize control component extracted verification cards payload. [path: %s]",
+					controlComponentExtractedVerificationCardsPayloadPath), e);
+		}
 
 		LOGGER.debug("Successfully deserialized control component extracted verification cards payload. [path: {}]",
 				controlComponentExtractedVerificationCardsPayloadPath);

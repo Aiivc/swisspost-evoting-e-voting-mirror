@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -16,11 +16,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Allows performing operations with the setup component verification card keystores payload. The payload is persisted/retrieved to/from the file
@@ -31,11 +31,11 @@ public class SetupComponentVerificationCardKeystoresPayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationCardKeystoresPayloadFileRepository.class);
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final PathResolver payloadResolver;
 
-	public SetupComponentVerificationCardKeystoresPayloadFileRepository(final JsonMapper jsonMapper, final PathResolver payloadResolver) {
-		this.jsonMapper = jsonMapper;
+	public SetupComponentVerificationCardKeystoresPayloadFileRepository(final ObjectMapper objectMapper, final PathResolver payloadResolver) {
+		this.objectMapper = objectMapper;
 		this.payloadResolver = payloadResolver;
 	}
 
@@ -55,7 +55,7 @@ public class SetupComponentVerificationCardKeystoresPayloadFileRepository {
 
 		final Path payloadPath = getPayloadPath(electionEventId, verificationCardSetId);
 		try {
-			final byte[] payloadBytes = jsonMapper.writeValueAsBytes(setupComponentVerificationCardKeystoresPayload);
+			final byte[] payloadBytes = objectMapper.writeValueAsBytes(setupComponentVerificationCardKeystoresPayload);
 
 			final Path writePath = Files.write(payloadPath, payloadBytes);
 			LOGGER.debug(
@@ -115,7 +115,14 @@ public class SetupComponentVerificationCardKeystoresPayloadFileRepository {
 			return Optional.empty();
 		}
 
-		return Optional.of(jsonMapper.readValue(payloadPath.toFile(), SetupComponentVerificationCardKeystoresPayload.class));
+		try {
+			return Optional.of(objectMapper.readValue(payloadPath.toFile(), SetupComponentVerificationCardKeystoresPayload.class));
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format(
+							"Failed to deserialize setup component verification card keystores payload. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
+							electionEventId, verificationCardSetId, payloadPath), e);
+		}
 	}
 
 	private Path getPayloadPath(final String electionEventId, final String verificationCardSetId) {

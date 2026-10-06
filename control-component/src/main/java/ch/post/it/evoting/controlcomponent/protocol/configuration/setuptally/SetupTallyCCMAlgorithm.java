@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally;
 
@@ -77,8 +77,7 @@ public class SetupTallyCCMAlgorithm {
 				.mapToObj(i -> {
 					final ZqElement EL_sk_j_i = EL_sk_j.get(i);
 					final GqElement EL_pk_j_i = EL_pk_j.get(i);
-					final AuxiliaryInformation i_aux_prime = i_aux.append(integerToString(i));
-					return zeroKnowledgeProof.genSchnorrProof(EL_sk_j_i, EL_pk_j_i, i_aux_prime);
+					return zeroKnowledgeProof.genSchnorrProof(EL_sk_j_i, EL_pk_j_i, i_aux);
 				})
 				.collect(toGroupVector());
 

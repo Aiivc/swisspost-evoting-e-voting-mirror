@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
@@ -13,10 +13,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
@@ -80,12 +78,9 @@ public class EvotingPrintService {
 		final ImmutableMap<String, PrimesMappingTable> primesMappingTableMap = electionEventContextPayloadService.loadAllPrimesMappingTables(
 				electionEventId);
 
-		final ImmutableList<PresentationGroup> presentationGroups = electionEventContextPayloadService.load(electionEventId)
-				.getElectionEventContext().presentationGroups();
-
 		// Map data to the voting card list.
 		final VotingCardList votingCardList = VotingCardListMapper.toVotingCardList(configuration, voterInitialCodesMap, voterReturnCodesMap,
-				primesMappingTableMap, presentationGroups);
+				primesMappingTableMap);
 
 		evotingPrintFileRepository.save(electionEventId, votingCardList);
 		LOGGER.info("Setup component evoting print file successfully generated. [electionEventId: {}]", electionEventId);

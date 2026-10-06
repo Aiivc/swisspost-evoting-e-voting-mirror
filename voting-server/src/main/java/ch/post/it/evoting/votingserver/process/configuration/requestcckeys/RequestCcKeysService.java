@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.configuration.requestcckeys;
 
@@ -9,21 +9,18 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import tools.jackson.core.type.TypeReference;
+
+import com.fasterxml.jackson.core.type.TypeReference;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
-import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCacheWarmer;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.votingserver.caching.GqGroupCacheWarmUpProperties;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
-import ch.post.it.evoting.votingserver.process.ElectionEventContextService;
 
 @Service
 public class RequestCcKeysService {
@@ -33,38 +30,20 @@ public class RequestCcKeysService {
 	private final Serializer serializer;
 	private final MessageHandler messageHandler;
 	private final ResponseCompletionService responseCompletionService;
-	private final ElectionEventContextService electionEventContextService;
-	private final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties;
 
 	public RequestCcKeysService(
 			final Serializer serializer,
 			final MessageHandler messageHandler,
-			final ResponseCompletionService responseCompletionService,
-			final ElectionEventContextService electionEventContextService,
-			final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties) {
+			final ResponseCompletionService responseCompletionService) {
 		this.serializer = serializer;
 		this.messageHandler = messageHandler;
 		this.responseCompletionService = responseCompletionService;
-		this.electionEventContextService = electionEventContextService;
-		this.gqGroupCacheWarmUpProperties = gqGroupCacheWarmUpProperties;
-	}
-
-	public void saveElectionEventContext(final ElectionEventContextPayload electionEventContextPayload) {
-		electionEventContextService.saveElectionEventContext(electionEventContextPayload);
-
-		// Put Gq group in the caches.
-		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
-		final boolean deserializationCacheEnabled = gqGroupCacheWarmUpProperties.deserializationCacheEnabled();
-		final boolean vmgjCacheEnabled = gqGroupCacheWarmUpProperties.vmgjCacheEnabled();
-
-		GqGroupCacheWarmer.warmUpCaches(encryptionGroup, deserializationCacheEnabled, vmgjCacheEnabled);
-		LOGGER.info("Warmed up Gq group caches if needed.");
 	}
 
 	/**
 	 * Uploads the election event context to the Control Components to generate the Control Component public keys.
 	 *
-	 * @param electionEventContextPayload the request payload. Must be non-null.
+	 * @param electionEventContextPayload the request payload. Must be non null.
 	 * @return the correlation id of the request.
 	 * @throws NullPointerException if {@code electionEventContextPayload} is null.
 	 */
@@ -109,7 +88,7 @@ public class RequestCcKeysService {
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentPublicKeysPayloads);
 
-		checkArgument(controlComponentPublicKeysPayloads.size() == ControlComponentNode.numberOfIds());
+		checkArgument(controlComponentPublicKeysPayloads.size() == ControlComponentNode.ids().size());
 
 		responseCompletionService.notifyResponseCompleted(correlationId, controlComponentPublicKeysPayloads);
 

@@ -9,15 +9,15 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.6.1.4</version>
+		<version>1.5.4.4</version>
 	</parent>
 
 	<artifactId>secure-data-manager-backend</artifactId>
 	<name>Secure Data Manager - Backend</name>
 
 	<properties>
-		<sqlite.version>3.53.2.1</sqlite.version>
-		<hibernate-dialects.version>7.4.5.Final</hibernate-dialects.version>
+		<sqlite.version>3.53.0.0</sqlite.version>
+		<hibernate-dialects.version>7.0.10.Final</hibernate-dialects.version>
 		<zip4j.version>2.11.6</zip4j.version>
 		<hash-generator.skip>true</hash-generator.skip>
 	</properties>
@@ -55,17 +55,17 @@
 			<artifactId>e-voting-libraries-toolbox</artifactId>
 		</dependency>
 
-		<!-- tools.jackson -->
+		<!-- com.fasterxml.jackson -->
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-annotations</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>tools.jackson.core</groupId>
+			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-core</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>tools.jackson.core</groupId>
+			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-databind</artifactId>
 		</dependency>
 
@@ -74,10 +74,6 @@
 			<artifactId>guava</artifactId>
 		</dependency>
 
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-cache</artifactId>
-		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
@@ -126,11 +122,6 @@
 			<artifactId>bcprov-jdk18on</artifactId>
 		</dependency>
 
-		<dependency>
-			<groupId>com.github.ben-manes.caffeine</groupId>
-			<artifactId>caffeine</artifactId>
-		</dependency>
-
 		<!-- org.glassfish -->
 		<dependency>
 			<groupId>org.glassfish.jaxb</groupId>
@@ -146,7 +137,11 @@
 		<!-- org.springframework -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-webmvc</artifactId>
+			<artifactId>spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -221,11 +216,8 @@
 		<!-- org.springframework -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-webmvc-test</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-webflux-test</artifactId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
 		</dependency>
 
 		<dependency>
@@ -307,8 +299,6 @@
 									<includes>
 										<include>configuration-anonymized.xml</include>
 										<include>electionEventContextPayload.json</include>
-										<include>setupComponentPublicKeysPayload.json</include>
-										<include>verificationCardSets/</include>
 									</includes>
 								</resource>
 								<resource>
@@ -317,7 +307,7 @@
 									</directory>
 									<includes>
 										<include>eCH-0222*.xml</include>
-										<include>ballotBoxes/</include>
+										<include>ballotBoxes/*/tallyComponentVotesPayload.json</include>
 									</includes>
 								</resource>
 								<resource>

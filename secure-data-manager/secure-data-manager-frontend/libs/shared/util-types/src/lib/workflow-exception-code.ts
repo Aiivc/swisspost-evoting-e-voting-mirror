@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 export enum WorkflowExceptionCode {
   // Pre-configure
@@ -18,7 +18,6 @@ export enum WorkflowExceptionCode {
   OutputTallyFolderNotSet = 'OUTPUT_TALLY_FOLDER_NOT_SET',
   // Mix download
   VoterPortalNotEnabled = 'VOTER_PORTAL_NOT_ENABLED',
-  BallotBoxMixingError = 'BALLOT_BOX_MIXING_ERROR',
   // Decrypt
   BallotBoxNotClosed = 'BALLOT_BOX_NOT_CLOSED',
   // General

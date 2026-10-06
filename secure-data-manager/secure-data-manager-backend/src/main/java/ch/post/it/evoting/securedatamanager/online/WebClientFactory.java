@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online;
 
@@ -24,10 +24,10 @@ import javax.net.ssl.KeyManagerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
-import org.springframework.http.codec.cbor.JacksonCborDecoder;
-import org.springframework.http.codec.cbor.JacksonCborEncoder;
-import org.springframework.http.codec.json.JacksonJsonDecoder;
-import org.springframework.http.codec.json.JacksonJsonEncoder;
+import org.springframework.http.codec.cbor.Jackson2CborDecoder;
+import org.springframework.http.codec.cbor.Jackson2CborEncoder;
+import org.springframework.http.codec.json.Jackson2JsonDecoder;
+import org.springframework.http.codec.json.Jackson2JsonEncoder;
 import org.springframework.messaging.rsocket.RSocketRequester;
 import org.springframework.messaging.rsocket.RSocketStrategies;
 import org.springframework.messaging.rsocket.service.RSocketServiceProxyFactory;
@@ -35,6 +35,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.pattern.PathPatternRouteMatcher;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.cbor.databind.CBORMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
@@ -48,8 +51,6 @@ import io.netty.handler.timeout.WriteTimeoutHandler;
 import io.rsocket.frame.decoder.PayloadDecoder;
 import io.rsocket.transport.netty.client.WebsocketClientTransport;
 import reactor.netty.http.client.HttpClient;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.dataformat.cbor.CBORMapper;
 
 @Component
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
@@ -57,7 +58,7 @@ public class WebClientFactory {
 
 	private static final String COMMUNICATION_ERROR_MESSAGE = "Unable to communicate with voting server.";
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final String votingServerUrl;
 	private final long responseTimeout;
 	private final int maximumMessageSize;
@@ -73,9 +74,9 @@ public class WebClientFactory {
 	private RSocketServiceProxyFactory rSocketServiceProxyFactory;
 
 	public WebClientFactory(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final VotingServerProperties votingServerProperties) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.votingServerUrl = votingServerProperties.url();
 		this.responseTimeout = votingServerProperties.response().timeout();
 		this.maximumMessageSize = votingServerProperties.connection().maxMessageSize();
@@ -100,8 +101,8 @@ public class WebClientFactory {
 						.fragment(rsocketMtu)
 						.payloadDecoder(PayloadDecoder.ZERO_COPY))
 				.rsocketStrategies(RSocketStrategies.builder()
-						.encoder(new JacksonCborEncoder(cborMapper, supportedMediaType))
-						.decoder(new JacksonCborDecoder(cborMapper, supportedMediaType))
+						.encoder(new Jackson2CborEncoder(cborMapper, supportedMediaType))
+						.decoder(new Jackson2CborDecoder(cborMapper, supportedMediaType))
 						.routeMatcher(new PathPatternRouteMatcher())
 						.build());
 
@@ -129,9 +130,9 @@ public class WebClientFactory {
 				.builder()
 				.codecs(clientDefaultCodecsConfigurer -> {
 					clientDefaultCodecsConfigurer.defaultCodecs()
-							.jacksonJsonEncoder(new JacksonJsonEncoder(jsonMapper, MediaType.APPLICATION_JSON, MediaType.APPLICATION_NDJSON));
+							.jackson2JsonEncoder(new Jackson2JsonEncoder(objectMapper, MediaType.APPLICATION_JSON, MediaType.APPLICATION_NDJSON));
 					clientDefaultCodecsConfigurer.defaultCodecs()
-							.jacksonJsonDecoder(new JacksonJsonDecoder(jsonMapper, MediaType.APPLICATION_JSON, MediaType.APPLICATION_NDJSON));
+							.jackson2JsonDecoder(new Jackson2JsonDecoder(objectMapper, MediaType.APPLICATION_JSON, MediaType.APPLICATION_NDJSON));
 					clientDefaultCodecsConfigurer.defaultCodecs().maxInMemorySize(maximumMessageSize * 1024 * 1024);
 				}).build();
 

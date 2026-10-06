@@ -1,14 +1,22 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
-import {ActivatedRouteSnapshot, Router, RouterStateSnapshot,} from '@angular/router';
-import {TestBed} from '@angular/core/testing';
-import {MockStore} from '@ngrx/store/testing';
-import {MockProvider} from 'ng-mocks';
-import {MockStoreProvider, RandomElectionEventId, setState,} from '@vp/shared-util-testing';
-import {isConfigLoaded} from './is-config-loaded.guard';
-import {ExtendedAuthenticationFactorType} from '@vp/voter-portal-util-types';
+import {
+	ActivatedRouteSnapshot,
+	Router,
+	RouterStateSnapshot,
+} from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { MockStore } from '@ngrx/store/testing';
+import { MockProvider } from 'ng-mocks';
+import {
+	MockStoreProvider,
+	RandomElectionEventId,
+	setState,
+} from '@vp/shared-util-testing';
+import { isConfigLoaded } from './is-config-loaded.guard';
+import { ExtendedFactor } from '@vp/voter-portal-util-types';
 
 describe('isConfigLoaded', () => {
 	let router: Router;
@@ -33,7 +41,7 @@ describe('isConfigLoaded', () => {
 	it('should return true if getConfig is truthy', () => {
 		setState(store, {
 			config: {
-				extendedAuthenticationFactorType: ExtendedAuthenticationFactorType.BirthYear,
+				identification: ExtendedFactor.YearOfBirth,
 				contestsCapabilities: {
 					writeIns: true,
 				},
@@ -64,7 +72,7 @@ describe('isConfigLoaded', () => {
 	it('should return a UrlTree if getConfig is falsy', () => {
 		setState(store, {
 			config: {
-				extendedAuthenticationFactorType: ExtendedAuthenticationFactorType.BirthYear,
+				identification: ExtendedFactor.YearOfBirth,
 				contestsCapabilities: {
 					writeIns: true,
 				},

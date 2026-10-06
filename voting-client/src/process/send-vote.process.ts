@@ -1,13 +1,11 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {Vote} from "../protocol/voting-phase/send-vote/create-vote.types";
 import {createVote} from "../protocol/voting-phase/send-vote/create-vote.algorithm";
 import {validateUUID} from "../domain/validations/validations";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
-import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
-import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
 import {SessionService} from "../session.service";
 import {PrimitivesParams} from "../domain/primitives-params.types";
 import {VotingServerService} from "./voting-server.service";
@@ -21,18 +19,13 @@ import {
 	serializeGqGroup,
 	serializeImmutableBigInteger,
 	serializePlaintextEqualityProof
-} from "../domain/request-payload-serializer";
-import {PresentationGroupAnswers} from "e-voting-libraries-ui-kit";
+} from "../domain/primitives-serializer";
+import {VoterAnswers} from "e-voting-libraries-ui-kit";
 import {getSelectedActualVotingOptions} from "../domain/election/selected-actual-voting-options-builder";
 import {PrimesMappingTable} from "../domain/election/primes-mapping-table";
 import {getSelectedWriteIns} from "../domain/election/selected-write-ins-builder";
 import {getShortChoiceReturnCodes} from "../domain/short-choice-return-code-builder";
 import {validateSendVoteResponsePayload} from "../domain/validations/send-vote-validation";
-import {ExtendedAuthenticationFactor} from "../domain/extended-authentication-factor";
-import {getSelectedAbstentions} from "../domain/election/selected-abstentions-builder";
-import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
-import {ElectoralModelContext} from "../domain/election/electoral-model-context";
-import {getAbstentionChoiceReturnCodes} from "../domain/abstention-choice-return-codes-builder";
 
 export class SendVoteProcess {
 	private readonly sessionService: SessionService;
@@ -52,44 +45,41 @@ export class SendVoteProcess {
 	 *  - Sends a SendVoteRequestPayload to the Voting Server.
 	 *  - Returns a SendVoteResponse to the Voter Portal.
 	 *
-	 * @param {PresentationGroupAnswers[]} presentationGroupsAnswers - the voter's answers.
+	 * @param {VoterAnswers} voterAnswers - the voter's answers.
 	 *
 	 * @returns {Promise<SendVoteResponse>}, the sendVote response expected by the Voter-Portal.
 	 */
-	public async sendVote(presentationGroupsAnswers: PresentationGroupAnswers[]): Promise<SendVoteResponse> {
+	public async sendVote(voterAnswers: VoterAnswers): Promise<SendVoteResponse> {
 		const primitivesParams: PrimitivesParams = this.sessionService.primitivesParams();
 		const primesMappingTable: PrimesMappingTable = primitivesParams.primesMappingTable;
 		const voterAuthenticationData: VoterAuthenticationData = this.sessionService.voterAuthenticationData();
-		const electoralModelContext: ElectoralModelContext = this.sessionService.electoralModelContext();
 
-		const selectedActualVotingOptions: ImmutableArray<string> = getSelectedActualVotingOptions(presentationGroupsAnswers, primesMappingTable);
-		const selectedWriteIns: ImmutableArray<string> = getSelectedWriteIns(presentationGroupsAnswers);
-		const selectedAbstentions: GroupVector<ZqElement, ZqGroup> = getSelectedAbstentions(presentationGroupsAnswers);
+		const selectedActualVotingOptions: ImmutableArray<string> = getSelectedActualVotingOptions(voterAnswers, primesMappingTable);
+		const selectedWriteIns: ImmutableArray<string> = getSelectedWriteIns(voterAnswers);
 
 		// Call CreateVote algorithm
-		const createVoteOutput: Vote = await createVote(
+		const createVoteOutput: Vote = createVote(
 			{
 				encryptionGroup: primitivesParams.encryptionGroup,
 				electionEventId: validateUUID(voterAuthenticationData.electionEventId),
 				verificationCardSetId: validateUUID(voterAuthenticationData.verificationCardSetId),
 				verificationCardId: validateUUID(voterAuthenticationData.verificationCardId),
-				primesMappingTable: primesMappingTable,
-				electoralModelContext: electoralModelContext,
+				primesMappingTable: primitivesParams.primesMappingTable,
 				electionPublicKey: primitivesParams.electionPublicKey,
 				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
 			},
 			selectedActualVotingOptions,
 			selectedWriteIns,
-			selectedAbstentions,
 			this.sessionService.verificationCardSecretKey()
 		);
 
-		const extendedAuthenticationFactor: ExtendedAuthenticationFactor = this.sessionService.extendedAuthenticationFactor();
+		const extendedAuthenticationFactor: string = this.sessionService.extendedAuthenticationFactor();
 
 		// Call GetAuthenticationChallenge algorithm
 		const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
 			{
-				electionEventId: voterAuthenticationData.electionEventId
+				electionEventId: voterAuthenticationData.electionEventId,
+				extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
 			},
 			"sendVote",
 			this.sessionService.startVotingKey(),
@@ -103,13 +93,7 @@ export class SendVoteProcess {
 		validateSendVoteResponsePayload(sendVoteResponsePayload);
 
 		return {
-			shortChoiceReturnCodes: getShortChoiceReturnCodes(primesMappingTable, ImmutableArray.from(sendVoteResponsePayload.shortChoiceReturnCodes)),
-			abstentionChoiceReturnCodes: getAbstentionChoiceReturnCodes(
-				presentationGroupsAnswers,
-				electoralModelContext,
-				ImmutableArray.from(sendVoteResponsePayload.shortChoiceReturnCodes),
-				selectedAbstentions
-			)
+			shortChoiceReturnCodes: getShortChoiceReturnCodes(primesMappingTable, ImmutableArray.from(sendVoteResponsePayload.shortChoiceReturnCodes))
 		};
 	}
 
@@ -134,6 +118,11 @@ export class SendVoteProcess {
 		const voterAuthenticationData: VoterAuthenticationData = this.sessionService.voterAuthenticationData();
 
 		return {
+			contextIds: {
+				electionEventId: voterAuthenticationData.electionEventId,
+				verificationCardSetId: voterAuthenticationData.verificationCardSetId,
+				verificationCardId: voterAuthenticationData.verificationCardId
+			},
 			encryptionGroup: JSON.parse(serializedEncryptionGroup),
 			encryptedVerifiableVote: {
 				contextIds: {
@@ -147,7 +136,6 @@ export class SendVoteProcess {
 				exponentiationProof: JSON.parse(serializedExponentiationProof),
 				plaintextEqualityProof: JSON.parse(serializedPlaintextEqualityProof)
 			},
-			encryptedAbstentionVector: createVoteOutput.encryptedAbstentionVector,
 			authenticationChallenge: {
 				derivedVoterIdentifier: authenticationChallengeOutput.derivedVoterIdentifier,
 				derivedAuthenticationChallenge: authenticationChallengeOutput.derivedAuthenticationChallenge,

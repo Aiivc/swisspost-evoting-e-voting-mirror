@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {inject, Injectable} from "@angular/core";
 import {HttpClient} from "@angular/common/http";
@@ -20,7 +20,7 @@ export class DownloadService {
 			return;
 		}
 		const params = {
-			lang: this.translateService.getCurrentLang(),
+			lang: this.translateService.currentLang,
 			[this.environment.captcha.responseParameterName]: captchaToken!
 		};
 

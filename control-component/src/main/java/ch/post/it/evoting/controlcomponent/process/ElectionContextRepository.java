@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process;
 
@@ -9,5 +9,5 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @Transactional(readOnly = true)
-public interface ElectionContextRepository extends CrudRepository<ElectionEventContextEntity, String> {
+public interface ElectionContextRepository extends CrudRepository<ElectionContextEntity, String> {
 }

@@ -1,11 +1,7 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Store } from '@ngrx/store';
-import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
 import {
 	MockElectionInformation,
 	MockEmptyList,
@@ -14,14 +10,18 @@ import {
 	RandomItem,
 	RandomString,
 } from '@vp/shared-util-testing';
-import { AnswerComponent } from '@vp/voter-portal-ui-components';
 import { ShortChoiceReturnCode } from '@vp/voter-portal-util-types';
+import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
+import { Store } from '@ngrx/store';
+import { signal } from '@angular/core';
 import {
 	ElectionInformationAnswers,
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AnswerComponent } from '@vp/voter-portal-ui-components';
 import { AnswerListComponent } from './answer-list.component';
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('AnswerListComponent', () => {
 	let component: AnswerListComponent;
@@ -46,24 +46,18 @@ describe('AnswerListComponent', () => {
 		fixture = TestBed.createComponent(AnswerListComponent);
 		component = fixture.componentInstance;
 
-		fixture.componentRef.setInput(
-			'electionInformation',
-			MockElectionInformation({ hasLists: true }),
-		);
-		fixture.componentRef.setInput('electionInformationAnswers', undefined);
+		component.electionInformation = MockElectionInformation({ hasLists: true });
 
 		fixture.detectChanges();
 	});
 
 	function setElectionInformationAnswers(value: object = {}) {
-		fixture.componentRef.setInput(
-			'electionInformationAnswers',
-			value as unknown as ElectionInformationAnswers,
-		);
+		component.electionInformationAnswers =
+			value as unknown as ElectionInformationAnswers;
 	}
 
 	it('should initialize list in ngAfterContentInit', () => {
-		const list = RandomItem(component.electionInformation().lists);
+		const list = RandomItem(component.electionInformation.lists);
 		setElectionInformationAnswers({
 			chosenList: { listIdentification: list.listIdentification },
 		});
@@ -103,7 +97,7 @@ describe('AnswerListComponent', () => {
 
 		it('should render empty list description text when no list', () => {
 			const listDescription = RandomString();
-			component.electionInformation().emptyList = MockEmptyList({
+			component.electionInformation.emptyList = MockEmptyList({
 				listDescription,
 			});
 

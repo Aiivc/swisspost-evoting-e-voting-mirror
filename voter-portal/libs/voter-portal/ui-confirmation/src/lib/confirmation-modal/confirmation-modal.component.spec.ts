@@ -1,13 +1,13 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule } from '@ngx-translate/core';
-import { MockTranslateServiceProvider } from '@vp/shared-util-testing';
-import { TranslationListDirective } from '@vp/voter-portal-ui-directives';
-import { MockDirective, MockProvider } from 'ng-mocks';
+import { RandomArray } from '@vp/shared-util-testing';
+import {MockDirective, MockProvider} from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import {TranslationListDirective} from "@vp/voter-portal-ui-directives";
 
 import { ConfirmationModalComponent } from './confirmation-modal.component';
 
@@ -22,15 +22,9 @@ describe('ConfirmationModalComponent', () => {
 		close = jest.fn();
 
 		await TestBed.configureTestingModule({
-			imports: [TranslateModule],
-			declarations: [
-				ConfirmationModalComponent,
-				MockDirective(TranslationListDirective),
-			],
-			providers: [
-				MockProvider(NgbActiveModal, { dismiss, close }),
-				MockTranslateServiceProvider({}),
-			],
+			imports: [TranslateTestingModule.withTranslations({})],
+			declarations: [ConfirmationModalComponent, MockDirective(TranslationListDirective)],
+			providers: [MockProvider(NgbActiveModal, { dismiss, close })],
 		}).compileComponents();
 	});
 
@@ -107,28 +101,12 @@ describe('ConfirmationModalComponent', () => {
 			expect(confirmButton.textContent.trim()).toBe(confirmLabel);
 		});
 
-		it('should focus the confirm button on open', fakeAsync(() => {
-			const focusFixture = TestBed.createComponent(ConfirmationModalComponent);
-			const focusComponent = focusFixture.componentInstance;
-			focusComponent.content = 'Content';
-
-			focusFixture.detectChanges();
-
-			const focusConfirmButton = focusFixture.debugElement.query(
-				By.css('#confirm-button'),
-			).nativeElement;
-
-			tick();
-
-			expect(document.activeElement).toBe(focusConfirmButton);
-		}));
-
 		it('should properly show provided cancel label', () => {
 			const cancelLabel = (component.cancelLabel = 'Cancel');
 
 			fixture.detectChanges();
 
-			expect(cancelButton.textContent?.trim()).toBe(cancelLabel);
+			expect(cancelButton.textContent).toBe(cancelLabel);
 		});
 
 		it('should call the "close" method with true when the confirm button is clicked', () => {

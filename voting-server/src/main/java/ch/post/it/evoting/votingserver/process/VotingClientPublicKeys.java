@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -12,7 +12,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  * Represents the voting client public keys.
  */
 public record VotingClientPublicKeys(GqGroup encryptionParameters, ElGamalMultiRecipientPublicKey electionPublicKey,
-                                     ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
+									 ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
 
 	public VotingClientPublicKeys {
 		checkNotNull(encryptionParameters);

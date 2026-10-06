@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.tally.mixdecrypt;
 
@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRawPayload;
-import ch.post.it.evoting.votingserver.process.BallotBoxStateService;
 
 @RestController
 @RequestMapping("/api/v1/tally/")
@@ -28,15 +27,12 @@ public class MixDecryptController {
 
 	private final MixDecryptOnlinePayloadService mixDecryptOnlinePayloadService;
 	private final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService;
-	private final BallotBoxStateService ballotBoxStateService;
 
 	public MixDecryptController(
 			final MixDecryptOnlinePayloadService mixDecryptOnlinePayloadService,
-			final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService,
-			final BallotBoxStateService ballotBoxStateService) {
+			final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService) {
 		this.mixDecryptOnlinePayloadService = mixDecryptOnlinePayloadService;
 		this.getMixnetInitialCiphertextsService = getMixnetInitialCiphertextsService;
-		this.ballotBoxStateService = ballotBoxStateService;
 	}
 
 	/**
@@ -97,11 +93,14 @@ public class MixDecryptController {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		LOGGER.debug("Retrieving mixing status... [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
+		LOGGER.info("Status MixDecryptOnline [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
-		final BallotBoxStatus status = ballotBoxStateService.getStatus(ballotBoxId);
-
-		LOGGER.info("Mixing status retrieved. [electionEventId: {}, ballotBoxId: {}, status: {}]", electionEventId, ballotBoxId, status);
+		final BallotBoxStatus status = switch (mixDecryptOnlinePayloadService.countMixDecryptOnlinePayloads(electionEventId, ballotBoxId)) {
+			case 0 -> BallotBoxStatus.MIXING_NOT_STARTED;
+			case 1, 2, 3 -> BallotBoxStatus.MIXING;
+			case 4 -> BallotBoxStatus.MIXED;
+			default -> BallotBoxStatus.MIXING_ERROR;
+		};
 
 		return new ResponseEntity<>(status, HttpStatus.OK);
 	}

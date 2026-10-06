@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
@@ -45,10 +45,10 @@ export class VotingServerService {
 
 		// Prepare endpoint
 		const sendVoteEndpoint: string = this.getSendVoteEndpoint(
-			sendVoteRequestPayload.encryptedVerifiableVote.contextIds.electionEventId,
-			sendVoteRequestPayload.encryptedVerifiableVote.contextIds.verificationCardSetId,
+			sendVoteRequestPayload.contextIds.electionEventId,
+			sendVoteRequestPayload.contextIds.verificationCardSetId,
 			sendVoteRequestPayload.authenticationChallenge.derivedVoterIdentifier,
-			sendVoteRequestPayload.encryptedVerifiableVote.contextIds.verificationCardId
+			sendVoteRequestPayload.contextIds.verificationCardId
 		);
 
 		return this.postRequest(sendVoteEndpoint, sendVoteRequestPayload);

@@ -1,21 +1,27 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Component, inject, input, viewChild } from '@angular/core';
-import { DownloadService } from '@vp/landing-page-data-access';
-import { CaptchaContentElement } from '@vp/landing-page-utils-types';
-import { IconComponent } from '@vp/shared-ui-components';
-import { TranslateTextPipe } from 'e-voting-libraries-ui-kit';
-import { NgHcaptchaComponent, NgHcaptchaModule } from 'ng-hcaptcha';
+import {IconComponent} from "@vp/shared-ui-components";
+import {DownloadService} from "@vp/landing-page-data-access";
+import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
+import {CaptchaContentElement} from "@vp/landing-page-utils-types";
+import {Component, inject, Input, ViewChild} from '@angular/core';
+import {NgHcaptchaComponent, NgHcaptchaModule} from "ng-hcaptcha";
 
 @Component({
 	selector: 'vp-content-element-captcha',
-	imports: [NgHcaptchaModule, TranslateTextPipe, IconComponent],
-	templateUrl: './content-element-captcha.component.html',
+	standalone: true,
+	imports: [
+		NgHcaptchaModule,
+		TranslateTextPipe,
+		IconComponent
+	],
+	templateUrl: './content-element-captcha.component.html'
 })
 export class ContentElementCaptchaComponent {
-	readonly element = input.required<CaptchaContentElement>();
-	readonly hcaptchaComponent = viewChild.required(NgHcaptchaComponent);
+	@Input({required: true}) element!: CaptchaContentElement;
+	@ViewChild(NgHcaptchaComponent)
+	hcaptchaComponent!: NgHcaptchaComponent;
 
 	private readonly downloadService: DownloadService = inject(DownloadService);
 	captchaToken: string | undefined = undefined;
@@ -36,7 +42,7 @@ export class ContentElementCaptchaComponent {
 
 	download() {
 		this.downloadService.download(this.captchaToken!);
-		this.hcaptchaComponent().reset();
+		this.hcaptchaComponent.reset();
 		this.captchaToken = undefined;
 	}
 }

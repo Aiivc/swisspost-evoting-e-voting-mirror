@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
@@ -10,9 +10,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -88,7 +89,7 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() {
+	void serializePayload() throws JsonProcessingException {
 		final String serializedPayload = mapper.writeValueAsString(combinedControlComponentPartialDecryptPayload);
 
 		assertEquals(rootNode.toString(), serializedPayload);
@@ -96,7 +97,7 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
-	void deserializePayload() {
+	void deserializePayload() throws JsonProcessingException {
 		final CombinedControlComponentPartialDecryptPayload deserializedPayload = mapper.readValue(rootNode.toString(),
 				CombinedControlComponentPartialDecryptPayload.class);
 
@@ -105,7 +106,7 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
-	void cycle() {
+	void cycle() throws JsonProcessingException {
 		final CombinedControlComponentPartialDecryptPayload deserializedPayload = mapper.readValue(
 				mapper.writeValueAsString(combinedControlComponentPartialDecryptPayload), CombinedControlComponentPartialDecryptPayload.class);
 
@@ -126,8 +127,7 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 		final IllegalArgumentException exceptionTooSmallList = assertThrows(IllegalArgumentException.class,
 				() -> new CombinedControlComponentPartialDecryptPayload(payloads));
-		assertEquals(String.format("There must be exactly %s %ss.", ControlComponentNode.numberOfIds(),
-						payloads.get(0).getClass().getSimpleName()),
+		assertEquals(String.format("There must be exactly %s %ss.", ControlComponentNode.ids().size(), payloads.get(0).getClass().getSimpleName()),
 				Throwables.getRootCause(exceptionTooSmallList).getMessage());
 	}
 

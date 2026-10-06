@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -14,24 +14,24 @@ import java.nio.charset.StandardCharsets;
 
 import org.springframework.stereotype.Repository;
 
-import tools.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Repository
 public class DummyVoterPortalConfigurationFileRepository {
 
 	private static final String DUMMY_FILE_NAME = "/dummy-voter-portal-configuration.json";
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 
-	public DummyVoterPortalConfigurationFileRepository(final JsonMapper jsonMapper) {
-		this.jsonMapper = jsonMapper;
+	public DummyVoterPortalConfigurationFileRepository(final ObjectMapper objectMapper) {
+		this.objectMapper = objectMapper;
 	}
 
 	public VoterPortalConfiguration getDummyVoterPortalConfiguration() {
 		try (final InputStream resourceAsStream = this.getClass().getResourceAsStream(DUMMY_FILE_NAME)) {
 			checkNotNull(resourceAsStream);
 			final BufferedReader in = new BufferedReader(new InputStreamReader(resourceAsStream, StandardCharsets.UTF_8));
-			return jsonMapper.readValue(in, VoterPortalConfiguration.class);
+			return objectMapper.readValue(in, VoterPortalConfiguration.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to read the dummy voter portal config payload file.", e);
 		}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.tally.mixdecrypt;
 
@@ -7,12 +7,16 @@ import static ch.post.it.evoting.controlcomponent.process.tally.mixdecrypt.MixDe
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -30,14 +34,12 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 
-import tools.jackson.databind.json.JsonMapper;
-
 @Service
 public class MixDecryptProcessor {
 
 	private static final String PAYLOAD_NOT_INTENDED_FOR_CONTROL_COMPONENT_MESSAGE = "The payload is not intended for the current control component. [nodeId: {}, payloadNodeId: {}]";
 
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final MixDecryptService mixDecryptService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final int mixDecryptTransactionTimeout;
@@ -46,12 +48,12 @@ public class MixDecryptProcessor {
 	private int nodeId;
 
 	MixDecryptProcessor(
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final MixDecryptService mixDecryptService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			@Value("${spring.transaction.mixDecrypt-timeout}")
 			final int mixDecryptTransactionTimeout) {
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.mixDecryptService = mixDecryptService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.mixDecryptTransactionTimeout = mixDecryptTransactionTimeout;
@@ -112,14 +114,21 @@ public class MixDecryptProcessor {
 
 	public MixDecryptOnlineRequestPayload deserializeRequest(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-
-		return jsonMapper.readValue(messageBytes.elements(), MixDecryptOnlineRequestPayload.class);
+		try {
+			return objectMapper.readValue(messageBytes.elements(), MixDecryptOnlineRequestPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Unable to deserialize Mix Decrypt Online Request Payload", e);
+		}
 	}
 
 	public ImmutableByteArray serializeResponse(final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload) {
 		checkNotNull(mixDecryptOnlineResponsePayload);
+		try {
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(mixDecryptOnlineResponsePayload));
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Unable to serialize Mix Decrypt Online Response Payload", e);
+		}
 
-		return new ImmutableByteArray(jsonMapper.writeValueAsBytes(mixDecryptOnlineResponsePayload));
 	}
 
 	public boolean verifyPayloadSignature(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
@@ -142,7 +151,7 @@ public class MixDecryptProcessor {
 			try {
 				isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(payloadNodeId),
 						controlComponentShufflePayload, additionalContextData, signature.signatureContents());
-			} catch (final SignatureException _) {
+			} catch (final SignatureException e) {
 				throw new IllegalStateException(
 						String.format("Could not verify the signature of %s. %s", controlComponentShufflePayload.getClass().getSimpleName(),
 								contextMessage));
@@ -170,7 +179,7 @@ public class MixDecryptProcessor {
 			try {
 				isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(payloadNodeId),
 						controlComponentVotesHashPayload, additionalContextData, signature.signatureContents());
-			} catch (final SignatureException _) {
+			} catch (final SignatureException e) {
 				throw new IllegalStateException(
 						String.format("Could not verify the signature of %s. %s", controlComponentVotesHashPayload.getClass().getSimpleName(),
 								contextMessage));

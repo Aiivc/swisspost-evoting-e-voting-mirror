@@ -1,12 +1,12 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import tools.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -26,9 +26,9 @@ import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
  */
 @JsonDeserialize(using = ConfirmVotePayloadDeserializer.class)
 public record ConfirmVotePayload(ContextIds contextIds,
-                                 GqGroup encryptionGroup,
-                                 GqElement confirmationKey,
-                                 AuthenticationChallenge authenticationChallenge) implements HashableList {
+								 GqGroup encryptionGroup,
+								 GqElement confirmationKey,
+								 AuthenticationChallenge authenticationChallenge) implements HashableList {
 
 	/**
 	 * @throws NullPointerException     if any parameter is null.

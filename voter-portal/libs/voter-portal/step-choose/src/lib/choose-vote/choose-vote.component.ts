@@ -1,31 +1,26 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { AfterContentInit, Component, inject, input } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import { AccordionVoteComponent } from '@vp/voter-portal-ui-components';
+import { AfterContentInit, Component, inject, Input } from '@angular/core';
 import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import { VoteAnswers, VoteTexts } from 'e-voting-libraries-ui-kit';
 import { ChooseFormService } from '../choose-form.service';
-import { ChooseVoteQuestionComponent } from '../choose-vote-question/choose-vote-question.component';
 
 @Component({
 	selector: 'vp-choose-vote',
 	templateUrl: './choose-vote.component.html',
 	providers: [ChooseFormService],
-	imports: [
-		AccordionVoteComponent,
-		ReactiveFormsModule,
-		ChooseVoteQuestionComponent,
-	],
+	standalone: false,
 })
 export class ChooseVoteComponent implements AfterContentInit {
 	private readonly chooseFormService = inject(ChooseFormService);
 
-	readonly voteTexts = input.required<VoteTexts>();
+	@Input({ required: true }) voteTexts!: VoteTexts;
 	voteAnswer!: FormGroupFrom<VoteAnswers>;
 
 	ngAfterContentInit() {
-		this.voteAnswer = this.chooseFormService.buildVoteAnswers(this.voteTexts());
+		this.voteAnswer = this.chooseFormService.createVoteAnswersFormGroup(
+			this.voteTexts,
+		);
 	}
 }

@@ -1,29 +1,26 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
-
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
 
-import com.google.common.collect.Iterables;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import com.google.common.collect.Iterables;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -40,9 +37,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsOutput;
-import ch.post.it.evoting.evotinglibraries.toolbox.BigIntegerExponentiationOptimizer;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadService;
@@ -67,9 +62,6 @@ public class VerifyMixOfflineService {
 	private final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
-	private final BigIntegersOptimizations.BlockWidth blockWidth;
-	private final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer;
-	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
 
@@ -81,10 +73,6 @@ public class VerifyMixOfflineService {
 			final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
 			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
-			@Value("${sdm.big-integer-exponentiation-optimizer.block-width.step-wise.decrypt}")
-			final BigIntegersOptimizations.BlockWidth blockWidth,
-			final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository) {
 		this.signatureKeystore = signatureKeystore;
@@ -94,9 +82,6 @@ public class VerifyMixOfflineService {
 		this.getMixnetInitialCiphertextsService = getMixnetInitialCiphertextsService;
 		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
-		this.blockWidth = blockWidth;
-		this.bigIntegerExponentiationOptimizer = bigIntegerExponentiationOptimizer;
-		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
 	}
@@ -143,16 +128,8 @@ public class VerifyMixOfflineService {
 
 		// The algorithm VerifyVotingClientProofs runs with at least one confirmed vote
 		if (!confirmedEncryptedVotes.isEmpty()) {
-			final int numberOfSelections = primesMappingTableAlgorithms.getPsi(verificationCardSetContext.getPrimesMappingTable());
-			final GqElement choiceReturnCodesEncryptionPublicKeyTilde = setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey().stream()
-					.limit(numberOfSelections)
-					.reduce(encryptionGroup.getIdentity(), GqElement::multiply);
-			final boolean votingClientProofsValid = bigIntegerExponentiationOptimizer.processWithOptimization(
-					() -> verifyVotingClientProofsService.verifyVotingClientProofs(verificationCardSetContext, setupComponentPublicKeys,
+			checkState(verifyVotingClientProofsService.verifyVotingClientProofs(verificationCardSetContext, setupComponentPublicKeys,
 							setupComponentTallyDataPayload, confirmedEncryptedVotes),
-					choiceReturnCodesEncryptionPublicKeyTilde, encryptionGroup, blockWidth);
-
-			checkState(votingClientProofsValid,
 					"The voting client's zero-knowledge proofs are invalid. [electionEventId: %s, ballotBoxId: %s]", electionEventId, ballotBoxId);
 
 			LOGGER.info("The voting client's zero-knowledge proofs are valid. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
@@ -190,7 +167,7 @@ public class VerifyMixOfflineService {
 		final ImmutableList<Integer> ballotBoxPayloadsNodeIds = controlComponentBallotBoxPayloads.stream()
 				.map(ControlComponentBallotBoxPayload::getNodeId)
 				.collect(toImmutableList());
-		checkState(ControlComponentNode.numberOfIds() == ballotBoxPayloadsNodeIds.size() && ControlComponentNode.ids()
+		checkState(ControlComponentNode.ids().size() == ballotBoxPayloadsNodeIds.size() && ControlComponentNode.ids()
 						.equals(ballotBoxPayloadsNodeIds.toImmutableSet()),
 				"Wrong number of control component ballot box payloads.");
 
@@ -204,7 +181,7 @@ public class VerifyMixOfflineService {
 		final ImmutableList<Integer> shufflePayloadsNodeIds = controlComponentShufflePayloads.stream()
 				.map(ControlComponentShufflePayload::getNodeId)
 				.collect(toImmutableList());
-		checkState(ControlComponentNode.numberOfIds() == shufflePayloadsNodeIds.size() && ControlComponentNode.ids()
+		checkState(ControlComponentNode.ids().size() == shufflePayloadsNodeIds.size() && ControlComponentNode.ids()
 						.equals(shufflePayloadsNodeIds.toImmutableSet()),
 				"Wrong number of control component shuffle payloads.");
 
@@ -235,7 +212,7 @@ public class VerifyMixOfflineService {
 		try {
 			isSignatureValid = signatureKeystore.verifySignature(Alias.SDM_CONFIG, setupComponentPublicKeysPayload, additionalContextData,
 					signature.signatureContents());
-		} catch (final SignatureException _) {
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the setup component public keys. [electionEventId: %s]", electionEventId));
 		}
@@ -263,7 +240,7 @@ public class VerifyMixOfflineService {
 		try {
 			isSignatureValid = signatureKeystore.verifySignature(Alias.SDM_CONFIG, setupComponentTallyDataPayload, additionalContextData,
 					setupComponentTallyDataPayload.getSignature().signatureContents());
-		} catch (final SignatureException _) {
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format(
 							"Could not verify the signature of the setup component tally data payload. [electionEventId: %s, verificationCardSetId: %s]",

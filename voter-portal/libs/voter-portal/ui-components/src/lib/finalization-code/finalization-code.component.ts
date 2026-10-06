@@ -1,21 +1,17 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { AsyncPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
-import { FAQService } from '@vp/voter-portal-feature-faq';
-import { getDefinedVoteCastReturnCode } from '@vp/voter-portal-ui-state';
-import { FAQSection } from '@vp/voter-portal-util-types';
-import { map } from 'rxjs/operators';
-import { AnswerComponent } from '../answer/answer.component';
+import {Component, inject,} from '@angular/core';
+import {FAQSection} from "@vp/voter-portal-util-types";
+import {FAQService} from "@vp/voter-portal-feature-faq";
+import {getDefinedVoteCastReturnCode} from "@vp/voter-portal-ui-state";
+import {map} from "rxjs/operators";
+import {Store} from "@ngrx/store";
 
 @Component({
 	selector: 'vp-finalization-code',
+	standalone: false,
 	templateUrl: './finalization-code.component.html',
-	imports: [IconComponent, AnswerComponent, AsyncPipe, TranslatePipe],
 })
 export class FinalizationCodeComponent {
 	private readonly faqService = inject(FAQService);

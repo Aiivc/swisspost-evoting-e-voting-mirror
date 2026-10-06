@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms;
 
@@ -16,7 +16,6 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedVerificationCardSet;
@@ -73,9 +72,7 @@ public class ExtractElectionEventAlgorithm {
 				.map(verificationCardSetContext -> {
 					final String vcs = verificationCardSetContext.getVerificationCardSetId();
 					final PrimesMappingTable pTable = verificationCardSetContext.getPrimesMappingTable();
-					final ElectoralModelContext Lambda = verificationCardSetContext.getElectoralModelContext();
-					final ExtractVerificationCardSetContext context = new ExtractVerificationCardSetContext(p_q_g, ee, vcs, pTable, Lambda, EL_pk,
-							pk_CCR);
+					final ExtractVerificationCardSetContext context = new ExtractVerificationCardSetContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR);
 
 					return extractVerificationCardSetAlgorithm.extractVerificationCardSet(context);
 				})

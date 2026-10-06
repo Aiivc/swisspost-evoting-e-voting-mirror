@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,8 +14,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
@@ -207,7 +206,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 					.map(id -> voterInitialCodes)
 					.collect(toImmutableList()));
 
-			when(genCredDatService.genCredDat(any(), any(), any(), any(), any(), any(), any())).thenReturn(genCredDatOutput);
+			when(genCredDatService.genCredDat(any(), any(), any(), any(), any(), any())).thenReturn(genCredDatOutput);
 
 			// In createSetupComponentVerificationCardKeystoresPayload method:
 			when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(
@@ -227,7 +226,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 			verify(setupComponentTallyDataPayloadService, times(numberOfEligibleVoters)).load(anyString(), anyString());
 			verify(signatureKeystoreService, times(numberOfEligibleVoters)).generateSignature(
 					any(SetupComponentVerificationCardKeystoresPayload.class), any());
-			verify(genCredDatService, times(numberOfEligibleVoters)).genCredDat(any(), any(), any(), any(), any(), any(), any());
+			verify(genCredDatService, times(numberOfEligibleVoters)).genCredDat(any(), any(), any(), any(), any(), any());
 			verify(signatureKeystoreService, times(numberOfEligibleVoters)).generateSignature(any(), any());
 		}
 
@@ -244,7 +243,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 
 			verify(signatureKeystoreService, times(0)).generateSignature(any(), any());
 
-			verify(genCredDatService, times(0)).genCredDat(any(), any(), any(), any(), any(), any(), any());
+			verify(genCredDatService, times(0)).genCredDat(any(), any(), any(), any(), any(), any());
 		}
 
 	}

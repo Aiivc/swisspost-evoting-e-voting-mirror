@@ -1,22 +1,21 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { inject, Injectable } from '@angular/core';
+import {inject, Injectable} from '@angular/core';
 import {
 	AdditionalFAQs,
-	ExplanationSection,
+	AdditionalLegalTerms,
 	ContestsCapabilities,
-	EmptyListPosition,
-	ExtendedAuthenticationFactorType,
+	ExtendedFactor,
 	HeaderConfig,
 	RequestTimeout,
 	ResponsiveConfig,
 	TranslatePlaceholders,
 	VoterPortalConfig,
 } from '@vp/voter-portal-util-types';
-import { Store } from '@ngrx/store';
-import { getConfig } from '@vp/voter-portal-ui-state';
-import { TranslateService, TranslateStore } from '@ngx-translate/core';
+import {Store} from '@ngrx/store';
+import {getConfig} from '@vp/voter-portal-ui-state';
+import {TranslateService} from '@ngx-translate/core';
 
 @Injectable({
 	providedIn: 'root',
@@ -24,26 +23,18 @@ import { TranslateService, TranslateStore } from '@ngx-translate/core';
 export class ConfigurationService implements VoterPortalConfig {
 	private readonly store = inject(Store);
 	private readonly translate = inject(TranslateService);
-	private readonly translateStore = inject(TranslateStore);
 
 	electionEventId!: string;
-	extendedAuthenticationFactorType!: ExtendedAuthenticationFactorType;
+	identification!: ExtendedFactor;
 	contestsCapabilities!: ContestsCapabilities;
 	requestTimeout!: RequestTimeout;
 	header?: HeaderConfig;
 	translatePlaceholders?: TranslatePlaceholders;
-	explanationSection?: ExplanationSection;
+	additionalLegalTerms?: AdditionalLegalTerms;
 	additionalFAQs?: AdditionalFAQs;
 	favicon?: string;
 	eGovTokenRedirectUrl?: string;
 	maxExtendedFactorAttempts?: number;
-	emptyListPosition?: EmptyListPosition;
-	landingPageRedirectUrl?: string;
-	private mobileHeaderExpansion = 0;
-	private baseHeaderHeight: ResponsiveConfig<number> = {
-		desktop: 0,
-		mobile: 0,
-	};
 
 	// Additional property to handle the header height, header height + bars height
 	headerHeight: ResponsiveConfig<number> = {
@@ -54,40 +45,30 @@ export class ConfigurationService implements VoterPortalConfig {
 	constructor() {
 		this.store.select(getConfig).subscribe((config) => {
 			Object.assign(this, config);
-			this.baseHeaderHeight = {
-				desktop: 0,
-				mobile: 0,
-			};
 
 			if (config.header) {
-				this.baseHeaderHeight = { ...config.header.logoHeight };
+				this.headerHeight = {...config.header.logoHeight};
 
 				const headerBars = config.header.bars ?? [];
-				headerBars.forEach((bar) => {
-					this.baseHeaderHeight.desktop += bar.height.desktop;
-					this.baseHeaderHeight.mobile += bar.height.mobile;
+				headerBars.forEach(bar => {
+					this.headerHeight.desktop += bar.height.desktop;
+					this.headerHeight.mobile += bar.height.mobile;
 				});
 			}
 
-			this.applyHeaderHeight();
-
-			// if the current translation is already loaded, reload it to recompile with the new placeholders
-			const currentLang = this.translate.getCurrentLang();
-			if (currentLang && this.translateStore.hasTranslationFor(currentLang)) {
-				this.translate.reloadLang(currentLang).subscribe();
+			// if the current translation is already loaded, recompile it with the new placeholders
+			const { currentLang, translations, compiler } = this.translate;
+			if (currentLang in translations) {
+				const compiledTranslations = compiler.compileTranslations(
+					translations,
+					currentLang,
+				);
+				this.translate.setTranslation(
+					currentLang,
+					compiledTranslations[currentLang],
+					false,
+				);
 			}
 		});
-	}
-
-	setMobileHeaderExpansion(expansion: number): void {
-		this.mobileHeaderExpansion = expansion;
-		this.applyHeaderHeight();
-	}
-
-	private applyHeaderHeight(): void {
-		this.headerHeight = {
-			desktop: this.baseHeaderHeight.desktop,
-			mobile: this.baseHeaderHeight.mobile + this.mobileHeaderExpansion,
-		};
 	}
 }

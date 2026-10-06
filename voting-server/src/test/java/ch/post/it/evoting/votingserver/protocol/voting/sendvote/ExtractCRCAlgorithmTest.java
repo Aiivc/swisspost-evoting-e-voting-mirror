@@ -1,13 +1,12 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
 import java.security.SecureRandom;
@@ -16,11 +15,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
-import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -42,9 +42,8 @@ import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
+import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 
 @DisplayName("Extract CRC algorithm calling extractCRC with")
 class ExtractCRCAlgorithmTest extends TestGroupSetup {
@@ -81,11 +80,10 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 
 		final String electionEventId = uuidGenerator.generate();
 		final String verificationCardId = uuidGenerator.generate();
-		final ImmutableList<CorrectnessInformation> blankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(psi);
+		final ImmutableList<String> blankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(psi);
 		extractCRCContext = new ExtractCRCContext(gqGroup, electionEventId, verificationCardId, blankCorrectnessInformation);
 
-		final ImmutableList<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares = IntStream.range(0,
-						ControlComponentNode.numberOfIds())
+		final ImmutableList<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares = IntStream.range(0, Constants.NUMBER_OF_CONTROL_COMPONENTS)
 				.mapToObj(i -> gqGroupGenerator.genRandomGqElementVector(psi))
 				.collect(toImmutableList());
 		final Map<String, String> encodedLCCTable = getEncodedLCCTable(gqGroup, longChoiceReturnCodeShares, electionEventId, verificationCardId,
@@ -115,8 +113,8 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("blank correctness information and long Choice Return Code shares of different size throws IllegalArgumentException")
 	void differentSizeBlankCorrectnessInformationLongChoiceReturnCodesSharesThrows() {
-		final ImmutableList<CorrectnessInformation> incorrect = extractCRCContext.blankCorrectnessInformation()
-				.append(new CorrectnessInformation(uuidGenerator.generate()));
+		final ImmutableList<String> incorrect = extractCRCContext.blankCorrectnessInformation()
+				.append(uuidGenerator.generate());
 
 		final ExtractCRCContext differentSizeExtractCRCContext = new ExtractCRCContext(extractCRCContext.encryptionGroup(),
 				extractCRCContext.electionEventId(), extractCRCContext.verificationCardId(), incorrect);
@@ -153,7 +151,8 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 	@SuppressWarnings("java:S117")
 	private Map<String, String> getEncodedLCCTable(final GqGroup encryptionGroup,
 			final ImmutableList<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares, final String electionEventId,
-			final String verificationCardId, final ImmutableList<CorrectnessInformation> blankCorrectnessInformation) {
+			final String verificationCardId,
+			final ImmutableList<String> blankCorrectnessInformation) {
 
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, encryptionGroup);
 
@@ -167,7 +166,7 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 					combinedLCCShares,
 					HashableString.from(verificationCardId),
 					HashableString.from(electionEventId),
-					HashableString.from(blankCorrectnessInformation.get(i).value()));
+					HashableString.from(blankCorrectnessInformation.get(i)));
 			final ImmutableByteArray skLCC = keyDerivation.KDF(hashedCombinedShares, ImmutableList.emptyList(), 32);
 			final SymmetricCiphertext encryptedLCC = symmetric.genCiphertextSymmetric(skLCC,
 					Conversions.stringToByteArray(shortChoiceReturnCodes.get(i)), ImmutableList.emptyList());

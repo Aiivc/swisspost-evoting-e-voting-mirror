@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component, inject} from '@angular/core';
@@ -85,43 +85,13 @@ export class ConfigureVoterPortalComponent {
 			: undefined;
 	}
 
-	get extendedAuthenticationFactorType(): string {
-		try {
-			const configJson = this.voterPortalConfigJson ? JSON.parse(this.voterPortalConfigJson) : null;
-			const extendedAuthenticationFactorType = configJson?.extendedAuthenticationFactorType;
-
-			if (extendedAuthenticationFactorType === 'birthYear') {
-				return this.translate.instant('configureVoterPortal.extendedAuthenticationFactorType.birthYear');
-			}
-			if (extendedAuthenticationFactorType === 'birthDate') {
-				return this.translate.instant('configureVoterPortal.extendedAuthenticationFactorType.birthDate');
-			}
-			if (extendedAuthenticationFactorType === 'eGovToken') {
-				return this.translate.instant('configureVoterPortal.extendedAuthenticationFactorType.eGovToken');
-			}
-		} catch (error) {
-			console.error('Error parsing the configuration JSON file for extended authentication factor.');
-		}
-		return this.translate.instant('configureVoterPortal.extendedAuthenticationFactorType.unknown');
-	}
-
-	get isAllSynchronized(): boolean {
-		const {config, favicon, logo} = this.voterPortalConfig?.state || {};
-		return [config, favicon, logo].every((status) => status === VoterPortalConfigStatus.Synchronized);
-	}
-
-	get isAllFounded(): boolean {
-		const {config, favicon, logo} = this.voterPortalConfig?.state || {};
-		return [config, favicon, logo].every((status) => status !== VoterPortalConfigStatus.NotFound);
-	}
-
 	updateIsUploadEnabled(): void {
 		if (!this.voterPortalConfigJson && this.workflowStepStatus !== WorkflowStatus.InProgress) {
 			this.setStatus(false, true, false, true, false);
 			return;
 		}
 
-		if (this.extendedAuthenticationFactorType === this.translate.instant('configureVoterPortal.extendedAuthenticationFactorType.unknown') || this.displayWriteInFAQ === this.translate.instant('configureVoterPortal.extendedAuthenticationFactorType.unknown')) {
+		if (this.extendedAuthenticationFactor === this.translate.instant('configureVoterPortal.extendedAuthenticationFactor.unknown') || this.displayWriteInFAQ === this.translate.instant('configureVoterPortal.extendedAuthenticationFactor.unknown')) {
 			this.setStatus(false, true, false, true, false);
 			return;
 		}
@@ -138,6 +108,36 @@ export class ConfigureVoterPortalComponent {
 		}
 
 		this.setStatus(false, false, false, false, false);
+	}
+
+	get isAllSynchronized(): boolean {
+		const {config, favicon, logo} = this.voterPortalConfig?.state || {};
+		return [config, favicon, logo].every((status) => status === VoterPortalConfigStatus.Synchronized);
+	}
+
+	get isAllFounded(): boolean {
+		const {config, favicon, logo} = this.voterPortalConfig?.state || {};
+		return [config, favicon, logo].every((status) => status !== VoterPortalConfigStatus.NotFound);
+	}
+
+	get extendedAuthenticationFactor(): string {
+		try {
+			const configJson = this.voterPortalConfigJson ? JSON.parse(this.voterPortalConfigJson) : null;
+			const identification = configJson?.identification;
+
+			if (identification === 'yob') {
+				return this.translate.instant('configureVoterPortal.extendedAuthenticationFactor.yob');
+			}
+			if (identification === 'dob') {
+				return this.translate.instant('configureVoterPortal.extendedAuthenticationFactor.dob');
+			}
+			if (identification === 'egovtoken') {
+				return this.translate.instant('configureVoterPortal.extendedAuthenticationFactor.egovtoken');
+			}
+		} catch (error) {
+			console.error('Error parsing the configuration JSON file for extended authentication factor.');
+		}
+		return this.translate.instant('configureVoterPortal.extendedAuthenticationFactor.unknown');
 	}
 
 	get displayWriteInFAQ(): string {

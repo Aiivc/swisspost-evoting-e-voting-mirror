@@ -1,26 +1,30 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.votingcardmanagement;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ObjectNode;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.votingserver.process.votingcardmanagement.VotingCardSearchDto.Metadata;
 
 class VotingCardSearchDtoTest {
-	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static ImmutableList<VotingCardDto> votingCards;
@@ -29,7 +33,7 @@ class VotingCardSearchDtoTest {
 	private static ObjectNode rootNode;
 
 	@BeforeAll
-	static void setupAll() {
+	static void setupAll() throws JsonProcessingException {
 		votingCards = ImmutableList.of(
 				new VotingCardDto(
 						uuidGenerator.generate(),
@@ -53,21 +57,21 @@ class VotingCardSearchDtoTest {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serialize() {
+	void serialize() throws JsonProcessingException {
 		final String serializedDto = mapper.writeValueAsString(votingCardSearchDto);
 		assertEquals(rootNode.toString(), serializedDto);
 	}
 
 	@Test
 	@DisplayName("deserialized gives expected Dto")
-	void deserialize() {
+	void deserialize() throws IOException {
 		final VotingCardSearchDto deserializedDto = mapper.readValue(rootNode.toString(), VotingCardSearchDto.class);
 		assertEquals(votingCardSearchDto, deserializedDto);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original Dto")
-	void cycle() {
+	void cycle() throws IOException {
 		final VotingCardSearchDto deserializedDto = mapper.readValue(mapper.writeValueAsString(votingCardSearchDto), VotingCardSearchDto.class);
 
 		assertEquals(votingCardSearchDto, deserializedDto);

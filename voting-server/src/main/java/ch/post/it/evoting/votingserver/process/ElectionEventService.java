@@ -1,18 +1,16 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Optional;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -86,23 +84,6 @@ public class ElectionEventService {
 		return electionEventEntity
 				.orElseThrow(() -> new IllegalStateException(String.format("Election event not found. [electionEventId: %s]", electionEventId)))
 				.getEncryptionGroup();
-	}
-
-	public ImmutableList<GqGroup> getAllGqGroups() {
-		return electionEventRepository.findAll().stream()
-				.map(ElectionEventEntity::getEncryptionGroup)
-				.collect(ImmutableList.toImmutableList());
-	}
-
-	/**
-	 * Counts the number of {@link GqGroup} in the database.
-	 * <p>
-	 * Since there is 1-1 mapping between election events and groups, it is enough to count the number of election events.
-	 *
-	 * @return the number of {@code GqGroup}.
-	 */
-	public long countGqGroups() {
-		return electionEventRepository.count();
 	}
 
 }

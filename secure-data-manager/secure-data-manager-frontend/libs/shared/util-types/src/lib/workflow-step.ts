@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 export enum WorkflowStep {
 	PreConfigure = 'PRE_CONFIGURE',
@@ -16,7 +16,6 @@ export enum WorkflowStep {
 	ExportToOnline3 = 'EXPORT_TO_ONLINE_3',
 	ImportFromSetup3 = 'IMPORT_FROM_SETUP_3',
 	UploadConfiguration1 = 'UPLOAD_CONFIGURATION_1',
-	VerifyCcrExponentiationProofs = 'VERIFY_CCR_EXPONENTIATION_PROOFS',
 	ConstituteElectoralBoard = 'CONSTITUTE_ELECTORAL_BOARD',
 	CollectDataVerifierSetup = 'COLLECT_DATA_VERIFIER_SETUP',
 	ExportToOnline4 = 'EXPORT_TO_ONLINE_4',

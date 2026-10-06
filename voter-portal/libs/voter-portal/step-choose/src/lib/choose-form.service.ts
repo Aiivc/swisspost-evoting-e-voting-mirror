@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { inject, Injectable } from '@angular/core';
 import {
-	AbstractControl,
 	ControlContainer,
 	FormArray,
 	FormBuilder,
@@ -11,18 +10,16 @@ import {
 } from '@angular/forms';
 import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
-	AbstentionPosition,
 	AnswerBase,
 	ChosenAnswer,
 	ChosenCandidate,
+	ChosenList,
 	ChosenWriteIn,
 	ElectionAnswers,
 	ElectionInformation,
 	ElectionInformationAnswers,
 	ElectionTexts,
 	EmptyPositionId,
-	PresentationGroup,
-	PresentationGroupAnswers,
 	QuestionBase,
 	VoteAnswers,
 	VoterAnswers,
@@ -31,204 +28,194 @@ import {
 
 @Injectable()
 export class ChooseFormService {
-	private readonly fb = inject(FormBuilder).nonNullable;
+	private readonly fb = inject(FormBuilder);
 	private readonly controlContainer = inject(ControlContainer, {
 		optional: true,
 	});
 
-	buildVoterAnswers(presentationGroups: PresentationGroup[]): FormGroupFrom<VoterAnswers> {
-		const formGroups = presentationGroups.map((presentationGroup) => {
-			const formGroup: FormGroupFrom<PresentationGroupAnswers> = this.fb.group({
-				presentationGroupIdentification: presentationGroup.presentationGroupIdentification,
-				position: this.fb.control(presentationGroup.position),
-				abstention: this.fb.control(false)
-			});
+	createVoterAnswersFormGroup(
+		votesTexts: VoteTexts[],
+		electionsTexts: ElectionTexts[],
+	): FormGroupFrom<VoterAnswers> {
+		const voterAnswersFormGroup: FormGroupFrom<VoterAnswers> =
+			this.fb.nonNullable.group({});
 
-			if (presentationGroup.votesTexts.length > 0) {
-				formGroup.addControl(
-					'voteAnswers',
-					this.fb.array<FormGroupFrom<VoteAnswers>>([]),
-				);
-			}
-
-			if (presentationGroup.electionsTexts.length > 0) {
-				formGroup.addControl(
-					'electionAnswers',
-					this.fb.array<FormGroupFrom<ElectionAnswers>>([]),
-				);
-			}
-
-			return formGroup;
-		});
-
-		return this.fb.group({
-			presentationGroupAnswers: this.fb.array(formGroups),
-		});
-	}
-
-	buildVoteAnswers(vote: VoteTexts): FormGroupFrom<VoteAnswers> {
-		const formGroup: FormGroupFrom<VoteAnswers> = this.fb.group({
-			voteIdentification: vote.voteIdentification,
-			votePosition: vote.votePosition,
-			chosenAnswers: this.fb.array<FormGroupFrom<ChosenAnswer>>([]),
-		});
-
-		if (vote.abstentionPositions?.length > 0) {
-			formGroup.addControl(
-				'abstentionPositions',
-				this.buildAbstentionPositions(vote.abstentionPositions),
+		if (votesTexts.length) {
+			voterAnswersFormGroup.setControl(
+				'voteAnswers',
+				this.fb.nonNullable.array<FormGroupFrom<VoteAnswers>>([]),
 			);
 		}
 
-		this.addToParent(formGroup);
-		return formGroup;
+		if (electionsTexts.length) {
+			voterAnswersFormGroup.setControl(
+				'electionAnswers',
+				this.fb.nonNullable.array<FormGroupFrom<ElectionAnswers>>([]),
+			);
+		}
+
+		return voterAnswersFormGroup;
 	}
 
-	buildChosenAnswer<
+	createVoteAnswersFormGroup(voteTexts: VoteTexts): FormGroupFrom<VoteAnswers> {
+		const voteAnswerFormGroup = this.fb.nonNullable.group({
+			voteIdentification: voteTexts.voteIdentification,
+			votePosition: voteTexts.votePosition,
+			chosenAnswers: this.fb.array<FormGroupFrom<ChosenAnswer>>([]),
+		});
+
+		const voteAnswersFormArray = this.controlContainer?.control;
+		if (voteAnswersFormArray instanceof FormArray) {
+			voteAnswersFormArray.push(voteAnswerFormGroup);
+		}
+
+		return voteAnswerFormGroup;
+	}
+
+	createChosenAnswerFormGroup<
 		TQuestion extends QuestionBase<TAnswer>,
 		TAnswer extends AnswerBase,
 	>(
-		ballot: string,
+		ballotIdentification: string,
 		question: TQuestion,
 		emptyAnswer?: TAnswer,
 	): FormGroupFrom<ChosenAnswer> {
-		const formGroup: FormGroupFrom<ChosenAnswer> = this.fb.group({
-			ballotIdentification: ballot,
+		const chosenAnswerFormGroup = this.fb.nonNullable.group<ChosenAnswer>({
+			ballotIdentification: ballotIdentification,
 			questionIdentification: question.questionIdentification,
 			answerIdentification: emptyAnswer?.answerIdentification ?? '',
 		});
 
-		this.addToParent(formGroup);
-		return formGroup;
+		const chosenAnswersFormArray = this.controlContainer?.control;
+		if (chosenAnswersFormArray instanceof FormArray) {
+			chosenAnswersFormArray.push(chosenAnswerFormGroup);
+		}
+
+		return chosenAnswerFormGroup;
 	}
 
-	buildElectionAnswers(
-		election: ElectionTexts,
+	createElectionAnswersFormGroup(
+		electionTexts: ElectionTexts,
 	): FormGroupFrom<ElectionAnswers> {
-		const formGroup: FormGroupFrom<ElectionAnswers> = this.fb.group({
-			electionGroupIdentification: election.electionGroupIdentification,
-			electionGroupPosition: election.electionGroupPosition,
+		const electionAnswerFormGroup = this.fb.nonNullable.group({
+			electionGroupIdentification: electionTexts.electionGroupIdentification,
+			electionGroupPosition: electionTexts.electionGroupPosition,
 			electionsInformation: this.fb.array<
 				FormGroupFrom<ElectionInformationAnswers>
 			>([]),
 		});
 
-		this.addToParent(formGroup);
-		return formGroup;
+		const electionAnswersFormArray = this.controlContainer?.control;
+		if (electionAnswersFormArray instanceof FormArray) {
+			electionAnswersFormArray.push(electionAnswerFormGroup);
+		}
+
+		return electionAnswerFormGroup;
 	}
 
-	buildElectionInformationAnswers(
-		election: ElectionInformation,
+	createElectionInformationAnswersFormGroup(
+		electionInformation: ElectionInformation,
 	): FormGroupFrom<ElectionInformationAnswers> {
-		const candidates: FormGroupFrom<ChosenCandidate>[] = [];
-		const emptyPositions: FormGroupFrom<EmptyPositionId>[] = [];
-		const writeIns: FormGroupFrom<ChosenWriteIn>[] = [];
+		const emptyPositionIdFormGroups =
+			electionInformation.emptyList.emptyPositions.map((emptyPosition) => {
+				return this.fb.nonNullable.group({
+					emptyPositionIdentification: emptyPosition.emptyPositionIdentification,
+				});
+			});
 
-		election.emptyList.emptyPositions.forEach((p) => {
-			emptyPositions.push(
-				this.fb.group({
-					emptyPositionIdentification: p.emptyPositionIdentification,
+		const electionInformationAnswerFormGroup: FormGroupFrom<ElectionInformationAnswers> =
+			this.fb.nonNullable.group({
+				electionIdentification: electionInformation.election.electionIdentification,
+				chosenCandidates: this.fb.array<FormGroupFrom<ChosenCandidate>>([]),
+				emptyListIds: this.fb.nonNullable.group({
+					listIdentification: electionInformation.emptyList.listIdentification,
+					emptyPositionIds: this.fb.array<FormGroupFrom<EmptyPositionId>>(
+						emptyPositionIdFormGroups,
+					),
 				}),
+			});
+
+		if (electionInformation.election.writeInsAllowed) {
+			electionInformationAnswerFormGroup.addControl(
+				'chosenWriteIns',
+				this.fb.array<FormGroupFrom<ChosenWriteIn>>([]),
 			);
-
-			candidates.push(this.buildChosenCandidate(election));
-
-			const writeIn = this.buildChosenWriteIn(election, p.positionOnList);
-
-			if (writeIn) writeIns.push(writeIn);
-		});
-
-		const form: FormGroupFrom<ElectionInformationAnswers> = this.fb.group({
-			electionIdentification: election.election.electionIdentification,
-			chosenCandidates: this.fb.array(candidates),
-			emptyListIds: this.fb.group({
-				listIdentification: election.emptyList.listIdentification,
-				emptyPositionIds: this.fb.array(emptyPositions),
-			}),
-		});
-
-		if (writeIns.length) {
-			form.addControl('chosenWriteIns', this.fb.array(writeIns));
 		}
 
-		if (election.lists.length > 0) {
-			form.addControl(
+		const electionsInformationFormArray = this.controlContainer?.control;
+		if (electionsInformationFormArray instanceof FormArray) {
+			electionsInformationFormArray.push(electionInformationAnswerFormGroup);
+		}
+
+		return electionInformationAnswerFormGroup;
+	}
+
+	createChosenListFormGroup(
+		electionInformation: ElectionInformation,
+	): FormGroupFrom<ChosenList> {
+		const chosenListFormGroup = this.fb.nonNullable.group<ChosenList>({
+			listIdentification: electionInformation.emptyList.listIdentification,
+		});
+
+		const electionsInformationFormGroup = this.controlContainer?.control;
+		if (electionsInformationFormGroup instanceof FormGroup) {
+			electionsInformationFormGroup.addControl(
 				'chosenList',
-				this.fb.group({
-					listIdentification: election.emptyList.listIdentification,
-				}),
+				chosenListFormGroup,
 			);
 		}
 
-		if (
-			election.abstentionPositions &&
-			election.abstentionPositions.length > 0
-		) {
-			form.addControl(
-				'abstentionPositions',
-				this.buildAbstentionPositions(election.abstentionPositions),
-			);
-		}
-
-		this.addToParent(form);
-		return form;
+		return chosenListFormGroup;
 	}
 
-	private buildChosenCandidate(
-		election: ElectionInformation,
+	createChosenCandidateFormGroup(
+		electionInformation: ElectionInformation,
 	): FormGroupFrom<ChosenCandidate> {
-		const formGroup: FormGroupFrom<ChosenCandidate> = this.fb.group({
-			candidateIdentification: null as string | null,
-		});
+		const chosenCandidateFormGroup = this.fb.nonNullable.group<ChosenCandidate>(
+			{
+				candidateIdentification: null,
+			},
+		);
 
-		if (election.lists.length > 0) {
-			formGroup.addControl(
+		if (electionInformation.lists.length > 0) {
+			chosenCandidateFormGroup.addControl(
 				'candidateListIdentification',
-				this.fb.control(null),
+				this.fb.nonNullable.control(null),
 			);
 		}
 
-		return formGroup;
+		const chosenCandidatesFormArray =
+			this.controlContainer?.control?.get('chosenCandidates');
+		if (chosenCandidatesFormArray instanceof FormArray) {
+			chosenCandidatesFormArray.push(chosenCandidateFormGroup);
+		}
+
+		return chosenCandidateFormGroup;
 	}
 
-	private buildChosenWriteIn(
-		election: ElectionInformation,
-		position: number,
+	createChosenWriteInFormGroup(
+		electionInformation: ElectionInformation,
+		candidatePosition: number,
 	): FormGroupFrom<ChosenWriteIn> | undefined {
-		const writeInPosition = election.writeInPositions.find(
-			(p) => p.position === position,
+		const writeInPosition = electionInformation.writeInPositions.find(
+			(writeInPosition) => {
+				return writeInPosition.position === candidatePosition;
+			},
 		);
 
 		if (!writeInPosition) return;
 
-		const formGroup: FormGroupFrom<ChosenWriteIn> = this.fb.group({
-			writeInPositionIdentification:
-				writeInPosition.writeInPositionIdentification,
-			writeIn: null as string | null,
+		const chosenWriteInFormGroup = this.fb.nonNullable.group<ChosenWriteIn>({
+			writeInPositionIdentification: writeInPosition.writeInPositionIdentification,
+			writeIn: null,
 		});
 
-		return formGroup;
-	}
-
-	private buildAbstentionPositions(
-		positions: AbstentionPosition[],
-	): FormArray<FormGroupFrom<AbstentionPosition>> {
-		return this.fb.array(
-			positions.map((p) =>
-				this.fb.group({
-					abstentionPositionIdentification: p.abstentionPositionIdentification,
-					position: p.position,
-				}),
-			),
-		);
-	}
-
-	private addToParent(child: AbstractControl, name?: string): void {
-		const parent = this.controlContainer?.control;
-		if (name && parent instanceof FormGroup) {
-			parent.addControl(name, child);
-		} else if (parent instanceof FormArray) {
-			parent.push(child);
+		const chosenWriteInFormArray =
+			this.controlContainer?.control?.get('chosenWriteIns');
+		if (chosenWriteInFormArray instanceof FormArray) {
+			chosenWriteInFormArray.push(chosenWriteInFormGroup);
 		}
+
+		return chosenWriteInFormGroup;
 	}
 }

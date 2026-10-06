@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
@@ -27,7 +27,7 @@ class VoteSummaryTest {
 	void setUp() {
 		final SummaryGenerator summaryGenerator = new SummaryGenerator();
 		final VoteSummary voteSummary = summaryGenerator.generateVoteSummary();
-		voteId = voteSummary.voteIdentification();
+		voteId = voteSummary.voteId();
 		votePosition = voteSummary.votePosition();
 		voteDescription = voteSummary.voteDescription();
 		domainOfInfluence = voteSummary.domainOfInfluence();
@@ -42,7 +42,7 @@ class VoteSummaryTest {
 	}
 
 	@Test
-	@DisplayName("should throw exception when voteIdentification is null")
+	@DisplayName("should throw exception when voteId is null")
 	void shouldThrowExceptionWhenVoteIdIsNull() {
 		assertThrows(NullPointerException.class,
 				() -> new VoteSummary(null, votePosition, voteDescription, domainOfInfluence, authorizations, ballots));

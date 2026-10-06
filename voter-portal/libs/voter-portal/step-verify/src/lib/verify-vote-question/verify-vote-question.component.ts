@@ -1,41 +1,25 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { AfterContentInit, Component, inject, input } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
-import { AnswerComponent } from '@vp/voter-portal-ui-components';
-import {
-	getChosenAnswer,
-	getVoteShortChoiceReturnCode,
-} from '@vp/voter-portal-ui-state';
+import { AfterContentInit, Component, inject, Input } from '@angular/core';
+import { AnswerBase, QuestionBase } from 'e-voting-libraries-ui-kit';
 import { isEmptyAnswer } from '@vp/voter-portal-util-helpers';
-import {
-	AnswerBase,
-	RichTextPipe,
-	QuestionBase,
-	TranslateTextPipe,
-} from 'e-voting-libraries-ui-kit';
+import { Store } from '@ngrx/store';
+import { getChosenAnswer, getVoteShortChoiceReturnCode } from '@vp/voter-portal-ui-state';
 
 @Component({
 	selector: 'vp-verify-vote-question',
 	templateUrl: './verify-vote-question.component.html',
-	imports: [
-		AnswerComponent,
-		IconComponent,
-		TranslatePipe,
-		TranslateTextPipe,
-		RichTextPipe,
-	],
+	standalone: false,
 })
 export class VerifyVoteQuestionComponent<
 	TQuestion extends QuestionBase<TAnswer>,
 	TAnswer extends AnswerBase,
-> implements AfterContentInit {
-	readonly voteIdentification = input.required<string>();
-	readonly ballotIdentification = input.required<string>();
-	readonly question = input.required<TQuestion>();
+> implements AfterContentInit
+{
+	@Input({ required: true }) voteIdentification!: string;
+	@Input({ required: true }) ballotIdentification!: string;
+	@Input({ required: true }) question!: TQuestion;
 
 	chosenAnswer?: TAnswer;
 	isEmptyAnswer?: boolean;
@@ -48,13 +32,13 @@ export class VerifyVoteQuestionComponent<
 		const chosenAnswerIdentification: string =
 			this.store.selectSignal(
 				getChosenAnswer({
-					voteIdentification: this.voteIdentification(),
-					ballotIdentification: this.ballotIdentification(),
-					questionIdentification: this.question().questionIdentification,
+					voteIdentification: this.voteIdentification,
+					ballotIdentification: this.ballotIdentification,
+					questionIdentification: this.question.questionIdentification,
 				}),
 			)()?.answerIdentification ?? '';
 
-		this.chosenAnswer = this.question().answers.find(
+		this.chosenAnswer = this.question.answers.find(
 			(answer) => answer.answerIdentification === chosenAnswerIdentification,
 		);
 
@@ -62,7 +46,7 @@ export class VerifyVoteQuestionComponent<
 			this.isEmptyAnswer = isEmptyAnswer(this.chosenAnswer);
 
 		this.shortChoiceReturnCode = this.store.selectSignal(
-			getVoteShortChoiceReturnCode(this.question().questionIdentification),
+			getVoteShortChoiceReturnCode(this.question.questionIdentification),
 		)()?.shortChoiceReturnCode;
 	}
 }

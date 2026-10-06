@@ -1,26 +1,24 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
-import {PresentationGroup} from "e-voting-libraries-ui-kit";
+import {ElectionTexts, VoteTexts} from "e-voting-libraries-ui-kit";
 import {ShortChoiceReturnCode} from "./short-choice-return-code.types";
-import {AbstentionChoiceReturnCode} from "./abstention-choice-return-codes.types";
-import {ElectoralModelContext} from "./election/electoral-model-context";
 
 /**
  * @property {VerificationCardState} verificationCardState - the verification card state.
- * @property {PresentationGroup[]} [presentationGroups] - the presentation groups containing the texts for the voter.
+ * @property {VoteTexts[]} [votesTexts] - the votes texts for the voter.
+ * @property {ElectionTexts[]} [electionsTexts] - the elections texts for the voter.
  * @property {string} [writeInAlphabet] - the write-in alphabet.
  * @property {ShortChoiceReturnCode[]} [shortChoiceReturnCodes] - the short choice return codes.
  * @property {string} [voteCastReturnCode] - the short vote cast return code.
- * @property {AbstentionChoiceReturnCode[]} [abstentionChoiceReturnCodes] - ACC_i, the Abstention Choice Return Codes for each abstaining presentation group.
  */
 export interface AuthenticateVoterResponse {
 	verificationCardState: VerificationCardState;
-	presentationGroups?: PresentationGroup[];
+	votesTexts?: VoteTexts[];
+	electionsTexts?: ElectionTexts[];
 	writeInAlphabet?: string;
 	shortChoiceReturnCodes?: ShortChoiceReturnCode[];
-	abstentionChoiceReturnCodes?: AbstentionChoiceReturnCode[];
 	voteCastReturnCode?: string;
 }
 
@@ -93,17 +91,18 @@ export interface VotingClientPublicKeys {
 }
 
 /**
- * @property {PresentationGroup[]} presentationGroups - the presentation groups containing texts for the voter.
+ * @property {VoteTexts[]} [votesTexts] - the votes texts for the voter.
+ * @property {ElectionTexts[]} [electionsTexts] - the elections texts for the voter.
  * @property {string[]} [shortChoiceReturnCodes] - the short choice return codes.
- * @property {string} [encryptedAbstentionVector] - the encrypted abstention vector.
  * @property {string} [shortVoteCastReturnCode] - the short vote cast return code.
  */
 export interface VoterMaterial {
-	presentationGroups: PresentationGroup[];
+	votesTexts: VoteTexts[];
+	electionsTexts: ElectionTexts[];
 	shortChoiceReturnCodes?: string[];
-	encryptedAbstentionVector?: string;
 	shortVoteCastReturnCode?: string;
 }
+
 
 /**
  * @property {string} actualVotingOption - the actual voting option entry.
@@ -125,26 +124,11 @@ export interface PrimesMappingTableRaw {
 }
 
 /**
- * @property {number[]} numberOfSelectionsVector - the number of selections vector entries.
- * @property {string[]} domainsOfInfluence - the domains of influence entries.
- * @property {number[]} presentationGroupsVector - the presentation groups vector entries.
- * @property {string[]} abstentionGroupsVector - the abstention groups vector entries.
- */
-export interface ElectoralModelContextRaw {
-	numberOfSelectionsVector: number[];
-	domainsOfInfluence: string[];
-	presentationGroupsVector: number[];
-	abstentionGroupsVector: string[];
-}
-
-/**
  * @property {VerificationCardState} verificationCardState - the verification card state.
  * @property {VoterMaterial} voterMaterial - the voter material.
  * @property {VoterAuthenticationData} voterAuthenticationData - the voter context ids.
  * @property {VerificationCardKeystore} verificationCardKeystore - the verification card keystore.
  * @property {VotingClientPublicKeys} votingClientPublicKeys - contains the public keys.
- * @property {PrimesMappingTableRaw} primesMappingTable - contains the raw primes mapping table.
- * @property {ElectoralModelContextRaw} electoralModelContext - contains the raw electoral model context.
  */
 export interface AuthenticateVoterResponsePayload {
 	verificationCardState: VerificationCardState;
@@ -153,7 +137,6 @@ export interface AuthenticateVoterResponsePayload {
 	verificationCardKeystore: VerificationCardKeystore;
 	votingClientPublicKeys: VotingClientPublicKeys;
 	primesMappingTable: PrimesMappingTableRaw;
-	electoralModelContext: ElectoralModelContextRaw;
 }
 
 export enum VerificationCardState {

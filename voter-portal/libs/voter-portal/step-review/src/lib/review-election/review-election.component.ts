@@ -1,54 +1,34 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {
-	AfterContentInit,
-	Component,
-	Signal,
-	inject,
-	input,
-} from '@angular/core';
-import { Store } from '@ngrx/store';
-import {
-	AccordionElectionComponent,
-	AnswerCandidateComponent,
-	AnswerListComponent,
-} from '@vp/voter-portal-ui-components';
-import { getElectionInformationAnswer } from '@vp/voter-portal-ui-state';
+import { AfterContentInit, Component, inject, Input } from '@angular/core';
 import {
 	ElectionInformation,
 	ElectionInformationAnswers,
 } from 'e-voting-libraries-ui-kit';
+import { Store } from '@ngrx/store';
+import { getElectionInformationAnswer } from '@vp/voter-portal-ui-state';
 
 @Component({
 	selector: 'vp-review-election',
 	templateUrl: './review-election.component.html',
-	imports: [
-		AccordionElectionComponent,
-		AnswerListComponent,
-		AnswerCandidateComponent,
-	],
+	standalone: false,
 })
 export class ReviewElectionComponent implements AfterContentInit {
-	readonly electionGroupIdentification = input.required<string>();
-	readonly electionInformation = input.required<ElectionInformation>();
-	readonly hasAbstained = input(false);
+	@Input({ required: true }) electionGroupIdentification!: string;
+	@Input({ required: true }) electionInformation!: ElectionInformation;
 
-	private electionInformationAnswersSignal?: Signal<ElectionInformationAnswers | undefined>;
+	electionInformationAnswers?: ElectionInformationAnswers;
 
 	private readonly store = inject(Store);
 
 	ngAfterContentInit(): void {
-		this.electionInformationAnswersSignal = this.store.selectSignal(
+		this.electionInformationAnswers = this.store.selectSignal(
 			getElectionInformationAnswer({
-				electionGroupIdentification: this.electionGroupIdentification(),
+				electionGroupIdentification: this.electionGroupIdentification,
 				electionIdentification:
-					this.electionInformation().election.electionIdentification,
+					this.electionInformation.election.electionIdentification,
 			}),
-		);
-	}
-
-	get electionInformationAnswers(): ElectionInformationAnswers | undefined {
-		return this.electionInformationAnswersSignal?.();
+		)();
 	}
 }

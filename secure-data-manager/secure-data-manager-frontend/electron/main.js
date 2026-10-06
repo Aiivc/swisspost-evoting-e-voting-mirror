@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 const {BrowserWindow, app, screen, ipcMain, Menu} = require('electron');
 const {dirname, join} = require('path');
@@ -119,14 +119,7 @@ ipcMain.on('startup-sdm-backend', (event, args) => {
 
 	const script = isWindows ? 'backend-server.bat' : 'backend-server.sh';
 
-	const spawnArgs = ['startup'];
-	if (args.useWindow) {
-		spawnArgs.push('-w');
-	}
-	spawnArgs.push('-p', `profile_${args.profileId}`);
-	if (args.debug) {
-		spawnArgs.push('-d', `${modeConfig.debugPort}`);
-	}
+	const spawnArgs = ['startup', args.useWindow ? ' -w' : '', '-p', `profile_${args.profileId}`, args.debug ? '-d' : '', args.debug ? `${modeConfig.debugPort}` : ''];
 
 	if (args.proxyFilename && PROXY_FILENAME_PATTERN.test(args.proxyFilename)) {
 		spawnArgs.push('-f', args.proxyFilename);
@@ -167,9 +160,7 @@ const shutdownBackendProcess = (e, useWindow) => {
 
 		const shutdownProcess = spawn(
 			script,
-			useWindow
-				? ['shutdown', '-w', '-i', `${sdmBackendProcess.pid}`]
-				: ['shutdown', '-i', `${sdmBackendProcess.pid}`],
+			['shutdown', useWindow ? ' -w' : '', '-i', `${sdmBackendProcess.pid}`],
 			{cwd: exePath + '/resources/', shell: true},
 		);
 

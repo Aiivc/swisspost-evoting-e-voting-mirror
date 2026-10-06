@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -16,9 +17,7 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
-
+import java.io.IOException;
 import java.security.SignatureException;
 import java.util.Optional;
 
@@ -26,14 +25,14 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.json.JsonMapper;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -51,7 +50,7 @@ import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePay
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessage;
@@ -61,7 +60,6 @@ import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 import ch.post.it.evoting.votingserver.process.BallotBoxRepository;
 import ch.post.it.evoting.votingserver.process.BallotBoxService;
-import ch.post.it.evoting.votingserver.process.BallotBoxStateService;
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.process.ElectionEventRepository;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -79,7 +77,6 @@ import ch.post.it.evoting.votingserver.process.VerificationCardStateRepository;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateService;
 import ch.post.it.evoting.votingserver.process.voting.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTableSupplier;
-import ch.post.it.evoting.votingserver.process.voting.sendvote.EncryptedAbstentionVector;
 import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCAlgorithm;
 import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCService;
 import ch.post.it.evoting.votingserver.shelf.WorkflowShelfService;
@@ -88,13 +85,10 @@ class VoteCastReturnCodeServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
-	private static final JsonMapper jsonMapper = DomainJsonMapper.getNewInstance();
-	private static final Serializer serializer = new Serializer(jsonMapper);
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static final Serializer serializer = new Serializer(objectMapper);
 	private static final String FIRST_CORRELATION_ID = "1234567788990";
 	private static final String SECOND_CORRELATION_ID = "9876543210";
-	// Must be a multiple of 4 to be a valid base64 string when generating a random string.
-	private static final int ENCRYPTED_ABSTENTION_VECTOR_LENGTH = 52;
-
 	private static VoteCastReturnCodeService voteCastReturnCodeService;
 	private static SignatureKeystore<Alias> signatureKeystoreService;
 	private static ElectionEventRepository electionEventRepository;
@@ -105,8 +99,8 @@ class VoteCastReturnCodeServiceTest {
 	private static ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
 	private static MessageHandler messageHandler;
 	private static InProgressMessageService inProgressMessageService;
-	private static VerificationCardStateService verificationCardStateService;
 
+	private static VerificationCardStateService verificationCardStateService;
 	private ContextIds contextIds;
 	private GqElement confirmationKey;
 
@@ -121,9 +115,8 @@ class VoteCastReturnCodeServiceTest {
 		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
 				verificationCardSetRepository);
 		final BallotBoxRepository ballotBoxRepository = mock(BallotBoxRepository.class);
-		ballotBoxService = spy(new BallotBoxService(jsonMapper, ballotBoxRepository, electionEventService, verificationCardSetService,
-				mock(BallotBoxStateService.class)));
-		verificationCardService = new VerificationCardService(ballotBoxService, verificationCardRepository, verificationCardStateService);
+		ballotBoxService = spy(new BallotBoxService(objectMapper, ballotBoxRepository, electionEventService, verificationCardSetService));
+		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService, ballotBoxService);
 		signatureKeystoreService = mock(SignatureKeystore.class);
 
 		returnCodesMappingTableRepository = mock(ReturnCodesMappingTableRepository.class);
@@ -132,8 +125,8 @@ class VoteCastReturnCodeServiceTest {
 		final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier = new ReturnCodesMappingTableSupplier(returnCodesMappingTableService);
 		final IdentifierValidationService identifierValidationService = mock(IdentifierValidationService.class);
 		doNothing().when(identifierValidationService).validateContextIds(any());
-		final ExtractVCCAlgorithm extractVCCAlgorithm = new ExtractVCCAlgorithm(HashFactory.createHash(), BaseEncodingFactory.createBase64(),
-				SymmetricFactory.createSymmetric(), KeyDerivationFactory.createKeyDerivation());
+		final ExtractVCCAlgorithm extractVCCAlgorithm = new ExtractVCCAlgorithm(HashFactory.createHash(), SymmetricFactory.createSymmetric(),
+				KeyDerivationFactory.createKeyDerivation());
 		final ExtractVCCService extractVCCService = new ExtractVCCService(extractVCCAlgorithm, electionEventService,
 				identifierValidationService, returnCodesMappingTableSupplier);
 
@@ -186,7 +179,7 @@ class VoteCastReturnCodeServiceTest {
 		final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload3 = getControlComponenthlVCCPayload(3, encryptionGroup);
 		final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload4 = getControlComponenthlVCCPayload(4, encryptionGroup);
 
-		when(messageHandler.sendMessage(any(), eq(FIRST_CORRELATION_ID))).then(_ -> {
+		when(messageHandler.sendMessage(any(), eq(FIRST_CORRELATION_ID))).then(onCall -> {
 			voteCastReturnCodeService.onResponseLongVoteCastReturnCodesShareHash(FIRST_CORRELATION_ID,
 					ImmutableList.of(controlComponenthlVCCSharePayload1,
 							controlComponenthlVCCSharePayload2,
@@ -248,7 +241,7 @@ class VoteCastReturnCodeServiceTest {
 
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
-		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(_ -> {
+		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
 			voteCastReturnCodeService.onResponseLongVoteCastReturnCodesShareVerify(SECOND_CORRELATION_ID, ImmutableList.of(
 					controlComponentlVCCSharePayload1,
 					controlComponentlVCCSharePayload2,
@@ -264,10 +257,7 @@ class VoteCastReturnCodeServiceTest {
 						controlComponentlVCCSharePayload4));
 
 		final ImmutableList<String> shortChoiceReturnCodes = random.genUniqueDecimalStrings(4, 5);
-		final String abstentionVectorValue = random.genRandomString(ENCRYPTED_ABSTENTION_VECTOR_LENGTH, base64Alphabet);
-		final EncryptedAbstentionVector encryptedAbstentionVector = new EncryptedAbstentionVector(abstentionVectorValue);
-		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes, encryptedAbstentionVector);
-
+		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey));
 		final String expectedErrorMessage = String.format(
@@ -309,7 +299,7 @@ class VoteCastReturnCodeServiceTest {
 				new ConfirmationKey(contextIds, confirmationKey), true,
 				new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 
-		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(_ -> {
+		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
 			voteCastReturnCodeService.onResponseLongVoteCastReturnCodesShareVerify(SECOND_CORRELATION_ID,
 					ImmutableList.of(controlComponentlVCCSharePayload1,
 							controlComponentlVCCSharePayload2,
@@ -324,10 +314,8 @@ class VoteCastReturnCodeServiceTest {
 						controlComponentlVCCSharePayload3,
 						controlComponentlVCCSharePayload4));
 
-		final ImmutableList<String> shortChoiceReturnCodes = random.genUniqueDecimalStrings(SHORT_CHOICE_RETURN_CODE_LENGTH, 5);
-		final String abstentionVectorValue = random.genRandomString(ENCRYPTED_ABSTENTION_VECTOR_LENGTH, base64Alphabet);
-		final EncryptedAbstentionVector encryptedAbstentionVector = new EncryptedAbstentionVector(abstentionVectorValue);
-		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes, encryptedAbstentionVector);
+		final ImmutableList<String> shortChoiceReturnCodes = random.genUniqueDecimalStrings(4, 5);
+		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 
 		doReturn(0).when(verificationCardStateService).getNextConfirmationAttemptId(anyString());
 
@@ -378,7 +366,7 @@ class VoteCastReturnCodeServiceTest {
 
 		doReturn(Optional.empty()).when(returnCodesMappingTableRepository).findByHashedLongReturnCode(eq(verificationCardSetId), anyString());
 
-		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(_ -> {
+		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
 			voteCastReturnCodeService.onResponseLongVoteCastReturnCodesShareVerify(SECOND_CORRELATION_ID, ImmutableList.of(
 					controlComponentlVCCSharePayload1,
 					controlComponentlVCCSharePayload2,
@@ -395,9 +383,7 @@ class VoteCastReturnCodeServiceTest {
 						controlComponentlVCCSharePayload4));
 
 		final ImmutableList<String> shortChoiceReturnCodes = random.genUniqueDecimalStrings(4, 5);
-		final String abstentionVectorValue = random.genRandomString(ENCRYPTED_ABSTENTION_VECTOR_LENGTH, base64Alphabet);
-		final EncryptedAbstentionVector encryptedAbstentionVector = new EncryptedAbstentionVector(abstentionVectorValue);
-		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes, encryptedAbstentionVector);
+		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 
 		doReturn(0).when(verificationCardStateService).getNextConfirmationAttemptId(anyString());
 
@@ -410,13 +396,13 @@ class VoteCastReturnCodeServiceTest {
 	}
 
 	@Test
-	void testExceptionSerializationDeserialization() {
+	void testExceptionSerializationDeserialization() throws IOException {
 		final ConfirmationKeyInvalidException exception = new ConfirmationKeyInvalidException("blabla", 23);
 
-		final byte[] bytes = jsonMapper.writeValueAsBytes(exception);
+		final byte[] bytes = objectMapper.writeValueAsBytes(exception);
 		assertNotNull(bytes);
 
-		final ConfirmationKeyInvalidException exception2 = jsonMapper.readValue(bytes, ConfirmationKeyInvalidException.class);
+		final ConfirmationKeyInvalidException exception2 = objectMapper.readValue(bytes, ConfirmationKeyInvalidException.class);
 		assertNotNull(exception2);
 	}
 

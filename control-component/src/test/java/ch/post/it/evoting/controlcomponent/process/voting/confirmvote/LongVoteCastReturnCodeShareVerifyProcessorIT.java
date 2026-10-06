@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.confirmvote;
 
@@ -29,6 +29,8 @@ import jakarta.jms.Message;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestSigner;
@@ -66,8 +68,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
-import tools.jackson.databind.json.JsonMapper;
-
 class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 
 	private static ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload;
@@ -75,7 +75,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 	private static GqGroup gqGroup;
 
 	@Autowired
-	private JsonMapper jsonMapper;
+	private ObjectMapper objectMapper;
 
 	@BeforeAll
 	@SuppressWarnings("java:S117")
@@ -192,9 +192,9 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 	}
 
 	@Test
-	void happyPath() throws JMSException {
+	void happyPath() throws IOException, JMSException {
 		final String correlationId = UUID.randomUUID().toString();
-		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, jsonMapper.writeValueAsBytes(controlComponenthlVCCRequestPayload),
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, objectMapper.writeValueAsBytes(controlComponenthlVCCRequestPayload),
 				jmsMessage -> {
 					jmsMessage.setJMSCorrelationID(correlationId);
 					jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, controlComponenthlVCCRequestPayload.getClass().getName());
@@ -207,7 +207,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		assertNotNull(responseMessage);
 
 		final ControlComponentlVCCSharePayload responsePayload =
-				jsonMapper.readValue(responseMessage.getBody(byte[].class), ControlComponentlVCCSharePayload.class);
+				objectMapper.readValue(responseMessage.getBody(byte[].class), ControlComponentlVCCSharePayload.class);
 
 		assertTrue(responsePayload.isVerified());
 		assertEquals(gqGroup, responsePayload.getEncryptionGroup());

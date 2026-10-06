@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
@@ -23,7 +23,6 @@ public enum WorkflowExceptionCode {
 	CONFIGURE_VOTER_PORTAL_INVALID,
 	// Mix download
 	VOTER_PORTAL_NOT_ENABLED,
-	BALLOT_BOX_MIXING_ERROR,
 	// Decrypt
 	BALLOT_BOX_NOT_CLOSED,
 	INVALID_SIGNATURE,

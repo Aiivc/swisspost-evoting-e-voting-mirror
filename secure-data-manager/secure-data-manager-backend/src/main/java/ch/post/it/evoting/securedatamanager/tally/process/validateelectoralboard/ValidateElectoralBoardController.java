@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.validateelectoralboard;
 
@@ -69,7 +69,7 @@ public class ValidateElectoralBoardController {
 
 		try {
 			return verifyElectoralBoardPasswordService.verifyElectoralBoardMemberPassword(electionEventId, memberIndex, electoralBoardMemberPassword);
-		} catch (final InvalidPayloadSignatureException _) {
+		} catch (final InvalidPayloadSignatureException e) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, Constants.PAYLOAD_SIGNATURE_IS_INVALID);
 		}
 	}

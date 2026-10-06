@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {
 	AuthenticateVoterResponsePayload,
@@ -10,12 +10,9 @@ import {
 	VotingClientPublicKeys
 } from "../authenticate-voter.types";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {validateBase64String, validateTranslatableText, validateUUID, validateXsToken} from "./validations";
+import {validateBase64String, validateUUID} from "./validations";
 import {validateShortChoiceReturnCodes} from "./short-choice-return-code-validation";
 import {validateShortVoteCastReturnCodes} from "./short-vote-cast-return-code-validation";
-import {validateVoteTexts} from "./vote-texts-validation";
-import {validateElectionTexts} from "./election-texts-validation";
-import {PresentationGroup} from "e-voting-libraries-ui-kit";
 
 /**
  * Validates the authenticate voter response payload.
@@ -31,9 +28,8 @@ export function validateAuthenticateVoterResponsePayload(toValidate: Authenticat
 		validateVoterAuthenticationData(toValidate.voterAuthenticationData);
 		validateVerificationCardKeystore(toValidate.verificationCardKeystore);
 		validateVotingClientPublicKeys(toValidate.votingClientPublicKeys);
-		// In order to further validate the primes mapping table, the primitives parameters must be parsed. This is done in primitives-params-parser.ts.
 		checkNotNull(toValidate.primesMappingTable);
-		checkNotNull(toValidate.electoralModelContext);
+		// In order to further validate the primes mapping table, the primitives parameters must be parsed. This is done in primitives-params-parser.ts.
 	}
 }
 
@@ -55,42 +51,25 @@ function validateVoterMaterial(voterMaterial: VoterMaterial, verificationCardSta
 	checkNotNull(voterMaterial);
 	switch (verificationCardState) {
 		case VerificationCardState.INITIAL:
-			validatePresentationGroup(voterMaterial.presentationGroups);
+			checkArgument(voterMaterial.votesTexts.length !== 0 || voterMaterial.electionsTexts.length !== 0,
+				"There must be at least one vote texts or election texts.");
 			checkArgument(voterMaterial.shortChoiceReturnCodes === undefined);
-			checkArgument(voterMaterial.encryptedAbstentionVector === undefined);
 			checkArgument(voterMaterial.shortVoteCastReturnCode === undefined);
 			break;
 		case VerificationCardState.SENT:
-			validatePresentationGroup(voterMaterial.presentationGroups);
+			checkArgument(voterMaterial.votesTexts.length !== 0 || voterMaterial.electionsTexts.length !== 0,
+				"There must be at least one vote texts or election texts.");
 			validateShortChoiceReturnCodes(voterMaterial.shortChoiceReturnCodes);
-			validateEncryptedAbstentionVector(voterMaterial.encryptedAbstentionVector);
 			checkArgument(voterMaterial.shortVoteCastReturnCode === undefined);
 			break;
 		case VerificationCardState.CONFIRMED:
-			checkArgument(voterMaterial.presentationGroups.length === 0, "There must be no presentationGroup.");
+			checkArgument(voterMaterial.votesTexts.length === 0, "There must be no vote texts.");
+			checkArgument(voterMaterial.electionsTexts.length === 0, "There must be no election texts.");
 			checkArgument(voterMaterial.shortChoiceReturnCodes === undefined);
-			checkArgument(voterMaterial.encryptedAbstentionVector === undefined);
 			validateShortVoteCastReturnCodes(voterMaterial.shortVoteCastReturnCode);
 			break;
 		default:
 	}
-}
-
-function validatePresentationGroup(presentationGroups: PresentationGroup[]): void {
-	checkNotNull(presentationGroups);
-	checkArgument(presentationGroups.length !== 0, "There must be at least one presentationGroup.");
-
-	presentationGroups.forEach(presentationGroup => {
-		validateXsToken(presentationGroup.presentationGroupIdentification)
-		checkArgument(presentationGroup.position > 0, "The presentation group position must be strictly positive.");
-		validateTranslatableText(presentationGroup.presentationGroupDescriptions);
-		presentationGroup.votesTexts.forEach(votesTexts => validateVoteTexts(votesTexts));
-		presentationGroup.electionsTexts.forEach(electionTexts => validateElectionTexts(electionTexts));
-	})
-}
-
-function validateEncryptedAbstentionVector(encryptedAbstentionVector: string): void {
-	checkNotNull(encryptedAbstentionVector);
 }
 
 function validateVoterAuthenticationData(voterAuthenticationData: VoterAuthenticationData): void {

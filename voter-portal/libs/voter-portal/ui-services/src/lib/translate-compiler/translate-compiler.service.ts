@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { inject, Injectable } from '@angular/core';
 import {
@@ -30,18 +30,15 @@ export class SwpTranslateCompiler implements TranslateCompiler {
 	): InterpolatableTranslationObject {
 		const placeholderRegex = /{{config:([^}]+)}}/g;
 
-		const parsedTranslations: InterpolatableTranslationObject = {};
+		const parsedTranslations: TranslationObject = {};
 		Object.entries(translations).forEach(([key, translation]) => {
 			if (typeof translation === 'string') {
 				parsedTranslations[key] = translation.replace(
 					placeholderRegex,
 					this.replacePlaceholder(lang.toUpperCase())
 				);
-			} else if (translation && typeof translation === 'object' && !Array.isArray(translation)) {
-				parsedTranslations[key] = this.compileTranslations(translation as TranslationObject, lang);
 			} else {
-				// For arrays, null, undefined, keep as is
-				parsedTranslations[key] = translation;
+				parsedTranslations[key] = this.compileTranslations(translation, lang);
 			}
 		});
 
@@ -58,12 +55,6 @@ export class SwpTranslateCompiler implements TranslateCompiler {
 				lang in placeholders[placeholderKey]
 			) {
 				return placeholders[placeholderKey][lang as keyof TranslatableText] ?? "";
-			}
-
-			// Add landingPageRedirectUrl in the placeholders
-			const landingPageRedirectUrl = this.config()?.landingPageRedirectUrl;
-			if (landingPageRedirectUrl && placeholderKey === 'landingPageRedirectUrl') {
-				return landingPageRedirectUrl;
 			}
 
 			return match ?? "";

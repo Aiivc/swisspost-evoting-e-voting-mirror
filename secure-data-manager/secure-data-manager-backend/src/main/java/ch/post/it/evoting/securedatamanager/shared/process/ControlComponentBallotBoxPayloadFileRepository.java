@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -15,23 +15,23 @@ import java.nio.file.Path;
 
 import org.springframework.stereotype.Repository;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @Repository
 public class ControlComponentBallotBoxPayloadFileRepository {
 
 	private static final String FILE_PREFIX = "controlComponentBallotBoxPayload_";
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final PathResolver payloadResolver;
 
-	public ControlComponentBallotBoxPayloadFileRepository(final ObjectMapper objectMapper, final PathResolver payloadResolver) {
-		this.objectMapper = objectMapper;
+	public ControlComponentBallotBoxPayloadFileRepository(final JsonMapper jsonMapper, final PathResolver payloadResolver) {
+		this.jsonMapper = jsonMapper;
 		this.payloadResolver = payloadResolver;
 	}
 
@@ -42,13 +42,7 @@ public class ControlComponentBallotBoxPayloadFileRepository {
 
 		final Path payloadPath = payloadPath(electionEventId, ballotBoxId, nodeId);
 
-		try {
-			return objectMapper.readValue(payloadPath.toFile(), ControlComponentBallotBoxPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Unable to read the control component ballot box payload file. [electionEventId: %s, ballotBoxId: %s, nodeId: %d]",
-							electionEventId, ballotBoxId, nodeId), e);
-		}
+		return jsonMapper.readValue(payloadPath.toFile(), ControlComponentBallotBoxPayload.class);
 	}
 
 	/**
@@ -63,7 +57,7 @@ public class ControlComponentBallotBoxPayloadFileRepository {
 		checkNotNull(controlComponentBallotBoxPayloads);
 
 		final int numberOfPayloads = controlComponentBallotBoxPayloads.size();
-		final int expectedNumberOfPayloads = ControlComponentNode.ids().size();
+		final int expectedNumberOfPayloads = ControlComponentNode.numberOfIds();
 		checkArgument(numberOfPayloads == expectedNumberOfPayloads, "Wrong number of payload to save. [actual: %s, expected: %s]", numberOfPayloads,
 				expectedNumberOfPayloads);
 
@@ -85,7 +79,7 @@ public class ControlComponentBallotBoxPayloadFileRepository {
 
 					try {
 						final Path filePath = Files.createFile(payloadPath);
-						objectMapper.writeValue(filePath.toFile(), controlComponentBallotBoxPayload);
+						jsonMapper.writeValue(filePath.toFile(), controlComponentBallotBoxPayload);
 					} catch (final IOException e) {
 						throw new UncheckedIOException("Failed to write payload to file system.", e);
 					}

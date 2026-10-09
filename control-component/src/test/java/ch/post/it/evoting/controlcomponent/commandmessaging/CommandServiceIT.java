@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.commandmessaging;
 
@@ -64,10 +64,9 @@ class CommandServiceIT {
 
 		final ImmutableByteArray requestPayloadHash = new ImmutableByteArray(requestPayloadHashBytes);
 		final ImmutableByteArray responsePayloadHash = new ImmutableByteArray(responsePayloadHashBytes);
-		final ImmutableByteArray responsePayload = new ImmutableByteArray(responsePayloadBytes);
 
-		commandService.save(commandIdOneNodeOne, requestPayloadHash, Instant.now(), responsePayloadHash, responsePayload, Instant.now());
-		commandService.save(commandIdOneNodeTwo, requestPayloadHash, Instant.now(), responsePayloadHash, responsePayload, Instant.now());
+		commandService.save(commandIdOneNodeOne, requestPayloadHash, Instant.now(), responsePayloadHash, Instant.now());
+		commandService.save(commandIdOneNodeTwo, requestPayloadHash, Instant.now(), responsePayloadHash, Instant.now());
 	}
 
 	@Test

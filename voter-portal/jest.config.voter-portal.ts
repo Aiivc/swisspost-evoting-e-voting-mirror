@@ -1,17 +1,17 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {getJestProjectsAsync} from '@nx/jest';
+import { getJestProjectsAsync } from '@nx/jest';
 
 export default async () => {
-	const projects = await getJestProjectsAsync();
+    const projects = await getJestProjectsAsync();
 
-	// Filter out the lading page application and its libraries
-	const filteredProjects = projects.filter((project) => {
-		return !project.match(/^<rootDir>\\(apps|libs)\\landing-page/);
-	});
+    // Filter out the lading page application and its libraries
+    const filteredProjects = projects.filter(project => {
+        return !project.match(/^<rootDir>\\(apps|libs)\\landing-page/);
+    });
 
-	return {
-		projects: filteredProjects,
-	};
+    return {
+        projects: filteredProjects,
+    };
 };

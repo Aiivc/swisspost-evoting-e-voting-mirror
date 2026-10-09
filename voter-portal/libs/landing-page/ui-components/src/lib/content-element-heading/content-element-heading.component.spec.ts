@@ -1,57 +1,68 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {DynamicHeadingComponent} from '@vp/shared-ui-components';
-import {MockComponent, MockPipe} from 'ng-mocks';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ContentElementHeadingComponent} from './content-element-heading.component';
-import {MarkdownPipe, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DynamicHeadingComponent } from '@vp/shared-ui-components';
+import { RichTextPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import { MockComponent, MockPipe } from 'ng-mocks';
+import { ContentElementHeadingComponent } from './content-element-heading.component';
 
 describe('ContentElementHeadingComponent', () => {
-	let component: ContentElementHeadingComponent;
-	let fixture: ComponentFixture<ContentElementHeadingComponent>;
+    let component: ContentElementHeadingComponent;
+    let fixture: ComponentFixture<ContentElementHeadingComponent>;
 
-	beforeEach(async () => {
-		await TestBed.configureTestingModule({
-			imports: [
-				ContentElementHeadingComponent,
-				MockComponent(DynamicHeadingComponent),
-				MockPipe(MarkdownPipe),
-				MockPipe(TranslateTextPipe)
-			]
-		}).compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [
+                ContentElementHeadingComponent,
+                MockComponent(DynamicHeadingComponent),
+                MockPipe(RichTextPipe),
+                MockPipe(TranslateTextPipe),
+            ],
+        }).compileComponents();
 
-		fixture = TestBed.createComponent(ContentElementHeadingComponent);
-		component = fixture.componentInstance;
-	});
+        fixture = TestBed.createComponent(ContentElementHeadingComponent);
+        component = fixture.componentInstance;
+    });
 
-	it('creates the component when element is provided', () => {
-		component.element = { heading: 'Title', level: 2 } as any;
-		fixture.detectChanges();
-		expect(component).toBeTruthy();
-	});
+    it('creates the component when element is provided', () => {
+        fixture.componentRef.setInput('element', {
+            heading: 'Title',
+            level: 2,
+        } as any);
+        fixture.detectChanges();
+        expect(component).toBeTruthy();
+    });
 
-	it('throws an error if element is undefined', () => {
-		// @ts-expect-error
-		component.element = undefined;
-		expect(() => fixture.detectChanges()).toThrow();
-	});
+    it('throws an error if element is undefined', () => {
+        fixture.componentRef.setInput('element', undefined);
+        expect(() => fixture.detectChanges()).toThrow();
+    });
 
-	it('handles a heading with a specific level', () => {
-		component.element = { heading: 'Level 3 Title', level: 3 } as any;
-		fixture.detectChanges();
-		expect(component.element.level).toBe(3);
-	});
+    it('handles a heading with a specific level', () => {
+        fixture.componentRef.setInput('element', {
+            heading: 'Level 3 Title',
+            level: 3,
+        } as any);
+        fixture.detectChanges();
+        expect(component.element().level).toBe(3);
+    });
 
-	it('handles the minimum heading level', () => {
-		component.element = { heading: 'Title', level: 1 } as any;
-		fixture.detectChanges();
-		expect(component.element.level).toBe(1);
-	});
+    it('handles the minimum heading level', () => {
+        fixture.componentRef.setInput('element', {
+            heading: 'Title',
+            level: 1,
+        } as any);
+        fixture.detectChanges();
+        expect(component.element().level).toBe(1);
+    });
 
-	it('handles the maximum heading level', () => {
-		component.element = { heading: 'Title', level: 6 } as any;
-		fixture.detectChanges();
-		expect(component.element.level).toBe(6);
-	});
+    it('handles the maximum heading level', () => {
+        fixture.componentRef.setInput('element', {
+            heading: 'Title',
+            level: 6,
+        } as any);
+        fixture.detectChanges();
+        expect(component.element().level).toBe(6);
+    });
 });

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.idempotence;
 
@@ -32,8 +32,8 @@ public class IdempotenceService<T extends Supplier<String>> {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW) // Ensure all processing is atomically executed in its own transaction.
-	public <U, P extends Hashable> U execute(final T context, final String executionKey, final P payload, final Supplier<U> execution,
-			final Supplier<U> getter) {
+	public <U, P extends Hashable> IdempotentResult<U> execute(final T context, final String executionKey, final P payload,
+			final Supplier<U> execution, final Supplier<U> getter) {
 
 		final IdempotentExecutionId idempotentExecutionId = new IdempotentExecutionId(context.get(), executionKey);
 		final ImmutableByteArray payloadHash = hash.recursiveHash(payload);
@@ -41,7 +41,7 @@ public class IdempotenceService<T extends Supplier<String>> {
 		if (!exists(idempotentExecutionId)) {
 			final U result = execution.get();
 			save(idempotentExecutionId, payloadHash);
-			return result;
+			return new IdempotentResult<>(result, false);
 		} else {
 			final ImmutableByteArray executedPayloadHash = load(idempotentExecutionId);
 			if (!payloadHash.equals(executedPayloadHash)) {
@@ -50,7 +50,7 @@ public class IdempotenceService<T extends Supplier<String>> {
 								executionKey));
 			}
 			LOGGER.warn("Execution bypassed. [context: {}, executionKey: {}]", context.get(), executionKey);
-			return getter.get();
+			return new IdempotentResult<>(getter.get(), true);
 		}
 	}
 

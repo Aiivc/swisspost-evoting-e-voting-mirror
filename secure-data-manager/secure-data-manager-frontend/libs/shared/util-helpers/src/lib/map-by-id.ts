@@ -1,14 +1,12 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-export function mapById<T extends { id: unknown }>(
-  array: T[],
-): ReadonlyMap<T['id'], T> {
-  const map = new Map();
+export function mapById<T extends { id: unknown }>(array: T[]): ReadonlyMap<T['id'], T> {
+    const map = new Map();
 
-  array.forEach((item) => {
-    map.set(item.id, item);
-  });
+    array.forEach(item => {
+        map.set(item.id, item);
+    });
 
-  return map;
+    return map;
 }

@@ -1,14 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray.concat;
 import static ch.post.it.evoting.cryptoprimitives.utils.ByteArrays.cutToBitLength;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.ExtendedAuthenticationFactorValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -19,6 +19,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @Service
@@ -42,13 +43,10 @@ public class DeriveBaseAuthenticationChallengeAlgorithm {
 	/**
 	 * Derives the base authentication challenge for the given election event from the given start voting key and extended authentication factor
 	 *
-	 * @param electionEventId                    ee, the identifier of the election event. Must be a valid UUID.
-	 * @param extendedAuthenticationFactorLength l<sub>EA</sub>, character length of the extended authentication factor. Must be part of the possible
-	 *                                           extended authentication factor character lengths.
-	 * @param startVotingKey                     SVK<sub>id</sub>, a start voting key. Must be a valid Base32 string without padding of length
-	 *                                           l<sub>SVK</sub>.
-	 * @param extendedAuthenticationFactor       EA<sub>id</sub>, an extended authentication factor. Must be a valid Base10 string of length
-	 *                                           l<sub>EA</sub>.
+	 * @param electionEventId              ee, the identifier of the election event. Must be a valid UUID.
+	 * @param startVotingKey               SVK<sub>id</sub>, a start voting key. Must be a valid Base32 string without padding of length
+	 *                                     l<sub>SVK</sub>.
+	 * @param extendedAuthenticationFactor EA<sub>id</sub>, an extended authentication factor. Must be non-null.
 	 * @return the base authentication challenge as a string.
 	 * @throws NullPointerException      if any of the inputs is null.
 	 * @throws FailedValidationException if
@@ -63,16 +61,15 @@ public class DeriveBaseAuthenticationChallengeAlgorithm {
 	 *                                   </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public String deriveBaseAuthenticationChallenge(final String electionEventId, final int extendedAuthenticationFactorLength,
-			final String startVotingKey, final String extendedAuthenticationFactor) {
+	public String deriveBaseAuthenticationChallenge(final String electionEventId, final String startVotingKey,
+			final ExtendedAuthenticationFactor extendedAuthenticationFactor) {
 
 		// Context.
 		final String ee = validateUUID(electionEventId);
-		final int l_EA = extendedAuthenticationFactorLength;
 
 		// Input.
 		final String SVK_id = validate(startVotingKey);
-		final String EA_id = validate(extendedAuthenticationFactor, l_EA);
+		final String EA_id = checkNotNull(extendedAuthenticationFactor).value();
 
 		// Operation.
 		final ImmutableByteArray salt_auth = cutToBitLength(hash.recursiveHash(HashableString.from(ee), HashableString.from("hAuth")), 128);

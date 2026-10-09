@@ -1,7 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.upload;
+
+import static com.google.common.base.Preconditions.checkArgument;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +23,7 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 @RequestMapping("/sdm-online/upload")
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class UploadController {
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(UploadController.class);
 
 	private final UploadService uploadService;
@@ -33,10 +36,13 @@ public class UploadController {
 		this.electionEventService = electionEventService;
 	}
 
-	@PostMapping()
+	@PostMapping
 	public void upload(
 			@RequestBody
 			final int day) {
+
+		checkArgument(day == 1 || day == 2, "Day value must be 1 or 2. [day: %s]", day);
+
 		final String electionEventId = electionEventService.findElectionEventId();
 
 		final WorkflowStep uploadConfigurationStep = WorkflowStep.getUploadConfigurationStep(day);
@@ -47,4 +53,5 @@ public class UploadController {
 
 		LOGGER.info("The upload has been started. [electionEventId: {}]", electionEventId);
 	}
+
 }

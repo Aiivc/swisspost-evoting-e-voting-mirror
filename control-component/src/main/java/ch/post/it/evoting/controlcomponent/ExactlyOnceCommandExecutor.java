@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -142,7 +142,7 @@ public class ExactlyOnceCommandExecutor {
 			final T responsePayload = task.call();
 			final ImmutableByteArray responsePayloadHash = hash.recursiveHash(responsePayload);
 			serializedResponsePayload = serializer.apply(responsePayload);
-			commandService.save(commandId, requestPayloadHash, requestTimestamp, responsePayloadHash, serializedResponsePayload, Instant.now());
+			commandService.save(commandId, requestPayloadHash, requestTimestamp, responsePayloadHash, Instant.now());
 		} catch (final Exception e) {
 			platformTransactionManager.rollback(transaction);
 			throw new IllegalStateException("Failed to execute exactly once command.", e);

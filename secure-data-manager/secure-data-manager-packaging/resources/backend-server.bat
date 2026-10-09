@@ -29,7 +29,7 @@ if not "%PROFILE%" == "true" echo Missing "-p [profile]" & goto :end
 
 REM Java configuration
 set "JAVA_BIN=embedded-jre\bin\java"
-set "JVM_OPTIONS=-Xms20G -Xmx20G -Dmemory.chunk.size=1024000 -Dstorage.diskCache.bufferSize=7800"
+set "JVM_OPTIONS=-Xms20G -Xmx20G -XX:+UseAllWindowsProcessorGroups"
 
 REM Debug
 if "%DEBUG_ENABLED%" == "true" set "SDM_DEBUG=-Djava.rmi.server.hostname=localhost -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=%DEBUG_PORT%"
@@ -48,11 +48,13 @@ if "%DEBUG_ENABLED%" == "true" (
     echo %STARTUP% > startup-command.txt
 )
 
-REM Start Spring boot backend server
+REM Start Spring boot backend server.
+REM In window mode, "start /wait" opens a visible console for the backend and keeps
+REM this shell alive as its parent, so Electron can stop the whole tree by its PID.
 if "%USE_WINDOW%" == "true" (
-	start "sdm-backend-service" %STARTUP%
+    start "sdm-backend-service" /wait %STARTUP%
 ) else (
-	%STARTUP%
+    %STARTUP%
 )
 goto :end
 
@@ -65,11 +67,10 @@ REM Loop through arguments
 if "%2" == "-i" set "PID=%3" & shift & shift & goto :setShutdownOptions
 if "%2" == "-w" set "USE_WINDOW=true" & shift & goto :setShutdownOptions
 
-rem Shutdown Spring boot backend server
+REM Shutdown Spring boot backend server.
+REM The PID is the shell that owns the backend process (foreground or "start /wait"),
+REM so /T stops the whole process tree, including the Java process.
 taskkill /PID %PID% /T /F
-if "%USE_WINDOW%" == "true" (
-	taskkill /FI "WindowTitle eq sdm-backend-service*" /T /F
-)
 goto :end
 
 :end

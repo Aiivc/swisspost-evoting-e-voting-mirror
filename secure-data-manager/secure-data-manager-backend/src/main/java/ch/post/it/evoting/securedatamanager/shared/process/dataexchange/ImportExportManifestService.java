@@ -19,10 +19,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 public class ImportExportManifestService {
@@ -30,13 +30,13 @@ public class ImportExportManifestService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ImportExportManifestService.class);
 
 	private final String electionEventSeed;
-	private final ObjectMapper objectMapper;
+	private final tools.jackson.databind.json.JsonMapper objectMapper;
 
 	public ImportExportManifestService(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed) {
-		this.objectMapper = objectMapper;
+		this.objectMapper = jsonMapper;
 		this.electionEventSeed = validateSeed(electionEventSeed);
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
@@ -108,12 +108,12 @@ public class EncryptedNodeLongReturnCodeSharesService {
 				verificationCardSetId, chunkId);
 
 		// Missing node id
-		checkState(controlComponentCodeSharesPayloadsChunk.payloads().size() == ControlComponentNode.ids().size(),
+		checkState(controlComponentCodeSharesPayloadsChunk.payloads().size() == ControlComponentNode.numberOfIds(),
 				"The node ID sequence is incomplete. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId,
 				verificationCardSetId, chunkId);
 
 		// Node id order
-		checkState(IntStream.range(0, ControlComponentNode.ids().size() - 1)
+		checkState(IntStream.range(0, ControlComponentNode.numberOfIds() - 1)
 						.allMatch(i -> controlComponentCodeSharesPayloadsChunk.payloads().get(i).getNodeId() == i + 1),
 				"The node ID sequence is not in the correct order. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId,
 				verificationCardSetId, chunkId);

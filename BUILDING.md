@@ -1,15 +1,16 @@
 # Building guide
 
-To easily build the e-voting system, we provide a Docker image available
-on [GitLab](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/container_registry/6352791). This is the recommended way to build the
-e-voting system since it requires no installation nor configuration on the user machine, except having to install Docker.
+To easily build the e-voting system, we provide a Dockerfile describing the minimal environment required, in
+the [evoting-e2e-dev](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev) repository. Building the image from it and working inside a
+container is the recommended way to build the e-voting system, since it requires no installation nor configuration on the user machine, except
+having to install Docker.
 
 ## Prerequisites
 
 - **Windows OS**
 
-  The build process has been specifically tested and approved on the Windows operating system (Windows 10 and Windows 11) running the provided Docker
-  image. We therefore support only Windows.
+  The build process has been specifically tested and approved on the Windows operating system (Windows 11) running the Docker
+  image described below. We therefore support only Windows.
 
 - **x86 Architecture**
 
@@ -28,7 +29,7 @@ e-voting system since it requires no installation nor configuration on the user 
 
 - **GitLab connectivity**
 
-  The provided Docker image and e-voting system are published on GitLab.
+  The Dockerfile used to create the build environment and the e-voting system itself are published on GitLab.
 
 - **Memory**
 
@@ -40,37 +41,31 @@ e-voting system since it requires no installation nor configuration on the user 
   In case you want to perform an end-to-end test with the resulting built e-voting system, please check if the corresponding version
   of [end-to-end](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/README.md#e-voting-supported-versions) exists.
 
-## Pull the Docker image
-
-Run the command
+## Build the Docker image
 
 ```sh
-docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:<VERSION>
+git clone https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev.git
+cd evoting-e2e-dev/build-image
+docker build -f evoting-build.Dockerfile -t evoting-build .
 ```
 
-For example, if you want to build e-voting 1.5.4.2, you need to run
-
-```sh
-docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.5.4.2
-```
-
-Moreover, you can also build the Docker image yourself using
-the [build Docker file](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/build-image/evoting-build.Dockerfile).
+See the [build image documentation](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/build-image/README.md) for
+more details.
 
 ## Run the Docker image in a container
 
 Run the command
 
 ```sh
-docker run -v <SHARED_VOLUME>:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:<VERSION>
+docker run -v <SHARED_VOLUME>:/home/baseuser/data -it evoting-build
 ```
 
 When running the Docker image, you need to specify a shared volume between your machine and the Docker container. **This shared volume must be empty**.
 
-For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.5.4.2 on a Windows machine, you need to run
+For example, if you want to share `C:/tmp` on a Windows machine, you need to run
 
 ```sh
-winpty docker run -v c:\\tmp:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.5.4.2
+winpty docker run -v c:\\tmp:/home/baseuser/data -it evoting-build
 ```
 
 If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than
@@ -89,10 +84,10 @@ the build script:
 ./build.sh -ev <E-VOTING_VERSION> -vv <VERIFIER_VERSION> -dv <DATA-INTEGRATION-SERVICE_VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.5.4.2, the verifier 1.6.3.1 and the data-integration-service 2.9.4.1 you need to run:
+For example, if you want to build the e-voting system 1.6.1.0, the verifier 1.7.1.0 and the data-integration-service 2.10.1.0 you need to run:
 
 ```sh
-./build.sh -ev 1.5.4.2 -vv 1.6.3.1 -dv 2.9.4.1
+./build.sh -ev 1.6.1.0 -vv 1.7.1.0 -dv 2.10.1.0
 ```
 
 If you do not provide the versions of the e-voting system, the verifier and/or the data-integration-service, the build script will use the latest

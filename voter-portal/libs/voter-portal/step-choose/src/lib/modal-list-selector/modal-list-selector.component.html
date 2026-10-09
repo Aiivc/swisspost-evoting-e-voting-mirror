@@ -1,59 +1,43 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<div class="row flex-column gap-2 flex-sm-row gap-sm-0">
-	<div class="col">
-		<h3 class="list--name h6 mb-1 fw-normal">
-			<span>{{ list.displayListLine1 | translateText }}</span>
-		</h3>
+<vp-answer class="d-flex gap-3 align-items-center" [class.highlighted]="wasPreviouslySelected()">
+    <input
+        [checked]="wasPreviouslySelected()"
+        (change)="selectList()"
+        class="form-check-input flex-shrink-0 mt-1"
+        id="list-item--{{ list().listIdentification }}"
+        name="list--{{ electionInformation().election.electionIdentification }}"
+        type="radio"
+    />
 
-		<button
-			(click)="collapse.toggle()"
-			[attr.aria-expanded]="!areDetailsCollapsed"
-			class="btn btn-sm btn-link align-with-text mt-1"
-			type="button"
-		>
-			<vp-icon
-				[name]="areDetailsCollapsed ? 'chevron-down' : 'chevron-up'"
-			></vp-icon>
-			<span>{{ 'listselection.listresult.details' | translate }}</span>
-		</button>
-	</div>
+    <div class="flex-fill">
+        <label
+            class="form-check-label answer-text-label"
+            for="list-item--{{ list().listIdentification }}"
+        >
+            {{ displayLabel() | translateText }}
+        </label>
 
-	<div class="col-sm-3">
-		<button
-			(click)="selectList()"
-			class="btn btn-outline-dark w-100"
-			id="select-list"
-			type="button"
-		>
-			<vp-icon name="check2"></vp-icon>
-			<span aria-hidden="true">{{
-				'listselection.listresult.select' | translate
-			}}</span>
-			<span class="visually-hidden">
-				{{ 'listselection.listresult.select.screenreader' | translate }}
-				{{ list.displayListLine1 | translateText }}
-			</span>
-		</button>
-	</div>
-</div>
+        @if (regularList(); as regularList) {
+            <ul
+                class="answer-text-detail list-unstyled"
+                #collapse="ngbCollapse"
+                [ngbCollapse]="!showDetails()"
+            >
+                @if (regularList.displayListLine2; as displayListLine2) {
+                    <li>{{ displayListLine2 | translateText }}</li>
+                }
+                @if (regularList.displayListLine3; as displayListLine3) {
+                    <li>{{ displayListLine3 | translateText }}</li>
+                }
+            </ul>
+        }
+    </div>
 
-<div #collapse="ngbCollapse" [(ngbCollapse)]="areDetailsCollapsed">
-	<div class="card card-body">
-		<ul class="list-unstyled m-0">
-			@for (
-				listCandidate of listCandidates | sortBy: 'positionOnList';
-				track $index
-			) {
-				<li>{{ listCandidate.displayCandidateLine1 | translateText }}</li>
-			}
-			@if (list.displayListLine2) {
-				<li>{{ list.displayListLine2 | translateText }}</li>
-			}
-			@if (list.displayListLine3) {
-				<li>{{ list.displayListLine3 | translateText }}</li>
-			}
-		</ul>
-	</div>
-</div>
+    @if (wasPreviouslySelected()) {
+        <span class="badge badge-sm badge-previously-selected flex-shrink-0">
+            {{ 'listandcandidates.chooselist.selected' | translate }}
+        </span>
+    }
+</vp-answer>

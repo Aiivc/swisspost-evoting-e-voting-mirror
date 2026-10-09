@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 
@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.process.CombinedPartiallyDecryptedPCCService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.process.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.CreateLCCShareOutput;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.CreateLCCShareService;
@@ -26,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
@@ -36,31 +38,34 @@ public class LongChoiceReturnCodeShareService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LongChoiceReturnCodeShareService.class);
 
-	private final DecryptPCCService decryptPCCService;
-	private final CreateLCCShareService createLCCShareService;
-	private final ElectionEventService electionEventService;
-	private final IdentifierValidationService identifierValidationService;
-	private final BallotBoxService ballotBoxService;
 	private final LCCShareService lccShareService;
+	private final BallotBoxService ballotBoxService;
+	private final DecryptPCCService decryptPCCService;
+	private final ElectionEventService electionEventService;
+	private final CreateLCCShareService createLCCShareService;
+	private final IdentifierValidationService identifierValidationService;
+	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 	private final CombinedPartiallyDecryptedPCCService combinedPartiallyDecryptedPCCService;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
 	public LongChoiceReturnCodeShareService(
-			final DecryptPCCService decryptPCCService,
-			final CreateLCCShareService createLCCShareService,
-			final ElectionEventService electionEventService,
-			final IdentifierValidationService identifierValidationService,
 			final BallotBoxService ballotBoxService,
 			final LCCShareService lccShareService,
+			final DecryptPCCService decryptPCCService,
+			final ElectionEventService electionEventService,
+			final CreateLCCShareService createLCCShareService,
+			final IdentifierValidationService identifierValidationService,
+			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
 			final CombinedPartiallyDecryptedPCCService combinedPartiallyDecryptedPCCService) {
-		this.decryptPCCService = decryptPCCService;
-		this.createLCCShareService = createLCCShareService;
-		this.electionEventService = electionEventService;
-		this.identifierValidationService = identifierValidationService;
-		this.ballotBoxService = ballotBoxService;
 		this.lccShareService = lccShareService;
+		this.ballotBoxService = ballotBoxService;
+		this.decryptPCCService = decryptPCCService;
+		this.electionEventService = electionEventService;
+		this.createLCCShareService = createLCCShareService;
+		this.identifierValidationService = identifierValidationService;
+		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 		this.combinedPartiallyDecryptedPCCService = combinedPartiallyDecryptedPCCService;
 	}
 
@@ -91,9 +96,10 @@ public class LongChoiceReturnCodeShareService {
 		LOGGER.debug("Starting decryption of the partially decrypted encrypted Choice Return Codes. [contextIds: {}]", contextIds);
 
 		final PrimesMappingTable primesMappingTable = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId);
+		final EncryptedVerifiableVote encryptedVerifiableVote = encryptedVerifiableVoteService.getEncryptedVerifiableVote(verificationCardId);
 
 		final GroupVector<GqElement, GqGroup> decryptedPartialChoiceReturnCodes = decryptPCCService.decryptPCC(encryptionGroup, primesMappingTable,
-				controlComponentPartialDecryptPayloads);
+				controlComponentPartialDecryptPayloads, encryptedVerifiableVote);
 		LOGGER.info("DecryptPCC algorithm successfully performed. [electionEventId: {}]", electionEventId);
 
 		final CreateLCCShareOutput createLCCShareOutput = createLCCShareService.createLCCShare(encryptionGroup, contextIds, primesMappingTable,

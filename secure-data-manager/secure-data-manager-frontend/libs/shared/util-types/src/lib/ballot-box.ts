@@ -1,14 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {BallotBoxCategory} from "./ballot-box-category";
+import { BallotBoxCategory } from './ballot-box-category';
 
 export interface BallotBox {
-	id: string;
-	description: string;
-	category: BallotBoxCategory;
-	test: boolean;
-	startTime: string;
-	finishTime: string;
-	gracePeriod: number;
+    id: string;
+    description: string;
+    category: BallotBoxCategory;
+    test: boolean;
+    startTime: string;
+    finishTime: string;
+    gracePeriod: number;
 }

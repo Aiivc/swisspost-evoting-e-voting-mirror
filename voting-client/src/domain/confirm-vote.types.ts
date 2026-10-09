@@ -1,21 +1,23 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
-import {AuthenticationChallenge} from "./authenticate-voter.types";
+import { AuthenticationChallenge } from './authenticate-voter.types';
 
 /**
  * @property {string} voteCastReturnCode - the vote cast return code.
+ * @property {boolean} idempotentResponse - if the response was from a replay.
  */
 export interface ConfirmVoteResponse {
-	voteCastReturnCode: string;
+    voteCastReturnCode: string;
+    idempotentResponse: boolean;
 }
 
 /**
  * @property {string} shortVoteCastReturnCode - the short vote cast return code.
  */
 export interface ConfirmVoteResponsePayload {
-	shortVoteCastReturnCode: string;
+    shortVoteCastReturnCode: string;
 }
 
 /**
@@ -24,9 +26,9 @@ export interface ConfirmVoteResponsePayload {
  * @property {string} verificationCardId - the verification card id.
  */
 export interface ContextIds {
-	electionEventId: string;
-	verificationCardSetId: string;
-	verificationCardId: string;
+    electionEventId: string;
+    verificationCardSetId: string;
+    verificationCardId: string;
 }
 
 /**
@@ -36,8 +38,8 @@ export interface ContextIds {
  * @property {string} encryptionGroup - the serialized encryption group.
  */
 export interface ConfirmVoteRequestPayload {
-	contextIds: ContextIds;
-	authenticationChallenge: AuthenticationChallenge;
-	confirmationKey: string;
-	encryptionGroup: string;
+    contextIds: ContextIds;
+    authenticationChallenge: AuthenticationChallenge;
+    confirmationKey: string;
+    encryptionGroup: string;
 }

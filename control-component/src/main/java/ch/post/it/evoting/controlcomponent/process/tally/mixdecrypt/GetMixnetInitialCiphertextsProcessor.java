@@ -1,13 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.tally.mixdecrypt;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.security.SignatureException;
 
 import org.slf4j.Logger;
@@ -15,8 +13,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
@@ -38,12 +34,14 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsOutput;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @Service
 public class GetMixnetInitialCiphertextsProcessor {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GetMixnetInitialCiphertextsProcessor.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final BallotBoxService ballotBoxService;
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
@@ -56,7 +54,7 @@ public class GetMixnetInitialCiphertextsProcessor {
 	private int nodeId;
 
 	GetMixnetInitialCiphertextsProcessor(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final BallotBoxService ballotBoxService,
 			final ElectionEventService electionEventService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
@@ -64,7 +62,7 @@ public class GetMixnetInitialCiphertextsProcessor {
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final MixnetInitialCiphertextsService mixnetInitialCiphertextsService,
 			final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.ballotBoxService = ballotBoxService;
 		this.electionEventService = electionEventService;
 		this.signatureKeystoreService = signatureKeystoreService;
@@ -126,22 +124,14 @@ public class GetMixnetInitialCiphertextsProcessor {
 
 	public GetMixnetInitialCiphertextsRequestPayload deserializeRequest(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-		try {
-			return objectMapper.readValue(messageBytes.elements(), GetMixnetInitialCiphertextsRequestPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Unable to deserialize GetMixnetInitialCiphertexts Request Payload", e);
-		}
+
+		return jsonMapper.readValue(messageBytes.elements(), GetMixnetInitialCiphertextsRequestPayload.class);
 	}
 
 	public ImmutableByteArray serializeResponse(final ControlComponentVotesHashPayload controlComponentVotesHashPayload) {
 		checkNotNull(controlComponentVotesHashPayload);
 
-		try {
-			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentVotesHashPayload));
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Unable to serialize Control Component Votes Hash Payload", e);
-		}
-
+		return new ImmutableByteArray(jsonMapper.writeValueAsBytes(controlComponentVotesHashPayload));
 	}
 
 	public boolean verifyPayloadSignature(final GetMixnetInitialCiphertextsRequestPayload getMixnetInitialCiphertextsRequestPayload) {

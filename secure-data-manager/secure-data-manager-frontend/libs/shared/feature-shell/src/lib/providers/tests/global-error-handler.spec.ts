@@ -1,58 +1,41 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
-import {Injector} from '@angular/core';
-import {TestBed} from '@angular/core/testing';
-import {ToastService} from '@sdm/shared-ui-services';
+import { TestBed } from '@angular/core/testing';
 
-import {GlobalErrorHandler} from '../global-error-handler';
+import { GlobalErrorHandler } from '../global-error-handler';
 
 describe('GlobalErrorHandler', () => {
-  let mockToastService: ToastService;
-  let mockInjector: Injector;
+    let consoleErrorSpy: jest.SpyInstance;
 
-  let globalErrorHandler: GlobalErrorHandler;
+    let globalErrorHandler: GlobalErrorHandler;
 
-  beforeEach(() => {
-    mockToastService = {
-      error: jest.fn(),
-    } as unknown as ToastService;
+    beforeEach(() => {
+        consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-    TestBed.configureTestingModule({
-      providers: [
-        GlobalErrorHandler,
-        {
-          provide: Injector,
-          useFactory: () => ({
-            get: jest.fn().mockReturnValue(mockToastService),
-          }),
-        },
-      ],
+        TestBed.configureTestingModule({
+            providers: [GlobalErrorHandler],
+        });
+
+        globalErrorHandler = TestBed.inject(GlobalErrorHandler);
     });
 
-    mockInjector = TestBed.inject(Injector);
+    afterEach(() => {
+        consoleErrorSpy.mockRestore();
+    });
 
-    globalErrorHandler = TestBed.inject(GlobalErrorHandler);
-  });
+    it('should log the error', () => {
+        const error = new Error('MOCK ERROR');
 
-  it('should inject the toaster service if not already injected', () => {
-    globalErrorHandler.handleError();
+        globalErrorHandler.handleError(error);
 
-    expect(mockInjector.get).toHaveBeenNthCalledWith(1, ToastService);
-  });
+        expect(consoleErrorSpy).toHaveBeenNthCalledWith(1, error);
+    });
 
-  it('should not inject the toaster service if already injected', () => {
-    globalErrorHandler['_toastService'] = mockToastService as ToastService;
+    it('should not log anything when there is no error', () => {
+        globalErrorHandler.handleError();
 
-    globalErrorHandler.handleError();
-
-    expect(mockInjector.get).not.toHaveBeenCalled();
-  });
-
-  it('should show a generic error', () => {
-    globalErrorHandler.handleError();
-
-    expect(mockToastService.error).toHaveBeenNthCalledWith(1, 'error.generic');
-  });
+        expect(consoleErrorSpy).not.toHaveBeenCalled();
+    });
 });

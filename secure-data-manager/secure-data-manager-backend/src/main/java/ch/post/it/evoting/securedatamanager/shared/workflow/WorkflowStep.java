@@ -1,12 +1,13 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
+
+import static com.google.common.base.Preconditions.checkArgument;
 
 import static ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode.SERVER_MODE_ONLINE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode.SERVER_MODE_SETUP;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode.SERVER_MODE_TALLY;
-import static com.google.common.base.Preconditions.checkArgument;
 
 public enum WorkflowStep {
 	PRE_CONFIGURE(SERVER_MODE_SETUP),
@@ -23,6 +24,7 @@ public enum WorkflowStep {
 	EXPORT_TO_ONLINE_3(SERVER_MODE_SETUP),
 	IMPORT_FROM_SETUP_3(SERVER_MODE_ONLINE),
 	UPLOAD_CONFIGURATION_1(SERVER_MODE_ONLINE),
+	VERIFY_CCR_EXPONENTIATION_PROOFS(SERVER_MODE_SETUP),
 	CONSTITUTE_ELECTORAL_BOARD(SERVER_MODE_SETUP),
 	COLLECT_DATA_VERIFIER_SETUP(SERVER_MODE_SETUP),
 	EXPORT_TO_ONLINE_4(SERVER_MODE_SETUP),
@@ -75,10 +77,12 @@ public enum WorkflowStep {
 	}
 
 	public static WorkflowStep getUploadConfigurationStep(final int day) {
-		checkArgument(day == 1 || day == 2, "Day value must be 1 or 2");
+		checkArgument(day == 1 || day == 2, "Day value must be 1 or 2. [day: %s]", day);
+
 		if (day == 1) {
 			return UPLOAD_CONFIGURATION_1;
 		}
+
 		return UPLOAD_CONFIGURATION_2;
 	}
 

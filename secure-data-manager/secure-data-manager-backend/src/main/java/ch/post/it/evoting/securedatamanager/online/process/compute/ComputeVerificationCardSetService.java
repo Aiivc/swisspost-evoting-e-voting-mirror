@@ -1,14 +1,16 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.compute;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.online.FluxSplitter.splitFluxBySize;
+
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.LongSupplier;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -17,16 +19,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
+import reactor.util.retry.RetryBackoffSpec;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
-
-import reactor.core.publisher.Flux;
-import reactor.core.scheduler.Schedulers;
-import reactor.util.retry.RetryBackoffSpec;
 
 /**
  * This is an application service that deals with the computation of verification card data.
@@ -82,12 +83,13 @@ public class ComputeVerificationCardSetService {
 					electionEventId, verificationCardSetId, queuedChunkIdsString);
 		}
 
-		final AtomicLong consumedBytes = new AtomicLong(0);
-
 		// Send for processing.
+		final LongSupplier setupComponentVerificationDataPayloadSizeSupplier = () -> setupComponentVerificationDataPayloadFileRepository.getPayloadSize(
+				electionEventId, verificationCardSetId);
+
 		Flux.range(0, chunkCount)
 				.filter(chunkId -> !queuedChunkIds.contains(chunkId))
-				.transform(flux -> splitFluxBySize(flux, electionEventId, verificationCardSetId, consumedBytes, maxRequestBodySize))
+				.transform(flux -> splitFluxBySize(flux, setupComponentVerificationDataPayloadSizeSupplier, maxRequestBodySize))
 				.publishOn(Schedulers.boundedElastic())
 				.flatMap(chunkIdList ->
 						Flux.fromIterable(chunkIdList)
@@ -133,21 +135,4 @@ public class ComputeVerificationCardSetService {
 
 		return queuedComputeChunkIds;
 	}
-
-	private Flux<ImmutableList<Integer>> splitFluxBySize(final Flux<Integer> flux,
-			final String electionEventId, final String verificationCardSetId, final AtomicLong consumedBytes, final long maxSize) {
-		return flux.bufferUntil(payload -> {
-			final long payloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(electionEventId,
-					verificationCardSetId);
-			final long actualConsumption = consumedBytes.addAndGet(payloadSize);
-			if (actualConsumption > maxSize) {
-				LOGGER.debug("size limit reached, cutting the flux after this element [actualConsumption: {}, limit: {}]", actualConsumption,
-						maxSize);
-				consumedBytes.set(0);
-				return true;
-			}
-			return false;
-		}, false).map(ImmutableList::from);
-	}
-
 }

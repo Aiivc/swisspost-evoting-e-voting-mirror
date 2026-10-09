@@ -1,6 +1,6 @@
 {
-	"/vs-ws-rest": {
-		"target": "http://localhost",
-		"secure": false
-	}
+    "/vs-ws-rest": {
+        "target": "http://localhost",
+        "secure": false
+    }
 }

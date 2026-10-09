@@ -1,25 +1,24 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {Component, Input} from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
-import {RouterLink} from "@angular/router";
-import {RoutingService} from "@sdm/shared-ui-services";
-import {TranslateModule} from "@ngx-translate/core";
+import { RouterLink } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { RoutingService } from '@sdm/shared-ui-services';
 
 @Component({
-	selector: 'sdm-next-button',
-	standalone: true,
-	imports: [TranslateModule, RouterLink],
-	templateUrl: './next-button.component.html',
+    selector: 'sdm-next-button',
+    standalone: true,
+    imports: [TranslateModule, RouterLink],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './next-button.component.html',
 })
 export class NextButtonComponent {
-	@Input() disabled = false;
-	linkToNextStep: string[] | null;
+    @Input() disabled = false;
+    linkToNextStep: string[] | null;
 
-	constructor(
-		readonly routingService: RoutingService,
-	) {
-		this.linkToNextStep = this.routingService.getLinkToNextStep();
-	}
+    constructor(readonly routingService: RoutingService) {
+        this.linkToNextStep = this.routingService.getLinkToNextStep();
+    }
 }

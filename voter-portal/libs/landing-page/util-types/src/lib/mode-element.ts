@@ -1,12 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
-import {ContentElement} from "@vp/landing-page-utils-types";
+import { ContentElement } from '@vp/landing-page-utils-types';
 
 export interface ModeElement {
-	id: string;
-	hideLandingPageContent: boolean;
-	contentElements: ContentElement[];
+    id: string;
+    hideLandingPageContent: boolean;
+    contentElements: ContentElement[];
 }
-

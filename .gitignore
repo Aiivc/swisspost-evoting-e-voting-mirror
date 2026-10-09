@@ -97,3 +97,9 @@ fabric.properties
 
 # Mise plugin
 .idea/mise.xml
+
+/.idea/db-forest-config.xml
+
+# System files
+.DS_Store
+Thumbs.db

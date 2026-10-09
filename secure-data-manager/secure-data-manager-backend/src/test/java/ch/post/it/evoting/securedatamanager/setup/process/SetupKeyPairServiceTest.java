@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
@@ -23,7 +23,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -33,9 +32,11 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("SetupKeyPairService")
 class SetupKeyPairServiceTest {
@@ -47,7 +48,7 @@ class SetupKeyPairServiceTest {
 
 	private static String electionEventId;
 	private static GqGroup gqGroup;
-	private static ObjectMapper objectMapper;
+	private static JsonMapper mapper;
 	private static SetupKeyPairService setupKeyPairService;
 	private static ElectionEventContextPayloadService electionEventContextPayloadService;
 
@@ -56,14 +57,14 @@ class SetupKeyPairServiceTest {
 			@TempDir
 			final Path tempDir) throws IOException {
 		gqGroup = GroupTestData.getGqGroup();
-		objectMapper = DomainObjectMapper.getNewInstance();
+		mapper = DomainJsonMapper.getNewInstance();
 		electionEventId = uuidGenerator.generate();
 
 		final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.loadEncryptionGroup(anyString())).thenReturn(gqGroup);
-		final SetupKeyPairFileRepository setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
+		final SetupKeyPairFileRepository setupKeyPairFileRepository = new SetupKeyPairFileRepository(mapper, pathResolver,
 				electionEventContextPayloadService);
 		setupKeyPairService = new SetupKeyPairService(setupKeyPairFileRepository);
 
@@ -88,7 +89,7 @@ class SetupKeyPairServiceTest {
 
 			final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
-			final SetupKeyPairFileRepository setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
+			final SetupKeyPairFileRepository setupKeyPairFileRepository = new SetupKeyPairFileRepository(mapper, pathResolver,
 					electionEventContextPayloadService);
 			setupKeyPairServiceTempDir = new SetupKeyPairService(setupKeyPairFileRepository);
 		}

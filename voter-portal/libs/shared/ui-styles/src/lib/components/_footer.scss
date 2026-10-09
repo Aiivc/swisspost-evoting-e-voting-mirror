@@ -1,32 +1,32 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-@use "sass:map";
-@use "../bootstrap-overrides" as app;
+@use 'sass:map';
+@use '../bootstrap-overrides' as app;
 
 .footer-nav {
-  .btn-link {
-    padding-inline: map.get(app.$spacers, 2);
+    .btn-link {
+        padding-inline: map.get(app.$spacers, 2);
 
-    &:not(#cancel-process) {
-      margin-inline: map.get(app.$spacers, 2);
+        &:not(#cancel-process) {
+            margin-inline: map.get(app.$spacers, 2);
+        }
     }
-  }
 }
 
 .footer {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
-  gap: map.get(app.$spacers, 2) map.get(app.$spacers, 3);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+    gap: map.get(app.$spacers, 2) map.get(app.$spacers, 3);
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    margin-block: map.get(app.$spacers, 2);
-    font-size: map.get(app.$font-sizes, 6);
-    font-weight: bold;
-  }
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        margin-block: map.get(app.$spacers, 2);
+        font-size: map.get(app.$font-sizes, 6);
+        font-weight: bold;
+    }
 }

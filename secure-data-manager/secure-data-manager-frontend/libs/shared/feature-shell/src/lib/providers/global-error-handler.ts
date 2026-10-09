@@ -1,16 +1,16 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
-import {ErrorHandler, Injectable} from '@angular/core';
+import { ErrorHandler, Injectable } from '@angular/core';
 
 @Injectable()
 export class GlobalErrorHandler implements ErrorHandler {
-  constructor() {}
+    constructor() {}
 
-  handleError(error?: unknown) {
-    if (error) {
-      console.error(error);
+    handleError(error?: unknown) {
+        if (error) {
+            console.error(error);
+        }
     }
-  }
 }

@@ -1,16 +1,16 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 export class MockResizeObserver {
-	observe() {
-		/* do nothing */
-	}
+    observe() {
+        /* do nothing */
+    }
 
-	unobserve() {
-		/* do nothing */
-	}
+    unobserve() {
+        /* do nothing */
+    }
 
-	disconnect() {
-		/* do nothing */
-	}
+    disconnect() {
+        /* do nothing */
+    }
 }

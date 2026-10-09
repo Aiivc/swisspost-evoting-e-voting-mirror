@@ -1,13 +1,9 @@
 [
-	{
-		"context": [
-			"/sdm-setup",
-			"/sdm-shared",
-			"/actuator"
-		],
-		"target": "http://localhost:8090/",
-		"secure": false,
-		"logLevel": "debug",
-		"timeout": 600000
-	}
+    {
+        "context": ["/sdm-setup", "/sdm-shared", "/actuator"],
+        "target": "http://localhost:8090/",
+        "secure": false,
+        "logLevel": "debug",
+        "timeout": 600000
+    }
 ]

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.configuration.upload;
 
@@ -37,8 +37,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
@@ -70,6 +68,8 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEven
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @DisplayName("A UploadSetupComponentPublicKeysProcessor consuming")
 class UploadSetupComponentPublicKeysProcessorIT extends ArtemisSupport {
 
@@ -77,7 +77,7 @@ class UploadSetupComponentPublicKeysProcessorIT extends ArtemisSupport {
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 
 	@Autowired
-	private ObjectMapper objectMapper;
+	private JsonMapper jsonMapper;
 
 	@MockitoSpyBean
 	private UploadSetupComponentPublicKeysProcessor uploadSetupComponentPublicKeysProcessor;
@@ -176,8 +176,8 @@ class UploadSetupComponentPublicKeysProcessorIT extends ArtemisSupport {
 
 	@Test
 	@DisplayName("a setupComponentPublicKeysPayload saves the public keys in the database and returns a response.")
-	void request() throws IOException, JMSException {
-		final byte[] setupComponentPublicKeysPayloadBytes = objectMapper.writeValueAsBytes(setupComponentPublicKeysPayload);
+	void request() throws JMSException {
+		final byte[] setupComponentPublicKeysPayloadBytes = jsonMapper.writeValueAsBytes(setupComponentPublicKeysPayload);
 
 		// Sends a request to the processor.
 		final String correlationId = UUID.randomUUID().toString();
@@ -212,7 +212,7 @@ class UploadSetupComponentPublicKeysProcessorIT extends ArtemisSupport {
 
 		// Verify response.
 		final SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload =
-				objectMapper.readValue(responseMessage.getBody(byte[].class), SetupComponentPublicKeysResponsePayload.class);
+				jsonMapper.readValue(responseMessage.getBody(byte[].class), SetupComponentPublicKeysResponsePayload.class);
 		assertEquals(1, setupComponentPublicKeysResponsePayload.nodeId());
 		assertEquals(electionEventId, setupComponentPublicKeysResponsePayload.electionEventId());
 	}

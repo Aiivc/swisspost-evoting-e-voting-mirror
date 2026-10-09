@@ -1,28 +1,46 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Component, ContentChild, Input, TemplateRef } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import {
-	Ballot,
-	isVariantBallot,
-	StandardBallot,
-	StandardQuestion,
-	TieBreakQuestion,
-	VoteTexts,
+    Component,
+    contentChild,
+    inject,
+    input,
+    TemplateRef,
+    ChangeDetectionStrategy,
+} from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
+import { AccordionComponent } from '@vp/shared-ui-components';
+import {
+    ConcatPipe,
+    isVariantBallot,
+    SortByPipe,
+    TranslateTextPipe,
+    VoteTexts,
 } from 'e-voting-libraries-ui-kit';
+import { ABSTENTION_INFO } from '../presentation-group/abstention-info.token';
 
 @Component({
-	selector: 'vp-accordion-vote',
-	templateUrl: './accordion-vote.component.html',
-	standalone: false,
+    selector: 'vp-accordion-vote',
+    templateUrl: './accordion-vote.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [
+        AccordionComponent,
+        NgTemplateOutlet,
+        ReactiveFormsModule,
+        TranslateTextPipe,
+        SortByPipe,
+        ConcatPipe,
+    ],
 })
 export class AccordionVoteComponent {
-	@Input({ required: true }) voteTexts!: VoteTexts;
-	@Input() headingLevel = 3;
-	@ContentChild(TemplateRef) questionTemplate?: TemplateRef<{
-		ballotIdentification: Ballot['ballotIdentification'];
-		question: StandardBallot | StandardQuestion | TieBreakQuestion;
-	}>;
+    protected readonly abstentionInfo = inject(ABSTENTION_INFO, {
+        optional: true,
+    });
 
-	protected readonly isVariantBallot = isVariantBallot;
+    readonly voteTexts = input.required<VoteTexts>();
+    readonly questionTemplate = contentChild(TemplateRef);
+
+    protected readonly isVariantBallot = isVariantBallot;
 }

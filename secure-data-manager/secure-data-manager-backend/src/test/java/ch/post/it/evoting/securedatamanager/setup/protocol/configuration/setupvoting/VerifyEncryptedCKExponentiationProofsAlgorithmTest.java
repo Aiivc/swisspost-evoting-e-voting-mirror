@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,7 +19,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -43,25 +41,21 @@ class VerifyEncryptedCKExponentiationProofsAlgorithmTest extends TestGroupSetup 
 	void setUp() {
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		final String electionEventId = uuidGenerator.generate();
-		final int numberOfEligibleVoters = 5;
-		final ImmutableList<String> verificationCardIds = Stream.generate(uuidGenerator::generate)
-				.limit(numberOfEligibleVoters)
-				.collect(toImmutableList());
+		final String verificationCardIds = uuidGenerator.generate();
 		final int numberOfVotingOptions = 3;
-		context = new VerifyEncryptedExponentiationProofsContext(gqGroup, ControlComponentNode.last().id(), electionEventId, verificationCardIds,
-				numberOfVotingOptions);
+		context = new VerifyEncryptedExponentiationProofsContext(gqGroup, electionEventId, verificationCardIds, numberOfVotingOptions);
 
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKey = elGamalGenerator.genRandomCiphertextVector(
-				numberOfEligibleVoters, 1);
+		final int numberOfControlComponents = ControlComponentNode.numberOfIds();
+		final ElGamalMultiRecipientCiphertext encryptedHashedConfirmationKey = elGamalGenerator.genRandomCiphertext(1);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> voterVoteCastReturnCodeGenerationPublicKeys = Stream.generate(
 						() -> elGamalGenerator.genRandomPublicKey(1))
-				.limit(numberOfEligibleVoters)
+				.limit(numberOfControlComponents)
 				.collect(toGroupVector());
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKey = elGamalGenerator.genRandomCiphertextVector(
-				numberOfEligibleVoters, 1);
+				numberOfControlComponents, 1);
 		final GroupVector<ExponentiationProof, ZqGroup> proofsOfCorrectExponentiation = Stream.generate(
 						() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
-				.limit(numberOfEligibleVoters)
+				.limit(numberOfControlComponents)
 				.collect(toGroupVector());
 		input = new VerifyEncryptedCKExponentiationProofsInput(
 				encryptedHashedConfirmationKey,
@@ -79,7 +73,7 @@ class VerifyEncryptedCKExponentiationProofsAlgorithmTest extends TestGroupSetup 
 	void validProofsReturnsTrue() {
 		when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(true);
 
-		assertTrue(() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, input));
+		assertTrue(() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, input, () -> {}));
 	}
 
 	@Test
@@ -87,7 +81,7 @@ class VerifyEncryptedCKExponentiationProofsAlgorithmTest extends TestGroupSetup 
 	void invalidProofsReturnsFalse() {
 		when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
 
-		assertFalse(() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, input));
+		assertFalse(() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, input, () -> {}));
 	}
 
 	@Test
@@ -95,9 +89,11 @@ class VerifyEncryptedCKExponentiationProofsAlgorithmTest extends TestGroupSetup 
 	void nullArgumentsThrows() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
-						() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(null, input)),
+						() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(null, input, () -> {})),
 				() -> assertThrows(NullPointerException.class,
-						() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, null))
+						() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, null, () -> {})),
+				() -> assertThrows(NullPointerException.class,
+						() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, input, null))
 		);
 	}
 
@@ -105,29 +101,12 @@ class VerifyEncryptedCKExponentiationProofsAlgorithmTest extends TestGroupSetup 
 	@DisplayName("different group throws IllegalArgumentException.")
 	void differentGroupThrows() {
 		final VerifyEncryptedExponentiationProofsContext differentGroupContext = new VerifyEncryptedExponentiationProofsContext(otherGqGroup,
-				context.nodeId(), context.electionEventId(), context.verificationCardIds(), context.numberOfVotingOptions());
+				context.electionEventId(), context.verificationCardId(), context.numberOfVotingOptions());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(differentGroupContext, input));
+				() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(differentGroupContext, input, () -> {}));
 
 		final String expectedMessage = "The context and input must have the same encryption group.";
-		assertEquals(expectedMessage, exception.getMessage());
-	}
-
-	@Test
-	@DisplayName("size of input parameters different from number of eligible voters throws IllegalArgumentException.")
-	void sizeOfInputParametersDifferentFromNumberOfEligibleVotersThrows() {
-		final ImmutableList<String> differentSizeVerificationCardIds = context.verificationCardIds()
-				.subList(0, context.verificationCardIds().size() - 1);
-		final VerifyEncryptedExponentiationProofsContext differentNumberOfEligibleVotersContext = new VerifyEncryptedExponentiationProofsContext(
-				gqGroup,
-				context.nodeId(), context.electionEventId(), differentSizeVerificationCardIds, context.numberOfVotingOptions());
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(differentNumberOfEligibleVotersContext,
-						input));
-
-		final String expectedMessage = "The size of each input must be equal to the number of eligible voters.";
 		assertEquals(expectedMessage, exception.getMessage());
 	}
 }

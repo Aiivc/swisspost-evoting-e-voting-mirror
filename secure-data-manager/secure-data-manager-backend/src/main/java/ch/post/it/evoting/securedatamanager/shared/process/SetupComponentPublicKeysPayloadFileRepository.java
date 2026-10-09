@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -16,12 +16,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
+
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Allows performing operations with the setup component public keys payload. The setup component public keys payload is persisted/retrieved to/from
@@ -34,11 +35,11 @@ public class SetupComponentPublicKeysPayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentPublicKeysPayloadFileRepository.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final PathResolver pathResolver;
 
-	public SetupComponentPublicKeysPayloadFileRepository(final ObjectMapper objectMapper, final PathResolver pathResolver) {
-		this.objectMapper = objectMapper;
+	public SetupComponentPublicKeysPayloadFileRepository(final JsonMapper jsonMapper, final PathResolver pathResolver) {
+		this.jsonMapper = jsonMapper;
 		this.pathResolver = pathResolver;
 	}
 
@@ -59,7 +60,7 @@ public class SetupComponentPublicKeysPayloadFileRepository {
 		final Path payloadPath = electionEventPath.resolve(PAYLOAD_FILE_NAME);
 
 		try {
-			final byte[] payloadBytes = objectMapper.writeValueAsBytes(setupComponentPublicKeysPayload);
+			final byte[] payloadBytes = jsonMapper.writeValueAsBytes(setupComponentPublicKeysPayload);
 
 			final Path writePath = Files.write(payloadPath, payloadBytes);
 			LOGGER.debug("Successfully persisted setup component public keys payload. [electionEventId: {}, path: {}]", electionEventId, payloadPath);
@@ -108,12 +109,6 @@ public class SetupComponentPublicKeysPayloadFileRepository {
 			return Optional.empty();
 		}
 
-		try {
-			return Optional.of(objectMapper.readValue(payloadPath.toFile(), SetupComponentPublicKeysPayload.class));
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize setup component public keys payload. [electionEventId: %s, path: %s]", electionEventId,
-							payloadPath), e);
-		}
+		return Optional.of(jsonMapper.readValue(payloadPath, SetupComponentPublicKeysPayload.class));
 	}
 }

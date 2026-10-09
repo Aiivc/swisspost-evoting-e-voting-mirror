@@ -1,7 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.domain.Constants.MAX_AUTHENTICATION_ATTEMPTS;
@@ -9,14 +12,11 @@ import static ch.post.it.evoting.domain.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.votingserver.process.VerificationCardStateValidator.validateVerificationCardState;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -27,6 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
+import ch.post.it.evoting.votingserver.process.voting.sendvote.EncryptedAbstentionVector;
 import ch.post.it.evoting.votingserver.process.votingcardmanagement.InvalidVerificationCardStateException;
 import ch.post.it.evoting.votingserver.process.votingcardmanagement.UsedVotingCardDto;
 import ch.post.it.evoting.votingserver.process.votingcardmanagement.VerificationCardNotFoundException;
@@ -37,22 +38,24 @@ import ch.post.it.evoting.votingserver.process.votingcardmanagement.VotingCardSe
 public class VerificationCardService {
 
 	public static final int MIN_PARTIAL_UUID_LENGTH = 3;
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardService.class);
 	private static final String UPDATED_STATE_MESSAGE = "Updated state. [verificationCardId: {}, state: {}]";
+
+	private final BallotBoxService ballotBoxService;
 	private final VerificationCardRepository verificationCardRepository;
 	private final VerificationCardStateService verificationCardStateService;
-	private final BallotBoxService ballotBoxService;
 
 	@PersistenceContext
 	private EntityManager entityManager;
 
 	public VerificationCardService(
+			final BallotBoxService ballotBoxService,
 			final VerificationCardRepository verificationCardRepository,
-			final VerificationCardStateService verificationCardStateService,
-			final BallotBoxService ballotBoxService) {
+			final VerificationCardStateService verificationCardStateService) {
+		this.ballotBoxService = ballotBoxService;
 		this.verificationCardRepository = verificationCardRepository;
 		this.verificationCardStateService = verificationCardStateService;
-		this.ballotBoxService = ballotBoxService;
 	}
 
 	@Transactional
@@ -113,6 +116,21 @@ public class VerificationCardService {
 		validateUUID(credentialId);
 
 		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getShortChoiceReturnCodes();
+	}
+
+	/**
+	 * Gets the {@link EncryptedAbstentionVector} for the given credential id
+	 *
+	 * @param credentialId the credential id. Must be a valid UUID.
+	 * @return the encrypted abstention vector.
+	 * @throws NullPointerException      if {@code credentialId} is {@code null}.
+	 * @throws FailedValidationException if {@code credentialId} is not a valid UUID.
+	 */
+	@Transactional // Required due to the lazy loading of entities.
+	public EncryptedAbstentionVector getEncryptedAbstentionVector(final String credentialId) {
+		validateUUID(credentialId);
+
+		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getEncryptedAbstentionVector();
 	}
 
 	@Transactional // Required due to the lazy loading of entities.
@@ -230,16 +248,20 @@ public class VerificationCardService {
 	/**
 	 * Saves the short Choice Return Codes and updates the verification card state to {@link VerificationCardState#SENT}.
 	 *
-	 * @param verificationCardId     the id of the verification card to update. Must be non-null and a valid UUID.
-	 * @param shortChoiceReturnCodes the list of short Choice Return Codes to save. Must be non-null and not empty.
+	 * @param verificationCardId        the id of the verification card to update. Must be non-null and a valid UUID.
+	 * @param shortChoiceReturnCodes    the list of short Choice Return Codes to save. Must be non-null and not empty.
+	 * @param encryptedAbstentionVector the {@link EncryptedAbstentionVector}. Must be non-null.
 	 * @throws NullPointerException      if any parameter is null.
 	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
 	 * @throws IllegalArgumentException  if {@code shortChoiceReturnCodes} is empty.
 	 */
 	@Transactional // Required due to the lazy loading of entities.
-	public void saveSentState(final String verificationCardId, final ImmutableList<String> shortChoiceReturnCodes) {
+	public void saveSentState(final String verificationCardId, final ImmutableList<String> shortChoiceReturnCodes,
+			final EncryptedAbstentionVector encryptedAbstentionVector) {
+
 		validateUUID(verificationCardId);
 		checkNotNull(shortChoiceReturnCodes);
+		checkNotNull(encryptedAbstentionVector);
 
 		checkArgument(!shortChoiceReturnCodes.isEmpty(), "The list of short Choice Return Codes must not be empty. [verificationCardId: %s]",
 				verificationCardId);
@@ -250,6 +272,7 @@ public class VerificationCardService {
 		validateVerificationCardState(AuthenticationStep.SEND_VOTE, verificationCardStateEntity.getState());
 
 		verificationCardStateEntity.setShortChoiceReturnCodes(shortChoiceReturnCodes);
+		verificationCardStateEntity.setEncryptedAbstentionVector(encryptedAbstentionVector);
 		verificationCardStateEntity.updateState(VerificationCardState.SENT);
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
@@ -349,7 +372,7 @@ public class VerificationCardService {
 	}
 
 	@Transactional
-	public void blockVotingCard(final String votingCardId) {
+	public VotingCardDto blockVotingCard(final String votingCardId) {
 		validateUUID(votingCardId);
 
 		final VerificationCardEntity verificationCardEntity = verificationCardRepository.findByVotingCardId(votingCardId).orElseThrow(
@@ -367,13 +390,21 @@ public class VerificationCardService {
 		verificationCardStateEntity.updateState(VerificationCardState.BLOCKED);
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
+
+		return new VotingCardDto(
+				verificationCardEntity.getVoterAuthenticationData().electionEventId(),
+				verificationCardEntity.getVerificationCardSetEntity().getVerificationCardSetId(),
+				verificationCardEntity.getVerificationCardId(),
+				verificationCardEntity.getVotingCardId(),
+				verificationCardStateEntity.getState(),
+				verificationCardStateEntity.getStateDate());
 	}
 
 	/**
 	 * Lists all used voting cards for a given election event id and, if provided, since a date and time of usage.
 	 *
-	 * @param electionEventId   the election event id. Must be non-null and a valid UUID.
-	 * @param usageDateTime the date and time of usage from which to list the used voting cards. Optional.
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @param usageDateTime   the date and time of usage from which to list the used voting cards. Optional.
 	 * @return The list of used voting cards for a given election event id and, if provided, from a given date and time.
 	 * @throws NullPointerException      if {@code electionEventId} or {@code optionalFromDateTime} is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.

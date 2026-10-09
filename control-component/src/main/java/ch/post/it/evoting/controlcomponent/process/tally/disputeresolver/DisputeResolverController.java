@@ -1,13 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.tally.disputeresolver;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.TenantIdValidation.validateTenantId;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -88,7 +89,9 @@ public class DisputeResolverController {
 		validateTenantId(tenantId);
 		validateUUID(electionEventId);
 		checkNotNull(disputeResolverResolvedConfirmedVotesPayload);
-		checkArgument(electionEventId.equals(disputeResolverResolvedConfirmedVotesPayload.getElectionEventId()));
+		checkArgument(electionEventId.equals(disputeResolverResolvedConfirmedVotesPayload.getElectionEventId()),
+				"The election event ids for dispute resolution update do not match. [electionEventId: %s, payloadElectionEventId: %s]",
+				electionEventId, disputeResolverResolvedConfirmedVotesPayload.getElectionEventId());
 
 		try {
 			contextHolder.setValue(TENANT_ID, tenantId);

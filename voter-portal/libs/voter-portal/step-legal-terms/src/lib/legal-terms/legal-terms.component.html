@@ -1,96 +1,89 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
-<h1 class="mb-4 fs-inherit d-flex align-items-center">
-	<span aria-hidden="true" class="stepper-indicator">1</span>
-	@if (configuration.additionalLegalTerms) {
-		{{ configuration.additionalLegalTerms.mainTitle | translateText }}
-	} @else {
-		{{ 'legalterms.title' | translate }}
-	}
+<h1 class="mb-4 fs-5 d-flex align-items-center" tabindex="-1">
+    <span class="visually-hidden">{{ 'stepper.stepindex' | translate: { index: 1 } }}</span>
+    <span aria-hidden="true" class="stepper-indicator">1</span>
+    @if (configuration.explanationSection) {
+        {{ configuration.explanationSection.mainTitle | translateText }}
+    } @else {
+        {{ 'legalterms.mainTitle' | translate }}
+    }
 </h1>
 
 <form #agreementForm="ngForm" (ngSubmit)="agree()" novalidate>
-	@if (configuration.additionalLegalTerms; as additionalLegalTerms) {
-		@for (
-			legalTermSection of additionalLegalTerms.sections;
-			track legalTermSection;
-			let i = $index
-		) {
-			<h2>{{ legalTermSection.sectionTitle | translateText }}</h2>
+    @if (configuration.explanationSection; as explanationSection) {
+        <h2>{{ explanationSection.sectionTitle | translateText }}</h2>
+        <div class="legal-card legal-card-highlight">
+            @for (term of explanationSection.terms; track term) {
+                <p
+                    [innerHTML]="
+                        term | translateText | richText: { allowLinks: true, allowBlocks: true }
+                    "
+                ></p>
+            }
+            <a
+                [href]="explanationSection.buttonLink | translateText"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+            >
+                <vp-icon name="box-arrow-up-right"></vp-icon>
 
-			@for (term of legalTermSection.terms; track term) {
-				<p
-					[innerHTML]="
-						term
-							| translateText
-							| markdown: { allowLinks: true, allowBlock: true }
-					"
-				></p>
-			}
+                <span [innerHTML]="explanationSection.buttonText | translateText"></span>
+            </a>
+        </div>
+    }
 
-			<vp-answer class="my-4 my-sm-5">
-				<div class="form-check form-check-lg m-0">
-					<input
-						#additionalAgreement="ngModel"
-						[class.is-invalid]="agreementForm.submitted && additionalAgreement.invalid"
-						[id]="'additional-agreement-' + i"
-						[name]="'additionalAgreement-' + i"
-						[ngModel]="agreed"
-						class="form-check-input"
-						required
-						type="checkbox"
-					/>
+    <h2>{{ 'legalterms.mainTitle' | translate }}</h2>
 
-					<label class="form-check-label" [for]="'additional-agreement-' + i">
-						{{ legalTermSection.confirm | translateText }}
-					</label>
-				</div>
-			</vp-answer>
-		}
+    <div class="legal-card">
+        <h3 class="h4">{{ 'legalterms.title' | translate }}</h3>
+        <p
+            [innerHTML]="
+                'legalterms.legalwarning'
+                    | translate
+                    | richText: { allowLinks: true, allowBlocks: true }
+            "
+        ></p>
 
-		<h2>{{ 'legalterms.title' | translate }}</h2>
-	}
+        <h3 class="h4">{{ 'legalterms.participationsection' | translate }}</h3>
+        <p [innerHTML]="'legalterms.participationterm' | translate"></p>
+    </div>
 
-	<p [innerHTML]="'legalterms.legalwarning' | translate" class="mt-4"></p>
+    <vp-answer class="mt-3">
+        <div class="form-check form-check-lg m-0 align-items-start">
+            <input
+                #defaultAgreement="ngModel"
+                [ngModel]="agreed"
+                class="form-check-input"
+                id="confirm-agreement"
+                name="confirmAgreement"
+                [class.is-invalid]="agreementForm.submitted && defaultAgreement.invalid"
+                required
+                type="checkbox"
+            />
+            <label class="form-check-label" for="confirm-agreement">
+                @if (configuration.explanationSection) {
+                    {{ configuration.explanationSection.confirm | translateText }}
+                } @else {
+                    {{ 'legalterms.confirm' | translate }}
+                }
+            </label>
+        </div>
+    </vp-answer>
 
-	<ul class="mt-3">
-		<li [innerHTML]="'legalterms.law.bullet1' | translate"></li>
-		<li [innerHTML]="'legalterms.law.bullet2' | translate"></li>
-		<li [innerHTML]="'legalterms.law.bullet3' | translate"></li>
-		<li [innerHTML]="'legalterms.law.bullet4' | translate"></li>
-		<li [innerHTML]="'legalterms.law.bullet5' | translate"></li>
-	</ul>
+    @if (agreementForm.submitted && agreementForm.invalid) {
+        <p class="alert alert-warning mt-3" id="agreementrequired">
+            {{ 'legalterms.agreementrequired' | translate }}
+        </p>
+    }
 
-	<vp-answer class="my-4 my-sm-5">
-		<div class="form-check form-check-lg m-0">
-			<input
-				#defaultAgreement="ngModel"
-				[class.is-invalid]="agreementForm.submitted && defaultAgreement.invalid"
-				[ngModel]="agreed"
-				class="form-check-input"
-				id="default-agreement"
-				name="defaultAgreement"
-				required
-				type="checkbox"
-			/>
-			<label class="form-check-label" for="default-agreement">
-				{{ 'legalterms.confirmcheck' | translate }}
-			</label>
-		</div>
-	</vp-answer>
-
-	@if (agreementForm.submitted && agreementForm.invalid) {
-		<p class="alert alert-warning mt-3" id="agreementrequired">
-			{{ 'legalterms.agreementrequired' | translate }}
-		</p>
-	}
-
-	<vp-footer>
-		<button class="btn btn-dark" type="submit">
-			{{ 'legalterms.agree' | translate }}
-			<vp-icon name="arrow-right" />
-		</button>
-	</vp-footer>
+    <vp-footer>
+        <button class="btn btn-dark" type="submit">
+            {{ 'legalterms.agree' | translate }}
+            <vp-icon name="arrow-right" />
+        </button>
+    </vp-footer>
 </form>

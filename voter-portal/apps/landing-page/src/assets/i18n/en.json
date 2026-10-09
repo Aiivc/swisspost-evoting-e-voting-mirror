@@ -1,7 +1,7 @@
 {
-	"common.pageTitle": "Voter Portal",
-	"common.show": "Show",
-	"common.hide": "Hide",
-	"hashTable.file": "File",
-	"hashTable.hashValue": "Hash"
+    "common.pageTitle": "Voter Portal",
+    "common.show": "Show",
+    "common.hide": "Hide",
+    "hashTable.file": "File",
+    "hashTable.hashValue": "Hash"
 }

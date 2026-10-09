@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
@@ -103,11 +103,23 @@ public class ImportExportService {
 		checkNotNull(importPath);
 		checkArgument(Files.exists(importPath), "The import file does not exist.");
 
-		final Path unzippedDirectory = fileSystemService.createTemporaryDirectory();
-		try (final InputStream inputStream = Files.newInputStream(importPath);
-				final InputStream decryptedStream = symmetricEncryptionDecryptionService.getStreamPlaintext(inputStream, importExportZipPassword,
-						ASSOCIATED_DATA)) {
-			unzipTo(decryptedStream, unzippedDirectory);
+		final Path temporaryDirectory = fileSystemService.createTemporaryDirectory();
+		final Path decryptedZip = temporaryDirectory.resolve("import.zip");
+		final Path unzippedDirectory = temporaryDirectory.resolve("unzipped");
+		try {
+			Files.createDirectory(unzippedDirectory);
+
+			// Decrypt fully to a temporary file first to ensure the GCM tag is verified
+			try (final InputStream inputStream = Files.newInputStream(importPath);
+					final InputStream decryptedStream = symmetricEncryptionDecryptionService.getStreamPlaintext(inputStream,
+							importExportZipPassword, ASSOCIATED_DATA);
+					final OutputStream decryptedOutputStream = Files.newOutputStream(decryptedZip)) {
+				decryptedStream.transferTo(decryptedOutputStream);
+			}
+
+			try (final InputStream decryptedZipStream = Files.newInputStream(decryptedZip)) {
+				unzipTo(decryptedZipStream, unzippedDirectory);
+			}
 
 			final ImportExportManifest manifest = importExportManifestService.readManifest(unzippedDirectory);
 			LOGGER.debug("Manifest read. [electionEventId: {}, exchangeIndex: {}]", manifest.electionEventId(), manifest.exchangeIndex());
@@ -138,9 +150,9 @@ public class ImportExportService {
 			importExportFileSystemService.importFileSystem(unzippedDirectory);
 
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Error during import.", e);
+			throw new UncheckedIOException(CANNOT_UNZIP_FILE_MESSAGE, e);
 		} finally {
-			fileSystemService.deleteDirectory(unzippedDirectory);
+			fileSystemService.deleteDirectory(temporaryDirectory);
 		}
 	}
 

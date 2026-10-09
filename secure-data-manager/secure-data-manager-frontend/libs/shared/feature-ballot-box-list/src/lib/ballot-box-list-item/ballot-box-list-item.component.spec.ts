@@ -1,24 +1,46 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {BallotBoxListItemComponent} from './ballot-box-list-item.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ResultsModalService } from '@sdm/shared-feature-results';
+import { WorkflowStateService } from '@sdm/shared-ui-services';
+import { provideMockActivatedRoute, provideTestTranslate } from '@sdm/shared-util-testing';
+import { BallotBox, WorkflowState, WorkflowStatus } from '@sdm/shared-util-types';
+import { MockProvider } from 'ng-mocks';
+import { of } from 'rxjs';
+import { BallotBoxListItemComponent } from './ballot-box-list-item.component';
 
 describe('BallotBoxListItemComponent', () => {
-  let component: BallotBoxListItemComponent;
-  let fixture: ComponentFixture<BallotBoxListItemComponent>;
+    let component: BallotBoxListItemComponent;
+    let fixture: ComponentFixture<BallotBoxListItemComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [BallotBoxListItemComponent],
-    }).compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [BallotBoxListItemComponent],
+            providers: [
+                provideTestTranslate(),
+                provideMockActivatedRoute({ data: { workflowStep: 'mockWorkflowStep' } }),
+                MockProvider(WorkflowStateService, {
+                    get: () => of({ status: WorkflowStatus.Idle } as WorkflowState),
+                }),
+                MockProvider(ResultsModalService),
+            ],
+        }).compileComponents();
 
-    fixture = TestBed.createComponent(BallotBoxListItemComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+        fixture = TestBed.createComponent(BallotBoxListItemComponent);
+        component = fixture.componentInstance;
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+        fixture.componentRef.setInput('ballotBox', {
+            id: 'mockBallotBoxId',
+            test: false,
+        } as BallotBox);
+        fixture.componentRef.setInput('isShownWhenIdle', true);
+        fixture.componentRef.setInput('isCheckboxEnabled', true);
+
+        fixture.detectChanges();
+    });
+
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

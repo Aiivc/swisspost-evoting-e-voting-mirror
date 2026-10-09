@@ -1,12 +1,13 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
@@ -15,10 +16,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import com.google.common.collect.Streams;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-
-import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -121,7 +121,7 @@ public class MixDecOfflineAlgorithm {
 		checkArgument(!ballotBoxService.isDecrypted(bb), "The ballot box has already been decrypted. [ballotBoxId: %s]", bb);
 
 		// Operation.
-		final GroupVector<ZqElement, ZqGroup> EB_sk_elements = IntStream.range(0, delta).parallel()
+		final GroupVector<ZqElement, ZqGroup> EB_sk_elements = IntStream.range(0, delta)
 				.mapToObj(i -> {
 							final ZqElement EB_sk_i = hash.recursiveHashToZq(q,
 									Streams.concat(Stream.of(

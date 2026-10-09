@@ -1,7 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.messaging;
+
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
+import static org.apache.activemq.artemis.api.core.Message.HDR_DUPLICATE_DETECTION_ID;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
@@ -10,9 +14,6 @@ import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
-import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
-import static org.apache.activemq.artemis.api.core.Message.HDR_DUPLICATE_DETECTION_ID;
 
 import java.util.Comparator;
 import java.util.List;
@@ -21,10 +22,10 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
+import com.google.common.collect.MoreCollectors;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 import jakarta.persistence.EntityManager;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -33,8 +34,6 @@ import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -126,7 +125,7 @@ public class MessageHandler {
 				.collect(MoreCollectors.onlyElement());
 
 		if (configuration.broadcastRequest()) {
-			checkState(nodes.containsAll(ControlComponentNode.ids()) && nodes.size() == ControlComponentNode.ids().size());
+			checkState(nodes.containsAll(ControlComponentNode.ids()) && nodes.size() == ControlComponentNode.numberOfIds());
 		} else {
 			checkState(nodes.size() == 1);
 		}
@@ -173,7 +172,7 @@ public class MessageHandler {
 	@JmsListener(
 			destination = VOTING_SERVER_ADDRESS,
 			containerFactory = "customFactory",
-			concurrency = "${jms.listener.concurrency}")
+			concurrency = "${voting-server.jms.listener.concurrency}")
 	public <T, U> void onMessage(final Message message) throws JMSException {
 		try {
 			checkNotNull(message);
@@ -190,7 +189,7 @@ public class MessageHandler {
 
 			final U payload = configuration.responseDeserializer().apply(messageBody);
 			final int nodeId = configuration.nodeIdExtractor().apply(payload);
-			final BiConsumer<String, ImmutableList<U>> responseHandler = configuration.ResponseHandler();
+			final BiConsumer<String, ImmutableList<U>> responseHandler = configuration.responseHandler();
 			final boolean aggregateResults = configuration.aggregateResponseResults();
 
 			self.processMessage(aggregateResults, correlationId, nodeId, messageBody, messageType, responseHandler, payload);
@@ -206,7 +205,7 @@ public class MessageHandler {
 			//Lock all inProgressMessages with the same correlationId to avoid concurrent modifications and having an incorrect count
 			inProgressMessageService.storeResponse(correlationId, nodeId, messageBody, messageType);
 			final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
-			if (count == ControlComponentNode.ids().size()) {
+			if (count == ControlComponentNode.numberOfIds()) {
 				LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
 				handleResponseForAggregatedMessages(correlationId, messageType);
 			} else {
@@ -225,7 +224,7 @@ public class MessageHandler {
 
 		@SuppressWarnings("unchecked")
 		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(messageType);
-		final BiConsumer<String, ImmutableList<U>> responseHandler = configuration.ResponseHandler();
+		final BiConsumer<String, ImmutableList<U>> responseHandler = configuration.responseHandler();
 
 		final ImmutableList<InProgressMessage> allNodesResponses = inProgressMessageService.getAllNodesResponses(correlationId);
 
@@ -235,7 +234,7 @@ public class MessageHandler {
 				.sorted(Comparator.comparingInt(configuration.nodeIdExtractor::apply))
 				.collect(toImmutableList());
 
-		checkState(payloads.size() == ControlComponentNode.ids().size(),
+		checkState(payloads.size() == ControlComponentNode.numberOfIds(),
 				"The number of payloads does not correspond to the number of control component nodes");
 
 		inProgressMessageService.removeInProgressMessages(correlationId);
@@ -264,7 +263,8 @@ public class MessageHandler {
 			Function<T, String> contextIdExtractor,
 			Class<U> responseMessageType,
 			Function<U, Integer> nodeIdExtractor,
-			Function<ImmutableByteArray, U> responseDeserializer, BiConsumer<String, ImmutableList<U>> ResponseHandler,
+			Function<ImmutableByteArray, U> responseDeserializer,
+			BiConsumer<String, ImmutableList<U>> responseHandler,
 			boolean aggregateResponseResults) {
 	}
 }

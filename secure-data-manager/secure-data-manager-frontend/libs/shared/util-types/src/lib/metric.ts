@@ -1,12 +1,12 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {Measurement} from './measurement';
+import { Measurement } from './measurement';
 
 export interface Metric {
-  info: string;
-  name: string;
-  description: string;
-  measurements: Measurement[];
-  availableTags: [];
+    info: string;
+    name: string;
+    description: string;
+    measurements: Measurement[];
+    availableTags: [];
 }

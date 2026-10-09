@@ -1,19 +1,208 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-@use "../bootstrap-overrides" as app;
+@use 'sass:map';
+@use '../bootstrap-overrides' as app;
+@import 'bootstrap/scss/functions';
+
+html:has(.modal.show) {
+    overflow-y: hidden;
+}
 
 @each $breakpoint in map-keys(app.$grid-breakpoints) {
-  $infix: app.breakpoint-infix($breakpoint, app.$grid-breakpoints);
-  $postfix: if($infix != "", $infix + "-down", "");
+    $infix: app.breakpoint-infix($breakpoint, app.$grid-breakpoints);
+    $postfix: if($infix != '', $infix + '-down', '');
 
-  @include app.media-breakpoint-down($breakpoint) {
-    .modal-fullscreen#{$postfix} {
-      .modal-content > *:only-child:not(.modal-body) {
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
+    @include app.media-breakpoint-down($breakpoint) {
+        .modal-fullscreen#{$postfix} {
+            .modal-content > *:only-child:not(.modal-body) {
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+        }
     }
-  }
+}
+
+.modal-footer {
+    border-top: 1px solid app.$gray-300;
+}
+
+.modal-header {
+    background-color: app.$bg-primary-subtle;
+}
+
+.modal-title[tabindex='-1']:focus {
+    // the title receives focus when the modal opens, without showing a focus ring
+    outline: 0;
+}
+
+.selection-modal {
+    max-width: 1700px;
+
+    @include app.media-breakpoint-up(lg) {
+        --ev-modal-margin: 1.5rem;
+        --ev-modal-width: calc(100% - (2 * (var(--ev-modal-margin))));
+        height: calc(100vh - var(--ev-modal-margin));
+        margin-inline: auto;
+        margin-block-end: 0;
+    }
+
+    .modal-subtitle {
+        margin: 0;
+        font-weight: 400;
+        font-size: 1rem;
+    }
+
+    .modal-content {
+        height: 100%;
+
+        .modal-body,
+        :has(.modal-body) {
+            height: 100%;
+        }
+
+        @include app.media-breakpoint-down(lg) {
+            :has(> .modal-body) {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .modal-body {
+                overflow-y: auto;
+            }
+        }
+
+        @include app.media-breakpoint-up(lg) {
+            width: var(--ev-modal-width);
+            margin-inline: var(--ev-modal-margin);
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+
+            .modal-body,
+            :has(.modal-body) {
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+        }
+    }
+
+    .modal-body {
+        overflow-y: hidden;
+        padding: 0;
+    }
+
+    .modal-footer {
+        justify-content: space-between;
+    }
+
+    .selection-modal-filter-title {
+        margin-block: 1.5rem 0.75rem;
+        font-weight: app.$font-weight-bold;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+
+        vp-icon {
+            margin-inline-end: 0.5rem;
+        }
+
+        label {
+            margin: 0;
+        }
+    }
+
+    .selection-modal-filter-title,
+    .selection-modal-switch-label {
+        @include app.media-breakpoint-down(lg) {
+            @include app.visually-hidden;
+        }
+    }
+
+    .selection-modal-content {
+        @include app.media-breakpoint-up(lg) {
+            height: 100%;
+        }
+
+        @include app.media-breakpoint-down(lg) {
+            flex-direction: column;
+            flex-wrap: nowrap;
+        }
+    }
+
+    .selection-modal-filters {
+        padding-block: 1rem;
+        overflow-y: auto;
+
+        @include app.media-breakpoint-up(lg) {
+            border-inline-end: 1px solid app.$gray-300;
+            height: 100%;
+            padding: 1.5rem;
+        }
+
+        @include app.media-breakpoint-down(lg) {
+            position: sticky;
+            top: 0;
+            z-index: app.$zindex-sticky;
+            display: flex;
+            flex-wrap: wrap;
+            background: app.$modal-content-bg;
+            border-block-end: 1px solid app.$gray-300;
+            transition: transform 0.2s ease;
+
+            &.hidden {
+                transform: translateY(max(-100%, calc(-1 * var(--scroll-y))));
+                transition: unset;
+            }
+        }
+    }
+
+    .selection-modal-filters-toggle {
+        vp-icon[name='chevron-down'] {
+            font-size: 0.75rem;
+            transition: transform 0.2s ease;
+        }
+
+        &.open {
+            vp-icon[name='chevron-down'] {
+                transform: rotate(-180deg);
+            }
+        }
+    }
+
+    .selection-modal-search {
+        flex: 1 1 auto;
+
+        .selection-modal-filter-title {
+            margin-block-start: 0;
+        }
+    }
+
+    .selection-modal-form {
+        overflow-y: auto;
+        height: 100%;
+        position: relative;
+        padding-block: 1rem;
+
+        @include app.media-breakpoint-up(lg) {
+            padding: 1.5rem;
+        }
+
+        @include app.media-breakpoint-down(lg) {
+            flex: 1 1 auto;
+            height: auto;
+            min-height: 0;
+        }
+
+        h3 {
+            font-size: map.get(app.$font-sizes, 5);
+            font-weight: app.$font-weight-normal;
+            margin-block-start: app.$spacer;
+
+            &:first-of-type {
+                margin-block-start: 0;
+            }
+        }
+    }
 }

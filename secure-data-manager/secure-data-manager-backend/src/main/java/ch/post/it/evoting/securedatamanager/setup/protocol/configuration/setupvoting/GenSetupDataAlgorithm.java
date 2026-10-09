@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -22,9 +22,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 
 /**
@@ -83,7 +86,7 @@ public class GenSetupDataAlgorithm {
 		final GqGroup p_q_g = p_q_g_p_vector.encryptionGroup();
 		final GroupVector<PrimeGqElement, GqGroup> p_vector = p_q_g_p_vector.smallPrimes();
 
-		final Map<String, PrimeGqElement> p_map = new HashMap<>();
+		final Map<ActualVotingOption, PrimeGqElement> p_map = new HashMap<>();
 
 		int k = 0;
 		int n_max = 0;
@@ -98,7 +101,7 @@ public class GenSetupDataAlgorithm {
 			for (final PartialPrimesMappingTableEntry v_tilde_sigma_tau_i : vcs_to_v_tilde_sigma_tau_vector.get(vcs)) {
 
 				final PrimeGqElement p_i_tilde;
-				final String v_i = v_tilde_sigma_tau_i.actualVotingOption();
+				final ActualVotingOption v_i = v_tilde_sigma_tau_i.actualVotingOption();
 				if (p_map.containsKey(v_i)) {
 
 					p_i_tilde = p_map.get(v_i);
@@ -115,8 +118,8 @@ public class GenSetupDataAlgorithm {
 					k++;
 				}
 
-				final String sigma_i = v_tilde_sigma_tau_i.semanticInformation();
-				final String tau_i = v_tilde_sigma_tau_i.correctnessInformation();
+				final SemanticInformation sigma_i = v_tilde_sigma_tau_i.semanticInformation();
+				final CorrectnessInformation tau_i = v_tilde_sigma_tau_i.correctnessInformation();
 				v_p_tilde_sigma_tau.add(new PrimesMappingTableEntry(v_i, p_i_tilde, sigma_i, tau_i));
 			}
 

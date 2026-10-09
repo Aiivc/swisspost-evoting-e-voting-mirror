@@ -1,16 +1,22 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.online.FluxSplitter.splitFluxBySize;
+
+import java.util.function.LongSupplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
 
-import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentCMTablePayloadService;
 
@@ -23,12 +29,16 @@ public class UploadReturnCodesMappingTableService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(UploadReturnCodesMappingTableService.class);
 
+	private final long maxRequestBodySize;
 	private final SetupComponentCMTablePayloadService setupComponentCMTablePayloadService;
 	private final UploadReturnCodesMappingTableRepository uploadReturnCodesMappingTableRepository;
 
 	public UploadReturnCodesMappingTableService(
+			@Value("${sdm.process.upload.max-request-size}")
+			final long maxRequestBodySize,
 			final SetupComponentCMTablePayloadService setupComponentCMTablePayloadService,
 			final UploadReturnCodesMappingTableRepository uploadReturnCodesMappingTableRepository) {
+		this.maxRequestBodySize = maxRequestBodySize;
 		this.setupComponentCMTablePayloadService = setupComponentCMTablePayloadService;
 		this.uploadReturnCodesMappingTableRepository = uploadReturnCodesMappingTableRepository;
 	}
@@ -44,17 +54,37 @@ public class UploadReturnCodesMappingTableService {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		LOGGER.debug("Uploading setup component CMTable payloads... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+		final int chunkCount = setupComponentCMTablePayloadService.getChunkCount(electionEventId, verificationCardSetId);
+
+		LOGGER.debug("Uploading setup component CMTable payloads... [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",
+				electionEventId, verificationCardSetId, chunkCount);
+
+		final LongSupplier setupComponentCMTablePayloadSizeSupplier = () -> setupComponentCMTablePayloadService.getPayloadSize(electionEventId,
 				verificationCardSetId);
 
-		final SetupComponentCMTablePayloadChunks setupComponentCMTablePayloadChunks = setupComponentCMTablePayloadService.load(electionEventId,
-				verificationCardSetId);
+		Flux.range(0, chunkCount)
+				.transform(flux -> splitFluxBySize(flux, setupComponentCMTablePayloadSizeSupplier, maxRequestBodySize))
+				.publishOn(Schedulers.boundedElastic())
+				.flatMap(chunkIdList ->
+						Flux.fromIterable(chunkIdList)
+								.publishOn(Schedulers.boundedElastic())
+								.map(chunkId -> setupComponentCMTablePayloadService.load(electionEventId, verificationCardSetId, chunkId))
+								.collect(toImmutableList())
+				)
+				.doOnNext(
+						list -> {
+							uploadReturnCodesMappingTableRepository.upload(electionEventId, verificationCardSetId, list);
 
-		uploadReturnCodesMappingTableRepository.upload(electionEventId, verificationCardSetId,
-				setupComponentCMTablePayloadChunks);
-
-		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",
-				electionEventId, verificationCardSetId, setupComponentCMTablePayloadChunks.getChunkCount());
+							LOGGER.info(
+									"Upload of batch started. [electionEventId: {}, verificationCardSetId: {}, batchSize: {}]", electionEventId,
+									verificationCardSetId, list.size());
+						})
+				.doOnComplete(() ->
+						// All chunks have been sent.
+						LOGGER.info(
+								"Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",
+								electionEventId, verificationCardSetId, chunkCount))
+				.blockLast();
 	}
 
 }

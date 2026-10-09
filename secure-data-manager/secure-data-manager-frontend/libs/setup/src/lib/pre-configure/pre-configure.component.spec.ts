@@ -1,44 +1,54 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {TranslateModule} from '@ngx-translate/core';
-import {MockComponent, MockDirective, MockModule, MockProvider} from 'ng-mocks';
-import {HttpClientModule} from "@angular/common/http";
-import {NextButtonComponent} from "@sdm/shared-ui-components";
-import {RouterLinkPreviousDirective} from "@sdm/shared-ui-directives";
-import {NgxMaskDirective} from "ngx-mask";
-import {PreConfigureComponent} from './pre-configure.component';
-import {PreConfigureService} from './pre-configure.service';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ProgressComponent } from '@sdm/shared-feature-progress';
+import { SummaryService, WorkflowStateService } from '@sdm/shared-ui-services';
+import {
+    provideMockActivatedRoute,
+    provideTestAppRoutes,
+    provideTestTranslate,
+} from '@sdm/shared-util-testing';
+import { WorkflowState, WorkflowStatus } from '@sdm/shared-util-types';
+import { MockComponent, MockProvider } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { NextButtonComponent } from '@sdm/shared-ui-components';
+import { PreConfigureComponent } from './pre-configure.component';
+import { PreConfigureService } from './pre-configure.service';
 
-describe('PreConfigurationComponent', () => {
-	let component: PreConfigureComponent;
-	let fixture: ComponentFixture<PreConfigureComponent>;
+describe('PreConfigureComponent', () => {
+    let component: PreConfigureComponent;
+    let fixture: ComponentFixture<PreConfigureComponent>;
 
-	beforeEach(async () => {
-		await TestBed.configureTestingModule({
-			declarations: [PreConfigureComponent],
-			imports: [
-				MockModule(ReactiveFormsModule),
-				MockComponent(NextButtonComponent),
-				MockDirective(RouterLinkPreviousDirective),
-				MockModule(TranslateModule),
-				MockModule(HttpClientModule),
-				MockDirective(NgxMaskDirective)
-			],
-			providers: [
-				MockProvider(PreConfigureService),
-			],
-		}).compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [
+                PreConfigureComponent,
+                MockComponent(NextButtonComponent),
+                MockComponent(ProgressComponent),
+            ],
+            providers: [
+                provideTestTranslate(),
+                provideTestAppRoutes(),
+                provideMockActivatedRoute(),
+                MockProvider(PreConfigureService, {
+                    previewSummary: () => EMPTY,
+                }),
+                MockProvider(SummaryService, {
+                    getConfigurationSummary: () => EMPTY,
+                }),
+                MockProvider(WorkflowStateService, {
+                    get: () => of({ status: WorkflowStatus.Idle } as WorkflowState),
+                }),
+            ],
+        }).compileComponents();
 
-		fixture = TestBed.createComponent(PreConfigureComponent);
-		component = fixture.componentInstance;
-		fixture.detectChanges();
+        fixture = TestBed.createComponent(PreConfigureComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-	});
-
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

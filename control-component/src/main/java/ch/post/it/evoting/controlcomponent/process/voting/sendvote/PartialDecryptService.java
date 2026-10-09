@@ -1,22 +1,22 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
+
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.time.LocalDateTime;
 import java.util.function.Supplier;
 
+import com.google.common.annotations.VisibleForTesting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
@@ -24,6 +24,7 @@ import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.process.IdentifierValidationService;
+import ch.post.it.evoting.controlcomponent.process.OptimizationService;
 import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCOutput;
@@ -48,38 +49,41 @@ public class PartialDecryptService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PartialDecryptService.class);
 
+	private final BallotBoxService ballotBoxService;
+	private final OptimizationService optimizationService;
+	private final ElectionEventService electionEventService;
 	private final VerifyBallotCCRService verifyBallotCCRService;
 	private final VerificationCardService verificationCardService;
-	private final IdentifierValidationService identifierValidationService;
 	private final PartialDecryptPCCService partialDecryptPCCService;
+	private final IdentifierValidationService identifierValidationService;
 	private final ElectionEventContextService electionEventContextService;
-	private final ElectionEventService electionEventService;
-	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
-	private final BallotBoxService ballotBoxService;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
+	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
 	public PartialDecryptService(
+			final BallotBoxService ballotBoxService,
+			final OptimizationService optimizationService,
+			final ElectionEventService electionEventService,
 			final VerifyBallotCCRService verifyBallotCCRService,
 			final VerificationCardService verificationCardService,
-			final IdentifierValidationService identifierValidationService,
 			final PartialDecryptPCCService partialDecryptPCCService,
+			final IdentifierValidationService identifierValidationService,
 			final ElectionEventContextService electionEventContextService,
-			final ElectionEventService electionEventService,
-			final SetupComponentPublicKeysService setupComponentPublicKeysService,
-			final BallotBoxService ballotBoxService,
-			final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
+			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
+			final SetupComponentPublicKeysService setupComponentPublicKeysService) {
+		this.ballotBoxService = ballotBoxService;
+		this.optimizationService = optimizationService;
+		this.electionEventService = electionEventService;
 		this.verifyBallotCCRService = verifyBallotCCRService;
 		this.verificationCardService = verificationCardService;
-		this.identifierValidationService = identifierValidationService;
 		this.partialDecryptPCCService = partialDecryptPCCService;
+		this.identifierValidationService = identifierValidationService;
 		this.electionEventContextService = electionEventContextService;
-		this.electionEventService = electionEventService;
-		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
-		this.ballotBoxService = ballotBoxService;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
+		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 	}
 
 	/**
@@ -114,6 +118,8 @@ public class PartialDecryptService {
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = setupComponentPublicKeysService.getChoiceReturnCodesEncryptionPublicKey(
 				electionEventId);
 
+		optimizationService.addSendVoteOptimizations(encryptionGroup, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
+
 		// Verify the encrypted vote's zero-knowledge proofs.
 		if (!verifyBallotCCRService.verifyBallotCCR(encryptionGroup, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
 				encryptedVerifiableVote)) {
@@ -128,7 +134,6 @@ public class PartialDecryptService {
 
 		final PartialDecryptPCCOutput partialDecryptPCCOutput = partialDecryptPCCService.partialDecryptPCC(encryptionGroup, electionEventId,
 				primesMappingTable, encryptedVerifiableVote);
-
 		LOGGER.info(
 				"Partial Decrypt PCC algorithm successfully performed. Successfully partially decrypted the encrypted partial Choice Return Codes. [contextIds: {}, nodeId: {}]",
 				contextIds, nodeId);

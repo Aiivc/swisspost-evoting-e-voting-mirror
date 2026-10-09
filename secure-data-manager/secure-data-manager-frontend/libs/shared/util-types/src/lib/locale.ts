@@ -1,8 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 export interface Locale {
-  id: string;
-  name: string;
-  data: unknown;
+    id: string;
+    name: string;
+    data: unknown;
 }

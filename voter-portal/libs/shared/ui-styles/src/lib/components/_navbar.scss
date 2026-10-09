@@ -1,61 +1,69 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
-@use "sass:map";
-@use "../bootstrap-overrides" as app;
-@use "../mixins/outline";
+@use 'sass:map';
+@use '../bootstrap-overrides' as app;
+@use '../mixins/outline';
 
 .nav-link {
-  text-decoration: none;
+    text-decoration: none;
 
-  &.active {
-    text-decoration: underline;
-    font-weight: bold;
-  }
+    &.active {
+        text-decoration: underline;
+        font-weight: bold;
+    }
 
-  &:hover {
-    text-decoration: underline;
-  }
+    &:hover {
+        text-decoration: underline;
+    }
 }
 
 .nav-item {
-  &:hover {
-    z-index: 1;
-  }
+    &:hover {
+        z-index: 1;
+    }
 }
 
 .header-bar {
-  margin-top: -1px;
-  position: relative;
+    margin-top: -1px;
+    position: relative;
 }
 
 .navbar-toggler {
-  --ev-navbar-toggler-focus-width: 0;
+    --ev-navbar-toggler-focus-width: 0;
 
-  > vp-icon {
-    transition: transform 0.2s ease-in-out;
+    > vp-icon {
+        transition: transform 0.2s ease-in-out;
 
-    &.collapsed {
-      transform: rotate(180deg);
+        &.collapsed {
+            transform: rotate(180deg);
+        }
     }
-  }
 }
 
 @media (forced-colors: active) {
-  .navbar {
-    border: app.$border-width solid ButtonText;
-  }
-
-  .nav-link {
-    &.active {
-      color: Highlight !important;
+    .navbar {
+        border: app.$border-width solid ButtonText;
     }
-  }
+
+    .nav-link {
+        &.active {
+            color: Highlight !important;
+        }
+    }
 }
 
 @include app.media-breakpoint-down(sm) {
-  .navbar .container {
-    padding: 0;
-  }
+    .navbar .container {
+        padding: 0;
+    }
+
+    ev-external-header .container:not(.flex-row-reverse) .navbar-brand img {
+        margin-left: map.get(app.$spacers, 3);
+    }
+
+    ev-external-header .container.flex-row-reverse .navbar-brand img {
+        margin-right: map.get(app.$spacers, 3);
+    }
 }

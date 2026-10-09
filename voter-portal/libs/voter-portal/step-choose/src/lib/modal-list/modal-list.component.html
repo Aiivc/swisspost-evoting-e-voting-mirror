@@ -1,102 +1,115 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<div class="modal-header">
-	<h1 class="h4 modal-title">{{ 'listselection.title' | translate }}</h1>
-	<button
-		(click)="activeModal.dismiss()"
-		[attr.aria-label]="'common.close' | translate"
-		class="btn-close"
-		type="button"
-	></button>
-</div>
 
-<div class="modal-body">
-	<form
-		(submit)="displayListLine1.setValue(searchTermInput.value)"
-		aria-controls="resultCount"
-		class="mb-3"
-		spellcheck="false"
-	>
-		<h2 class="no-styling">
-			<label class="form-label" for="list-search--term">
-				{{ 'listselection.namefilter.label' | translate }}
-			</label>
-		</h2>
+<vp-selection-modal [title]="'listselection.title' | translate" (confirm)="closeModal()">
+    <ng-content search>
+        <h3 class="selection-modal-filter-title">
+            <vp-icon name="search"></vp-icon>
 
-		<div class="input-group">
-			<vp-clearable-input buttonLabel="listselection.namefilter.clear">
-				<input
-					#searchTermInput="ngModel"
-					[ngModelOptions]="{ standalone: true }"
-					class="form-control"
-					id="list-search--term"
-					ngModel
-					type="text"
-				/>
-			</vp-clearable-input>
-			<button
-				class="btn btn-outline-dark"
-				id="list-search--submit"
-				type="submit"
-			>
-				<vp-icon name="search"></vp-icon>
-				<span class="d-none d-sm-inline">{{
-					'listselection.namefilter.search' | translate
-				}}</span>
-				<span class="d-sm-none visually-hidden">{{
-					'listselection.namefilter.search' | translate
-				}}</span>
-			</button>
-		</div>
-	</form>
+            <label class="form-label" for="list-search--term">
+                {{ 'listselection.namefilter.search' | translate }}
+            </label>
+        </h3>
 
-	<p aria-live="polite" class="small fst-italic" id="resultCount">
-		<!-- no search -->
-		@if (!displayListLine1.value) {
-			{{
-				'listselection.searchresults.nosearch'
-					| translate: searchResultsProperties
-			}}
-		}
+        <vp-clearable-input buttonLabel="listselection.namefilter.clear">
+            <input
+                #searchTermInput="ngModel"
+                [ngModelOptions]="{ standalone: true }"
+                class="form-control"
+                id="list-search--term"
+                (input)="searchTerm.set(searchTermInput.value)"
+                ngModel
+                placeholder="{{ 'listselection.namefilter.label' | translate }}"
+                type="text"
+            />
+        </vp-clearable-input>
+    </ng-content>
 
-		<!-- search and results -->
-		@if (displayListLine1.value && filteredLists?.length) {
-			{{
-				'listselection.searchresults.numberofresults'
-					| translate: searchResultsProperties
-			}}
-		}
+    <ng-content filters>
+        @if (electionInformation.listUnions.length !== 0) {
+            <h3 class="selection-modal-filter-title visually-hidden">
+                {{ 'listandcandidates.chooselist.display' | translate }}
+            </h3>
 
-		<!-- search but no results -->
-		@if (displayListLine1.value && !filteredLists?.length) {
-			{{ 'listselection.searchresults.noresults' | translate }}
-		}
-	</p>
+            <div class="form-check form-switch mt-2 mt-lg-4">
+                <input
+                    class="form-check-input"
+                    id="list-search--show-connections"
+                    name="list-search--show-connections"
+                    role="switch"
+                    [attr.aria-checked]="showUnions"
+                    [(ngModel)]="showUnions"
+                    type="checkbox"
+                />
+                <label class="form-check-label" for="list-search--show-connections">
+                    {{ 'listandcandidates.chooselist.displaylistunions' | translate }}
+                </label>
+            </div>
+        }
+    </ng-content>
 
-	<h2 class="visually-hidden">
-		{{
-			(displayListLine1.value
-				? 'listselection.searchresults.title'
-				: 'listselection.searchresults.title.nosearch'
-			) | translate
-		}}
-	</h2>
+    <h2 class="visually-hidden">
+        {{
+            (searchResults().term
+                ? 'listselection.searchresults.title'
+                : 'listselection.searchresults.title.nosearch'
+            ) | translate
+        }}
+    </h2>
 
-	<ul class="list-group list-group-flush">
-		@for (
-			list of filteredLists | sortBy: 'listOrderOfPrecedence';
-			track list.listIdentification
-		) {
-			<li class="list-group-item">
-				<vp-modal-list-selector
-					[candidates]="candidates"
-					[list]="list"
-					[isSelected]="
-						list.listIdentification === chosenList?.listIdentification
-					"
-				/>
-			</li>
-		}
-	</ul>
-</div>
+    <output aria-live="polite" class="visually-hidden" id="resultCount">
+        <!-- no search -->
+        @if (!searchResults().term) {
+            {{ 'listselection.searchresults.nosearch' | translate: searchResults() }}
+        }
+
+        <!-- search and results -->
+        @if (searchResults().term && searchResults().found !== 0) {
+            {{ 'listselection.searchresults.numberofresults' | translate: searchResults() }}
+        }
+
+        <!-- search but no results -->
+        @if (searchResults().term && searchResults().found === 0) {
+            {{ 'listselection.searchresults.noresults' | translate }}
+        }
+    </output>
+
+    <ul class="list-group list-group-flush">
+        @if (emptyListPosition === 'START') {
+            <ng-container
+                [ngTemplateOutlet]="listTemplate"
+                [ngTemplateOutletContext]="{ list: electionInformation.emptyList }"
+            />
+        }
+
+        @for (
+            list of filteredLists() | sortBy: 'listOrderOfPrecedence';
+            track list.listIdentification
+        ) {
+            <ng-container [ngTemplateOutlet]="listTemplate" [ngTemplateOutletContext]="{ list }" />
+        }
+
+        @if (emptyListPosition === 'END') {
+            <ng-container
+                [ngTemplateOutlet]="listTemplate"
+                [ngTemplateOutletContext]="{ list: electionInformation.emptyList }"
+            />
+        }
+
+        <ng-template #listTemplate let-list="list">
+            @let wasPreviouslySelected =
+                list.listIdentification === currentList?.listIdentification;
+
+            <li class="list-group-item">
+                <vp-modal-list-selector
+                    [electionInformation]="electionInformation"
+                    [list]="list"
+                    [showDetails]="showUnions"
+                    [wasPreviouslySelected]="wasPreviouslySelected"
+                    (selectedChange)="newList = list"
+                />
+            </li>
+        </ng-template>
+    </ul>
+</vp-selection-modal>

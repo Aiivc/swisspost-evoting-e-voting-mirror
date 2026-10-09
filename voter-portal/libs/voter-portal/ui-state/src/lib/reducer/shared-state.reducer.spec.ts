@@ -1,31 +1,50 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { Action } from '@ngrx/store';
-import { initialState, reducer, StartVotingActions } from '@vp/voter-portal-ui-state';
+import {
+    ChooseActions,
+    initialState,
+    reducer,
+    StartVotingActions,
+} from '@vp/voter-portal-ui-state';
 import { SharedState } from '@vp/voter-portal-util-types';
+import { VoterAnswers } from 'e-voting-libraries-ui-kit';
 
 describe('SharedState Reducer', () => {
-	describe('valid SharedState actions', () => {
-		it('loadSvkSuccess should return authentication token', () => {
-			const mockVoteCastCode = 'mockVoteCastCode';
-			const action = StartVotingActions.voteCastReturnCodeLoaded({
-				voteCastReturnCode: mockVoteCastCode,
-			});
+    describe('valid SharedState actions', () => {
+        it('loadSvkSuccess should return authentication token', () => {
+            const mockVoteCastCode = 'mockVoteCastCode';
+            const action = StartVotingActions.voteCastReturnCodeLoaded({
+                voteCastReturnCode: mockVoteCastCode,
+            });
 
-			const result: SharedState = reducer(initialState, action);
+            const result: SharedState = reducer(initialState, action);
 
-			expect(result.voteCastReturnCode?.length).toBeGreaterThan(0);
-		});
-	});
+            expect(result.voteCastReturnCode?.length).toBeGreaterThan(0);
+        });
 
-	describe('unknown action', () => {
-		it('should return the previous state', () => {
-			const action = {} as Action;
+        it('should store the voter answers when the voter reviews them', () => {
+            const voterAnswers = {
+                presentationGroupAnswers: [],
+            } as VoterAnswers;
 
-			const result = reducer(initialState, action);
+            const result: SharedState = reducer(
+                initialState,
+                ChooseActions.reviewClicked({ voterAnswers }),
+            );
 
-			expect(result).toBe(initialState);
-		});
-	});
+            expect(result.presentationGroupAnswers).toBe(voterAnswers.presentationGroupAnswers);
+        });
+    });
+
+    describe('unknown action', () => {
+        it('should return the previous state', () => {
+            const action = {} as Action;
+
+            const result = reducer(initialState, action);
+
+            expect(result).toBe(initialState);
+        });
+    });
 });

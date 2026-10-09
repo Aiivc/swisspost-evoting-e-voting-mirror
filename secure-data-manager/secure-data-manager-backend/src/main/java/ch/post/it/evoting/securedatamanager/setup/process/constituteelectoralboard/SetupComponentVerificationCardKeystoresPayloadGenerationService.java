@@ -1,12 +1,13 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.security.SignatureException;
 import java.util.stream.IntStream;
@@ -26,6 +27,7 @@ import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -108,13 +110,16 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 							verificationCardSetId);
 					final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
 							verificationCardSetId);
+					final ElectoralModelContext electoralModelContext = electionEventContextPayloadService.loadElectoralModelContext(electionEventId,
+							verificationCardSetId);
 					final VoterInitialCodesPayload voterInitialCodesPayload = voterInitialCodesPayloadService.load(electionEventId,
 							verificationCardSetId);
 					final VerificationCardSecretKeyPayload verificationCardSecretKeyPayload = verificationCardSecretKeyPayloadService.load(
 							electionEventId, verificationCardSetId);
 
 					final GenCredDatOutput genCredDatOutput = genCredDatService.genCredDat(setupComponentTallyDataPayload, primesMappingTable,
-							voterInitialCodesPayload, electionPublicKey, choiceReturnCodesEncryptionPublicKey, verificationCardSecretKeyPayload);
+							electoralModelContext, voterInitialCodesPayload, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
+							verificationCardSecretKeyPayload);
 
 					LOGGER.info("GenCredDat algorithm successfully performed. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 							verificationCardSetId);
@@ -150,7 +155,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		final ImmutableByteArray signature;
 		try {
 			signature = signatureKeystoreService.generateSignature(setupComponentVerificationCardKeystoresPayload, hashable);
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format(
 							"Could not sign setup component verification card keystores payload. [electionEventId: %s, , verificationCardSetId: %s]",

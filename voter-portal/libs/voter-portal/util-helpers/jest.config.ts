@@ -1,15 +1,17 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 /* eslint-disable */
-export default {
-	displayName: 'voter-portal-util-helpers',
-	preset: '../../../jest.preset.js',
-	testEnvironment: 'jsdom',
-	transform: {
-		'^.+\\.[tj]s$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.spec.json' }],
-	},
-	moduleFileExtensions: ['ts', 'js', 'html'],
-	coverageDirectory: '../../../coverage/libs/voter-portal/util-helpers',
+module.exports = {
+    displayName: 'voter-portal-util-helpers',
+    preset: '../../../jest.preset.js',
+    testEnvironment: 'jsdom',
+    setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
+    transform: {
+        '^.+\\.(ts|mjs|js|html)$': ['jest-preset-angular', { tsconfig: '<rootDir>/tsconfig.spec.json', stringifyContentPathRegex: '\\.(html|svg)$' }],
+    },
+    transformIgnorePatterns: ['node_modules/(?!marked/|.*\\.mjs|@angular/common)'],
+    moduleFileExtensions: ['ts', 'js', 'html'],
+    coverageDirectory: '../../../coverage/libs/voter-portal/util-helpers',
 };

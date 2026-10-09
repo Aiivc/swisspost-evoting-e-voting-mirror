@@ -1,16 +1,20 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mockStatic;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
+import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelInternal;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("Calling getElectionEventEncryptionParameters with")
@@ -38,7 +42,10 @@ class GetElectionEventEncryptionParametersAlgorithmTest {
 	@Test
 	@DisplayName("valid arguments generates output")
 	void getElectionEventEncryptionParametersWithValidArgumentsSucceeds() {
-		assertDoesNotThrow(() -> encryptionParametersAlgorithm.getElectionEventEncryptionParameters("NE_20231117_PP01"));
+		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
+			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevelInternal.STANDARD);
+			assertDoesNotThrow(() -> encryptionParametersAlgorithm.getElectionEventEncryptionParameters("NE_20231117_PP01"));
+		}
 	}
 
 }

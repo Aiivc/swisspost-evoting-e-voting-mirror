@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms;
 
@@ -12,6 +12,7 @@ import ch.post.it.evoting.controlcomponent.process.PCCAllowListEntryService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedVerificationCardSet;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
@@ -51,11 +52,12 @@ public class ExtractVerificationCardSetAlgorithm {
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
 		final PrimesMappingTable pTable = context.primesMappingTable();
+		final ElectoralModelContext Lambda = context.electoralModelContext();
 		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
 		final ElGamalMultiRecipientPublicKey pk_CCR = context.choiceReturnCodesEncryptionPublicKey();
 
 		// Operation.
-		final String h = getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR);
+		final String h = getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, Lambda, EL_pk, pk_CCR);
 
 		final ImmutableList<String> L_pCC = pccAllowListEntryService.getPartialChoiceReturnCodes(vcs);
 

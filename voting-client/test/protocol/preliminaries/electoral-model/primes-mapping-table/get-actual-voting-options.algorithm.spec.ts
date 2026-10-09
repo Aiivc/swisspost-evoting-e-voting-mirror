@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
@@ -67,7 +67,7 @@ describe("GetActualVotingOptions algorithm", (): void => {
 			const encodedVotingOptions: PrimeGqElement[] = [
 				primitivesParams.primesMappingTable.pTable.elements[0].encodedVotingOption,
 				primitivesParams.primesMappingTable.pTable.elements[1].encodedVotingOption,
-				PrimeGqElement.fromValue(853, primitivesParams.encryptionGroup)
+				PrimeGqElement.fromValue(991, primitivesParams.encryptionGroup)
 			];
 
 			expect(() => getActualVotingOptions(primitivesParams.primesMappingTable, GroupVector.from(encodedVotingOptions)))

@@ -1,0 +1,71 @@
+<vp-accordion-election
+    [electionInformation]="electionInformation()"
+    [filledPositionCount]="filledPositionCount()"
+    (click)="showAlert($event)"
+>
+    <ng-template
+        vpElectionCandidateGroup
+        [items]="electionInformation().candidates"
+        let-candidate="item"
+        let-index="index"
+    >
+        <vp-choose-election-direct-candidate
+            [electionInformation]="electionInformation()"
+            [allowedCandidateIds]="allowedCandidateIds()"
+            [isAtMandateLimit]="isAtMandateLimit()"
+            [selectedCandidates]="selectedCandidates()"
+            [candidate]="candidate"
+            (toggled)="toggleCandidate(candidate, $event)"
+        />
+    </ng-template>
+
+    @if (electionInformation().election.writeInsAllowed) {
+        <ng-template
+            vpElectionCandidateGroup
+            [items]="writeInOptions()"
+            let-writeIn="item"
+            let-index="index"
+        >
+            <vp-write-in-selector
+                [writeIn]="writeIn.text"
+                [allowedWriteIns]="allowedWriteIns()"
+                [isSelected]="writeIn.selected"
+                [isAtMandateLimit]="isAtMandateLimit()"
+                (toggled)="toggleWriteIn(index, $event)"
+                (modified)="modifyWriteInOption(index)"
+                (deleted)="removeWriteInOption(index)"
+            />
+        </ng-template>
+
+        <hr />
+
+        <vp-write-in-input
+            #writeIn
+            class="w-100 flex-fill"
+            [electionInformation]="electionInformation()"
+            [allowedWriteIns]="allowedWriteIns()"
+            [isAtMandateLimit]="isAtMandateLimit()"
+            (confirmed)="addWriteInOption($event)"
+        />
+    }
+</vp-accordion-election>
+
+@if (alertPosition(); as position) {
+    <div
+        class="position-fixed"
+        [style.transform]="'translate(-50%, -100%)'"
+        [style.left.px]="position.x"
+        [style.top.px]="position.y"
+    >
+        <p role="alert" class="alert alert-warning d-flex align-items-center">
+            <vp-icon name="exclamation-circle" class="flex-shrink-0 me-2" />
+
+            @if (this.isAtMandateLimit()) {
+                @let limit = electionInformation().emptyList.emptyPositions.length;
+                {{ 'listandcandidates.atmandatelimit' | translate: { limit } }}
+            } @else {
+                {{ 'listandcandidates.notinprimary' | translate }}
+            }
+        </p>
+    </div>
+}

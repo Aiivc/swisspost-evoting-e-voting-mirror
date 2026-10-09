@@ -1,0 +1,58 @@
+<!--
+  ~ (c) Copyright 2026 Swiss Post Ltd.
+  -->
+<sdm-page-title
+    [instructions]="'verifyCcrExponentiationProofs.instruction' | translate"
+    [title]="'verifyCcrExponentiationProofs.title' | translate"
+>
+    <sdm-page-actions #pageActionsComponent>
+        <i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+        <p onReady>
+            {{ 'verifyCcrExponentiationProofs.pageActions.instruction' | translate }}
+        </p>
+        <p onReady>
+            {{ 'verifyCcrExponentiationProofs.pageActions.continueReady' | translate }}
+        </p>
+        <button (click)="verify()" class="btn btn-primary" onReady type="button">
+            <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+            {{ 'verifyCcrExponentiationProofs.pageActions.verify' | translate }}
+        </button>
+
+        <div class="spinner" onProgress>
+            <span aria-hidden="true" class="spinner-border"></span>
+            <output class="visually-hidden">
+                {{ 'common.loading' | translate }}
+            </output>
+        </div>
+        <p onProgress>
+            {{ 'verifyCcrExponentiationProofs.pageActions.inProgress' | translate }}
+        </p>
+        <p onProgress>
+            {{ 'verifyCcrExponentiationProofs.pageActions.continueProgress' | translate }}
+        </p>
+        <p onError>
+            {{
+                'verifyCcrExponentiationProofs.pageActions.error.' +
+                    pageActionsComponent.errorFeedbackCode | translate
+            }}
+        </p>
+
+        <i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+        <p aria-live="polite" onComplete>
+            {{ 'verifyCcrExponentiationProofs.pageActions.processCompleted' | translate }}
+        </p>
+        <sdm-next-button onComplete></sdm-next-button>
+    </sdm-page-actions>
+
+    <sdm-progress />
+    @if (isInProgress) {
+        <hr class="my-4" />
+        <div class="my-5">
+            <img
+                alt="Export and import"
+                class="w-50 mx-auto d-block"
+                src="assets/setup-online.gif"
+            />
+        </div>
+    }
+</sdm-page-title>

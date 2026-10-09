@@ -1,5 +1,5 @@
 #
-# (c) Copyright 2025 Swiss Post Ltd.
+# (c) Copyright 2026 Swiss Post Ltd.
 #
 
 build:
@@ -38,7 +38,6 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: update
-    show-sql: false
 
 # Enables exposing metrics of the Actuator.
 management:
@@ -153,13 +152,25 @@ sdm:
     # Defines where the voter-portal config files are located. Default is empty and must be set.
     voter-portal-configuration:
 
+  big-integer-exponentiation-optimizer:
+    block-width:
+      indefinite:
+        gqgroup: BIG
+      step-wise:
+        precompute: TINY
+        decrypt: SMALL
+      operation-wise:
+        gen-cm-table: SMALL
+        verify-ccr-proofs: MICRO
+  warmup:
+    deserialization-cache-enabled: true
+    vmgj-cache-enabled: true
+
   process:
     precompute:
-      fixed-based-optimisation:
-        # Maximum number of elements to save in the GMP cache before GenVerDat algorithm. Default is 200.
-        max-cache-size: 200
-      # Maximum number voting cards for each chunk to be computed. Default is 100.
-      genVerDat-chunk-size: 100
+      # Maximum number of voting cards for each chunk during pre-computation.
+      # Set to 0 to auto-calculate based on the maximum number of voting options. Default is 0.
+      genVerDat-chunk-size: 0
 
     generate:
       # Maximum number of CMTable entries in each SetupComponentCMTablePayload chunk. Default is 20000.
@@ -189,6 +200,10 @@ sdm:
 
     compute:
       # Defines the maximum number of bytes that a request can contain when asking the voting server to compute. Default is 25MiB.
+      max-request-size: 26214400
+
+    upload:
+      # Defines the maximum number of bytes that a request can contain when uploading the CM tables to the voting-server. Default is 25MiB.
       max-request-size: 26214400
 
     download:

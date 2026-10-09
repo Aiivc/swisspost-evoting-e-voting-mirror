@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
@@ -103,9 +103,9 @@ public class MixDecOnlineInput {
 			checkNotNull(encryptedConfirmedVotesHashes);
 
 			// Size checks.
-			checkArgument(encryptedConfirmedVotesHashes.size() == ControlComponentNode.ids().size(),
+			checkArgument(encryptedConfirmedVotesHashes.size() == ControlComponentNode.numberOfIds(),
 					"The must be exactly %s encrypted confirmed votes hashes.",
-					ControlComponentNode.ids().size());
+					ControlComponentNode.numberOfIds());
 
 			// Cross-group checks.
 			checkArgument(partiallyDecryptedVotes.getGroup().hasSameOrderAs(ccmjElectionSecretKey.getGroup()),

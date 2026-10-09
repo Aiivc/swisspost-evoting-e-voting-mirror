@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
@@ -16,7 +16,6 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 class ElectionGroupSummaryTest {
 
 	private String electionGroupId;
-	private ImmutableList<DescriptionSummary> electionGroupDescription;
 	private int electionGroupPosition;
 	private ImmutableList<AuthorizationSummary> authorizations;
 	private ImmutableList<ElectionSummary> elections;
@@ -25,8 +24,7 @@ class ElectionGroupSummaryTest {
 	void setUp() {
 		final SummaryGenerator summaryGenerator = new SummaryGenerator();
 		final ElectionGroupSummary electionGroupSummary = summaryGenerator.generateElectionGroupSummary();
-		electionGroupId = electionGroupSummary.electionGroupId();
-		electionGroupDescription = electionGroupSummary.electionGroupDescription();
+		electionGroupId = electionGroupSummary.electionGroupIdentification();
 		electionGroupPosition = electionGroupSummary.electionGroupPosition();
 		authorizations = electionGroupSummary.authorizations();
 		elections = electionGroupSummary.elections();
@@ -36,44 +34,37 @@ class ElectionGroupSummaryTest {
 	@DisplayName("should create instance with valid inputs")
 	void shouldCreateInstanceWithValidInputs() {
 		assertDoesNotThrow(
-				() -> new ElectionGroupSummary(electionGroupId, electionGroupDescription, electionGroupPosition, authorizations, elections));
+				() -> new ElectionGroupSummary(electionGroupId, electionGroupPosition, elections, authorizations));
 	}
 
 	@Test
-	@DisplayName("should throw exception when electionGroupId is null")
+	@DisplayName("should throw exception when electionGroupIdentification is null")
 	void shouldThrowExceptionWhenElectionGroupIdIsNull() {
 		assertThrows(NullPointerException.class,
-				() -> new ElectionGroupSummary(null, electionGroupDescription, electionGroupPosition, authorizations, elections));
-	}
-
-	@Test
-	@DisplayName("should throw exception when electionGroupDescription is null")
-	void shouldThrowExceptionWhenElectionGroupDescriptionIsNull() {
-		assertThrows(NullPointerException.class,
-				() -> new ElectionGroupSummary(electionGroupId, null, electionGroupPosition, authorizations, elections));
+				() -> new ElectionGroupSummary(null, electionGroupPosition, elections, authorizations));
 	}
 
 	@Test
 	@DisplayName("should throw exception when electionGroupPosition is negative")
 	void shouldThrowExceptionWhenElectionGroupPositionIsNegative() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ElectionGroupSummary(electionGroupId, electionGroupDescription, -3, authorizations, elections));
+				() -> new ElectionGroupSummary(electionGroupId, -3, elections, authorizations));
 
 		final String expected = "The election group position must be strictly positive.";
 		assertEquals(expected, exception.getMessage());
 	}
 
 	@Test
-	@DisplayName("should throw exception when authorizations is null")
-	void shouldThrowExceptionWhenAuthorizationsIsNull() {
-		assertThrows(NullPointerException.class,
-				() -> new ElectionGroupSummary(electionGroupId, electionGroupDescription, electionGroupPosition, null, elections));
-	}
-
-	@Test
 	@DisplayName("should throw exception when elections is null")
 	void shouldThrowExceptionWhenElectionsIsNull() {
 		assertThrows(NullPointerException.class,
-				() -> new ElectionGroupSummary(electionGroupId, electionGroupDescription, electionGroupPosition, authorizations, null));
+				() -> new ElectionGroupSummary(electionGroupId, electionGroupPosition, null, authorizations));
+	}
+
+	@Test
+	@DisplayName("should throw exception when authorizations is null")
+	void shouldThrowExceptionWhenAuthorizationsIsNull() {
+		assertThrows(NullPointerException.class,
+				() -> new ElectionGroupSummary(electionGroupId, electionGroupPosition, elections, null));
 	}
 }

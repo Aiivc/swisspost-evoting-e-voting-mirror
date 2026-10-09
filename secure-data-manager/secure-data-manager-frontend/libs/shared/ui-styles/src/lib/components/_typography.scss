@@ -1,19 +1,19 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-@use "../base";
+@use '../base';
 
 ol,
 ul,
 dl,
 dd:last-child {
-  margin-block: 0;
+    margin-block: 0;
 }
 
 dt {
-  font-weight: normal;
+    font-weight: normal;
 }
 
 dd {
-  color: base.$gray-600;
+    color: base.$gray-600;
 }

@@ -1,23 +1,23 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {HttpClient} from '@angular/common/http';
-import {TestBed} from '@angular/core/testing';
-import {MockProvider} from 'ng-mocks';
+import { HttpClient } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { MockProvider } from 'ng-mocks';
 
-import {MetricService} from './metric.service';
+import { MetricService } from './metric.service';
 
 describe('MetricService', () => {
-  let service: MetricService;
+    let service: MetricService;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [MockProvider(HttpClient)],
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [MockProvider(HttpClient)],
+        });
+        service = TestBed.inject(MetricService);
     });
-    service = TestBed.inject(MetricService);
-  });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
+    it('should be created', () => {
+        expect(service).toBeTruthy();
+    });
 });

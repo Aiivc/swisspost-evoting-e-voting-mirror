@@ -1,22 +1,25 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 
 import java.nio.file.Path;
 import java.util.Optional;
 
+import com.github.dockerjava.api.command.CreateContainerCmd;
 import jakarta.annotation.PostConstruct;
+import jakarta.jms.Destination;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
-
+import jakarta.jms.MessageConsumer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.slf4j.Logger;
@@ -36,8 +39,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.utility.MountableFile;
 
-import com.github.dockerjava.api.command.CreateContainerCmd;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.multitenancy.TenantConstants;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
@@ -71,20 +73,17 @@ public abstract class ArtemisSupport {
 	@Autowired
 	@Qualifier("multicastJmsTemplate")
 	protected JmsTemplate multicastJmsTemplate;
-
+	@Autowired
+	protected ContextHolder contextHolder;
 	@MockitoBean
 	private TenantLookupService tenantLookupService;
-
 	@Autowired
 	private TenantService tenantService;
 
-	@Autowired
-	protected ContextHolder contextHolder;
-
-
 	@PostConstruct
 	public void initialize() {
-		when(tenantLookupService.lookupTenantFromElectionEventId(any())).thenReturn(Optional.of(tenantService.getTenant(TenantConstants.TEST_TENANT_ID)));
+		when(tenantLookupService.lookupTenantFromElectionEventId(any())).thenReturn(
+				Optional.of(tenantService.getTenant(TenantConstants.TEST_TENANT_ID)));
 	}
 
 	@BeforeAll
@@ -93,21 +92,21 @@ public abstract class ArtemisSupport {
 	}
 
 	@BeforeAll
-	static void initializeTenant(@Autowired
-	final ContextHolder contextHolder) {
+	static void initializeTenant(
+			@Autowired
+			final ContextHolder contextHolder) {
 		contextHolder.setValue(TENANT_ID, TenantConstants.TEST_TENANT_ID);
 	}
 
 	@DynamicPropertySource
 	static void setup(final DynamicPropertyRegistry registry) {
-		final String additionalOptions = "?ha=true&minLargeMessageSize=5242880";
+		final String additionalOptions = "?ha=true";
 		final String brokerUrl = String.format("tcp://%s:%d%s",
 				artemisContainer.getHost(),
 				artemisContainer.getMappedPort(61616),
 				additionalOptions);
 		registry.add("spring.artemis.broker-url=", () -> brokerUrl);
 	}
-
 
 	@AfterEach
 	void cleanQueues() throws JMSException {
@@ -132,6 +131,24 @@ public abstract class ArtemisSupport {
 				LOGGER.debug("Queue is empty. [queue: {}]", queue);
 			}
 		}
+	}
+
+	// Reads the body while the session is still open, as Artemis streams the body of large messages lazily. Returns null on timeout.
+	protected ReceivedMessage receiveMessage(final String destinationName) {
+		return jmsTemplate.execute(session -> {
+			final Destination destination = jmsTemplate.getDestinationResolver()
+					.resolveDestinationName(session, destinationName, jmsTemplate.isPubSubDomain());
+			try (final MessageConsumer consumer = session.createConsumer(destination)) {
+				final Message message = consumer.receive(jmsTemplate.getReceiveTimeout());
+				if (message == null) {
+					return null;
+				}
+				return new ReceivedMessage(message.getJMSCorrelationID(), new ImmutableByteArray(message.getBody(byte[].class)));
+			}
+		}, true);
+	}
+
+	protected record ReceivedMessage(String correlationId, ImmutableByteArray body) {
 	}
 
 }

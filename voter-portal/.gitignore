@@ -44,3 +44,5 @@ Thumbs.db
 # Maven
 target/
 vendor/
+
+.claude/worktrees

@@ -1,6 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-const nxPreset = require('@nx/jest/preset').default;
+// The Nx preset transform references `ts-jest`, which cannot be installed at the workspace root
+// (its `@babel/core` peer range excludes the Babel 8 required by Angular). Each project declares
+// its own `jest-preset-angular` transform, so the preset one is dropped.
+const { transform, ...nxPreset } = require('@nx/jest/preset').default;
 
-module.exports = {...nxPreset};
+module.exports = { ...nxPreset };

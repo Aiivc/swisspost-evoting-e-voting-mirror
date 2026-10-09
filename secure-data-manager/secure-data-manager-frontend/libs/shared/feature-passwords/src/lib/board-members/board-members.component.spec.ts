@@ -1,132 +1,118 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {TranslateModule} from '@ngx-translate/core';
-import {MockBoardMember, RandomArray, RandomItem,} from '@sdm/shared-util-testing';
-import {MockModule} from 'ng-mocks';
-import {BoardMembersComponent} from './board-members.component';
-import {By} from '@angular/platform-browser';
-import {Component, DebugElement} from '@angular/core';
-import {BoardMember} from '@sdm/shared-util-types';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+    MockBoardMember,
+    provideTestTranslate,
+    RandomArray,
+    RandomItem,
+} from '@sdm/shared-util-testing';
+import { BoardMembersComponent } from './board-members.component';
+import { By } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component, DebugElement } from '@angular/core';
+import { BoardMember } from '@sdm/shared-util-types';
 
 @Component({
-  standalone: true,
-  template: `
-    <sdm-board-members
-      [boardMembers]="boardMembers"
-      [activeMember]="activeMember"
-      [passwords]="passwords"
-    >
-      <form id="mockForm"></form>
-      <div id="mockContent"></div>
-    </sdm-board-members>
-  `,
-  imports: [BoardMembersComponent],
+    standalone: true,
+    // the default strategy is `OnPush` since Angular 22, but this host mutates its own state
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `
+        <sdm-board-members
+            [boardMembers]="boardMembers"
+            [activeMember]="activeMember"
+            [passwords]="passwords"
+        >
+            <div id="mockContent"></div>
+        </sdm-board-members>
+    `,
+    imports: [BoardMembersComponent],
 })
 class TestingHostComponent {
-  boardMembers!: BoardMember[];
-  activeMember?: BoardMember;
-  passwords = new Map();
+    boardMembers!: BoardMember[];
+    activeMember?: BoardMember;
+    passwords = new Map();
 }
 
 describe('BoardMembersComponent', () => {
-  let fixture: ComponentFixture<TestingHostComponent>;
-  let host: TestingHostComponent;
+    let fixture: ComponentFixture<TestingHostComponent>;
+    let host: TestingHostComponent;
 
-  let membersWithPassword: BoardMember[];
-  let membersWithoutPassword: BoardMember[];
+    let membersWithPassword: BoardMember[];
+    let membersWithoutPassword: BoardMember[];
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [
-        BoardMembersComponent,
-        TestingHostComponent,
-        MockModule(TranslateModule),
-      ],
-    }).compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [BoardMembersComponent, TestingHostComponent],
+            providers: [provideTestTranslate()],
+        }).compileComponents();
 
-    fixture = TestBed.createComponent(TestingHostComponent);
-    host = fixture.componentInstance;
+        fixture = TestBed.createComponent(TestingHostComponent);
+        host = fixture.componentInstance;
 
-    membersWithPassword = RandomArray(MockBoardMember);
-    membersWithoutPassword = RandomArray(MockBoardMember);
+        membersWithPassword = RandomArray(MockBoardMember);
+        membersWithoutPassword = RandomArray(MockBoardMember);
 
-    host.boardMembers = [...membersWithPassword, ...membersWithoutPassword];
-    host.activeMember = RandomItem(host.boardMembers);
-    membersWithPassword.forEach((member) => {
-      host.passwords.set(member.id, 'Mock Password');
+        host.boardMembers = [...membersWithPassword, ...membersWithoutPassword];
+        host.activeMember = RandomItem(host.boardMembers);
+        membersWithPassword.forEach(member => {
+            host.passwords.set(member.id, 'Mock Password');
+        });
+
+        fixture.detectChanges();
     });
 
-    fixture.detectChanges();
-  });
+    function getDisplayedMembers(): DebugElement[] {
+        return fixture.debugElement.queryAll(By.css('[data-test="boardMembers"] > div'));
+    }
 
-  function removeActiveMember(members: BoardMember[]): BoardMember[] {
-    return members.filter((member) => member.id !== host.activeMember?.id);
-  }
+    function getProvidedContent(): DebugElement {
+        return fixture.debugElement.query(By.css('[data-test="content"] #mockContent'));
+    }
 
-  function getProvidedForm(): DebugElement {
-    return fixture.debugElement.query(By.css('[data-test="form"] #mockForm'));
-  }
-
-  function getProvidedContent(): DebugElement {
-    return fixture.debugElement.query(
-      By.css('[data-test="content"] #mockContent'),
-    );
-  }
-
-  it('should show all members without a password', () => {
-    const displayedMembersWithoutPassword = fixture.debugElement.queryAll(
-      By.css('[data-test="membersWithoutPassword"] [data-test="member"]'),
-    );
-
-    expect(displayedMembersWithoutPassword.length).toBe(
-      removeActiveMember(membersWithoutPassword).length,
-    );
-  });
-
-  it('should show all members with a password', () => {
-    const displayedMembersWithPassword = fixture.debugElement.queryAll(
-      By.css('[data-test="membersWithPassword"] [data-test="member"]'),
-    );
-
-    expect(displayedMembersWithPassword.length).toBe(
-      removeActiveMember(membersWithPassword).length,
-    );
-  });
-
-  it('should show the name of the active board member', () => {
-    const activeMember = fixture.debugElement.query(
-      By.css('[data-test="activeMember"]'),
-    );
-
-    expect(activeMember).toBeTruthy();
-    expect(activeMember.nativeElement.textContent).toContain(
-      host.activeMember?.name,
-    );
-  });
-
-  it('should properly show the provided form', () => {
-    expect(getProvidedForm()).toBeTruthy();
-  });
-
-  it('should not show the provided form if there is no active board member', () => {
-    host.activeMember = undefined;
-    fixture.detectChanges();
-    expect(getProvidedForm()).toBeFalsy();
-  });
-
-  it('should properly show the provided content', () => {
-    expect(getProvidedContent()).toBeTruthy();
-  });
-
-  it('should not show the provided content if all members have a password', () => {
-    host.boardMembers.forEach((member) => {
-      host.passwords.set(member.id, 'Mock password');
+    it('should show all board members', () => {
+        expect(getDisplayedMembers().length).toBe(host.boardMembers.length);
     });
-    fixture.detectChanges();
 
-    expect(getProvidedContent()).toBeFalsy();
-  });
+    it('should show the name of every board member', () => {
+        getDisplayedMembers().forEach((member, i) => {
+            expect(member.nativeElement.textContent).toContain(host.boardMembers.at(i)?.name);
+        });
+    });
+
+    it('should highlight the active board member', () => {
+        const highlightedMembers = fixture.debugElement.queryAll(
+            By.css('[data-test="boardMembers"] > div.border-black'),
+        );
+
+        expect(highlightedMembers.length).toBe(1);
+        expect(highlightedMembers[0].nativeElement.textContent).toContain(host.activeMember?.name);
+    });
+
+    it('should count the members that already have a password', () => {
+        const boardMembersColumn = fixture.debugElement.query(By.css('[data-test="boardMembers"]'))
+            .parent as DebugElement;
+
+        expect(boardMembersColumn.nativeElement.textContent).toContain(
+            `${membersWithPassword.length}/${host.boardMembers.length}`,
+        );
+    });
+
+    it('should properly show the provided content', () => {
+        expect(getProvidedContent()).toBeTruthy();
+    });
+
+    it('should show the completion message once all members have a password', () => {
+        host.boardMembers.forEach(member => {
+            host.passwords.set(member.id, 'Mock password');
+        });
+        fixture.detectChanges();
+
+        const content = fixture.debugElement.query(By.css('[data-test="content"]'));
+
+        expect(content.nativeElement.textContent).toContain(
+            'passwords.boardMembers.allPasswordsSet',
+        );
+    });
 });

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.cli;
 
@@ -9,8 +9,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.directtrusttool.backend.process.NameService;
 import ch.post.it.evoting.directtrusttool.backend.process.PemConverterService;
 import ch.post.it.evoting.directtrusttool.backend.process.downloadkeystores.KeystoresDownloadService;
@@ -18,6 +16,8 @@ import ch.post.it.evoting.directtrusttool.backend.process.generatekeystores.Keys
 import ch.post.it.evoting.directtrusttool.backend.process.sharepublickeys.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.backend.session.FileRepository;
 import ch.post.it.evoting.directtrusttool.backend.session.SessionService;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 public class DirectTrustToolCliConfig {
@@ -30,7 +30,7 @@ public class DirectTrustToolCliConfig {
 	}
 
 	@Bean
-	public SessionService sessionService(final FileRepository fileRepository, final ObjectMapper mapper) {
+	public SessionService sessionService(final FileRepository fileRepository, final JsonMapper mapper) {
 		return new SessionService(fileRepository, mapper);
 	}
 

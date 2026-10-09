@@ -1,14 +1,9 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<ng-content select=".form-control"></ng-content>
+<ng-content select=".form-control" />
 
-<button
-	(click)="clearInput()"
-	[hidden]="!isButtonShown"
-	class="btn btn-clear"
-	type="button"
->
-	<vp-icon name="x-lg"></vp-icon>
-	<span class="visually-hidden">{{ buttonLabel | translate }}</span>
+<button (click)="clearInput()" [hidden]="!isButtonShown" class="btn btn-clear" type="button">
+    <vp-icon name="x-lg" />
+    <span class="visually-hidden">{{ buttonLabel() | translate }}</span>
 </button>

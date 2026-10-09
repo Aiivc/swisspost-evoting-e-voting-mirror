@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally;
 
@@ -126,7 +126,8 @@ public class SetupTallyEBAlgorithm {
 
 		final AuxiliaryInformation i_aux_CCM = AuxiliaryInformation.of(hContext, "SetupTallyCCM");
 
-		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ControlComponentNode.ids().size(),
+		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g,
+				ControlComponentNode.numberOfIds(),
 				delta_max);
 		final VerifyCCSchnorrProofsInput verifyCCSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk_vector, pi_ELpk_vector, i_aux_CCM);
 		final boolean VerifSch = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCCSchnorrProofsContext, verifyCCSchnorrProofsInput);
@@ -143,8 +144,8 @@ public class SetupTallyEBAlgorithm {
 							HashableBigInteger.from(BigInteger.valueOf(i))), PW.stream()).collect(HashableList.toHashableList()));
 
 			final GqElement EB_pk_i = g.exponentiate(EB_sk_i);
-
-			final SchnorrProof pi_EB_i = zeroKnowledgeProof.genSchnorrProof(EB_sk_i, EB_pk_i, i_aux_EB);
+			final AuxiliaryInformation i_aux_EB_prime = i_aux_EB.append(integerToString(i));
+			final SchnorrProof pi_EB_i = zeroKnowledgeProof.genSchnorrProof(EB_sk_i, EB_pk_i, i_aux_EB_prime);
 
 			EB_pk_elements.add(EB_pk_i);
 			pi_EB_elements.add(pi_EB_i);

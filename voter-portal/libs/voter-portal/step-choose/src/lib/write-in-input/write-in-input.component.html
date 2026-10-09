@@ -1,0 +1,118 @@
+<!--
+  ~ (c) Copyright 2026 Swiss Post Ltd.
+  -->
+
+@let electionId = electionInformation().election.electionIdentification;
+@let inputId = electionId + '-write-in';
+@let errorMessageId = electionId + '-write-in-error';
+@let confirmDisabledDescriptionId = inputId + '-confirm-disabled-description';
+
+<div class="w-100">
+    <div class="d-flex align-items-baseline mb-2">
+        <label [for]="inputId" class="form-label mb-0">
+            {{ 'listandcandidates.writein.label' | translate }}
+        </label>
+        <button
+            type="button"
+            class="btn btn-link link-body-emphasis link-opacity-75-hover py-0 px-1 mx-2"
+            [ngbTooltip]="writeInTooltip"
+            placement="bottom"
+            container="body"
+        >
+            <vp-icon name="info-circle" />
+            <span class="visually-hidden">
+                {{ 'listandcandidates.writein.info' | translate }}
+            </span>
+        </button>
+    </div>
+
+    <div class="d-flex align-items-start flex-column flex-sm-row column-gap-3 row-gap-2">
+        <input
+            #writeInInput
+            [formControl]="formControl"
+            (keydown.enter)="confirm(); $event.preventDefault()"
+            (input)="showErrors.set(false)"
+            [placeholder]="'listandcandidates.writein.placeholder' | translate"
+            [id]="inputId"
+            [attr.aria-describedby]="hasErrors() ? errorMessageId : null"
+            class="form-control write-in-control"
+            required
+            type="text"
+        />
+
+        <button
+            type="button"
+            class="btn btn-dark"
+            [attr.aria-describedby]="isConfirmDisabled ? confirmDisabledDescriptionId : null"
+            (click)="confirm()"
+            [class.disabled]="isConfirmDisabled"
+            [aria-disabled]="isConfirmDisabled"
+        >
+            {{ 'listandcandidates.writein.add' | translate }}
+        </button>
+
+        @if (isConfirmDisabled) {
+            <span class="visually-hidden" [id]="confirmDisabledDescriptionId">
+                {{ 'listandcandidates.writein.add.disabled' | translate }}
+            </span>
+        }
+    </div>
+
+    <output [class.d-none]="!hasErrors()">
+        @if (hasErrors()) {
+            <p
+                class="text-warning fs-small mt-1 mb-0"
+                [class.visually-hidden]="!showErrors()"
+                [id]="errorMessageId"
+            >
+                @if (isAtMandateLimit()) {
+                    @let limit = electionInformation().election.numberOfMandates;
+                    {{ 'listandcandidates.writein.atmandatelimit' | translate: { limit } }}
+                } @else {
+                    @let errors = formControl.errors!;
+
+                    @if ('incorrectFormat' in errors) {
+                        {{ 'listandcandidates.writein.invalidformat' | translate }}
+
+                        <button
+                            (click)="showFAQ()"
+                            class="btn btn-link btn-sm link-warning btn-faq align-with-text"
+                            type="button"
+                        >
+                            <vp-icon name="question-circle" />
+                            {{ 'listandcandidates.writein.invalidformat.seeinfo' | translate }}
+                        </button>
+                    } @else if ('incorrectCharacters' in errors) {
+                        {{ 'listandcandidates.writein.invalidcharacters' | translate }}
+
+                        <button
+                            (click)="showFAQ()"
+                            class="btn btn-link btn-sm link-warning btn-faq align-with-text"
+                            type="button"
+                        >
+                            <vp-icon name="question-circle" />
+                            {{
+                                'listandcandidates.writein.invalidcharacters.seevalidones'
+                                    | translate
+                            }}
+                        </button>
+                    } @else if ('notSelectedInPrimary' in errors) {
+                        @if (implicitWriteInCandidates().length === 0) {
+                            {{ 'listandcandidates.notinprimary' | translate }}
+                        } @else {
+                            {{ 'listandcandidates.writein.notinprimaryandnotimplicit' | translate }}
+                            {{ implicitWriteInCandidates().join(', ') }}.
+                        }
+                    }
+                }
+            </p>
+        }
+    </output>
+</div>
+
+<ng-template #writeInTooltip>
+    <p
+        *vpTranslationList="'listandcandidates.writein.tooltip'; key as paragraph"
+        [innerHTML]="paragraph | translate"
+    ></p>
+</ng-template>

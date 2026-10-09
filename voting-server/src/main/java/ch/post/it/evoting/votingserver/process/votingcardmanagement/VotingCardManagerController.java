@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.votingcardmanagement;
 
@@ -58,7 +58,12 @@ public class VotingCardManagerController {
 
 		LOGGER.debug("Received request to get voting card. [votingCardId: {}]", votingCardId);
 
-		return verificationCardService.getVotingCard(votingCardId);
+		final VotingCardDto votingCard = verificationCardService.getVotingCard(votingCardId);
+
+		LOGGER.info("Voting card successfully retrieved. [electionEventId: {}, verificationCardSetId: {}, verificationCardId: {}, votingCardId: {}]",
+				votingCard.electionEventId(), votingCard.verificationCardSetId(), votingCard.verificationCardId(), votingCard.votingCardId());
+
+		return votingCard;
 	}
 
 	/**
@@ -90,9 +95,11 @@ public class VotingCardManagerController {
 
 		LOGGER.debug("Received request to block a voting card. [votingCardId: {}]", votingCardId);
 
-		verificationCardService.blockVotingCard(votingCardId);
+		final VotingCardDto blockedVotingCard = verificationCardService.blockVotingCard(votingCardId);
 
-		LOGGER.info("Voting card blocked. [votingCardId: {}]", votingCardId);
+		LOGGER.info("Voting card blocked. [electionEventId: {}, verificationCardSetId: {}, verificationCardId: {}, votingCardId: {}]",
+				blockedVotingCard.electionEventId(), blockedVotingCard.verificationCardSetId(), blockedVotingCard.verificationCardId(),
+				blockedVotingCard.votingCardId());
 	}
 
 	/**

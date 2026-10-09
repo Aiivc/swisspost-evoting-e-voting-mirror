@@ -1,24 +1,37 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {DownloadComponent} from './download.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+    provideMockActivatedRoute,
+    provideTestAppRoutes,
+    provideTestTranslate,
+} from '@sdm/shared-util-testing';
+import { MockProvider } from 'ng-mocks';
+import { DownloadService } from './download.service';
+import { DownloadComponent } from './download.component';
 
 describe('DownloadComponent', () => {
-	let component: DownloadComponent;
-	let fixture: ComponentFixture<DownloadComponent>;
+    let component: DownloadComponent;
+    let fixture: ComponentFixture<DownloadComponent>;
 
-	beforeEach(async () => {
-		await TestBed.configureTestingModule({
-			imports: [DownloadComponent],
-		}).compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [DownloadComponent],
+            providers: [
+                provideTestTranslate(),
+                provideTestAppRoutes(),
+                provideMockActivatedRoute(),
+                MockProvider(DownloadService),
+            ],
+        }).compileComponents();
 
-		fixture = TestBed.createComponent(DownloadComponent);
-		component = fixture.componentInstance;
-		fixture.detectChanges();
-	});
+        fixture = TestBed.createComponent(DownloadComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

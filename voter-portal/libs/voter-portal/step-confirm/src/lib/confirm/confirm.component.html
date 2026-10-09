@@ -1,35 +1,37 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<h1 class="mb-4 fs-inherit d-flex align-items-center">
-	<span aria-hidden="true" class="stepper-indicator">7</span>
-	{{ 'confirm.main.votecast' | translate }}
+<h1 class="mb-4 fs-5 d-flex align-items-center" tabindex="-1">
+    <span class="visually-hidden">{{ 'stepper.stepindex' | translate: { index: 7 } }}</span>
+    <span aria-hidden="true" class="stepper-indicator">7</span>
+    {{ 'confirm.main.votecast' | translate }}
 </h1>
 
+@if (voteCastMultipleTimes()) {
+    <p class="alert alert-warning" id="warningSentMultipleTimes" role="alert">
+        {{ 'finalization.warning.votealreadycast' | translate }}
+    </p>
+}
+
 <h2>
-	{{ 'confirm.main.matchcodes' | translate }}
+    {{ 'confirm.main.matchcodes' | translate }}
 </h2>
 
-<vp-finalization-code/>
+<vp-finalization-code [headingLevel]="3" />
 
 <vp-footer>
-	<button
-		(click)="quit()"
-		class="btn btn-dark flex-grow-1"
-		id="quit-button"
-		type="submit"
-	>
-		<vp-icon name="check-circle"></vp-icon>
-		<span>{{ 'confirm.main.codesmatch' | translate }}</span>
-	</button>
+    <button (click)="quit()" class="btn btn-dark flex-grow-1" id="quit-button" type="submit">
+        <vp-icon name="check-circle" />
+        <span>{{ 'confirm.main.codesmatch' | translate }}</span>
+    </button>
 
-	<button
-		(click)="openInvalidCodesModal()"
-		class="btn btn-outline-danger flex-grow-1"
-		id="invalid-code"
-		type="button"
-	>
-		<vp-icon name="dash-circle"></vp-icon>
-		<span>{{ 'confirm.main.codesdonotmatch' | translate }}</span>
-	</button>
+    <button
+        (click)="openInvalidCodesModal()"
+        class="btn btn-outline-danger flex-grow-1"
+        id="invalid-code"
+        type="button"
+    >
+        <vp-icon name="dash-circle" />
+        <span>{{ 'confirm.main.codesdonotmatch' | translate }}</span>
+    </button>
 </vp-footer>

@@ -1,66 +1,134 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
 <vp-accordion-election
-	[formGroup]="electionInformationAnswerFormGroup"
-	[chosenCandidateCount]="chosenCandidateCount"
-	[electionInformation]="electionInformation"
+    [formGroup]="electionInformationForm"
+    [filledPositionCount]="showCandidates() ? filledPositions().length : undefined"
+    [showCandidates]="showCandidates()"
+    [electionInformation]="electionInformation()"
 >
-	@if (electionInformation.election.electionRulesExplanation) {
-		<p>
-			{{
-				electionInformation.election.electionRulesExplanation | translateText
-			}}
-		</p>
-	}
+    @if (electionInformation().election.electionRulesExplanation; as electionRulesExplanation) {
+        <p>
+            {{ electionRulesExplanation | translateText }}
+        </p>
+    }
 
-	<p>
-		{{ 'listandcandidates.instructions' | translate }}
-		@if (electionInformation.election.candidateAccumulation > 1) {
-			<span data-test="accumulation-instruction">
-				{{ 'listandcandidates.instructions.accumulation' | translate }}
-			</span>
-		}
-	</p>
+    <ng-template #listTemplate>
+        <vp-choose-election-list
+            (listSelected)="selectList($event)"
+            [electionInformation]="electionInformation()"
+            [filledPositionCount]="filledPositions().length"
+            [chosenListFormGroup]="electionInformationForm.controls.chosenList!"
+        />
+    </ng-template>
 
-	@if (electionInformation.election.writeInsAllowed) {
-		<button
-			(click)="showWriteInsFAQ()"
-			class="btn btn-link btn-faq align-with-text mt-n3 mb-3"
-			data-test="writeins-faq-button"
-			type="button"
-		>
-			<vp-icon name="question-circle"></vp-icon>
-			{{ 'listandcandidates.instructions.howtousewriteins' | translate }}
-		</button>
-	}
+    @if (showCandidates()) {
+        <ng-template #candidateHeaderTemplate>
+            @if (canRestoreList() || emptyPositionCount() > 0) {
+                <div class="d-flex justify-content-between mb-2">
+                    <div>
+                        @if (canRestoreList()) {
+                            <button
+                                (click)="restoreList()"
+                                class="btn btn-link text-decoration-none py-1"
+                                type="button"
+                            >
+                                <vp-icon name="arrow-counterclockwise"></vp-icon>
+                                {{ 'listandcandidates.restoreoriginallist' | translate }}
+                            </button>
+                        }
+                    </div>
+                    @if (emptyPositionCount() > 0) {
+                        <button
+                            (click)="openCandidateSelection()"
+                            class="btn btn-link text-decoration-none py-1"
+                            type="button"
+                        >
+                            <vp-icon name="person-fill"></vp-icon>
+                            {{ 'candidateselection.button' | translate }}
+                        </button>
+                    }
+                </div>
+            }
+        </ng-template>
 
-	@if (electionInformation.election.minimalCandidateSelectionInList > 0) {
-		<p class="visually-hidden">
-			{{
-				'listandcandidates.instructions.mandatorytochooseanoption' | translate
-			}}
-		</p>
-	}
+        <ng-template
+            vpElectionCandidateGroup
+            [items]="filledPositions()"
+            let-filledPosition="item"
+            let-index="index"
+        >
+            @let candidateId = filledPosition.candidateIdentification;
+            @let candidate = candidateId && candidateById().get(candidateId);
 
-	<ng-template #listTemplate>
-		<vp-choose-election-list
-			(listSelected)="chooseListCandidatePositions($event)"
-			[electionInformation]="electionInformation"
-			[chosenCandidateCount]="chosenCandidateCount"
-		/>
-	</ng-template>
+            @if (candidate) {
+                <vp-choose-election-candidate
+                    [candidate]="candidate"
+                    [chosenCandidates]="selectedCandidates()"
+                    [filledPositionCount]="filledPositions().length"
+                    [electionInformation]="electionInformation()"
+                    [animatedEntry]="shouldAnimateCandidateEntry()"
+                    (deleted)="deleteCandidate(index)"
+                    (accumulated)="accumulateCandidate(index)"
+                    (minimalCandidateSelectionReached)="resetEmptyList()"
+                />
+            } @else {
+                <vp-write-in-selector
+                    [writeIn]="filledPosition.writeIn"
+                    [allowedWriteIns]="allowedWriteIns()"
+                    [isModificationAllowed]="false"
+                    [isAtMandateLimit]="filledPositions().length === 0"
+                    [isEntryAnimated]="shouldAnimateCandidateEntry()"
+                    (deleted)="deleteCandidate(index)"
+                />
+            }
+        </ng-template>
 
-	<ng-template #candidateTemplate let-emptyPosition="emptyPosition">
-		<vp-choose-election-candidate
-			(candidateAccumulated)="accumulateCandidate($event)"
-			[electionInformation]="electionInformation"
-			[emptyPosition]="emptyPosition"
-			[candidatesChosenInCurrentElection]="candidatesChosenInCurrentElection"
-			[candidatesChosenInPrimaryElection]="candidatesChosenInPrimaryElection"
-			[writeInsChosenInPrimaryElection]="writeInsChosenInPrimaryElection"
-			[nextAvailablePosition]="nextAvailablePosition"
-		/>
-	</ng-template>
+        @if (emptyPositionCount() > 0) {
+            <vp-answer class="d-flex border-dashed flex-row align-items-center flex-wrap gap-2">
+                <p class="flex-fill mb-0">
+                    {{
+                        'listandcandidates.emptypositions.availablecount'
+                            | translate: { count: emptyPositionCount() }
+                    }}
+                </p>
+                <button
+                    class="btn btn-outline-dark btn-add flex-shrink-0"
+                    (click)="openCandidateSelection()"
+                    type="button"
+                >
+                    <vp-icon name="person-plus-fill" />
+                    {{ 'candidateselection.button' | translate }}
+                </button>
+            </vp-answer>
+        }
+    }
+
+    <div aria-live="polite" class="visually-hidden" aria-atomic="true">
+        @if (screenReaderFeedback(); as screenReaderFeedback) {
+            <p>
+                {{
+                    screenReaderFeedback.key
+                        | translate: { count: screenReaderFeedback.positions.length }
+                }}
+                @for (position of screenReaderFeedback.positions; track $index) {
+                    @if (isChosenCandidate(position)) {
+                        @let candidateId = position.candidateIdentification;
+                        @let candidate = candidateId && candidateById().get(candidateId);
+                        {{ candidate ? (candidate.displayCandidateLine1 | translateText) : '' }}
+                    } @else {
+                        {{ position.writeIn }}
+                    }
+                    {{ $last ? '.' : ', ' }}
+                }
+            </p>
+        }
+
+        @if (emptyPositionCount() === 0) {
+            <p id="no-seats-available">
+                {{ 'listandcandidates.nomoreavailableseat.screenreader' | translate }}
+            </p>
+        }
+    </div>
 </vp-accordion-election>

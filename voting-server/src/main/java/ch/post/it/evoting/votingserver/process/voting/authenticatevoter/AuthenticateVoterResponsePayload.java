@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.authenticatevoter;
 
@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.votingserver.process.VotingClientPublicKeys;
@@ -24,15 +25,17 @@ import ch.post.it.evoting.votingserver.process.voting.VoterAuthenticationData;
  * @param voterAuthenticationData  the voter authentication data associated to this verification card.
  * @param verificationCardKeystore the verification card keystore.
  * @param votingClientPublicKeys   the voting client public keys corresponding to this verification card.
- * @param primesMappingTable       the primes mapping table associated to this verification card
+ * @param primesMappingTable       the primes mapping table associated to this verification card.
+ * @param electoralModelContext    the electoral model context.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record AuthenticateVoterResponsePayload(VerificationCardState verificationCardState,
-											   VoterMaterial voterMaterial,
-											   VoterAuthenticationData voterAuthenticationData,
-											   VerificationCardKeystore verificationCardKeystore,
-											   VotingClientPublicKeys votingClientPublicKeys,
-											   PrimesMappingTable primesMappingTable) {
+                                               VoterMaterial voterMaterial,
+                                               VoterAuthenticationData voterAuthenticationData,
+                                               VerificationCardKeystore verificationCardKeystore,
+                                               VotingClientPublicKeys votingClientPublicKeys,
+                                               PrimesMappingTable primesMappingTable,
+                                               ElectoralModelContext electoralModelContext) {
 
 	/**
 	 * @throws NullPointerException if {@code verificationCardState} or {@code voterMaterial} is null, or if any other is null when the state is
@@ -47,6 +50,7 @@ public record AuthenticateVoterResponsePayload(VerificationCardState verificatio
 			checkNotNull(verificationCardKeystore);
 			checkNotNull(votingClientPublicKeys);
 			checkNotNull(primesMappingTable);
+			checkNotNull(electoralModelContext);
 		}
 	}
 
@@ -54,7 +58,7 @@ public record AuthenticateVoterResponsePayload(VerificationCardState verificatio
 	 * @throws NullPointerException if any field is null.
 	 */
 	public AuthenticateVoterResponsePayload(final VerificationCardState verificationCardState, final VoterMaterial voterMaterial) {
-		this(checkNotNull(verificationCardState), checkNotNull(voterMaterial), null, null, null, null);
+		this(checkNotNull(verificationCardState), checkNotNull(voterMaterial), null, null, null, null, null);
 	}
 
 }

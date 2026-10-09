@@ -1,13 +1,13 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { Route } from '@angular/router';
-import {ContentPageComponent} from "./content-page/content-page.component";
+import { ContentPageComponent } from './content-page/content-page.component';
 
 export const appRoutes: Route[] = [
-	{
-		path: '',
-		pathMatch: 'full',
-		component: ContentPageComponent
-	},
+    {
+        path: '',
+        pathMatch: 'full',
+        component: ContentPageComponent,
+    },
 ];

@@ -1,35 +1,39 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormsModule} from '@angular/forms';
-import {Store} from '@ngrx/store';
-import {TranslateModule} from '@ngx-translate/core';
-import {ProgressComponent} from '@sdm/shared-feature-progress';
-import {MockComponent, MockProvider} from 'ng-mocks';
-import {GenerateService} from './generate.service';
-import {GenerateComponent} from './generate.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { ProgressComponent } from '@sdm/shared-feature-progress';
+import {
+    provideMockActivatedRoute,
+    provideTestAppRoutes,
+    provideTestTranslate,
+} from '@sdm/shared-util-testing';
+import { MockComponent, MockProvider } from 'ng-mocks';
+import { GenerateService } from './generate.service';
+import { GenerateComponent } from './generate.component';
 
 describe('GenerateComponent', () => {
-	let component: GenerateComponent;
-	let fixture: ComponentFixture<GenerateComponent>;
+    let component: GenerateComponent;
+    let fixture: ComponentFixture<GenerateComponent>;
 
-	beforeEach(() => {
-		TestBed.configureTestingModule({
-			declarations: [
-				GenerateComponent,
-				MockComponent(ProgressComponent),
-			],
-			imports: [FormsModule, TranslateModule],
-			providers: [MockProvider(Store), GenerateService],
-		});
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [GenerateComponent, FormsModule, MockComponent(ProgressComponent)],
+            providers: [
+                provideTestTranslate(),
+                provideTestAppRoutes(),
+                provideMockActivatedRoute(),
+                MockProvider(GenerateService),
+            ],
+        });
 
-		fixture = TestBed.createComponent(GenerateComponent);
-		component = fixture.componentInstance;
-		fixture.detectChanges();
-	});
+        fixture = TestBed.createComponent(GenerateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

@@ -80,8 +80,6 @@ public class WhiteListService {
 
 		return ImmutableList.of(
 				// configuration root
-				createEntry(configurationDirectory + "elections_config\\.json",
-						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5),
 				createEntry(configurationDirectory + "configuration-anonymized\\.xml",
 						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5),
 

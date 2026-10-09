@@ -1,27 +1,17 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {
-	Candidate,
-	ChosenCandidate,
-	Eligibility,
-} from 'e-voting-libraries-ui-kit';
+import { Candidate, ChosenCandidate, Eligibility } from 'e-voting-libraries-ui-kit';
 
 export function isEligible(
-	candidate: Candidate,
-	candidatesChosenInPrimaryElection: Array<ChosenCandidate> | undefined,
+    candidate: Candidate,
+    candidatesChosenInPrimaryElection: Array<ChosenCandidate> | undefined,
 ) {
-	if (
-		!candidatesChosenInPrimaryElection ||
-		candidate.eligibility !== Eligibility.EXPLICIT
-	) {
-		return true;
-	}
+    if (!candidatesChosenInPrimaryElection || candidate.eligibility !== Eligibility.EXPLICIT) {
+        return true;
+    }
 
-	return candidatesChosenInPrimaryElection.some((chosenCandidate) => {
-		return (
-			chosenCandidate.candidateIdentification ===
-			candidate.candidateIdentification
-		);
-	});
+    return candidatesChosenInPrimaryElection.some(chosenCandidate => {
+        return chosenCandidate.candidateIdentification === candidate.candidateIdentification;
+    });
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -33,7 +33,7 @@ public class VerificationCardSetService {
 
 	public ImmutableList<VerificationCardSetEntity> getVerificationCardSets(final String electionEventId) {
 		validateUUID(electionEventId);
-		return  ImmutableList.from(verificationCardSetRepository.findByElectionEventId(electionEventId));
+		return ImmutableList.from(verificationCardSetRepository.findByElectionEventId(electionEventId));
 	}
 
 	public ImmutableList<VerificationCardSetEntity> getVerificationCardSets(final Status status) {
@@ -74,6 +74,20 @@ public class VerificationCardSetService {
 				.orElseThrow(() -> new IllegalStateException("The verification card set state with the given id does not exist."));
 		verificationCardSetStateEntity.setStatus(status);
 		verificationCardSetStateRepository.save(verificationCardSetStateEntity);
+	}
+
+	/**
+	 * Atomically gets for pre-computation all verification card sets currently in {@link Status#READY} by transitioning them to
+	 * {@link Status#PRECOMPUTING}, and returns them.
+	 *
+	 * @return the verification card sets that were claimed for pre-computation.
+	 */
+	@Transactional // Single transaction so the selection of the READY sets and their transition to PRECOMPUTING is atomic against a concurrent request.
+	public ImmutableList<VerificationCardSetEntity> getVerificationCardSetsForPreComputation() {
+		final List<String> readyVerificationCardSetIds = verificationCardSetStateRepository.findAllIdsByStatus(Status.READY.name());
+		readyVerificationCardSetIds.forEach(verificationCardSetId -> updateStatus(verificationCardSetId, Status.PRECOMPUTING.name()));
+
+		return ImmutableList.from(verificationCardSetRepository.findAllByVerificationCardSetIdIn(readyVerificationCardSetIds));
 	}
 
 }

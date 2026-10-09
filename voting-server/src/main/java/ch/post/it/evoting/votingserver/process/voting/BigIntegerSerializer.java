@@ -1,22 +1,20 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToBase64;
 
-import java.io.IOException;
 import java.math.BigInteger;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-class BigIntegerSerializer extends JsonSerializer<BigInteger> {
+class BigIntegerSerializer extends ValueSerializer<BigInteger> {
 
 	@Override
-	public void serialize(final BigInteger bigInteger, final JsonGenerator jsonGenerator, final SerializerProvider serializerProvider)
-			throws IOException {
+	public void serialize(final BigInteger bigInteger, final JsonGenerator jsonGenerator, final SerializationContext ctxt) {
 		jsonGenerator.writeString(bigIntegerToBase64(bigInteger));
 	}
 }

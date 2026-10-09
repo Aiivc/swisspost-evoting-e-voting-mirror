@@ -1,14 +1,13 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {Hashable} from "crypto-primitives-ts/lib/esm/hashing/hashable";
-import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {GroupVectorElement} from "crypto-primitives-ts/lib/esm/group_vector_element";
-import {validateActualVotingOption, validateCorrectnessInformation, validateSemanticInformation} from "../validations/validations";
+import {validate} from "../validations/primes-mapping-table-entry-validation";
 
 /**
  * Represents an entry, say the i-th entry, of the primes mapping table - pTable.
@@ -20,11 +19,12 @@ export class PrimesMappingTableEntry implements GroupVectorElement<GqGroup> {
 	private readonly semanticInformationInternal: string;
 	private readonly correctnessInformationInternal: string;
 
-  constructor(actualVotingOption: string, encodedVotingOption: PrimeGqElement, semanticInformation: string, correctnessInformation: string) {
-		this.actualVotingOptionInternal = validateActualVotingOption(actualVotingOption);
-		this.encodedVotingOptionInternal = checkNotNull(encodedVotingOption);
-		this.semanticInformationInternal = validateSemanticInformation(semanticInformation);
-		this.correctnessInformationInternal = validateCorrectnessInformation(correctnessInformation);
+	constructor(actualVotingOption: string, encodedVotingOption: PrimeGqElement, semanticInformation: string, correctnessInformation: string) {
+		validate(actualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation);
+		this.actualVotingOptionInternal = actualVotingOption;
+		this.encodedVotingOptionInternal = encodedVotingOption;
+		this.semanticInformationInternal = semanticInformation;
+		this.correctnessInformationInternal = correctnessInformation;
 	}
 
 	get actualVotingOption(): string {

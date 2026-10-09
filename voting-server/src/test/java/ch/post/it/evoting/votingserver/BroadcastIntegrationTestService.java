@@ -1,19 +1,19 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.spy;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.spy;
 
-import java.io.UncheckedIOException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -21,11 +21,9 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
-import java.util.stream.StreamSupport;
 
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
-
 import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,9 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.domain.multitenancy.TenantConstants;
@@ -55,7 +51,7 @@ public class BroadcastIntegrationTestService {
 	private final LinkedBlockingQueue<String> correlationQueue = new LinkedBlockingQueue<>(20);
 
 	@Autowired
-	private ObjectMapper objectMapper;
+	private JsonMapper jsonMapper;
 
 	@Autowired
 	private JmsTemplate jmsTemplate;
@@ -108,7 +104,7 @@ public class BroadcastIntegrationTestService {
 		final Object payload = responsePayload.apply(nodeId);
 
 		try {
-			final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
+			final byte[] payloadBytes = jsonMapper.writeValueAsBytes(payload);
 			final String payloadClass = payload.getClass().getName();
 			final String correlationId = requestMessage.getJMSCorrelationID();
 
@@ -120,8 +116,6 @@ public class BroadcastIntegrationTestService {
 			});
 
 			LOGGER.info("Sent response [nodeId: {}, messageType : {}, correlationId : {}]", nodeId, payloadClass, correlationId);
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(e);
 		} catch (final JMSException e) {
 			throw new RuntimeException(e);
 		}
@@ -137,10 +131,10 @@ public class BroadcastIntegrationTestService {
 		try (final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1)) {
 			final ScheduledFuture<?> poller = scheduler.scheduleAtFixedRate(() -> {
 				contextHolder.setValue(TENANT_ID, TenantConstants.TEST_TENANT_ID);
-				final long count = StreamSupport.stream(inProgressMessageRepository.findAll().spliterator(), false)
+				final long count = inProgressMessageRepository.findAll().stream()
 						.filter(ipm -> ipm.getCorrelationId().equals(correlationId))
 						.count();
-				if (count == ControlComponentNode.ids().size()) {
+				if (count == ControlComponentNode.numberOfIds()) {
 					future.complete(true);
 				}
 			}, 0, 100, TimeUnit.MILLISECONDS);
@@ -152,5 +146,13 @@ public class BroadcastIntegrationTestService {
 				scheduler.shutdown();
 			}
 		}
+	}
+
+	/**
+	 * Clears the queue of pending broadcast correlation ids. Used to isolate tests, as the correlation ids of a test that does not await all its
+	 * broadcasts (for example the mixing test that does not await the mix decrypt online broadcasts) would otherwise leak into the following tests.
+	 */
+	public void clearCorrelationQueue() {
+		correlationQueue.clear();
 	}
 }

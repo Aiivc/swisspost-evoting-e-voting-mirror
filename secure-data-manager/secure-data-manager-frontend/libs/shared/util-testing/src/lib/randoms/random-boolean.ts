@@ -1,8 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {RandomItem} from './random-item';
+import { RandomItem } from './random-item';
 
 export function RandomBoolean(): boolean {
-  return RandomItem([true, false]);
+    return RandomItem([true, false]);
 }

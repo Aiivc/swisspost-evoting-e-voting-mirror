@@ -1,12 +1,12 @@
 {
-	"name": "@sdm/shared-util-types",
-	"version": "0.0.1",
-	"dependencies": {
-		"@angular/core": "20.3.19",
-		"@angular/router": "20.3.19",
-		"tslib": "^2.6.2"
-	},
-	"type": "commonjs",
-	"main": "./src/index.js",
-	"typings": "./src/index.d.ts"
+    "name": "@sdm/shared-util-types",
+    "version": "0.0.1",
+    "dependencies": {
+        "@angular/core": "22.2.1",
+        "@angular/router": "22.2.1",
+        "tslib": "^2.6.2"
+    },
+    "type": "commonjs",
+    "main": "./src/index.js",
+    "typings": "./src/index.d.ts"
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -34,6 +34,11 @@ public class VerificationCardStateValidator {
 		}
 
 		// Otherwise check state is coherent with current step.
+		final boolean isInitial = VerificationCardState.INITIAL.equals(verificationCardState);
+		final boolean isSent = VerificationCardState.SENT.equals(verificationCardState);
+		final boolean isConfirming = VerificationCardState.CONFIRMING.equals(verificationCardState);
+		final boolean isConfirmed = VerificationCardState.CONFIRMED.equals(verificationCardState);
+
 		switch (authenticationStep) {
 		case AUTHENTICATE_VOTER -> {
 			if (!ALLOWED_STATES.contains(verificationCardState)) {
@@ -41,12 +46,12 @@ public class VerificationCardStateValidator {
 			}
 		}
 		case SEND_VOTE -> {
-			if (!VerificationCardState.INITIAL.equals(verificationCardState)) {
+			if (!isInitial && !isSent) {
 				throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR, errorMessage);
 			}
 		}
 		case CONFIRM_VOTE -> {
-			if (!VerificationCardState.SENT.equals(verificationCardState) && !VerificationCardState.CONFIRMING.equals(verificationCardState)) {
+			if (!isSent && !isConfirming && !isConfirmed) {
 				throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR, errorMessage);
 			}
 		}

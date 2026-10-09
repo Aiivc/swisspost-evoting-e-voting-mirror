@@ -1,11 +1,12 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
-import {Component} from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-  template: '',
-  standalone: true,
+    template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: true,
 })
 export class MockComponent {}

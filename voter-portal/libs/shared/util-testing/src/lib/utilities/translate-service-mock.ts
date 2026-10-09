@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
-import {EventEmitter} from '@angular/core';
-import {LangChangeEvent, TranslateService, TranslationObject} from '@ngx-translate/core';
-import {of} from 'rxjs';
+import { EventEmitter } from '@angular/core';
+import { LangChangeEvent, TranslateService, TranslationObject } from '@ngx-translate/core';
+import { of } from 'rxjs';
 
 /**
  * Mock implementation of TranslateService for testing purposes
@@ -22,133 +22,132 @@ import {of} from 'rxjs';
  *
  * @see https://ngx-translate.org/getting-started/migration-guide
  */
-export class MockTranslateService {
-	private _currentLang = 'en';
-	private _fallbackLang = 'en';
-	private translations: Record<string, TranslationObject> = {};
+export class MockTranslateService implements Partial<TranslateService> {
+    private _currentLang = 'en';
+    private _fallbackLang = 'en';
+    private translations: Record<string, TranslationObject> = {};
 
-	onLangChange = new EventEmitter<LangChangeEvent>();
-	onTranslationChange = new EventEmitter();
-	onDefaultLangChange = new EventEmitter();
-	onFallbackLangChange = new EventEmitter();
+    onLangChange = new EventEmitter<LangChangeEvent>();
+    onTranslationChange = new EventEmitter();
+    onFallbackLangChange = new EventEmitter();
 
-	constructor(translations?: Record<string, TranslationObject>, defaultLang = 'en') {
-		if (translations) {
-			this.translations = translations;
-		}
-		this._currentLang = defaultLang;
-		this._fallbackLang = defaultLang;
-	}
+    constructor(translations?: Record<string, TranslationObject>, defaultLang = 'en') {
+        if (translations) {
+            this.translations = translations;
+        }
+        this._currentLang = defaultLang;
+        this._fallbackLang = defaultLang;
+    }
 
-	// v17 API: Using methods instead of direct property access
-	getCurrentLang(): string {
-		return this._currentLang;
-	}
+    // v17 API: Using methods instead of direct property access
+    getCurrentLang(): string {
+        return this._currentLang;
+    }
 
-	getFallbackLang(): string | null {
-		return this._fallbackLang;
-	}
+    getFallbackLang(): string | null {
+        return this._fallbackLang;
+    }
 
-	// Deprecated getters for backwards compatibility
-	get currentLang(): string {
-		return this._currentLang;
-	}
+    // Deprecated getters for backwards compatibility
+    get currentLang(): string {
+        return this._currentLang;
+    }
 
-	get defaultLang(): string | undefined {
-		return this._fallbackLang ?? undefined;
-	}
+    get defaultLang(): string | null {
+        return this._fallbackLang;
+    }
 
-	get langs(): string[] {
-		return this.getLangs();
-	}
+    get langs(): string[] {
+        return this.getLangs();
+    }
 
-	setFallbackLang(lang: string) {
-		this._fallbackLang = lang;
-		const translations = this.translations[lang] || {};
-		this.onFallbackLangChange.emit({
-			lang,
-			translations
-		});
-		return of(translations);
-	}
+    setFallbackLang(lang: string) {
+        this._fallbackLang = lang;
+        const translations = this.translations[lang] || {};
+        this.onFallbackLangChange.emit({
+            lang,
+            translations,
+        });
+        return of(translations);
+    }
 
-	getLangs(): string[] {
-		return Object.keys(this.translations);
-	}
+    getLangs(): string[] {
+        return Object.keys(this.translations);
+    }
 
-	addLangs(langs: string[]): void {
-		langs.forEach(lang => {
-			if (!this.translations[lang]) {
-				this.translations[lang] = {};
-			}
-		});
-	}
+    addLangs(langs: string[]): void {
+        langs.forEach(lang => {
+            if (!this.translations[lang]) {
+                this.translations[lang] = {};
+            }
+        });
+    }
 
-	use(lang: string) {
-		this._currentLang = lang;
-		const translations = this.translations[lang] || {};
-		this.onLangChange.emit({
-			lang,
-			translations
-		});
-		return of(translations);
-	}
+    use(lang: string) {
+        this._currentLang = lang;
+        const translations = this.translations[lang] || {};
+        this.onLangChange.emit({
+            lang,
+            translations,
+        });
+        return of(translations);
+    }
 
-	get(key: string | string[], interpolateParams?: object) {
-		const translation = this.instant(key, interpolateParams);
-		return of(translation);
-	}
+    get(key: string | string[], interpolateParams?: object) {
+        const translation = this.instant(key, interpolateParams);
+        return of(translation);
+    }
 
-	instant(key: string | string[], interpolateParams?: object): any {
-		if (Array.isArray(key)) {
-			const result: Record<string, any> = {};
-			key.forEach(k => {
-				result[k] = this.getTranslationValue(k);
-			});
-			return result;
-		}
-		return this.getTranslationValue(key);
-	}
+    instant(key: string | string[], interpolateParams?: object): any {
+        if (Array.isArray(key)) {
+            const result: Record<string, any> = {};
+            key.forEach(k => {
+                result[k] = this.getTranslationValue(k);
+            });
+            return result;
+        }
+        return this.getTranslationValue(key);
+    }
 
-	stream(key: string | string[], interpolateParams?: object) {
-		return this.get(key, interpolateParams);
-	}
+    stream(key: string | string[], interpolateParams?: object) {
+        return this.get(key, interpolateParams);
+    }
 
-	reloadLang(lang: string) {
-		return of(this.translations[lang] || {});
-	}
+    reloadLang(lang: string) {
+        return of(this.translations[lang] || {});
+    }
 
-	resetLang(lang: string) {
-		delete this.translations[lang];
-	}
+    resetLang(lang: string) {
+        delete this.translations[lang];
+    }
 
-	setTranslation(lang: string, translations: TranslationObject) {
-		this.translations[lang] = translations;
-	}
+    setTranslation(lang: string, translations: TranslationObject, shouldMerge = false) {
+        if (shouldMerge && this.translations[lang]) {
+            this.translations[lang] = { ...this.translations[lang], ...translations };
+        } else {
+            this.translations[lang] = translations;
+        }
+    }
 
-	mergeTranslation(lang: string, translations: TranslationObject) {
-		this.translations[lang] = {...(this.translations[lang] || {}), ...translations};
-	}
+    getTranslation(lang: string) {
+        return of(this.translations[lang] || {});
+    }
 
-	getTranslation(lang: string) {
-		return of(this.translations[lang] || {});
-	}
+    private getTranslationValue(key: string): any {
+        const currentTranslations = this.translations[this._currentLang] || {};
+        const keys = key.split('.');
+        let result: any = currentTranslations;
 
-	private getTranslationValue(key: string): any {
-		const currentTranslations = this.translations[this._currentLang] || {};
-		const keys = key.split('.');
-		let result: any = currentTranslations;
+        for (const k of keys) {
+            if (result && typeof result === 'object' && k in result) {
+                result = result[k];
+            } else {
+                return key; // Return key if translation not found
+            }
+        }
 
-		for (const k of keys) {
-			if (result && typeof result === 'object' && k in result) {
-				result = result[k];
-			} else {
-				return key; // Return key if translation not found
-			}
-		}
-
-		return result || key;
-	}
+        return result || key;
+    }
 }
 
 /**
@@ -166,13 +165,13 @@ export class MockTranslateService {
  * ```
  */
 export function MockTranslateServiceProvider(
-	translations?: Record<string, TranslationObject>,
-	defaultLang = 'en'
+    translations?: Record<string, TranslationObject>,
+    defaultLang = 'en',
 ) {
-	return {
-		provide: TranslateService,
-		useValue: new MockTranslateService(translations, defaultLang)
-	};
+    return {
+        provide: TranslateService,
+        useValue: new MockTranslateService(translations, defaultLang),
+    };
 }
 
 /**
@@ -193,8 +192,8 @@ export function MockTranslateServiceProvider(
  * ```
  */
 export function createSharedMockTranslateService(
-	translations?: Record<string, TranslationObject>,
-	defaultLang = 'en'
+    translations?: Record<string, TranslationObject>,
+    defaultLang = 'en',
 ): MockTranslateService {
-	return new MockTranslateService(translations, defaultLang);
+    return new MockTranslateService(translations, defaultLang);
 }

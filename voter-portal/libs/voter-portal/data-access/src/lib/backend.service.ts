@@ -1,34 +1,41 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {
-	AuthenticateVoterResponse,
-	ShortChoiceReturnCode,
-	Voter,
-	VoterPortalConfig,
+    AuthenticateVoterResponse,
+    ConfirmVoteResponse,
+    SendVoteResponse,
+    Voter,
+    VoterPortalConfig,
 } from '@vp/voter-portal-util-types';
-import { VoterAnswers } from 'e-voting-libraries-ui-kit';
+import { PresentationGroupAnswers } from 'e-voting-libraries-ui-kit';
 
 export abstract class BackendService {
-	/**
-	 * @throws BackendError
-	 */
-	abstract authenticateVoter(
-		voter: Voter,
-		config: VoterPortalConfig,
-	): Promise<AuthenticateVoterResponse>;
+    /**
+     * @throws BackendError
+     */
+    abstract authenticateVoter(
+        voter: Voter,
+        config: VoterPortalConfig,
+    ): Promise<AuthenticateVoterResponse>;
 
-	abstract sendVote(answers: VoterAnswers): Promise<ShortChoiceReturnCode[]>;
+    abstract prepareVote(presentationGroupAnswers: PresentationGroupAnswers[]): Promise<void>;
 
-	abstract confirmVote(confirmationKey: string): Promise<string>;
+    abstract cancelPreparedVote(): Promise<void>;
 
-	abstract isBrowserCompatible(): Promise<boolean>;
+    abstract sendVote(
+        presentationGroupAnswers: PresentationGroupAnswers[],
+    ): Promise<SendVoteResponse>;
 
-	abstract configureVoterPortal(
-		electionEventId: string,
-		requestId?: string,
-		eGovToken?: string,
-	): Promise<VoterPortalConfig>;
+    abstract confirmVote(confirmationKey: string): Promise<ConfirmVoteResponse>;
 
-	abstract cleanSessionService(): void;
+    abstract isBrowserCompatible(): Promise<boolean>;
+
+    abstract configureVoterPortal(
+        electionEventId: string,
+        requestId?: string,
+        eGovToken?: string,
+    ): Promise<VoterPortalConfig>;
+
+    abstract cleanSessionService(): void;
 }

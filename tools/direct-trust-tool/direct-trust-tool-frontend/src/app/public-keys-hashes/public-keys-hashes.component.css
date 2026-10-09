@@ -1,11 +1,12 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 table {
-  border-collapse: separate;
-  border-spacing: 10px 0;
+    border-collapse: separate;
+    border-spacing: 10px 0;
 }
 
-th, td {
-  padding: 1px 0;
+th,
+td {
+    padding: 1px 0;
 }

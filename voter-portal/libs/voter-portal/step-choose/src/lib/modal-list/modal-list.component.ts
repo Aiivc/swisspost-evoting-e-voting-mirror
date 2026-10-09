@@ -1,64 +1,119 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Component, DestroyRef, inject, Input, OnInit } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+    Component,
+    computed,
+    effect,
+    ElementRef,
+    inject,
+    OnInit,
+    signal,
+    viewChild,
+    ChangeDetectionStrategy,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { Candidate, List, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import { ClearableInputComponent, SelectionModalComponent } from '@vp/voter-portal-ui-components';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import { normalizeForSearch } from '@vp/voter-portal-util-helpers';
+import { EmptyListPosition } from '@vp/voter-portal-util-types';
+import {
+    ElectionInformation,
+    EmptyList,
+    List,
+    SortByPipe,
+    TranslateTextPipe,
+} from 'e-voting-libraries-ui-kit';
+import { ModalListSelectorComponent } from '../modal-list-selector/modal-list-selector.component';
 
 @Component({
-	selector: 'vp-modal-list',
-	templateUrl: './modal-list.component.html',
-	providers: [TranslateTextPipe],
-	standalone: false,
+    selector: 'vp-modal-list',
+    templateUrl: './modal-list.component.html',
+    providers: [TranslateTextPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [
+        FormsModule,
+        IconComponent,
+        CommonModule,
+        SelectionModalComponent,
+        ModalListSelectorComponent,
+        ClearableInputComponent,
+        TranslatePipe,
+        SortByPipe,
+    ],
 })
 export class ModalListComponent implements OnInit {
-	@Input({ required: true }) lists!: List[];
-	@Input({ required: true }) candidates!: Candidate[];
-	@Input({ required: true }) chosenList!: List | undefined;
-	readonly activeModal = inject(NgbActiveModal);
-	readonly filter = new FormGroup({
-		displayListLine1: new FormControl<string>('', { nonNullable: true }),
-	});
+    readonly activeModal = inject(NgbActiveModal);
+    private readonly translateTextPipe: TranslateTextPipe = inject(TranslateTextPipe);
+    private readonly configurationService: ConfigurationService = inject(ConfigurationService);
 
-	filteredLists!: List[];
+    private readonly scrollboxRef = viewChild<ElementRef<HTMLElement>>('scrollbox');
 
-	private readonly destroyRef: DestroyRef = inject(DestroyRef);
-	private readonly translateTextPipe: TranslateTextPipe =
-		inject(TranslateTextPipe);
+    // modal inputs
+    readonly currentList?: List | EmptyList;
+    readonly electionInformation!: ElectionInformation;
 
-	get displayListLine1() {
-		return this.filter.controls.displayListLine1;
-	}
+    newList?: List | EmptyList;
+    showUnions = false;
 
-	get searchResultsProperties(): object {
-		return {
-			resultCount: this.filteredLists.length,
-			listCount: this.lists.length,
-			searchTerm: this.displayListLine1.value,
-		};
-	}
+    readonly searchTerm = signal('');
+    readonly showUpArrow = signal(false);
+    readonly showDownArrow = signal(false);
 
-	ngOnInit() {
-		this.filterLists();
-		this.filter.valueChanges
-			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe(() => {
-				this.filterLists();
-			});
-	}
+    readonly filteredLists = computed(() => {
+        const lists = this.electionInformation.lists;
+        const normalizedSearchTerm = normalizeForSearch(this.searchTerm());
 
-	private filterLists() {
-		const { displayListLine1 } = this.filter.getRawValue();
+        if (!normalizedSearchTerm) return lists;
 
-		this.filteredLists = this.lists.filter(
-			(list) =>
-				!displayListLine1 ||
-				this.translateTextPipe
-					.transform(list.displayListLine1)
-					.toLowerCase()
-					.includes(displayListLine1.toLowerCase()),
-		);
-	}
+        return lists.filter(list => {
+            const listName = this.translateTextPipe.transform(list.displayListLine1);
+            return normalizeForSearch(listName).includes(normalizedSearchTerm);
+        });
+    });
+
+    readonly searchResults = computed(() => ({
+        total: this.electionInformation.lists.length,
+        found: this.filteredLists().length,
+        term: this.searchTerm(),
+    }));
+
+    get emptyListPosition(): EmptyListPosition {
+        return this.configurationService.emptyListPosition ?? EmptyListPosition.End;
+    }
+
+    constructor() {
+        effect(() => {
+            const scrollCont = this.scrollboxRef()?.nativeElement;
+            if (!scrollCont) return;
+            setTimeout(() => {
+                this.showDownArrow.set(scrollCont.scrollHeight > scrollCont.clientHeight);
+            });
+        });
+    }
+
+    ngOnInit(): void {
+        this.newList = this.currentList;
+    }
+
+    setArrowIconsVisibility(event: Event) {
+        const target = event.target as HTMLElement;
+        const { scrollTop: scrollPos, scrollHeight, clientHeight: containerHeight } = target;
+        const distanceToEdge = 50;
+
+        this.showUpArrow.set(scrollPos >= distanceToEdge);
+        this.showDownArrow.set(scrollPos < scrollHeight - containerHeight - distanceToEdge);
+    }
+
+    closeModal(): void {
+        if (this.newList === this.currentList) {
+            this.activeModal.dismiss();
+        } else {
+            this.activeModal.close(this.newList);
+        }
+    }
 }

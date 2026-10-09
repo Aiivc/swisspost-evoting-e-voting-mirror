@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -7,162 +7,250 @@ import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BackendService } from '@vp/voter-portal-data-access';
 import {
-	AuthenticateVoterResponse,
-	BackendError,
-	ExtendedFactor,
-	VerificationCardState,
-	Voter,
-	VoterPortalConfig,
+    AuthenticateVoterResponse,
+    BackendError,
+    ExtendedAuthenticationFactorType,
+    VerificationCardState,
+    Voter,
+    VoterPortalConfig,
 } from '@vp/voter-portal-util-types';
 import { cold, hot } from 'jest-marbles';
-import { Observable } from 'rxjs';
-import { StartVotingActions } from '@vp/voter-portal-ui-state';
+import { Observable, Subject } from 'rxjs';
+import { ChooseActions, ReviewActions, StartVotingActions } from '@vp/voter-portal-ui-state';
 
 import { SharedStateEffects } from './shared-state.effects';
 import { MockProvider } from 'ng-mocks';
 import { ConfigurationService } from '@vp/voter-portal-ui-services';
 import { RandomElectionEventId } from '@vp/shared-util-testing';
+import { VoterAnswers } from 'e-voting-libraries-ui-kit';
 
 describe('SharedStateEffects', () => {
-	let actions$: Observable<Action>;
-	let effects: SharedStateEffects;
-	let backendService: BackendService;
-	let voterPortalConfig: VoterPortalConfig;
+    let actions$: Observable<Action>;
+    let actionsSubject: Subject<Action>;
+    let effects: SharedStateEffects;
+    let backendService: BackendService;
+    let voterPortalConfig: VoterPortalConfig;
+    let voterAnswers: VoterAnswers;
 
-	beforeEach(() => {
-		voterPortalConfig = {
-			identification: ExtendedFactor.YearOfBirth,
-			contestsCapabilities: {
-				writeIns: true,
-			},
-			requestTimeout: {
-				authenticateVoter: 30000,
-				sendVote: 120000,
-				confirmVote: 120000,
-			},
-			header: {
-				logo: '',
-				logoHeight: { desktop: 0, mobile: 0 },
-			},
-			electionEventId: RandomElectionEventId(),
-			favicon: '',
-		};
+    beforeEach(() => {
+        actionsSubject = new Subject<Action>();
+        actions$ = actionsSubject;
+        voterAnswers = {
+            presentationGroupAnswers: [],
+        } as VoterAnswers;
 
-		TestBed.configureTestingModule({
-			providers: [
-				SharedStateEffects,
-				provideMockActions(() => actions$),
-				provideMockStore(),
-				BackendService,
-				MockProvider(ConfigurationService, voterPortalConfig),
-			],
-		});
+        voterPortalConfig = {
+            extendedAuthenticationFactorType: ExtendedAuthenticationFactorType.BirthYear,
+            contestsCapabilities: {
+                writeIns: true,
+            },
+            requestTimeout: {
+                authenticateVoter: 30000,
+                sendVote: 120000,
+                confirmVote: 120000,
+            },
+            header: {
+                logo: '',
+                logoHeight: { desktop: 0, mobile: 0 },
+            },
+            electionEventId: RandomElectionEventId(),
+            favicon: '',
+        };
 
-		effects = TestBed.inject(SharedStateEffects);
-		backendService = TestBed.inject(BackendService);
-	});
+        TestBed.configureTestingModule({
+            providers: [
+                SharedStateEffects,
+                provideMockActions(() => actions$),
+                provideMockStore(),
+                BackendService,
+                MockProvider(ConfigurationService, voterPortalConfig),
+            ],
+        });
 
-	describe('authenticateVoter$', () => {
-		let authenticateVoter: jest.Mock;
+        effects = TestBed.inject(SharedStateEffects);
+        backendService = TestBed.inject(BackendService);
+        backendService.prepareVote = jest.fn();
+        backendService.cancelPreparedVote = jest.fn();
+    });
 
-		beforeEach(() => {
-			backendService.authenticateVoter = authenticateVoter = jest.fn();
-			backendService.cleanSessionService = jest.fn();
+    describe('authenticateVoter$', () => {
+        let authenticateVoter: jest.Mock;
 
-			// stream to simulate user clicking "Start" after entering authentication data
-			actions$ = hot('-a', {
-				a: StartVotingActions.startClicked({ voter: {} as Voter }),
-			});
-		});
+        beforeEach(() => {
+            backendService.authenticateVoter = authenticateVoter = jest.fn();
+            backendService.cleanSessionService = jest.fn();
 
-		it('should load the texts when the voting card is in its initial state', () => {
-			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
-				verificationCardState: VerificationCardState.INITIAL,
-				votesTexts: [],
-				electionsTexts: [],
-				writeInAlphabet: '',
-			};
+            // stream to simulate user clicking "Start" after entering authentication data
+            actions$ = hot('-a', {
+                a: StartVotingActions.startClicked({ voter: {} as Voter }),
+            });
+        });
 
-			authenticateVoter.mockReturnValueOnce(
-				cold('--a|', { a: mockAuthenticateVoterResponse }),
-			);
+        it('should load the texts when the voting card is in its initial state', () => {
+            const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
+                verificationCardState: VerificationCardState.INITIAL,
+                presentationGroups: [],
+                writeInAlphabet: '',
+            };
 
-			const expected = hot('---a', {
-				a: StartVotingActions.textsLoaded({
-					votesTexts: [],
-					electionsTexts: [],
-					writeInAlphabet: '',
-				}),
-			});
+            authenticateVoter.mockReturnValueOnce(
+                cold('--a|', { a: mockAuthenticateVoterResponse }),
+            );
 
-			expect(effects.authenticateVoter$).toBeObservable(expected);
-		});
+            const expected = hot('---a', {
+                a: StartVotingActions.textsLoaded({
+                    presentationGroups: [],
+                    writeInAlphabet: '',
+                }),
+            });
 
-		it('should load the texts and the short choice return codes when the vote is sent', () => {
-			const mockShortChoiceReturnCodes = [
-				{
-					questionIdentification: 'mockQuestionIdentification',
-					shortChoiceReturnCode: 'mockChoiceReturnCode',
-				},
-			];
-			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
-				verificationCardState: VerificationCardState.SENT,
-				votesTexts: [],
-				electionsTexts: [],
-				writeInAlphabet: '',
-				shortChoiceReturnCodes: mockShortChoiceReturnCodes,
-			};
+            expect(effects.authenticateVoter$).toBeObservable(expected);
+        });
 
-			authenticateVoter.mockReturnValueOnce(
-				cold('--a|', { a: mockAuthenticateVoterResponse }),
-			);
+        it('should load the texts and the short choice return codes when the vote is sent', () => {
+            const mockShortChoiceReturnCodes = [
+                {
+                    questionIdentification: 'mockQuestionIdentification',
+                    shortChoiceReturnCode: 'mockChoiceReturnCode',
+                },
+            ];
+            const mockAbstentionChoiceReturnCodes = [
+                {
+                    presentationGroupIdentification: 'mockPresentationGroupIdentification',
+                    abstentionChoiceReturnCode: 'mockAbstentionChoiceReturnCode',
+                },
+            ];
+            const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
+                verificationCardState: VerificationCardState.SENT,
+                presentationGroups: [],
+                writeInAlphabet: '',
+                shortChoiceReturnCodes: mockShortChoiceReturnCodes,
+                abstentionChoiceReturnCodes: mockAbstentionChoiceReturnCodes,
+            };
 
-			const expected = hot('---a', {
-				a: StartVotingActions.shortChoiceReturnCodesLoaded({
-					votesTexts: [],
-					electionsTexts: [],
-					writeInAlphabet: '',
-					shortChoiceReturnCodes: mockShortChoiceReturnCodes,
-				}),
-			});
+            authenticateVoter.mockReturnValueOnce(
+                cold('--a|', { a: mockAuthenticateVoterResponse }),
+            );
 
-			expect(effects.authenticateVoter$).toBeObservable(expected);
-		});
+            const expected = hot('---a', {
+                a: StartVotingActions.choiceReturnCodesLoaded({
+                    presentationGroups: [],
+                    writeInAlphabet: '',
+                    abstentionChoiceReturnCodes: mockAbstentionChoiceReturnCodes,
+                    shortChoiceReturnCodes: mockShortChoiceReturnCodes,
+                }),
+            });
 
-		it('should load the vote cast return code when the vote is confirmed', () => {
-			const mockVoteCastReturnCode = 'mockVoteCastReturnCode';
-			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
-				verificationCardState: VerificationCardState.CONFIRMED,
-				voteCastReturnCode: mockVoteCastReturnCode,
-			};
+            expect(effects.authenticateVoter$).toBeObservable(expected);
+        });
 
-			authenticateVoter.mockReturnValueOnce(
-				cold('--a|', { a: mockAuthenticateVoterResponse }),
-			);
+        it('should load the vote cast return code when the vote is confirmed', () => {
+            const mockVoteCastReturnCode = 'mockVoteCastReturnCode';
+            const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
+                verificationCardState: VerificationCardState.CONFIRMED,
+                voteCastReturnCode: mockVoteCastReturnCode,
+            };
 
-			const expected = hot('---a', {
-				a: StartVotingActions.voteCastReturnCodeLoaded({
-					voteCastReturnCode: mockVoteCastReturnCode,
-				}),
-			});
+            authenticateVoter.mockReturnValueOnce(
+                cold('--a|', { a: mockAuthenticateVoterResponse }),
+            );
 
-			expect(effects.authenticateVoter$).toBeObservable(expected);
-		});
+            const expected = hot('---a', {
+                a: StartVotingActions.voteCastReturnCodeLoaded({
+                    voteCastReturnCode: mockVoteCastReturnCode,
+                }),
+            });
 
-		it('should error', () => {
-			const mockBackendError = new BackendError();
+            expect(effects.authenticateVoter$).toBeObservable(expected);
+        });
 
-			authenticateVoter.mockReturnValueOnce(
-				cold('--a|', { a: mockBackendError }),
-			);
+        it('should error', () => {
+            const mockBackendError = new BackendError();
 
-			const expected = hot('---a', {
-				a: StartVotingActions.authenticationFailed({
-					error: mockBackendError,
-				}),
-			});
+            authenticateVoter.mockReturnValueOnce(cold('--a|', { a: mockBackendError }));
 
-			expect(effects.authenticateVoter$).toBeObservable(expected);
-		});
-	});
+            const expected = hot('---a', {
+                a: StartVotingActions.authenticationFailed({
+                    error: mockBackendError,
+                }),
+            });
+
+            expect(effects.authenticateVoter$).toBeObservable(expected);
+        });
+    });
+
+    describe('prepareVote$', () => {
+        it('should emit success when the vote preparation succeeds', async () => {
+            backendService.prepareVote = jest.fn().mockResolvedValue(undefined);
+            const emittedActions: Action[] = [];
+            const subscription = effects.prepareVote$.subscribe(action => {
+                emittedActions.push(action);
+            });
+
+            actionsSubject.next(ChooseActions.reviewClicked({ voterAnswers }));
+            await Promise.resolve();
+            await Promise.resolve();
+
+            expect(emittedActions).toEqual([ReviewActions.prepareVoteSucceeded()]);
+
+            subscription.unsubscribe();
+        });
+
+        it('should emit failure when the vote preparation fails', async () => {
+            const backendError = new BackendError();
+            backendService.prepareVote = jest.fn().mockRejectedValue(backendError);
+            const emittedActions: Action[] = [];
+            const subscription = effects.prepareVote$.subscribe(action => {
+                emittedActions.push(action);
+            });
+
+            actionsSubject.next(ChooseActions.reviewClicked({ voterAnswers }));
+            await Promise.resolve();
+            await Promise.resolve();
+
+            expect(emittedActions).toEqual([
+                ReviewActions.prepareVoteFailed({ error: backendError }),
+            ]);
+
+            subscription.unsubscribe();
+        });
+
+        it('should ignore a stale preparation result after the voter cancels', async () => {
+            let resolvePrepareVote!: () => void;
+            backendService.prepareVote = jest.fn().mockReturnValue(
+                new Promise<void>(resolve => {
+                    resolvePrepareVote = resolve;
+                }),
+            );
+            const emittedActions: Action[] = [];
+            const subscription = effects.prepareVote$.subscribe(action => {
+                emittedActions.push(action);
+            });
+
+            actionsSubject.next(ChooseActions.reviewClicked({ voterAnswers }));
+            actionsSubject.next(ReviewActions.sealVoteCanceled());
+            resolvePrepareVote();
+            await Promise.resolve();
+            await Promise.resolve();
+
+            expect(emittedActions).toEqual([]);
+
+            subscription.unsubscribe();
+        });
+    });
+
+    describe('cancelPreparedVote$', () => {
+        it('should cancel the prepared vote when the user leaves the review page', async () => {
+            backendService.cancelPreparedVote = jest.fn().mockResolvedValue(undefined);
+            const subscription = effects.cancelPreparedVote$.subscribe();
+
+            actionsSubject.next(ReviewActions.sealVoteCanceled());
+            await Promise.resolve();
+            await Promise.resolve();
+
+            expect(backendService.cancelPreparedVote).toHaveBeenCalledTimes(1);
+
+            subscription.unsubscribe();
+        });
+    });
 });

@@ -1,8 +1,8 @@
 {
-	"production": false,
-	"captcha": {
-		"url": "/download",
-		"responseParameterName": "captcha-response",
-		"siteKey": ""
-	}
+    "production": false,
+    "captcha": {
+        "url": "/download",
+        "responseParameterName": "captcha-response",
+        "siteKey": ""
+    }
 }

@@ -1,34 +1,48 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { AfterContentInit, Component, inject, Input } from '@angular/core';
 import {
-	ElectionInformation,
-	ElectionInformationAnswers,
-} from 'e-voting-libraries-ui-kit';
+    AfterContentInit,
+    Component,
+    Signal,
+    inject,
+    input,
+    ChangeDetectionStrategy,
+} from '@angular/core';
 import { Store } from '@ngrx/store';
+import {
+    AccordionElectionComponent,
+    AnswerCandidateComponent,
+    AnswerListComponent,
+} from '@vp/voter-portal-ui-components';
 import { getElectionInformationAnswer } from '@vp/voter-portal-ui-state';
+import { ElectionInformation, ElectionInformationAnswers } from 'e-voting-libraries-ui-kit';
 
 @Component({
-	selector: 'vp-review-election',
-	templateUrl: './review-election.component.html',
-	standalone: false,
+    selector: 'vp-review-election',
+    templateUrl: './review-election.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [AccordionElectionComponent, AnswerListComponent, AnswerCandidateComponent],
 })
 export class ReviewElectionComponent implements AfterContentInit {
-	@Input({ required: true }) electionGroupIdentification!: string;
-	@Input({ required: true }) electionInformation!: ElectionInformation;
+    readonly electionGroupIdentification = input.required<string>();
+    readonly electionInformation = input.required<ElectionInformation>();
+    readonly hasAbstained = input(false);
 
-	electionInformationAnswers?: ElectionInformationAnswers;
+    private electionInformationAnswersSignal?: Signal<ElectionInformationAnswers | undefined>;
 
-	private readonly store = inject(Store);
+    private readonly store = inject(Store);
 
-	ngAfterContentInit(): void {
-		this.electionInformationAnswers = this.store.selectSignal(
-			getElectionInformationAnswer({
-				electionGroupIdentification: this.electionGroupIdentification,
-				electionIdentification:
-					this.electionInformation.election.electionIdentification,
-			}),
-		)();
-	}
+    ngAfterContentInit(): void {
+        this.electionInformationAnswersSignal = this.store.selectSignal(
+            getElectionInformationAnswer({
+                electionGroupIdentification: this.electionGroupIdentification(),
+                electionIdentification: this.electionInformation().election.electionIdentification,
+            }),
+        );
+    }
+
+    get electionInformationAnswers(): ElectionInformationAnswers | undefined {
+        return this.electionInformationAnswersSignal?.();
+    }
 }

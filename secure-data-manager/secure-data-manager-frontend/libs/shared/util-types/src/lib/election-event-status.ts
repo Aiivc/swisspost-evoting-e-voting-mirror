@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 export enum ElectionEventStatus {
-  Locked = 'LOCKED',
-  Ready = 'READY',
+    Locked = 'LOCKED',
+    Ready = 'READY',
 }

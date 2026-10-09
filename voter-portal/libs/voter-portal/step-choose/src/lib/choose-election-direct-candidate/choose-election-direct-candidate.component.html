@@ -1,0 +1,40 @@
+<vp-answer class="d-flex gap-3 align-items-center">
+    <input
+        type="checkbox"
+        [id]="checkboxId()"
+        class="form-check-input"
+        [ngModel]="isSelected()"
+        [ngModelOptions]="{ standalone: true }"
+        [class.disabled]="isDisabled()"
+        [aria-disabled]="isDisabled()"
+        (click)="emit($event)"
+        (keydown.enter)="emit($event)"
+    />
+    <div class="flex-fill">
+        @if (candidate().displayCandidateLine4; as displayCandidateLine4) {
+            <p class="answer-text-meta">
+                {{ displayCandidateLine4 | translateText }}
+            </p>
+        }
+
+        <label [for]="checkboxId()" class="answer-text-label">
+            {{ candidate().displayCandidateLine1 | translateText }}
+        </label>
+
+        <p class="answer-text-detail">
+            {{ candidate().displayCandidateLine2 | translateText }}
+        </p>
+
+        @if (candidate().displayCandidateLine5; as displayCandidateLine5) {
+            <p class="answer-text-meta">
+                {{ displayCandidateLine5 | translateText }}
+            </p>
+        }
+    </div>
+
+    @if (candidate().displayCandidateLine3; as displayCandidateLine3) {
+        <p class="answer-text-meta">
+            {{ displayCandidateLine3 | translateText }}
+        </p>
+    }
+</vp-answer>

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 // This file can be replaced during build by using the `fileReplacements` array.
 // `ng build` replaces `environment.ts` with `environment.prod.ts`.
@@ -8,17 +8,17 @@
 import { Environment } from '@vp/voter-portal-util-types';
 
 export const environment: Environment = {
-	production: false,
-	defaultLang: 'DE',
-	availableLanguages: [
-		{ id: 'DE', label: 'Deutsch' },
-		{ id: 'FR', label: 'Français' },
-		{ id: 'IT', label: 'Italiano' },
-		{ id: 'RM', label: 'Rumantsch' },
-		{ id: 'EN', label: 'English' },
-	],
-	progressOverlayCloseDelay: 1000,
-	progressOverlayNavigateDelay: 1100, //a bit longer than progressOverlayCloseDelay
+    production: false,
+    defaultLang: 'DE',
+    availableLanguages: [
+        { id: 'DE', label: 'Deutsch' },
+        { id: 'FR', label: 'Français' },
+        { id: 'IT', label: 'Italiano' },
+        { id: 'RM', label: 'Rumantsch' },
+        { id: 'EN', label: 'English' },
+    ],
+    progressOverlayCloseDelay: 1000,
+    progressOverlayNavigateDelay: 1100, //a bit longer than progressOverlayCloseDelay
 };
 
 /*

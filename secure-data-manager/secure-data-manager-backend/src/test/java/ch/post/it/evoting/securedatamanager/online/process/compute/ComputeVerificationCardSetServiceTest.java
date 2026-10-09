@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.compute;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -27,6 +27,9 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.util.retry.RetryBackoffSpec;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -37,10 +40,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
-
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
-import reactor.util.retry.RetryBackoffSpec;
 
 @ExtendWith(MockitoExtension.class)
 class ComputeVerificationCardSetServiceTest {
@@ -77,14 +76,13 @@ class ComputeVerificationCardSetServiceTest {
 		electionEventId = uuidGenerator.generate();
 
 		computeVerificationCardSetService = new ComputeVerificationCardSetService(26214400, webClientFactoryMock, retryBackoffSpecMock,
-				verificationCardSetServiceMock, computeEncryptedLongReturnCodeSharesServiceMock,
-				setupComponentVerificationDataPayloadFileRepositoryMock);
+				verificationCardSetServiceMock, computeEncryptedLongReturnCodeSharesServiceMock, setupComponentVerificationDataPayloadFileRepositoryMock);
 	}
 
 	@Test
 	@DisplayName("compute verification card sets with invalid election event id throws FailedValidationException")
 	void computeInvalidParamsThrows() {
-		assertThrows(FailedValidationException.class, () -> computeVerificationCardSetService.compute("", ""));
+		assertThrowsExactly(FailedValidationException.class, () -> computeVerificationCardSetService.compute("", ""));
 	}
 
 	@Test

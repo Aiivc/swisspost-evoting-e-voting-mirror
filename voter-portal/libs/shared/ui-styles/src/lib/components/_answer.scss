@@ -1,43 +1,129 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-@use "sass:map";
-@use "../bootstrap-overrides" as app;
-@use "../mixins/outline";
+@use 'sass:map';
+@use '../bootstrap-overrides' as app;
+@use '../mixins/outline';
 
 vp-answer {
-  display: block;
-  padding: map.get(app.$spacers, 3);
-  border: app.$border-width app.$border-style app.$border-color;
-  border-radius: app.$border-radius;
-  transition: background-color 250ms, border-color 250ms;
-  line-height: app.$line-height-sm;
-  user-select: none;
+    display: block;
+    padding: map.get(app.$spacers, 3);
+    border: app.$input-border-width app.$border-style app.$gray-500;
+    border-radius: app.$border-radius;
+    user-select: none;
 
-  &:has(input) {
-    cursor: pointer;
-  }
-
-  &:has(input:not(.form-control):focus) {
-    @include outline.outer;
-
-    input:focus {
-      box-shadow: none !important;
+    &,
+    & input {
+        transition:
+            background-color 250ms,
+            border-color 250ms;
     }
-  }
 
-  &.active,
-  &:has(input:checked) {
-    background-color: app.$light;
-    border-color: app.$dark-border-subtle;
-  }
+    &:where(:has(input)) {
+        &,
+        & label {
+            cursor: pointer;
+        }
+    }
 
-  &:has(input:not(.form-control).is-invalid) {
-    border-color: app.$danger;
-    padding-right: calc(1.5em + 2rem);
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
-    background-repeat: no-repeat;
-    background-position: right calc(0.375em + 0.5rem) center;
-    background-size: calc(0.75em + 1rem) calc(0.75em + 1rem);
-  }
+    &:where(:has(input:not(.disabled):not(:disabled))):hover {
+        background-color: app.$gray-100;
+    }
+
+    &:not(.readonly):where(:has(input:is(.disabled, :disabled))) {
+        input,
+        input:active,
+        input:focus {
+            background-color: app.$input-disabled-bg;
+            border: app.$form-check-input-border;
+            opacity: app.$form-check-input-disabled-opacity;
+            filter: unset;
+        }
+    }
+
+    &:where(:has(input:not(.form-control):focus)) {
+        @include outline.outer;
+        position: relative;
+        z-index: 1;
+
+        input:focus {
+            box-shadow: none !important;
+        }
+
+        :focus-visible {
+            outline: none !important;
+        }
+    }
+
+    &.active,
+    &:where(:has(input:checked)) {
+        background-color: app.$gray-100;
+    }
+
+    &:where(:has(input:not(.form-control).is-invalid)) {
+        border-color: app.$danger;
+        padding-right: calc(1.5em + 2rem);
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right calc(0.375em + 0.5rem) center;
+        background-size: calc(0.75em + 1rem) calc(0.75em + 1rem);
+    }
+
+    &.highlighted {
+        background-color: app.$bg-highlight;
+
+        &:where(:has(input:not(.disabled):not(:disabled))):hover {
+            background-color: app.$bg-highlight-hover;
+        }
+    }
+
+    &.readonly {
+        pointer-events: none;
+        background-color: app.$gray-200;
+
+        input:checked {
+            background-color: app.$gray-800;
+            border-color: app.$gray-800;
+        }
+    }
+
+    .answer-text-label {
+        font-weight: app.$font-weight-bold;
+        margin-bottom: 0;
+    }
+
+    .answer-text-detail {
+        font-size: app.$small-font-size;
+        margin-bottom: 0;
+    }
+
+    .answer-text-meta {
+        color: app.$text-muted;
+        font-size: app.$small-font-size;
+        margin-bottom: 0;
+    }
+}
+
+.list-group-item:has(vp-answer) {
+    padding: 0;
+
+    vp-answer {
+        border: none;
+        border-radius: 1px;
+        padding: var(--#{app.$prefix}list-group-item-padding-y)
+            var(--#{app.$prefix}list-group-item-padding-x);
+
+        &:not(.readonly):where(.active, :has(input:checked)) {
+            background-color: app.$bg-primary-subtle;
+        }
+
+        .answer-text-label {
+            font-weight: normal;
+        }
+
+        .answer-text-detail {
+            font-size: inherit;
+            color: app.$text-muted;
+        }
+    }
 }

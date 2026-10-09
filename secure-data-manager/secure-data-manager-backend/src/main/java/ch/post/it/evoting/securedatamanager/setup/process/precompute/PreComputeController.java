@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.precompute;
 
@@ -32,8 +32,12 @@ public class PreComputeController {
 		LOGGER.debug("Starting pre-computation...");
 
 		final String electionEventId = electionEventService.findElectionEventId();
-		preComputeService.preCompute(electionEventId);
+		final boolean preComputationStarted = preComputeService.preCompute(electionEventId);
 
-		LOGGER.info("The pre-computation has been started. [electionEventId: {}]", electionEventId);
+		if (preComputationStarted) {
+			LOGGER.info("The pre-computation has been started. [electionEventId: {}]", electionEventId);
+		} else {
+			LOGGER.info("The pre-computation has not been started. [electionEventId: {}]", electionEventId);
+		}
 	}
 }

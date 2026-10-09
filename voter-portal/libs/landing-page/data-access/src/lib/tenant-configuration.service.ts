@@ -1,28 +1,27 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
-import {ConfigurationService} from "@vp/landing-page-data-access";
+import { Injectable } from '@angular/core';
+import { ConfigurationService } from '@vp/landing-page-data-access';
 
 @Injectable({
-	providedIn: 'root',
+    providedIn: 'root',
 })
 export class TenantConfigurationService extends ConfigurationService {
+    protected getConfigurationPath(): string {
+        return `configuration/${this.getTenant()}`;
+    }
 
-	protected getConfigurationPath(): string {
-		return `configuration/${this.getTenant()}`;
-	}
+    protected getCommonConfigurationPath(): string {
+        return `configuration/`;
+    }
 
-	protected getCommonConfigurationPath(): string {
-		return `configuration/`;
-	}
-
-	protected getTenant(): string {
-		const hostname = window.location.hostname;
-		let tenant = '';
-		if (hostname && hostname !== 'localhost') {
-			tenant = hostname.split('.')[0];
-		}
-		return tenant;
-	}
+    protected getTenant(): string {
+        const hostname = window.location.hostname;
+        let tenant = '';
+        if (hostname && hostname !== 'localhost') {
+            tenant = hostname.split('.')[0];
+        }
+        return tenant;
+    }
 }

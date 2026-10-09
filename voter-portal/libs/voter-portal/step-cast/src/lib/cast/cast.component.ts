@@ -1,90 +1,113 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
+import { Component, inject, Signal, ChangeDetectionStrategy } from '@angular/core';
 import {
-	Component,
-	ElementRef,
-	inject,
-	Signal,
-	ViewChild,
-} from '@angular/core';
-import { Store } from '@ngrx/store';
-import {CancelMode, ErrorStatus, FAQSection} from '@vp/voter-portal-util-types';
-import { getBackendError, getLoading, VerifyActions } from '@vp/voter-portal-ui-state';
-import {
-	FormBuilder,
-	FormControl,
-	FormGroup,
-	Validators,
+    FormBuilder,
+    FormControl,
+    FormGroup,
+    ReactiveFormsModule,
+    Validators,
 } from '@angular/forms';
-import { isElectionTexts, isVoteTexts } from 'e-voting-libraries-ui-kit';
-import { take } from 'rxjs/operators';
+import { RouterLink } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
 import { FAQService } from '@vp/voter-portal-feature-faq';
-import { TranslateService } from '@ngx-translate/core';
+import {
+    BackendErrorComponent,
+    ClearableInputComponent,
+    FooterComponentComponent,
+} from '@vp/voter-portal-ui-components';
+import {
+    ConditionallyDescribedByDirective,
+    MultilineInputDirective,
+    VpMaskDirective,
+} from '@vp/voter-portal-ui-directives';
+import { getBackendError, getLoading, VerifyActions } from '@vp/voter-portal-ui-state';
+import { CancelMode, ErrorStatus, FAQSection } from '@vp/voter-portal-util-types';
+import { isElectionTexts, isVoteTexts, RichTextPipe } from 'e-voting-libraries-ui-kit';
+import { take } from 'rxjs/operators';
+import { moveCaretToStartOnFocus } from '@vp/voter-portal-util-helpers';
 
 @Component({
-	selector: 'vp-cast',
-	standalone: false,
-	templateUrl: './cast.component.html',
+    selector: 'vp-cast',
+    templateUrl: './cast.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [
+        BackendErrorComponent,
+        ReactiveFormsModule,
+        IconComponent,
+        ClearableInputComponent,
+        VpMaskDirective,
+        MultilineInputDirective,
+        ConditionallyDescribedByDirective,
+        FooterComponentComponent,
+        RouterLink,
+        TranslatePipe,
+        RichTextPipe,
+    ],
 })
 export class CastComponent {
-	readonly translate = inject(TranslateService);
-	@ViewChild('confirmationKeyInput')
-	confirmationKeyInput: ElementRef<HTMLInputElement> | null = null;
-	confirmationKeyForm: FormGroup<{
-		confirmationKey: FormControl<string>;
-	}>;
-	protected readonly FAQSection = FAQSection;
-	protected readonly ErrorMessage = ErrorStatus;
-	protected readonly isVoteTexts = isVoteTexts;
-	protected readonly isElectionTexts = isElectionTexts;
-	private readonly store = inject(Store);
-	isLoading: Signal<boolean> = this.store.selectSignal(getLoading);
-	private readonly fb = inject(FormBuilder);
-	private readonly faqService = inject(FAQService);
+    readonly translate = inject(TranslateService);
+    confirmationKeyForm: FormGroup<{
+        confirmationKey: FormControl<string>;
+    }>;
+    protected readonly FAQSection = FAQSection;
+    protected readonly ErrorMessage = ErrorStatus;
+    protected readonly isVoteTexts = isVoteTexts;
+    protected readonly isElectionTexts = isElectionTexts;
+    private readonly store = inject(Store);
+    isLoading: Signal<boolean> = this.store.selectSignal(getLoading);
+    private readonly fb = inject(FormBuilder);
+    private readonly faqService = inject(FAQService);
 
-	constructor() {
-		this.confirmationKeyForm = this.fb.nonNullable.group({
-			confirmationKey: ['', [Validators.required, Validators.minLength(9)]],
-		});
-	}
+    constructor() {
+        this.confirmationKeyForm = this.fb.nonNullable.group({
+            confirmationKey: ['', [Validators.required, Validators.minLength(9)]],
+        });
+    }
 
-	get confirmationKey(): FormControl {
-		return this.confirmationKeyForm.get('confirmationKey') as FormControl;
-	}
+    get confirmationKey(): FormControl {
+        return this.confirmationKeyForm.get('confirmationKey') as FormControl;
+    }
 
-	showFAQ(section: FAQSection): void {
-		this.faqService.showFAQ(section);
-	}
+    showFAQ(section: FAQSection): void {
+        this.faqService.showFAQ(section);
+    }
 
-	cast(): void {
-		if (this.confirmationKeyForm.invalid) {
-			this.confirmationKeyForm.reset();
-			this.focusFirstInvalidControl();
-			return;
-		}
+    onConfirmationKeyFocus(event: FocusEvent): void {
+        moveCaretToStartOnFocus(event, this.confirmationKey.value);
+    }
 
-		this.store.dispatch(
-			VerifyActions.castVoteClicked({
-				confirmationKey: this.confirmationKey.value,
-			}),
-		);
-		this.store
-			.select(getBackendError)
-			.pipe(take(1))
-			.subscribe(() => {
-				this.focusFirstInvalidControl();
-			});
-	}
+    cast(): void {
+        if (this.confirmationKeyForm.invalid) {
+            this.confirmationKeyForm.reset();
+            this.focusFirstInvalidControl();
+            return;
+        }
 
-	private focusFirstInvalidControl(): void {
-		setTimeout(() => {
-			const firstInvalid = document.querySelector<HTMLInputElement>(
-				'.form-control.is-invalid',
-			);
-			firstInvalid?.click();
-		});
-	}
+        this.store.dispatch(
+            VerifyActions.castVoteClicked({
+                confirmationKey: this.confirmationKey.value,
+            }),
+        );
+        this.store
+            .select(getBackendError)
+            .pipe(take(1))
+            .subscribe(() => {
+                this.focusFirstInvalidControl();
+            });
+    }
 
-	protected readonly CancelMode = CancelMode;
+    private focusFirstInvalidControl(): void {
+        setTimeout(() => {
+            const firstInvalid = document.querySelector<HTMLTextAreaElement>(
+                '.form-control.is-invalid',
+            );
+            firstInvalid?.focus();
+        });
+    }
+
+    protected readonly CancelMode = CancelMode;
 }

@@ -1,11 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
-import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -17,7 +14,10 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import java.io.IOException;
+import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
+
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -26,6 +26,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,12 +39,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
-
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.base.Throwables;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
@@ -81,7 +79,7 @@ class ExactlyOnceCommandExecutorIT {
 	@MockitoSpyBean
 	private CommandService commandService;
 	@MockitoSpyBean
-	private ObjectMapper objectMapper;
+	private JsonMapper jsonMapper;
 	@MockitoSpyBean
 	private ExactlyOnceCommandExecutor processor;
 	@Autowired
@@ -146,7 +144,7 @@ class ExactlyOnceCommandExecutorIT {
 
 	@Test
 	@DisplayName("processExactlyOnce with processing function returning a payload saves request and response")
-	void testProcessExactlyOnceWithCallableReturningPayloadSavesResponseCorrectly() throws IOException {
+	void testProcessExactlyOnceWithCallableReturningPayloadSavesResponseCorrectly() {
 		final TestPayload testPayload = new TestPayload("PayloadToBeSaved1");
 		final ImmutableByteArray testPayloadHash = hash.recursiveHash(testPayload);
 		final Callable<ImmutableByteArray> callable = () -> getTestPayloadBytes(testPayload);
@@ -174,12 +172,12 @@ class ExactlyOnceCommandExecutorIT {
 		final ImmutableByteArray payloadBytes = assertDoesNotThrow(() -> processor.process(processingInput));
 
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
-		assertEquals(objectMapper.writeValueAsString(testPayload), new String(payloadBytes.elements()));
+		assertEquals(jsonMapper.writeValueAsString(testPayload), new String(payloadBytes.elements()));
 	}
 
 	@Test
 	@DisplayName("processExactlyOnce twice with exactly the same message, saves request and response only once")
-	void testProcessExactlyOnceWithMessageAlreadySavedDoesNotCallAgain() throws JsonProcessingException {
+	void testProcessExactlyOnceWithMessageAlreadySavedDoesNotCallAgain() {
 		final TestPayload testPayload = new TestPayload("PayloadToBeSaved2");
 		final ImmutableByteArray testPayloadHash = hash.recursiveHash(testPayload);
 		final Callable<ImmutableByteArray> callable = () -> getTestPayloadBytes(testPayload);
@@ -207,9 +205,9 @@ class ExactlyOnceCommandExecutorIT {
 				.build();
 		final ImmutableByteArray responseBytes1 = assertDoesNotThrow(() -> processor.process(task));
 
-		verify(commandService, times(1)).save(any(), any(), any(), any(), any(), any());
+		verify(commandService, times(1)).save(any(), any(), any(), any(), any());
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
-		assertEquals(objectMapper.writeValueAsString(testPayload), new String(responseBytes1.elements()));
+		assertEquals(jsonMapper.writeValueAsString(testPayload), new String(responseBytes1.elements()));
 
 		// 2.call
 		final ExactlyOnceCommand<ImmutableByteArray> throwingTask = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
@@ -227,7 +225,7 @@ class ExactlyOnceCommandExecutorIT {
 		final ImmutableByteArray responseBytes2 = assertDoesNotThrow(() -> processor.process(throwingTask));
 
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
-		assertEquals(objectMapper.writeValueAsString(testPayload), new String(responseBytes2.elements()));
+		assertEquals(jsonMapper.writeValueAsString(testPayload), new String(responseBytes2.elements()));
 
 	}
 
@@ -317,8 +315,8 @@ class ExactlyOnceCommandExecutorIT {
 				.contains("ERROR: duplicate key value violates unique constraint \"command_uk\""));
 
 		// Verify save was indeed called for both commands.
-		verify(commandService).save(eq(commandId), any(), any(), any(), any(), any());
-		verify(commandService).save(eq(differentCommandId), any(), any(), any(), any(), any());
+		verify(commandService).save(eq(commandId), any(), any(), any(), any());
+		verify(commandService).save(eq(differentCommandId), any(), any(), any(), any());
 
 		// Exactly one command must be present.
 		final boolean commandPresent = commandService.findIdenticalCommand(commandId).isPresent();
@@ -383,11 +381,11 @@ class ExactlyOnceCommandExecutorIT {
 
 	}
 
-	private ImmutableByteArray getTestPayloadBytes(final TestPayload testPayload) throws JsonProcessingException {
+	private ImmutableByteArray getTestPayloadBytes(final TestPayload testPayload) {
 		if (testPayload.id().equals(BAD_INPUT_ID)) {
 			throw new IllegalStateException(BAD_INPUT_ID);
 		}
-		return new ImmutableByteArray(objectMapper.writeValueAsBytes(testPayload));
+		return new ImmutableByteArray(jsonMapper.writeValueAsBytes(testPayload));
 	}
 
 	record TestPayload(@JsonProperty String id) implements HashableList {

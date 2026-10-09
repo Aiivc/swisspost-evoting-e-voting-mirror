@@ -1,0 +1,79 @@
+<!--
+  ~ (c) Copyright 2026 Swiss Post Ltd.
+  -->
+
+@let readonlyMessageId = checkboxId + '-readonly-message';
+
+<vp-answer
+    [animate.enter]="isEntryAnimated() ? 'candidate-entry-animated' : ''"
+    class="d-flex flex-column align-items-start flex-sm-row align-items-sm-center row-gap-2 column-gap-3"
+    [class.readonly]="isReadonly()"
+    [class.active]="!isModificationAllowed()"
+>
+    <div class="flex-fill d-flex gap-3 align-items-center">
+        @if (isModificationAllowed()) {
+            <input
+                [attr.aria-describedby]="isReadonly() ? readonlyMessageId : null"
+                [checked]="isReadonly() || isSelected()"
+                [disabled]="isReadonly()"
+                [class.disabled]="isDisabled()"
+                [aria-disabled]="isDisabled()"
+                [id]="checkboxId"
+                class="form-check-input"
+                type="checkbox"
+                (click)="emit($event)"
+                (keydown.enter)="emit($event)"
+            />
+        }
+
+        <div class="flex-fill">
+            <p class="answer-text-label">
+                @if (isModificationAllowed()) {
+                    <label [for]="checkboxId" class="flex-fill">
+                        {{ writeIn() }}
+                    </label>
+                } @else {
+                    {{ writeIn() }}
+                }
+            </p>
+
+            <p class="answer-text-detail fs-small">
+                {{ 'listandcandidates.writein' | translate }}
+            </p>
+        </div>
+    </div>
+
+    @if (!isReadonly()) {
+        <div>
+            @if (isModificationAllowed()) {
+                <button type="button" class="btn btn-link my-n2" (click)="modified.emit()">
+                    <vp-icon name="pencil" />
+                    {{ 'listandcandidates.writein.modify' | translate }}
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-link link-secondary my-n2 btn-delete"
+                    (click)="deleteWriteIn()"
+                >
+                    <vp-icon name="x-lg" />
+                    <span class="visually-hidden">
+                        {{ 'listandcandidates.clear' | translate }}
+                    </span>
+                </button>
+            } @else {
+                <button
+                    type="button"
+                    class="btn btn-link my-n2 btn-delete"
+                    (click)="deleteWriteIn()"
+                >
+                    <vp-icon name="x-lg" />
+                    {{ 'listandcandidates.clear' | translate }}
+                </button>
+            }
+        </div>
+    } @else {
+        <p class="m-0 text-muted fs-small" [id]="readonlyMessageId">
+            {{ 'candidateselection.candidateresult.alreadyselected' | translate }}
+        </p>
+    }
+</vp-answer>

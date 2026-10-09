@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { Injectable } from '@angular/core';
 import { NgbDateAdapter, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
@@ -9,27 +9,27 @@ import { NgbDateAdapter, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
  */
 @Injectable()
 export class SwpDateAdapter extends NgbDateAdapter<string> {
-	fromModel(value: string): NgbDateStruct | null {
-		if (value && /\d{8}/.test(value)) {
-			return {
-				day: parseInt(value.substring(0, 2), 10),
-				month: parseInt(value.substring(2, 4), 10),
-				year: parseInt(value.substring(4, 8), 10),
-			};
-		}
+    fromModel(value: string): NgbDateStruct | null {
+        if (value && /\d{8}/.test(value)) {
+            return {
+                day: Number.parseInt(value.substring(0, 2), 10),
+                month: Number.parseInt(value.substring(2, 4), 10),
+                year: Number.parseInt(value.substring(4, 8), 10),
+            };
+        }
 
-		return null;
-	}
+        return null;
+    }
 
-	toModel(date: NgbDateStruct | null): string {
-		if (date) {
-			const day = String(date.day).padStart(2, '0');
-			const month = String(date.month).padStart(2, '0');
-			const year = String(date.year).padStart(4, '0');
+    toModel(date: NgbDateStruct | null): string {
+        if (date) {
+            const day = String(date.day).padStart(2, '0');
+            const month = String(date.month).padStart(2, '0');
+            const year = String(date.year).padStart(4, '0');
 
-			return day + month + year;
-		}
+            return day + month + year;
+        }
 
-		return '';
-	}
+        return '';
+    }
 }

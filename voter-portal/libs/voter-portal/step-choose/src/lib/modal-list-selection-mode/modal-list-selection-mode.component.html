@@ -1,0 +1,58 @@
+<!--
+  ~ (c) Copyright 2026 Swiss Post Ltd.
+  -->
+<div class="modal-header">
+    <h1 class="h4 modal-title" ngbAutofocus tabindex="-1">
+        {{ 'listandcandidates.listselectionmode.title' | translate }}
+    </h1>
+    <button
+        (click)="activeModal.dismiss()"
+        [attr.aria-label]="'common.close' | translate"
+        class="btn-close"
+        type="button"
+    ></button>
+</div>
+
+<div class="modal-body">
+    <p>
+        {{ 'listandcandidates.listselectionmode.changelistandcandidates.text' | translate }}
+    </p>
+    <button
+        (click)="selectMode(ListSelectionMode.ChangeListAndCandidates)"
+        class="btn btn-dark w-100"
+        type="button"
+    >
+        {{ 'listandcandidates.listselectionmode.changelistandcandidates.button' | translate }}
+    </button>
+
+    <div class="position-relative d-flex justify-content-center mt-2">
+        <hr class="position-absolute top-50 translate-middle-y m-0 w-100 z-0" />
+        <p class="text-center text-uppercase text-muted my-3 px-3 bg-body position-relative">
+            {{ 'listandcandidates.listselectionmode.or' | translate }}
+        </p>
+    </div>
+
+    @if (canAssignEmptyPositions) {
+        <p>
+            {{ 'listandcandidates.listselectionmode.assignemptypositions.text' | translate }}
+        </p>
+        <button
+            (click)="selectMode(ListSelectionMode.ChangeListOnly)"
+            class="btn btn-outline-dark w-100"
+            type="button"
+        >
+            {{ 'listandcandidates.listselectionmode.assignemptypositions.button' | translate }}
+        </button>
+    } @else {
+        <p>
+            {{ 'listandcandidates.listselectionmode.changelistonly.text' | translate }}
+        </p>
+        <button
+            (click)="selectMode(ListSelectionMode.ChangeListOnly)"
+            class="btn btn-outline-dark w-100"
+            type="button"
+        >
+            {{ 'listandcandidates.listselectionmode.changelistonly.button' | translate }}
+        </button>
+    }
+</div>

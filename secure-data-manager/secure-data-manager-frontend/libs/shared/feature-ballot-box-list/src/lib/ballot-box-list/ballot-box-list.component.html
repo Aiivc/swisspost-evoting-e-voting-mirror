@@ -1,57 +1,60 @@
 <!--
-~ (c) Copyright 2025 Swiss Post Ltd.
+~ (c) Copyright 2026 Swiss Post Ltd.
 -->
-<table [attr.aria-describedby]="describedById" class="ballot-boxes-table table align-middle mt-2 mb-0">
-	<thead>
-	<tr>
-		<th class="w-0" scope="col">
-			@if (selectableBallotBoxes.size) {
-				<input
-					#mainCheckbox
-					(ngModelChange)="selectOrUnselectAll($event)"
-					[disabled]="!enableCheckbox"
-					[attr.aria-label]="'ballotBoxList.selectAll' | translate"
-					[ngModel]="allSelected"
-					class="form-check-input"
-					type="checkbox"
-				/>
-			}
-		</th>
-		<th class="ps-3" scope="col">
-			{{ 'ballotBoxList.category' | translate }}
-		</th>
-		<th scope="col">
-			{{ 'ballotBoxList.name' | translate }}
-		</th>
-		<th scope="col">
-			{{ 'ballotBoxList.from' | translate }}
-		</th>
-		<th scope="col">
-			{{ 'ballotBoxList.to' | translate }}
-		</th>
-		<th scope="col">
-			{{ 'ballotBoxList.grace' | translate }}
-		</th>
-		<th scope="col">
-			{{ 'ballotBoxList.id' | translate }}
-		</th>
-		<th class="w-15" scope="col">
-			{{ 'ballotBoxList.status' | translate }}
-		</th>
-		<th class="w-0" scope="col"></th>
-	</tr>
-	</thead>
-	<tbody>
-		@for (ballotBox of ballotBoxes; track ballotBox) {
-			<tr
-					(isSelectable)="toggleFromSelectableList(ballotBox, $event)"
-					(selectedChange)="selectOrUnselect(ballotBox, $event)"
-					[ballotBox]="ballotBox"
-					[isSelected]="selectedBallotBoxes.has(ballotBox)"
-					[isShownWhenIdle]="showIdle"
-					[isCheckboxEnabled]="enableCheckbox"
-					sdm-ballot-box-list-item
-			></tr>
-		}
-	</tbody>
+<table
+    [attr.aria-describedby]="describedById"
+    class="ballot-boxes-table table align-middle mt-2 mb-0"
+>
+    <thead>
+        <tr>
+            <th class="w-0" scope="col">
+                @if (selectableBallotBoxes.size) {
+                    <input
+                        #mainCheckbox
+                        (ngModelChange)="selectOrUnselectAll($event)"
+                        [disabled]="!enableCheckbox"
+                        [attr.aria-label]="'ballotBoxList.selectAll' | translate"
+                        [ngModel]="allSelected"
+                        class="form-check-input"
+                        type="checkbox"
+                    />
+                }
+            </th>
+            <th class="ps-3" scope="col">
+                {{ 'ballotBoxList.category' | translate }}
+            </th>
+            <th scope="col">
+                {{ 'ballotBoxList.name' | translate }}
+            </th>
+            <th scope="col">
+                {{ 'ballotBoxList.from' | translate }}
+            </th>
+            <th scope="col">
+                {{ 'ballotBoxList.to' | translate }}
+            </th>
+            <th scope="col">
+                {{ 'ballotBoxList.grace' | translate }}
+            </th>
+            <th scope="col">
+                {{ 'ballotBoxList.id' | translate }}
+            </th>
+            <th class="w-15" scope="col">
+                {{ 'ballotBoxList.status' | translate }}
+            </th>
+            <th class="w-0" scope="col"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @for (ballotBox of ballotBoxes; track ballotBox) {
+            <tr
+                (isSelectable)="toggleFromSelectableList(ballotBox, $event)"
+                (selectedChange)="selectOrUnselect(ballotBox, $event)"
+                [ballotBox]="ballotBox"
+                [isSelected]="selectedBallotBoxes.has(ballotBox)"
+                [isShownWhenIdle]="showIdle"
+                [isCheckboxEnabled]="enableCheckbox"
+                sdm-ballot-box-list-item
+            ></tr>
+        }
+    </tbody>
 </table>

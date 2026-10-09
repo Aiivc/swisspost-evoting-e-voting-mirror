@@ -1,19 +1,19 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.download;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkState;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.online.FluxSplitter.splitFluxBySize;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DOWNLOAD_UNSUCCESSFUL_MESSAGE;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.Comparator;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.LongSupplier;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -23,8 +23,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.core.publisher.ParallelFlux;
+import reactor.core.scheduler.Schedulers;
+import reactor.util.retry.RetryBackoffSpec;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -36,12 +40,6 @@ import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
-import reactor.core.publisher.ParallelFlux;
-import reactor.core.scheduler.Schedulers;
-import reactor.util.retry.RetryBackoffSpec;
-
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class DownloadEncryptedLongReturnCodeSharesService {
@@ -51,7 +49,7 @@ public class DownloadEncryptedLongReturnCodeSharesService {
 	private final int splitConcurrency;
 	private final boolean downloadRSocket;
 	private final long maxRequestBodySize;
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final boolean deleteControlComponentCodeShares;
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
@@ -65,7 +63,7 @@ public class DownloadEncryptedLongReturnCodeSharesService {
 			final boolean downloadRSocket,
 			@Value("${sdm.process.download.split.max-request-size}")
 			final long maxRequestBodySize,
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			@Value("${sdm.process.download.delete}")
 			final boolean deleteControlComponentCodeShares,
 			final WebClientFactory webClientFactory,
@@ -75,7 +73,7 @@ public class DownloadEncryptedLongReturnCodeSharesService {
 		this.splitConcurrency = splitConcurrency;
 		this.downloadRSocket = downloadRSocket;
 		this.maxRequestBodySize = maxRequestBodySize;
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.deleteControlComponentCodeShares = deleteControlComponentCodeShares;
 		this.webClientFactory = webClientFactory;
 		this.retryBackoffSpec = retryBackoffSpec;
@@ -128,12 +126,13 @@ public class DownloadEncryptedLongReturnCodeSharesService {
 	private ParallelFlux<ImmutableList<ControlComponentCodeSharesPayload>> downloadEncryptedLongReturnCodeSharesSplit(final String electionEventId,
 			final String verificationCardSetId, final int chunkCount) {
 
-		final AtomicLong consumedBytes = new AtomicLong(0);
+		final LongSupplier controlComponentCodeSharesPayloadSizeSupplier = () -> ControlComponentNode.numberOfIds() *
+				setupComponentVerificationDataPayloadFileRepository.getPayloadSize(electionEventId, verificationCardSetId);
 
 		return Flux.range(0, chunkCount)
 				.filter(chunkId -> deleteControlComponentCodeShares || !controlComponentCodeSharesPayloadFileRepository.exists(electionEventId,
 						verificationCardSetId, chunkId))
-				.transform(flux -> splitFluxBySize(flux, electionEventId, verificationCardSetId, consumedBytes, maxRequestBodySize))
+				.transform(flux -> splitFluxBySize(flux, controlComponentCodeSharesPayloadSizeSupplier, maxRequestBodySize))
 				.flatMap(chunkIds -> downloadControlComponentCodeSharesPayloads(electionEventId, verificationCardSetId, chunkIds),
 						splitConcurrency)
 				.parallel()
@@ -143,24 +142,6 @@ public class DownloadEncryptedLongReturnCodeSharesService {
 						.collect(toImmutableList()))
 				.map(controlComponentCodeSharesPayloads -> checkPayloadsConsistency(electionEventId, verificationCardSetId,
 						controlComponentCodeSharesPayloads));
-	}
-
-	private Flux<ImmutableList<Integer>> splitFluxBySize(final Flux<Integer> flux, final String electionEventId, final String verificationCardSetId,
-			final AtomicLong consumedBytes, final long maxSize) {
-		return flux.bufferUntil(payload -> {
-					final long requestPayloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(electionEventId,
-							verificationCardSetId);
-					final long responsePayloadSize = ControlComponentNode.ids().size() * requestPayloadSize;
-					final long actualConsumption = consumedBytes.addAndGet(responsePayloadSize);
-					if (actualConsumption > maxSize) {
-						LOGGER.debug("size limit reached, cutting the flux after this element [actualConsumption: {}, limit: {}]", actualConsumption,
-								maxSize);
-						consumedBytes.set(0);
-						return true;
-					}
-					return false;
-				}, false)
-				.map(ImmutableList::from);
 	}
 
 	private Flux<ImmutableList<ImmutableByteArray>> downloadControlComponentCodeSharesPayloads(final String electionEventId,
@@ -184,11 +165,7 @@ public class DownloadEncryptedLongReturnCodeSharesService {
 
 	private ControlComponentCodeSharesPayload deserializePayload(final ImmutableByteArray bytes) {
 		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload;
-		try {
-			controlComponentCodeSharesPayload = objectMapper.readValue(bytes.elements(), ControlComponentCodeSharesPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
+		controlComponentCodeSharesPayload = jsonMapper.readValue(bytes.elements(), ControlComponentCodeSharesPayload.class);
 
 		LOGGER.debug("Control Component Code Shares Payload deserialized. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, nodeId: {}]",
 				controlComponentCodeSharesPayload.getElectionEventId(), controlComponentCodeSharesPayload.getVerificationCardSetId(),

@@ -1,86 +1,80 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {
-	Directive,
-	Input,
-	TemplateRef,
-	ViewContainerRef,
-	inject,
-} from '@angular/core';
+import { Directive, TemplateRef, ViewContainerRef, effect, inject, input } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { merge } from 'rxjs';
 import { filter, take, tap } from 'rxjs/operators';
 
 function translationExists(translationObject: object): boolean {
-	return Object.entries(translationObject).every(
-		([translationKey, translation]) => {
-			return !!translation && translation !== translationKey;
-		},
-	);
+    return Object.entries(translationObject).every(([translationKey, translation]) => {
+        return !!translation && translation !== translationKey;
+    });
 }
 
-@Directive({
-	selector: '[vpTranslationList]',
-	standalone: false,
-})
+@Directive({ selector: '[vpTranslationList]' })
 export class TranslationListDirective {
-	private readonly templateRef = inject<
-		TemplateRef<{
-			key: string;
-		}>
-	>(TemplateRef);
-	private readonly viewContainer = inject(ViewContainerRef);
-	private readonly translate = inject(TranslateService);
+    private readonly templateRef = inject<
+        TemplateRef<{
+            key: string;
+        }>
+    >(TemplateRef);
+    private readonly viewContainer = inject(ViewContainerRef);
+    private readonly translate = inject(TranslateService);
 
-	translationKey: string | undefined;
+    readonly vpTranslationListInput = input<string | undefined>(undefined, {
+        alias: 'vpTranslationList',
+    });
 
-	@Input() set vpTranslationList(translationKey: string | undefined) {
-		if (!translationKey) {
-			return;
-		}
+    translationKey: string | undefined;
 
-		this.translationKey = translationKey;
+    constructor() {
+        effect(() => {
+            const translationKey = this.vpTranslationListInput();
+            if (!translationKey) {
+                return;
+            }
 
-		const singleParagraph$ = this.translate.get([translationKey]).pipe(
-			filter(translationExists),
-			tap(() => this.showSingleParagraph()),
-		);
+            this.translationKey = translationKey;
 
-		const multipleParagraphs$ = this.translate
-			.get([`${translationKey}.1`])
-			.pipe(
-				filter(translationExists),
-				tap(() => this.showMultipleParagraphs()),
-			);
+            const singleParagraph$ = this.translate.get([translationKey]).pipe(
+                filter(translationExists),
+                tap(() => this.showSingleParagraph()),
+            );
 
-		merge(singleParagraph$, multipleParagraphs$).pipe(take(1)).subscribe();
-	}
+            const multipleParagraphs$ = this.translate.get([`${translationKey}.1`]).pipe(
+                filter(translationExists),
+                tap(() => this.showMultipleParagraphs()),
+            );
 
-	private showSingleParagraph(): void {
-		this.viewContainer.createEmbeddedView(this.templateRef, {
-			key: this.translationKey,
-		});
-	}
+            merge(singleParagraph$, multipleParagraphs$).pipe(take(1)).subscribe();
+        });
+    }
 
-	private showMultipleParagraphs(): void {
-		let position = 1;
-		let key = this.getkey(position);
+    private showSingleParagraph(): void {
+        this.viewContainer.createEmbeddedView(this.templateRef, {
+            key: this.translationKey,
+        });
+    }
 
-		while (key && this.translationExistsForKey(key)) {
-			this.viewContainer.createEmbeddedView(this.templateRef, { key });
+    private showMultipleParagraphs(): void {
+        let position = 1;
+        let key = this.getkey(position);
 
-			position++;
-			key = this.getkey(position);
-		}
-	}
+        while (key && this.translationExistsForKey(key)) {
+            this.viewContainer.createEmbeddedView(this.templateRef, { key });
 
-	private translationExistsForKey(key: string): boolean {
-		const translation = this.translate.instant([key]);
-		return translationExists(translation);
-	}
+            position++;
+            key = this.getkey(position);
+        }
+    }
 
-	private getkey(position: number): string {
-		return `${this.translationKey}.${position}`;
-	}
+    private translationExistsForKey(key: string): boolean {
+        const translation = this.translate.instant([key]);
+        return translationExists(translation);
+    }
+
+    private getkey(position: number): string {
+        return `${this.translationKey}.${position}`;
+    }
 }

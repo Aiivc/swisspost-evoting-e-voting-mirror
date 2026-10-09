@@ -1,42 +1,38 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Component, HostBinding, Input } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import * as bootstrapIcons from 'bootstrap-icons/font/bootstrap-icons.json';
 import votingCardIcons from './voting-card-icons';
-import {NgClass} from "@angular/common";
 
 export type VotingCardIconName = keyof typeof votingCardIcons;
 export type BootstrapIconName = keyof typeof bootstrapIcons;
 
 @Component({
-	selector: 'vp-icon',
-	templateUrl: './icon.component.html',
-	standalone: true,
-	imports: [
-		NgClass
-	]
+    selector: 'vp-icon',
+    templateUrl: './icon.component.html',
+    imports: [NgClass],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    host: {
+        '[attr.role]': '"img"',
+        '[attr.aria-label]': 'label()',
+        '[attr.aria-hidden]': 'label() ? null : "true"',
+    },
 })
 export class IconComponent {
-	@Input() name!: BootstrapIconName | VotingCardIconName;
+    readonly name = input.required<BootstrapIconName | VotingCardIconName>();
+    readonly label = input<string>();
 
-	@HostBinding('attr.aria-label') @Input() label: string | undefined;
+    get isBootstrapIcon(): boolean {
+        return Object.keys(bootstrapIcons).includes(this.name());
+    }
 
-	@HostBinding('attr.role') role = 'img';
+    get isVotingCardIcon(): boolean {
+        return Object.keys(votingCardIcons).includes(this.name());
+    }
 
-	@HostBinding('attr.aria-hidden') get hidden() {
-		return String(!this.label);
-	}
-
-	get isBootstrapIcon(): boolean {
-		return Object.keys(bootstrapIcons).includes(this.name);
-	}
-
-	get isVotingCardIcon(): boolean {
-		return Object.keys(votingCardIcons).includes(this.name);
-	}
-
-	get votingCardIconPath(): string {
-		return votingCardIcons[this.name as VotingCardIconName];
-	}
+    get votingCardIconPath(): string {
+        return votingCardIcons[this.name() as VotingCardIconName];
+    }
 }

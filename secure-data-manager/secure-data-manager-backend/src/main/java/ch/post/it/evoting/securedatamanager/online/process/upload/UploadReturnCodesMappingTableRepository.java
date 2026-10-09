@@ -1,11 +1,12 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
+
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,14 +14,13 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
-
-import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
-import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
-
 import reactor.core.publisher.Flux;
 import reactor.util.retry.RetryBackoffSpec;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 
 @Repository
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
@@ -47,7 +47,8 @@ public class UploadReturnCodesMappingTableRepository {
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
 	public void upload(final String electionEventId, final String verificationCardSetId,
-			final SetupComponentCMTablePayloadChunks setupComponentCMTablePayloadChunks) {
+			final ImmutableList<SetupComponentCMTablePayload> setupComponentCMTablePayloadChunks) {
+
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(setupComponentCMTablePayloadChunks);
@@ -63,7 +64,7 @@ public class UploadReturnCodesMappingTableRepository {
 						.build(electionEventId, verificationCardSetId))
 				.contentType(MediaType.APPLICATION_NDJSON)
 				.accept(MediaType.APPLICATION_JSON)
-				.body(Flux.fromIterable(setupComponentCMTablePayloadChunks.payloads()), SetupComponentCMTablePayload.class)
+				.body(Flux.fromIterable(setupComponentCMTablePayloadChunks), SetupComponentCMTablePayload.class)
 				.retrieve()
 				.toBodilessEntity()
 				.retryWhen(retryBackoffSpec)
@@ -72,7 +73,7 @@ public class UploadReturnCodesMappingTableRepository {
 		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());
 
 		LOGGER.debug("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",
-				electionEventId, verificationCardSetId, setupComponentCMTablePayloadChunks.getChunkCount());
+				electionEventId, verificationCardSetId, setupComponentCMTablePayloadChunks.size());
 	}
 
 }

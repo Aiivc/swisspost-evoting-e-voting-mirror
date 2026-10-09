@@ -1,25 +1,22 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-export type ShortChoiceReturnCode =
-	| VoteShortChoiceReturnCode
-	| ElectionShortChoiceReturnCode;
+export type ShortChoiceReturnCode = VoteShortChoiceReturnCode | ElectionShortChoiceReturnCode;
 export type ElectionShortChoiceReturnCode =
-	| ListShortChoiceReturnCode
-	| CandidateShortChoiceReturnCode;
+    ListShortChoiceReturnCode | CandidateShortChoiceReturnCode;
 
 export interface VoteShortChoiceReturnCode {
-	questionIdentification: string;
-	shortChoiceReturnCode: string;
+    questionIdentification: string;
+    shortChoiceReturnCode: string;
 }
 
 export interface ListShortChoiceReturnCode {
-	electionIdentification: string;
-	shortChoiceReturnCode: string;
+    electionIdentification: string;
+    shortChoiceReturnCode: string;
 }
 
 export interface CandidateShortChoiceReturnCode {
-	electionIdentification: string;
-	position: number;
-	shortChoiceReturnCode: string;
+    electionIdentification: string;
+    position: number;
+    shortChoiceReturnCode: string;
 }

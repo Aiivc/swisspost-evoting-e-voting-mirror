@@ -1,20 +1,20 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {TestBed} from '@angular/core/testing';
-import {CanActivateChildFn} from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { CanActivateChildFn } from '@angular/router';
 
-import {workflowGuard} from './workflow.guard';
+import { workflowGuard } from './workflow.guard';
 
 describe('workflowGuard', () => {
-  const executeGuard: CanActivateChildFn = (...guardParameters) => 
-      TestBed.runInInjectionContext(() => workflowGuard(...guardParameters));
+    const executeGuard: CanActivateChildFn = (...guardParameters) =>
+        TestBed.runInInjectionContext(() => workflowGuard(...guardParameters));
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-  });
+    beforeEach(() => {
+        TestBed.configureTestingModule({});
+    });
 
-  it('should be created', () => {
-    expect(executeGuard).toBeTruthy();
-  });
+    it('should be created', () => {
+        expect(executeGuard).toBeTruthy();
+    });
 });

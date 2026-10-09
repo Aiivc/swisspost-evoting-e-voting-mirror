@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.commandmessaging;
 
@@ -16,7 +16,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 import ch.post.it.evoting.domain.converters.PayloadHashConverter;
 
 @Entity
@@ -44,9 +43,6 @@ public class CommandEntity {
 	@Convert(converter = PayloadHashConverter.class)
 	private ImmutableByteArray responsePayloadHash;
 
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray responsePayload;
-
 	private Instant responseTimestamp;
 
 	@Version
@@ -60,7 +56,6 @@ public class CommandEntity {
 		this.requestPayloadHash = builder.requestPayloadHash;
 		this.requestTimestamp = Objects.nonNull(builder.requestTimestamp) ? builder.requestTimestamp : Instant.now();
 		this.responsePayloadHash = builder.responsePayloadHash;
-		this.responsePayload = builder.responsePayload;
 		this.responseTimestamp = builder.responseTimestamp;
 	}
 
@@ -99,14 +94,6 @@ public class CommandEntity {
 		this.responsePayloadHash = responsePayloadHash;
 	}
 
-	public ImmutableByteArray getResponsePayload() {
-		return responsePayload;
-	}
-
-	public void setResponsePayload(final ImmutableByteArray responsePayload) {
-		this.responsePayload = responsePayload;
-	}
-
 	public Instant getResponseTimestamp() {
 		return responseTimestamp;
 	}
@@ -131,7 +118,6 @@ public class CommandEntity {
 		private ImmutableByteArray requestPayloadHash;
 		private Instant requestTimestamp;
 		private ImmutableByteArray responsePayloadHash;
-		private ImmutableByteArray responsePayload;
 		private Instant responseTimestamp;
 
 		private Builder() {
@@ -158,11 +144,6 @@ public class CommandEntity {
 
 		public Builder responsePayloadHash(final ImmutableByteArray responsePayloadHash) {
 			this.responsePayloadHash = responsePayloadHash;
-			return this;
-		}
-
-		public Builder responsePayload(final ImmutableByteArray responsePayload) {
-			this.responsePayload = responsePayload;
 			return this;
 		}
 

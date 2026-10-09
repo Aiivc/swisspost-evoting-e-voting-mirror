@@ -1,123 +1,116 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { tap } from 'rxjs/operators';
 import {
-	ChooseActions,
-	ConfirmActions,
-	InitializationActions,
-	LegalTermsActions,
-	ReviewActions,
-	SharedActions,
-	StartVotingActions,
-	VerifyActions,
+    ChooseActions,
+    ConfirmActions,
+    InitializationActions,
+    LegalTermsActions,
+    ReviewActions,
+    SharedActions,
+    StartVotingActions,
+    VerifyActions,
 } from '@vp/voter-portal-ui-state';
+import { VotingRoutePath } from 'libs/voter-portal/util-types/src/lib/voting-route-path';
+import { tap } from 'rxjs/operators';
 
 @Injectable()
 export class NavigationEffects {
-	private readonly actions$ = inject(Actions);
-	private readonly router = inject(Router);
+    private readonly actions$ = inject(Actions);
+    private readonly router = inject(Router);
 
-	navigateToError$ = createEffect(
-		() =>
-			this.actions$.pipe(
-				ofType(InitializationActions.initializationFailed),
-				tap(() => {
-					this.navigate(['']);
-				}),
-			),
-		{ dispatch: false },
-	);
+    navigateToError$ = createEffect(
+        () =>
+            this.actions$.pipe(
+                ofType(InitializationActions.initializationFailed),
+                tap(() => {
+                    this.navigate(VotingRoutePath.Error);
+                }),
+            ),
+        { dispatch: false },
+    );
 
-	navigateToLegalTerms$ = createEffect(
-		() =>
-			this.actions$.pipe(
-				ofType(InitializationActions.initializationLoaded),
-				tap(() => {
-					this.navigate(['/legal-terms']);
-				}),
-			),
-		{ dispatch: false },
-	);
+    navigateToLegalTerms$ = createEffect(
+        () =>
+            this.actions$.pipe(
+                ofType(InitializationActions.initializationLoaded),
+                tap(() => {
+                    this.navigate(VotingRoutePath.LegalTerms);
+                }),
+            ),
+        { dispatch: false },
+    );
 
-	navigateToStartVoting$ = createEffect(
-		() =>
-			this.actions$.pipe(
-				ofType(SharedActions.loggedOut, LegalTermsActions.agreeClicked),
-				tap(() => {
-					this.navigate(['/start-voting']);
-				}),
-			),
-		{ dispatch: false },
-	);
+    navigateToStartVoting$ = createEffect(
+        () =>
+            this.actions$.pipe(
+                ofType(SharedActions.loggedOut, LegalTermsActions.agreeClicked),
+                tap(() => {
+                    this.navigate(VotingRoutePath.StartVoting);
+                }),
+            ),
+        { dispatch: false },
+    );
 
-	navigateToChoose$ = createEffect(
-		() =>
-			this.actions$.pipe(
-				ofType(StartVotingActions.textsLoaded, ReviewActions.sealVoteCanceled),
-				tap(() => {
-					this.navigate(['/choose']);
-				}),
-			),
-		{ dispatch: false },
-	);
+    navigateToChoose$ = createEffect(
+        () =>
+            this.actions$.pipe(
+                ofType(StartVotingActions.textsLoaded, ReviewActions.sealVoteCanceled),
+                tap(() => {
+                    this.navigate(VotingRoutePath.Choose);
+                }),
+            ),
+        { dispatch: false },
+    );
 
-	navigateToReview$ = createEffect(
-		() =>
-			this.actions$.pipe(
-				ofType(ChooseActions.reviewClicked),
-				tap(() => {
-					this.navigate(['/review']);
-				}),
-			),
-		{ dispatch: false },
-	);
+    navigateToReview$ = createEffect(
+        () =>
+            this.actions$.pipe(
+                ofType(ChooseActions.reviewClicked),
+                tap(() => {
+                    this.navigate(VotingRoutePath.Review);
+                }),
+            ),
+        { dispatch: false },
+    );
 
-	navigateToVerify$ = createEffect(
-		() =>
-			this.actions$.pipe(
-				ofType(
-					ReviewActions.sealedVoteLoaded,
-					StartVotingActions.shortChoiceReturnCodesLoaded,
-				),
-				tap(() => {
-					this.navigate(['/verify']);
-				}),
-			),
-		{ dispatch: false },
-	);
+    navigateToVerify$ = createEffect(
+        () =>
+            this.actions$.pipe(
+                ofType(ReviewActions.sealedVoteLoaded, StartVotingActions.choiceReturnCodesLoaded),
+                tap(() => {
+                    this.navigate(VotingRoutePath.Verify);
+                }),
+            ),
+        { dispatch: false },
+    );
 
-	navigateToConfirm$ = createEffect(
-		() =>
-			this.actions$.pipe(
-				ofType(
-					VerifyActions.castVoteLoaded,
-				),
-				tap(() => {
-					this.navigate(['/confirm']);
-				}),
-			),
-		{ dispatch: false },
-	);
+    navigateToConfirm$ = createEffect(
+        () =>
+            this.actions$.pipe(
+                ofType(VerifyActions.castVoteLoaded),
+                tap(() => {
+                    this.navigate(VotingRoutePath.Confirm);
+                }),
+            ),
+        { dispatch: false },
+    );
 
-	navigateToFinalization$ = createEffect(
-		() =>
-			this.actions$.pipe(
-				ofType(
-					ConfirmActions.endClicked,
-					StartVotingActions.voteCastReturnCodeLoaded,
-				),
-				tap(() => {
-					this.navigate(['/end']);
-				}),
-			),
-		{ dispatch: false },
-	);
+    navigateToFinalization$ = createEffect(
+        () =>
+            this.actions$.pipe(
+                ofType(ConfirmActions.endClicked, StartVotingActions.voteCastReturnCodeLoaded),
+                tap(() => {
+                    this.navigate(VotingRoutePath.End);
+                }),
+            ),
+        { dispatch: false },
+    );
 
-	private navigate(commands: readonly any[]) {
-		this.router.navigate(commands, { info: { trusted: true } });
-	}
+    private navigate(path: VotingRoutePath) {
+        this.router.navigate([`/${path}`], { info: { trusted: true } });
+    }
 }

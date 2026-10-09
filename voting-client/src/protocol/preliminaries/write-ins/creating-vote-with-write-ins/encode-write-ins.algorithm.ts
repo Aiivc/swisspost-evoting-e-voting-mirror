@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
@@ -11,7 +11,7 @@ import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_in
 import {EncodeWriteInsContext} from "./encode-write-ins.types";
 import {writeInToQuadraticResidue} from "../encoding-write-ins/write-in-to-quadratic-residue.algorithm";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS} from "../../../../domain/voting-options-constants";
+import {MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS} from "../../../../domain/constants";
 
 /**
  * Implements the EncodeWriteIns algorithm described in the cryptographic protocol.
@@ -30,7 +30,7 @@ export function encodeWriteIns(
 	const p_q_g: GqGroup = checkNotNull(context.encryptionGroup);
 	const delta: number = context.numberOfAllowedWriteInsPlusOne;
 	checkArgument(delta <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
-		`The number of allowed write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1. [delta: ${delta}, delta_sup: ${MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1}]`)
+        () => `The number of allowed write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1. [delta: ${delta}, delta_sup: ${MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1}]`)
 
 	// Input.
 	const s_hat: ImmutableArray<string> = checkNotNull(selectedWriteIns);
@@ -39,7 +39,7 @@ export function encodeWriteIns(
 
 	// Require.
 	const k: number = s_hat.length;
-	checkArgument(k <= delta - 1, `There must be at most delta - 1 selected write-ins. [k: ${k}, delta: ${delta}]`);
+	checkArgument(k <= delta - 1, () => `There must be at most delta - 1 selected write-ins. [k: ${k}, delta: ${delta}]`);
 
 	// Operation.
 	let w: GqElement[] = [];

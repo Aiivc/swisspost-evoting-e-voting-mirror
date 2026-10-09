@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -23,13 +23,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.domain.generators.SetupComponentLVCCAllowListPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 
@@ -38,7 +39,7 @@ class SetupComponentLVCCAllowListPayloadServiceTest {
 
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final String NON_EXISTING_VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
-	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 
 	private static PathResolver pathResolver;
 	private static String electionEventId;
@@ -54,7 +55,7 @@ class SetupComponentLVCCAllowListPayloadServiceTest {
 		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepository =
-				new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper, pathResolver);
+				new SetupComponentLVCCAllowListPayloadFileRepository(mapper, pathResolver);
 
 		final SetupComponentLVCCAllowListPayloadGenerator setupComponentLVCCAllowListPayloadGenerator = new SetupComponentLVCCAllowListPayloadGenerator();
 		setupComponentLVCCAllowListPayload = setupComponentLVCCAllowListPayloadGenerator.generate();
@@ -80,7 +81,7 @@ class SetupComponentLVCCAllowListPayloadServiceTest {
 
 			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			final SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepositoryTemp =
-					new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper, pathResolver);
+					new SetupComponentLVCCAllowListPayloadFileRepository(mapper, pathResolver);
 
 			setupComponentLVCCAllowListPayloadServiceTemp = new SetupComponentLVCCAllowListPayloadService(
 					setupComponentLVCCAllowListPayloadFileRepositoryTemp);

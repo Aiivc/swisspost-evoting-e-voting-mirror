@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.confirmvote;
 
@@ -9,8 +9,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.function.Supplier;
@@ -19,9 +17,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
@@ -39,6 +34,8 @@ import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @Service
 public class LVCCShareService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(LVCCShareService.class);
@@ -48,7 +45,7 @@ public class LVCCShareService {
 	private final LVCCShareRepository lvccShareRepository;
 	private final VerificationCardService verificationCardService;
 	private final ElectionEventService electionEventService;
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final BallotBoxService ballotBoxService;
 	private final ElectionEventContextService electionEventContextService;
 
@@ -56,13 +53,13 @@ public class LVCCShareService {
 			final LVCCShareRepository lvccShareRepository,
 			final VerificationCardService verificationCardService,
 			final ElectionEventService electionEventService,
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final BallotBoxService ballotBoxService,
 			final ElectionEventContextService electionEventContextService) {
 		this.lvccShareRepository = lvccShareRepository;
 		this.verificationCardService = verificationCardService;
 		this.electionEventService = electionEventService;
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.ballotBoxService = ballotBoxService;
 		this.electionEventContextService = electionEventContextService;
 	}
@@ -76,12 +73,8 @@ public class LVCCShareService {
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.verificationCardId());
 
 		final ImmutableByteArray longVoteCastReturnCodeShareSerialised;
-		try {
-			longVoteCastReturnCodeShareSerialised = new ImmutableByteArray(
-					objectMapper.writeValueAsBytes(createLVCCShareOutput.longVoteCastReturnCodeShare()));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException("Failed to serialize long Vote Cast Return Code Share.", e);
-		}
+		longVoteCastReturnCodeShareSerialised = new ImmutableByteArray(
+				jsonMapper.writeValueAsBytes(createLVCCShareOutput.longVoteCastReturnCodeShare()));
 
 		final BigInteger confirmationKeySerialised = confirmationKey.element().getValue();
 
@@ -122,7 +115,7 @@ public class LVCCShareService {
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		final GqElement longVoteCastReturnCodeShare = deserializeLongVoteCastReturnCodeShare(
-				lvccShareEntity.getLongVoteCastReturnCodeShare(), contextIds, encryptionGroup);
+				lvccShareEntity.getLongVoteCastReturnCodeShare(), encryptionGroup);
 
 		return new LongVoteCastReturnCodeShare(electionEventId, verificationCardSetId, verificationCardId, nodeId, longVoteCastReturnCodeShare);
 	}
@@ -206,21 +199,17 @@ public class LVCCShareService {
 					String.format("Long Vote Cast Return Codes Share not found. [verificationCardId: %s]", verificationCardId));
 		}
 
-		allEqual(longVoteCastReturnCodesShares.stream(), LVCCShareEntity::getLongVoteCastReturnCodeShare);
+		checkState(allEqual(longVoteCastReturnCodesShares.stream(), LVCCShareEntity::getLongVoteCastReturnCodeShare),
+				"All long Vote Cast Return Code shares must be the same. [contextIds: %s]", confirmationKey.contextIds());
 
 		return longVoteCastReturnCodesShares.get(0);
 	}
 
-	private GqElement deserializeLongVoteCastReturnCodeShare(final ImmutableByteArray longVoteCastReturnCodeShareBytes, final ContextIds contextIds,
+	private GqElement deserializeLongVoteCastReturnCodeShare(final ImmutableByteArray longVoteCastReturnCodeShareBytes,
 			final GqGroup encryptionGroup) {
-		final GqElement longVoteCastReturnCodeShare;
-		try {
-			longVoteCastReturnCodeShare = objectMapper.reader().withAttribute(GROUP, encryptionGroup)
-					.readValue(longVoteCastReturnCodeShareBytes.elements(), GqElement.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to deserialize long vote cast return code share. [contextIds: %s]", contextIds), e);
-		}
-		return longVoteCastReturnCodeShare;
+
+		return jsonMapper.readerFor(GqElement.class).withAttribute(GROUP, encryptionGroup)
+				.readValue(longVoteCastReturnCodeShareBytes.elements());
 	}
 
 }

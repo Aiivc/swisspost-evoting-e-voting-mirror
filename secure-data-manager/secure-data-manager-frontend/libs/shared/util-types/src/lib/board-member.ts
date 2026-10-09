@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 export interface BoardMember {
-  id: string;
-  name: string;
+    id: string;
+    name: string;
 }

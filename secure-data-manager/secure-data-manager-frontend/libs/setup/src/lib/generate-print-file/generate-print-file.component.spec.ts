@@ -1,36 +1,43 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormsModule} from '@angular/forms';
-import {Store} from '@ngrx/store';
-import {TranslateModule} from '@ngx-translate/core';
-import {MockProvider} from 'ng-mocks';
-import {GeneratePrintFileService} from './generate-print-file.service';
-import {GeneratePrintFileComponent} from './generate-print-file.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { ProgressComponent } from '@sdm/shared-feature-progress';
+import {
+    provideMockActivatedRoute,
+    provideTestAppRoutes,
+    provideTestTranslate,
+} from '@sdm/shared-util-testing';
+import { MockComponent, MockProvider } from 'ng-mocks';
+import { EMPTY } from 'rxjs';
+import { GeneratePrintFileService } from './generate-print-file.service';
+import { GeneratePrintFileComponent } from './generate-print-file.component';
 
 describe('GeneratePrintFileComponent', () => {
-	let component: GeneratePrintFileComponent;
-	let fixture: ComponentFixture<GeneratePrintFileComponent>;
+    let component: GeneratePrintFileComponent;
+    let fixture: ComponentFixture<GeneratePrintFileComponent>;
 
-	beforeEach(() => {
-		TestBed.configureTestingModule({
-			declarations: [
-				GeneratePrintFileComponent,
-			],
-			imports: [FormsModule, TranslateModule],
-			providers: [
-				MockProvider(Store),
-				GeneratePrintFileService,
-			],
-		});
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [GeneratePrintFileComponent, FormsModule, MockComponent(ProgressComponent)],
+            providers: [
+                provideTestTranslate(),
+                provideTestAppRoutes(),
+                provideMockActivatedRoute(),
+                MockProvider(GeneratePrintFileService, {
+                    getPrintInfo: () => EMPTY,
+                    generatePrintFile: () => EMPTY,
+                }),
+            ],
+        });
 
-		fixture = TestBed.createComponent(GeneratePrintFileComponent);
-		component = fixture.componentInstance;
-		fixture.detectChanges();
-	});
+        fixture = TestBed.createComponent(GeneratePrintFileComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

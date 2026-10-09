@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -13,13 +13,17 @@ import static org.mockito.Mockito.verify;
 
 import java.nio.file.Path;
 
+import jakarta.jms.Destination;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
+import jakarta.jms.MessageConsumer;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -40,6 +44,7 @@ import org.testcontainers.utility.MountableFile;
 import com.github.dockerjava.api.command.CreateContainerCmd;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.multitenancy.TenantConstants;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 
@@ -47,6 +52,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @SpringBootTest(properties = { "application.bootstrap.enabled=true" })
+@ExtendWith(MockitoExtension.class)
 public abstract class ArtemisSupport {
 
 	protected static final String DEAD_LETTER_QUEUE = "DLA.control-components";
@@ -98,7 +104,7 @@ public abstract class ArtemisSupport {
 
 	@DynamicPropertySource
 	static void setup(final DynamicPropertyRegistry registry) {
-		final String additionalOptions = "?ha=true&minLargeMessageSize=5242880";
+		final String additionalOptions = "?ha=true";
 		final String brokerUrl = String.format("tcp://%s:%d%s",
 				artemisContainer.getHost(),
 				artemisContainer.getMappedPort(61616),
@@ -143,6 +149,21 @@ public abstract class ArtemisSupport {
 		}
 	}
 
+	// Reads the body while the session is still open, as Artemis streams the body of large messages lazily. Returns null on timeout.
+	protected ReceivedMessage receiveMessage(final String destinationName) {
+		return jmsTemplate.execute(session -> {
+			final Destination destination = jmsTemplate.getDestinationResolver()
+					.resolveDestinationName(session, destinationName, jmsTemplate.isPubSubDomain());
+			try (final MessageConsumer consumer = session.createConsumer(destination)) {
+				final Message message = consumer.receive(jmsTemplate.getReceiveTimeout());
+				if (message == null) {
+					return null;
+				}
+				return new ReceivedMessage(message.getJMSCorrelationID(), new ImmutableByteArray(message.getBody(byte[].class)));
+			}
+		}, true);
+	}
+
 	/**
 	 * Asserts that the error handler has been called the expected number of times and that the error message is as expected.
 	 */
@@ -154,6 +175,9 @@ public abstract class ArtemisSupport {
 				.map(Throwables::getRootCause)
 				.map(Throwable::getMessage)
 				.forEach(m -> assertEquals(expectedErrorMessage, m));
+	}
+
+	protected record ReceivedMessage(String correlationId, ImmutableByteArray body) {
 	}
 
 }

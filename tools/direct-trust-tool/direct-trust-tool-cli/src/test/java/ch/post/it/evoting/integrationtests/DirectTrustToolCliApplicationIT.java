@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.integrationtests;
 
@@ -81,7 +81,7 @@ public class DirectTrustToolCliApplicationIT {
 		// given
 		final String components = Arrays.stream(Alias.values()).map(Alias::get).reduce((a, b) -> a + "," + b).orElse("");
 		final LocalDate date = LocalDateUtils.now().plusDays(1);
-		final String country = "testCountry";
+		final String country = "CH";
 		final String state = "Aargau";
 		final String locality = "testLocality";
 		final String organization = "DT_CT_20001212_TT01";

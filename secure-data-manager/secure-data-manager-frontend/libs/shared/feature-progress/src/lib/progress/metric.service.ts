@@ -1,61 +1,76 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {HttpClient} from '@angular/common/http';
-import {Injectable} from '@angular/core';
-import {Metric} from '@sdm/shared-util-types';
-import {forkJoin, map, Observable} from 'rxjs';
-import {environment} from "@sdm/shared-ui-config";
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Metric } from '@sdm/shared-util-types';
+import { forkJoin, map, Observable } from 'rxjs';
+import { environment } from '@sdm/shared-ui-config';
 
 @Injectable({
-	providedIn: 'root',
+    providedIn: 'root',
 })
 export class MetricService {
-	constructor(private readonly http: HttpClient) {
-	}
+    private readonly cpuHistory: number[] = [];
+    private readonly memoryHistory: number[] = [];
 
-	getProcessorName(): Observable<string> {
-		return this.http
-			.get<Metric>(`${environment.backendPath}/sdm-shared/metrics/processorName`)
-			.pipe(map((metric) => metric.name));
-	}
+    constructor(private readonly http: HttpClient) {}
 
-	getUsedCpuPercentage(): Observable<number> {
-		return this.http.get<Metric>(`${environment.backendPath}/actuator/metrics/process.cpu.usage`).pipe(
-			map((metric) => {
-				const cpuPercentage = this.getFirstMeasurement(metric) * 100;
-				return parseFloat(cpuPercentage.toFixed(2));
-			}),
-		);
-	}
+    getProcessorName(): Observable<string> {
+        return this.http
+            .get<Metric>(`${environment.backendPath}/sdm-shared/metrics/processorName`)
+            .pipe(map(metric => metric.name));
+    }
 
-	getUsedMemoryPercentage(): Observable<number> {
-		return forkJoin({
-			usedMemory: this.getUsedMemory(),
-			maxMemory: this.getMaxMemory(),
-		}).pipe(
-			map(({usedMemory, maxMemory}) => {
-				if (maxMemory === 0) return 0;
+    getUsedCpuPercentage(): Observable<number> {
+        const raw$ = this.http
+            .get<Metric>(`${environment.backendPath}/actuator/metrics/system.cpu.usage`)
+            .pipe(map(metric => this.getFirstMeasurement(metric) * 100));
+        return this.smoothed(raw$, this.cpuHistory);
+    }
 
-				const memoryPercentage = (usedMemory / maxMemory) * 100;
-				return Math.round(memoryPercentage);
-			}),
-		);
-	}
+    getUsedMemoryPercentage(): Observable<number> {
+        const raw$ = forkJoin({
+            committedMemory: this.getCommittedMemory(),
+            maxMemory: this.getMaxMemory(),
+        }).pipe(
+            map(({ committedMemory, maxMemory }) => {
+                if (maxMemory === 0) return 0;
+                return Math.round((committedMemory / maxMemory) * 100);
+            }),
+        );
+        return this.smoothed(raw$, this.memoryHistory);
+    }
 
-	private getUsedMemory(): Observable<number> {
-		return this.http
-			.get<Metric>(`${environment.backendPath}/actuator/metrics/jvm.memory.used`)
-			.pipe(map((metric) => this.getFirstMeasurement(metric)));
-	}
+    private smoothed(
+        source$: Observable<number>,
+        history: number[],
+        windowSize = 5,
+    ): Observable<number> {
+        return source$.pipe(
+            map(value => {
+                history.push(value);
+                if (history.length > windowSize) {
+                    history.shift();
+                }
+                return Math.round(history.reduce((a, b) => a + b, 0) / history.length);
+            }),
+        );
+    }
 
-	private getMaxMemory(): Observable<number> {
-		return this.http
-			.get<Metric>(`${environment.backendPath}/actuator/metrics/jvm.memory.max`)
-			.pipe(map((metric) => this.getFirstMeasurement(metric)));
-	}
+    private getCommittedMemory(): Observable<number> {
+        return this.http
+            .get<Metric>(`${environment.backendPath}/actuator/metrics/jvm.memory.committed`)
+            .pipe(map(metric => this.getFirstMeasurement(metric)));
+    }
 
-	private getFirstMeasurement(metric: Metric) {
-		return metric.measurements[0].value;
-	}
+    private getMaxMemory(): Observable<number> {
+        return this.http
+            .get<Metric>(`${environment.backendPath}/actuator/metrics/jvm.memory.max`)
+            .pipe(map(metric => this.getFirstMeasurement(metric)));
+    }
+
+    private getFirstMeasurement(metric: Metric): number {
+        return metric.measurements[0].value;
+    }
 }

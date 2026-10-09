@@ -1,10 +1,10 @@
 {
-	"debug": false,
-	"useWindow": true,
-	"properties": [
-		{
-			"key": "logging.level.root",
-			"value": "info"
-		}
-	]
+    "debug": false,
+    "useWindow": true,
+    "properties": [
+        {
+            "key": "logging.level.root",
+            "value": "info"
+        }
+    ]
 }

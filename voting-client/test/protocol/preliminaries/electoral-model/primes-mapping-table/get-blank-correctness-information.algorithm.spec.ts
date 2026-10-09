@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
@@ -23,7 +23,7 @@ describe("GetBlankCorrectnessInformation algorithm", (): void => {
 
 		test("the correct number of blank correctness information", (): void => {
 			const blankCorrectnessInformationList: ImmutableArray<string> = getBlankCorrectnessInformation(primitivesParams.primesMappingTable);
-			const numberOfBlankOptions = 12;
+			const numberOfBlankOptions = 11;
 
 			expect(blankCorrectnessInformationList.length).toEqual(numberOfBlankOptions);
 		});

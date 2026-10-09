@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared;
 
@@ -7,15 +7,13 @@ import static org.mockito.Mockito.mock;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import tools.jackson.databind.json.JsonMapper;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.securedatamanager.online.process.download.DownloadEncryptedLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.online.process.download.DownloadVerificationCardSetService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.ReturnCodesPayloadsGenerateService;
-import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.ElectionEventContextPersistenceService;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
@@ -43,8 +41,8 @@ public class VerificationCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public ObjectMapper objectMapper() {
-		return DomainObjectMapper.getNewInstance();
+	public JsonMapper jsonMapper() {
+		return DomainJsonMapper.getNewInstance();
 	}
 
 	@Bean
@@ -63,9 +61,9 @@ public class VerificationCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public ControlComponentCodeSharesPayloadFileRepository nodeContributionsResponsesFileRepository(final ObjectMapper objectMapper,
+	public ControlComponentCodeSharesPayloadFileRepository nodeContributionsResponsesFileRepository(final JsonMapper jsonMapper,
 			final PathResolver pathResolver) {
-		return new ControlComponentCodeSharesPayloadFileRepository(objectMapper, pathResolver);
+		return new ControlComponentCodeSharesPayloadFileRepository(jsonMapper, pathResolver);
 	}
 
 	@Bean
@@ -81,11 +79,6 @@ public class VerificationCardSetServiceTestSpringConfig {
 	@Bean
 	public BallotBoxService ballotBoxService() {
 		return mock(BallotBoxService.class);
-	}
-
-	@Bean
-	public ElectionEventContextPersistenceService electionEventContextPersistenceService() {
-		return mock(ElectionEventContextPersistenceService.class);
 	}
 
 	@Bean

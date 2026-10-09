@@ -1,32 +1,33 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {TenantConfigurationService} from "@vp/landing-page-data-access";
-import {Subject} from "rxjs";
-import {Component, inject} from '@angular/core';
-import {ModeElement} from "@vp/landing-page-utils-types";
-import {ContentElementComponent} from "../content-element/content-element.component";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TenantConfigurationService } from '@vp/landing-page-data-access';
+import { ModeElement } from '@vp/landing-page-utils-types';
+import { Subject } from 'rxjs';
+import { ContentElementComponent } from '../content-element/content-element.component';
 
 @Component({
-	selector: 'vp-mode-element',
-	standalone: true,
-	imports: [
-		ContentElementComponent
-	],
-	templateUrl: './mode-element.component.html'
+    selector: 'vp-mode-element',
+    imports: [ContentElementComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './mode-element.component.html',
 })
 export class ModeElementComponent {
-	element!: ModeElement
+    element!: ModeElement;
 
-	private readonly configurationService: TenantConfigurationService = inject(TenantConfigurationService);
-	private readonly destroy$ = new Subject<void>();
+    private readonly configurationService: TenantConfigurationService = inject(
+        TenantConfigurationService,
+    );
+    private readonly destroy$ = new Subject<void>();
 
-	constructor() {
-		this.configurationService.getMode()
-			.pipe(takeUntilDestroyed())
-			.subscribe((mode) => {
-				this.element = mode ? mode : {} as ModeElement;
-			});
-	}
+    constructor() {
+        this.configurationService
+            .getMode()
+            .pipe(takeUntilDestroyed())
+            .subscribe(mode => {
+                this.element = mode || ({} as ModeElement);
+            });
+    }
 }

@@ -1,24 +1,45 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {DecryptComponent} from './decrypt.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { WorkflowStateService } from '@sdm/shared-ui-services';
+import { provideTestAppRoutes, provideTestTranslate } from '@sdm/shared-util-testing';
+import { WorkflowState, WorkflowStatus } from '@sdm/shared-util-types';
+import { MockProvider } from 'ng-mocks';
+import { of } from 'rxjs';
+import { DecryptService } from './decrypt.service';
+import { DecryptComponent } from './decrypt.component';
 
-describe('DecryptionComponent', () => {
-	let component: DecryptComponent;
-	let fixture: ComponentFixture<DecryptComponent>;
+describe('DecryptComponent', () => {
+    let component: DecryptComponent;
+    let fixture: ComponentFixture<DecryptComponent>;
 
-	beforeEach(async () => {
-		await TestBed.configureTestingModule({
-			imports: [DecryptComponent],
-		}).compileComponents();
+    beforeEach(async () => {
+        // the component reads `history.state`, which jsdom leaves as `null`
+        history.replaceState({}, '');
 
-		fixture = TestBed.createComponent(DecryptComponent);
-		component = fixture.componentInstance;
-		fixture.detectChanges();
-	});
+        await TestBed.configureTestingModule({
+            imports: [DecryptComponent],
+            providers: [
+                provideRouter([]),
+                provideTestTranslate(),
+                provideTestAppRoutes(),
+                MockProvider(DecryptService, {
+                    getBallotBoxes: () => of([]),
+                }),
+                MockProvider(WorkflowStateService, {
+                    get: () => of({ status: WorkflowStatus.Idle } as WorkflowState),
+                }),
+            ],
+        }).compileComponents();
 
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
+        fixture = TestBed.createComponent(DecryptComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
+
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

@@ -1,13 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.security.SignatureException;
 
 import org.slf4j.Logger;
@@ -15,9 +13,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventState;
@@ -36,6 +31,8 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
+import tools.jackson.databind.json.JsonMapper;
+
 /**
  * Consumes the messages asking for the partial decryption of the encrypted Partial Choice Return Codes.
  */
@@ -44,7 +41,7 @@ public class PartialDecryptProcessor {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PartialDecryptProcessor.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final ElectionEventService electionEventService;
 	private final PartialDecryptService partialDecryptService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
@@ -55,13 +52,13 @@ public class PartialDecryptProcessor {
 	private int nodeId;
 
 	public PartialDecryptProcessor(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final ElectionEventService electionEventService,
 			final PartialDecryptService partialDecryptService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
 			final PartiallyDecryptedPCCService partiallyDecryptedPCCService) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.electionEventService = electionEventService;
 		this.partialDecryptService = partialDecryptService;
 		this.signatureKeystoreService = signatureKeystoreService;
@@ -102,7 +99,7 @@ public class PartialDecryptProcessor {
 			isSignatureValid = signatureKeystoreService.verifySignature(Alias.VOTING_SERVER, votingServerEncryptedVotePayload,
 					additionalContextData, signature.signatureContents());
 
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the voting server encrypted vote payload. [contextIds: %s]", contextIds));
 		}
@@ -183,7 +180,7 @@ public class PartialDecryptProcessor {
 			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format("Could not generate control component partial decrypt payload signature. [contextIds: %s, nodeId: %s]", contextIds,
 							nodeId));
@@ -193,20 +190,12 @@ public class PartialDecryptProcessor {
 	public VotingServerEncryptedVotePayload deserializeRequest(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
 
-		try {
-			return objectMapper.readValue(bytes.elements(), VotingServerEncryptedVotePayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
+		return jsonMapper.readValue(bytes.elements(), VotingServerEncryptedVotePayload.class);
 	}
 
 	public ImmutableByteArray serializeResponse(final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload) {
 		checkNotNull(controlComponentPartialDecryptPayload);
 
-		try {
-			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentPartialDecryptPayload));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(e);
-		}
+		return new ImmutableByteArray(jsonMapper.writeValueAsBytes(controlComponentPartialDecryptPayload));
 	}
 }

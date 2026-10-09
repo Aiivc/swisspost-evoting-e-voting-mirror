@@ -57,8 +57,5 @@
 		"isVerified",
 		"signature"
 	],
-	"optional": [
-		"longVoteCastReturnCodeShare"
-	],
 	"additionalProperties": false
 }

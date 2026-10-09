@@ -1,36 +1,36 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 #main-router-outlet + * {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
 }
 
 .bi {
-  line-height: 1;
+    line-height: 1;
 }
 
 .lead {
-   overflow: hidden;
-   text-overflow: ellipsis;
-   white-space: normal;
-   max-height: 4rem;
-   height: 4rem;
-   margin-block-end: 0.5rem;
-   display: -webkit-box;
-   -webkit-box-orient: vertical;
-   -webkit-line-clamp: 2; // Limite le texte à 2 lignes
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: normal;
+    max-height: 4rem;
+    height: 4rem;
+    margin-block-end: 0.5rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2; // Limite le texte à 2 lignes
 }
 
 .password-button {
     border: 1px solid #ced4da;
-    border-radius: .25rem;
-    padding: .375rem .75rem;
+    border-radius: 0.25rem;
+    padding: 0.375rem 0.75rem;
 }
 
 .full-width-background {
-  margin-right: calc(-50vw + 50%);
-  width: 100vw;
+    margin-right: calc(-50vw + 50%);
+    width: 100vw;
 }

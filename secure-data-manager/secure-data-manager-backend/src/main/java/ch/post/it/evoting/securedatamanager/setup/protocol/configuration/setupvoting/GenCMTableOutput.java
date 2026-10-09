@@ -1,14 +1,16 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
+//import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ABSTENTION_CHOICE_RETURN_CODE_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
@@ -20,11 +22,13 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
  *    <li>CMtable, the Return Codes Mapping table. Non-null.</li>
  *    <li>(CC<sub>0</sub>, ..., CC<sub>N_E-1</sub>), the vector of short Choice Return Codes. Non-null.</li>
  *    <li>(VCC<sub>0</sub>, ..., VCC<sub>N_E-1</sub>), the vector of short Vote Cast Return Codes. Non-null.</li>
+ *    <li>(ACC<sub>0</sub>, ..., ACC<sub>N_E-1</sub>), the Abstention Choice Return Codes per voter. Non-null.</li>
  * </ul>
  */
 @SuppressWarnings("java:S115")
 public record GenCMTableOutput(ImmutableMap<String, String> returnCodesMappingTable, ImmutableList<ImmutableList<String>> shortChoiceReturnCodes,
-							   ImmutableList<String> shortVoteCastReturnCodes) {
+							   ImmutableList<String> shortVoteCastReturnCodes,
+							   ImmutableList<ImmutableList<String>> abstentionChoiceReturnCodes) {
 
 	private static final int l_HB64 = BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 
@@ -45,6 +49,7 @@ public record GenCMTableOutput(ImmutableMap<String, String> returnCodesMappingTa
 	 */
 	public GenCMTableOutput {
 		checkNotNull(returnCodesMappingTable);
+		checkNotNull(abstentionChoiceReturnCodes);
 
 		// Not empty lists check
 		checkArgument(!returnCodesMappingTable.isEmpty(), "Return Codes Mapping table must not be empty.");
@@ -68,6 +73,13 @@ public record GenCMTableOutput(ImmutableMap<String, String> returnCodesMappingTa
 				String.format("Short Choice Return Codes values must have a length of %s.", SHORT_CHOICE_RETURN_CODE_LENGTH));
 		checkArgument(shortVoteCastReturnCodes.stream().allMatch(vcc -> vcc.length() == SHORT_VOTE_CAST_RETURN_CODE_LENGTH),
 				String.format("Short Vote Cast Return Codes values must have a length of %s.", SHORT_VOTE_CAST_RETURN_CODE_LENGTH));
+
+		// Abstention Choice Return Codes validation
+		final int accLength = 6; // ABSTENTION_CHOICE_RETURN_CODE_LENGTH;
+		checkArgument(abstentionChoiceReturnCodes.size() == shortChoiceReturnCodes.size(),
+				"Abstention Choice Return Codes must have the same number of elements as short Choice Return Codes.");
+		checkArgument(abstentionChoiceReturnCodes.stream().flatMap(ImmutableList::stream).allMatch(acc -> acc.length() == accLength),
+				String.format("All Abstention Choice Return Codes must have a length of %s.", accLength));
 
 		// Elements size checks.
 		checkArgument(shortChoiceReturnCodes.size() == shortVoteCastReturnCodes.size(),

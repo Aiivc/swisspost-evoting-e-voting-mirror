@@ -27,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.DownloadRequestPayload;
 import ch.post.it.evoting.votingserver.multitenancy.RSocketTenantWrapper;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 
 @Controller
 public class DownloadEncryptedLongReturnCodeSharesRController {
@@ -36,12 +37,15 @@ public class DownloadEncryptedLongReturnCodeSharesRController {
 
 	private final DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService;
 	private final RSocketTenantWrapper rSocketTenantWrapper;
+	private final ElectionEventStateService electionEventStateService;
 
 	public DownloadEncryptedLongReturnCodeSharesRController(
 			final DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService,
-			final RSocketTenantWrapper rSocketTenantWrapper) {
+			final RSocketTenantWrapper rSocketTenantWrapper,
+			final ElectionEventStateService electionEventStateService) {
 		this.downloadEncryptedLongReturnCodeSharesService = downloadEncryptedLongReturnCodeSharesService;
 		this.rSocketTenantWrapper = rSocketTenantWrapper;
+		this.electionEventStateService = electionEventStateService;
 	}
 
 	@MessageMapping("electionEvents/{electionEventId}/downloadEncLongCodeShares")
@@ -66,6 +70,8 @@ public class DownloadEncryptedLongReturnCodeSharesRController {
 					final int chunkId = tuple.getT3();
 
 					checkState(eeId.equals(electionEventId), "Election event id mismatch. [expected: %s, actual: %s]", eeId, electionEventId);
+
+					electionEventStateService.checkInSetupPhase(electionEventId);
 
 					LOGGER.debug(
 							"Received request to download control component code shares payload. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",

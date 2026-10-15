@@ -5,22 +5,24 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
-    DestroyRef,
     effect,
     inject,
+    Injector,
     input,
+    linkedSignal,
     OnInit,
     output,
+    Signal,
     signal,
     untracked,
     viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/shared-ui-components';
 import {
     AccordionElectionComponent,
+    AlertPopoverComponent,
     ElectionCandidateGroupDirective,
 } from '@vp/voter-portal-ui-components';
 import { FormGroupFrom } from '@vp/voter-portal-util-types';
@@ -30,7 +32,7 @@ import {
     ElectionInformation,
     ElectionInformationAnswers,
 } from 'e-voting-libraries-ui-kit';
-import { startWith } from 'rxjs';
+import { map, startWith, tap } from 'rxjs';
 import { ChooseElectionDirectCandidate } from '../choose-election-direct-candidate/choose-election-direct-candidate.component';
 import { ChooseFormService } from '../choose-form.service';
 import { WriteInInputComponent } from '../write-in-input/write-in-input.component';
@@ -44,18 +46,19 @@ import { WriteInSelectorComponent } from '../write-in-selector/write-in-selector
     imports: [
         ReactiveFormsModule,
         AccordionElectionComponent,
+        AlertPopoverComponent,
         ElectionCandidateGroupDirective,
         ChooseElectionDirectCandidate,
         WriteInInputComponent,
         WriteInSelectorComponent,
-        IconComponent,
         TranslatePipe,
     ],
 })
 export class ChooseElectionDirect implements OnInit {
     private readonly writeInInput = viewChild(WriteInInputComponent);
+    private readonly alertPopover = viewChild.required(AlertPopoverComponent);
     private readonly chooseFormService = inject(ChooseFormService);
-    private readonly destroyRef = inject(DestroyRef);
+    private readonly injector = inject(Injector);
 
     readonly electionInformation = input.required<ElectionInformation>();
     readonly allowedCandidateIds = input.required<Set<string> | undefined>();
@@ -63,9 +66,8 @@ export class ChooseElectionDirect implements OnInit {
     readonly answerChanged = output<ElectionInformationAnswers>();
 
     private electionInformationForm!: FormGroupFrom<ElectionInformationAnswers>;
-    private readonly electionInformationAnswers = signal<ElectionInformationAnswers | null>(null);
+    private electionInformationAnswers!: Signal<ElectionInformationAnswers>;
 
-    readonly writeInOptions = signal<{ text: string; selected: boolean }[]>([]);
     readonly alertPosition = signal<{ x: number; y: number } | null>(null);
 
     readonly candidateById = computed(() =>
@@ -75,7 +77,7 @@ export class ChooseElectionDirect implements OnInit {
     );
 
     readonly selectedCandidates = computed(() => {
-        const chosenCandidates = this.electionInformationAnswers()?.chosenCandidates ?? [];
+        const chosenCandidates = this.electionInformationAnswers().chosenCandidates;
         return chosenCandidates
             .map(candidate => {
                 const candidateId = candidate.candidateIdentification;
@@ -85,7 +87,7 @@ export class ChooseElectionDirect implements OnInit {
     });
 
     readonly selectedWriteIns = computed(() => {
-        const chosenWriteIns = this.electionInformationAnswers()?.chosenWriteIns ?? [];
+        const chosenWriteIns = this.electionInformationAnswers().chosenWriteIns ?? [];
         return chosenWriteIns
             .map(({ writeIn }) => writeIn)
             .filter((writeIn): writeIn is string => !!writeIn);
@@ -99,6 +101,27 @@ export class ChooseElectionDirect implements OnInit {
         return (
             this.filledPositionCount() >= this.electionInformation().emptyList.emptyPositions.length
         );
+    });
+
+    readonly writeInOptions = linkedSignal<string[], { text: string; selected: boolean }[]>({
+        source: () => this.selectedWriteIns(),
+        computation: (selectedWriteIns, previousOptions) => {
+            // write-ins are not unique, so match each selected option to a single chosen write-in
+            const remainingWriteIns = [...selectedWriteIns];
+            const reconciledOptions = (previousOptions?.value ?? []).filter(option => {
+                if (!option.selected) return true;
+
+                const index = remainingWriteIns.indexOf(option.text);
+                if (index === -1) return false;
+
+                remainingWriteIns.splice(index, 1);
+                return true;
+            });
+
+            // keep unmatched write-ins as newly selected options
+            const addedOptions = remainingWriteIns.map(text => ({ text, selected: true }));
+            return [...reconciledOptions, ...addedOptions];
+        },
     });
 
     constructor() {
@@ -119,29 +142,6 @@ export class ChooseElectionDirect implements OnInit {
                 }
             });
         });
-
-        effect(onCleanup => {
-            if (!this.alertPosition()) return;
-
-            const dismiss = () => this.alertPosition.set(null);
-
-            const options = { capture: true, passive: true };
-            const interactionTimer = setTimeout(() => {
-                document.addEventListener('click', dismiss, options);
-                document.addEventListener('scroll', dismiss, options);
-                document.addEventListener('keydown', dismiss, options);
-            });
-
-            const autoDismissTimer = setTimeout(dismiss, 10_000);
-
-            onCleanup(() => {
-                clearTimeout(interactionTimer);
-                clearTimeout(autoDismissTimer);
-                document.removeEventListener('click', dismiss, options);
-                document.removeEventListener('scroll', dismiss, options);
-                document.removeEventListener('keydown', dismiss, options);
-            });
-        });
     }
 
     ngOnInit(): void {
@@ -149,21 +149,23 @@ export class ChooseElectionDirect implements OnInit {
             this.electionInformation(),
         );
 
-        this.electionInformationForm.valueChanges
-            .pipe(
-                startWith(this.electionInformationForm.value),
-                takeUntilDestroyed(this.destroyRef),
-            )
-            .subscribe(() => {
-                const answers = this.electionInformationForm.getRawValue();
-
-                this.electionInformationAnswers.set(answers);
-                this.answerChanged.emit(answers);
-            });
+        this.electionInformationAnswers = toSignal(
+            this.electionInformationForm.valueChanges.pipe(
+                startWith(null),
+                map(() => this.electionInformationForm.getRawValue()),
+                tap(answers => this.answerChanged.emit(answers)),
+            ),
+            { injector: this.injector, requireSync: true },
+        );
     }
 
     toggleCandidate(candidate: Candidate, shouldSelect: boolean): void {
-        if (this.isAtMandateLimit() && shouldSelect) return;
+        if (
+            shouldSelect &&
+            this.isSelectionBlocked(candidate.candidateIdentification, this.allowedCandidateIds())
+        ) {
+            return;
+        }
 
         const { chosenCandidates } = this.electionInformationForm.controls;
 
@@ -181,7 +183,10 @@ export class ChooseElectionDirect implements OnInit {
     }
 
     toggleWriteIn(index: number, shouldSelect: boolean): void {
-        if (this.isAtMandateLimit() && shouldSelect) return;
+        const { text } = this.writeInOptions()[index];
+        if (shouldSelect && this.isSelectionBlocked(text, this.allowedWriteIns())) {
+            return;
+        }
 
         this.writeInOptions.update(options =>
             options.map((option, i) =>
@@ -218,14 +223,18 @@ export class ChooseElectionDirect implements OnInit {
         if (!selector || !selector.querySelector('input:is(:disabled, .disabled)')) return;
 
         if (event.clientX && event.clientY) {
-            this.alertPosition.set({ x: event.clientX, y: event.clientY });
+            this.alertPopover().showAt({ x: event.clientX, y: event.clientY });
         } else {
             const rect = selector.getBoundingClientRect();
-            this.alertPosition.set({
+            this.alertPopover().showAt({
                 x: rect.left + rect.width / 2,
                 y: rect.top + rect.height / 2,
             });
         }
+    }
+
+    private isSelectionBlocked(value: string, allowed: Set<string> | undefined): boolean {
+        return this.isAtMandateLimit() || (!!allowed && !allowed.has(value));
     }
 
     private removeDisallowedWriteIns(allowedWriteIns: Set<string>): void {

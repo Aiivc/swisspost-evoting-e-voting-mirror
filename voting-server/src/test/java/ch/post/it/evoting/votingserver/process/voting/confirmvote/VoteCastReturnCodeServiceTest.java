@@ -65,6 +65,7 @@ import ch.post.it.evoting.votingserver.process.BallotBoxStateService;
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.process.ElectionEventRepository;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateRepository;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.ReturnCodesMappingTableRepository;
 import ch.post.it.evoting.votingserver.process.ReturnCodesMappingTableService;
@@ -113,7 +114,8 @@ class VoteCastReturnCodeServiceTest {
 	@BeforeAll
 	static void setupAll() {
 		electionEventRepository = mock(ElectionEventRepository.class);
-		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
+		final ElectionEventStateRepository electionEventStateRepository = mock(ElectionEventStateRepository.class);
+		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository, electionEventStateRepository);
 		verificationCardRepository = mock(VerificationCardRepository.class);
 		final VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		verificationCardStateService = spy(new VerificationCardStateService(verificationCardStateRepository));

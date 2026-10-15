@@ -28,9 +28,6 @@
                                     track $index
                                 ) {
                                     <li>
-                                        <strong aria-hidden="true">
-                                            {{ question.questionNumber }}.
-                                        </strong>
                                         <ng-container
                                             [ngTemplateOutlet]="questionTemplate"
                                             [ngTemplateOutletContext]="{
@@ -44,7 +41,6 @@
                         </li>
                     } @else {
                         <li class="standard-ballot">
-                            <strong aria-hidden="true">{{ ballot.questionNumber }}.</strong>
                             <ng-container
                                 [ngTemplateOutlet]="questionTemplate"
                                 [ngTemplateOutletContext]="{

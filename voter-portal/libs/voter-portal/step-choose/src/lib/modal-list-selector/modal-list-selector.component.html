@@ -4,6 +4,7 @@
 <vp-answer class="d-flex gap-3 align-items-center" [class.highlighted]="wasPreviouslySelected()">
     <input
         [checked]="wasPreviouslySelected()"
+        [attr.aria-describedby]="wasPreviouslySelected() ? 'previously-selected' : null"
         (change)="selectList()"
         class="form-check-input flex-shrink-0 mt-1"
         id="list-item--{{ list().listIdentification }}"
@@ -19,24 +20,14 @@
             {{ displayLabel() | translateText }}
         </label>
 
-        @if (regularList(); as regularList) {
-            <ul
-                class="answer-text-detail list-unstyled"
-                #collapse="ngbCollapse"
-                [ngbCollapse]="!showDetails()"
-            >
-                @if (regularList.displayListLine2; as displayListLine2) {
-                    <li>{{ displayListLine2 | translateText }}</li>
-                }
-                @if (regularList.displayListLine3; as displayListLine3) {
-                    <li>{{ displayListLine3 | translateText }}</li>
-                }
-            </ul>
-        }
+        <vp-list-details [list]="list()" [showDetails]="showDetails()" />
     </div>
 
     @if (wasPreviouslySelected()) {
-        <span class="badge badge-sm badge-previously-selected flex-shrink-0">
+        <span
+            id="previously-selected"
+            class="badge badge-sm badge-previously-selected flex-shrink-0"
+        >
             {{ 'listandcandidates.chooselist.selected' | translate }}
         </span>
     }

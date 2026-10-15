@@ -85,6 +85,13 @@ export const ReviewActions = createActionGroup({
 export const VerifyActions = createActionGroup({
     source: 'Verify Page',
     events: {
+        'Codes Verified': emptyProps(),
+    },
+});
+
+export const CastActions = createActionGroup({
+    source: 'Cast Page',
+    events: {
         'Cast Vote Clicked': props<{ confirmationKey: string }>(),
         'Cast Vote Loaded': props<{
             voteCastReturnCode: string;

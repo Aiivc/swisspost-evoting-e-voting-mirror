@@ -381,14 +381,16 @@
             "processCompleted": "Die Konfiguration wurde erfolgreich hochgeladen.",
             "warning": {
                 "NOT_SYNCHRONIZED": "Die lokale Konfiguration ist nicht mit der Serverkonfiguration synchronisiert.",
-                "NO_CONFIGURATION": "Die Konfigurationsdatei und/oder die Bilder des Wahl- und Abstimmungsportals fehlen oder sind beschädigt."
+                "NO_CONFIGURATION": "Die Konfigurationsdatei und/oder die Bilder des Wahl- und Abstimmungsportals fehlen oder sind beschädigt.",
+                "MODIFICATION_NOT_ALLOWED": "Die lokale Konfiguration ist nicht mit der Serverkonfiguration synchronisiert, aber die Konfiguration des Wahl- und Abstimmungsportals wurde bereits hochgeladen und kann in dieser Umgebung nicht geändert werden."
             },
             "submit": "Hochladen",
             "reload": "Neu laden",
             "SearchConfiguration": "Konfiguration wird gesucht...",
             "error": {
                 "DEFAULT": "Das Hochladen der Konfiguration des Wahl- und Abstimmungsportals ist fehlgeschlagen.",
-                "CONFIGURE_VOTER_PORTAL_INVALID": "Die bereitgestellten Dateien haben nicht das richtige Format."
+                "CONFIGURE_VOTER_PORTAL_INVALID": "Die bereitgestellten Dateien haben nicht das richtige Format.",
+                "CONFIGURE_VOTER_PORTAL_ALREADY_CONFIGURED": "Die Konfiguration des Wahl- und Abstimmungsportals wurde bereits hochgeladen und kann in dieser Umgebung nicht geändert werden."
             }
         },
         "reload": "Neu laden",

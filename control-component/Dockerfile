@@ -10,6 +10,6 @@ COPY ./target/*-runnable.jar /home/evote/control-component.jar
 
 RUN chown -R evote:evote /home/evote/
 USER evote
-CMD java -Dloader.path="libs" -jar control-component.jar
+CMD ["java", "-Dloader.path=libs", "-jar", "control-component.jar"]
 
 HEALTHCHECK --timeout=3s --retries=4 CMD curl --noproxy localhost -fk http://localhost:${SERVER_PORT}/actuator/health | grep UP || exit 1

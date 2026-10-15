@@ -164,11 +164,15 @@ export class ConfigureVoterPortalComponent {
         }
 
         if ([config, favicon, logo].includes(VoterPortalConfigStatus.NotSynchronized)) {
-            this.setStatus(false, false, true, false, true);
+            this.setStatus(false, false, true, false, !this.isModificationNotAllowed);
             return;
         }
 
         this.setStatus(false, false, false, false, false);
+    }
+
+    get isModificationNotAllowed(): boolean {
+        return this.voterPortalConfig?.uploadAllowed === false;
     }
 
     get displayWriteInFAQ(): string {

@@ -5,8 +5,11 @@ package ch.post.it.evoting.votingserver.process.configuration.upload;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
@@ -22,6 +25,7 @@ import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -41,6 +45,7 @@ import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantServi
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 import ch.post.it.evoting.votingserver.process.SetupComponentPublicKeysService;
 
 @WebFluxTest(value = UploadSetupComponentPublicKeysController.class)
@@ -76,9 +81,12 @@ class UploadSetupComponentPublicKeysControllerIT extends TestGroupSetup {
 	@MockitoBean
 	private TenantService tenantService;
 
+	@MockitoBean
+	private ElectionEventStateService electionEventStateService;
+
 	@BeforeEach
 	void setup() {
-		reset(setupComponentPublicKeysService, signatureKeystore, idempotenceService);
+		reset(setupComponentPublicKeysService, signatureKeystore, idempotenceService, electionEventStateService);
 
 		final SetupComponentPublicKeysPayloadGenerator generator = new SetupComponentPublicKeysPayloadGenerator();
 		setupComponentPublicKeysPayload = generator.generate();
@@ -107,6 +115,26 @@ class UploadSetupComponentPublicKeysControllerIT extends TestGroupSetup {
 				.bodyValue(setupComponentPublicKeysPayloadBytes)
 				.exchange()
 				.expectStatus().isOk();
+	}
+
+	@Test
+	@DisplayName("save after the setup phase returns 412 with an empty body")
+	void saveOutsideSetupPhaseIsRefused() throws Exception {
+		doThrow(new IllegalStateException("The election event is not in the setup phase.")).when(electionEventStateService)
+				.checkInSetupPhase(electionEventId);
+
+		final String targetUrl = String.format("/api/v1/processor/configuration/setupkeys/electionevent/%s", electionEventId);
+		final byte[] setupComponentPublicKeysPayloadBytes = jsonMapper.writeValueAsBytes(setupComponentPublicKeysPayload);
+
+		webTestClient.post().uri(targetUrl)
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue(setupComponentPublicKeysPayloadBytes)
+				.exchange()
+				.expectStatus().isEqualTo(HttpStatus.PRECONDITION_FAILED)
+				.expectBody().isEmpty();
+
+		verify(setupComponentPublicKeysService, never()).verifyPayloadSignature(any());
+		verify(setupComponentPublicKeysService, never()).save(any());
 	}
 
 	@TestConfiguration

@@ -10,6 +10,7 @@ import {
 import { ReactiveFormsModule } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
     ConcatPipe,
     isElectionTexts,
@@ -19,11 +20,10 @@ import {
     SortByPipe,
     TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { FormGroupFrom } from 'libs/voter-portal/util-types/src/lib/forms';
 
 @Component({
     selector: 'vp-abstention-switch',
-    host: { class: 'form-check form-switch form-check-reverse m-0' },
+    host: { class: 'form-check form-switch m-0' },
     imports: [ReactiveFormsModule, TranslatePipe, TranslateTextPipe, ConcatPipe, SortByPipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './abstention-switch.component.html',
@@ -43,14 +43,28 @@ export class AbstentionSwitchComponent {
     });
 
     readonly voteAndElectionCount = computed(() => {
-        const presentationGroup = this.group();
-        const votes = presentationGroup.votesTexts?.length ?? 0;
-        const elections =
-            presentationGroup.electionsTexts?.reduce(
-                (count, electionTexts) => count + electionTexts.electionsInformation.length,
-                0,
-            ) ?? 0;
+        const { votesTexts, electionsTexts } = this.group();
+        const votes = votesTexts.length;
+        const elections = electionsTexts.reduce(
+            (count, electionTexts) => count + electionTexts.electionsInformation.length,
+            0,
+        );
         return { votes, elections, total: votes + elections };
+    });
+
+    readonly context = computed(() => {
+        const presentationGroup = this.group();
+        const { votesTexts, electionsTexts } = presentationGroup;
+
+        if (votesTexts.length === 1) {
+            return votesTexts[0].voteDescription;
+        }
+
+        if (electionsTexts.length === 1 && electionsTexts[0].electionsInformation.length === 1) {
+            return electionsTexts[0].electionsInformation[0].election.electionDescription;
+        }
+
+        return presentationGroup.presentationGroupDescriptions;
     });
 
     confirmAbstention(event: Event) {

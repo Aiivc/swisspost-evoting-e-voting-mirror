@@ -56,7 +56,8 @@ class IdentifierValidationServiceTest {
 		final VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 		final ElectionEventRepository electionEventRepository = mock(ElectionEventRepository.class);
-		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
+		final ElectionEventStateRepository electionEventStateRepository = mock(ElectionEventStateRepository.class);
+		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository, electionEventStateRepository);
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
 		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
 				verificationCardSetRepository);

@@ -14,10 +14,11 @@
 </div>
 
 <div class="modal-body">
-    <p>
+    <p id="changelistandcandidates-description">
         {{ 'listandcandidates.listselectionmode.changelistandcandidates.text' | translate }}
     </p>
     <button
+        aria-describedby="changelistandcandidates-description"
         (click)="selectMode(ListSelectionMode.ChangeListAndCandidates)"
         class="btn btn-dark w-100"
         type="button"
@@ -33,10 +34,11 @@
     </div>
 
     @if (canAssignEmptyPositions) {
-        <p>
+        <p id="assignemptypositions-description">
             {{ 'listandcandidates.listselectionmode.assignemptypositions.text' | translate }}
         </p>
         <button
+            aria-describedby="assignemptypositions-description"
             (click)="selectMode(ListSelectionMode.ChangeListOnly)"
             class="btn btn-outline-dark w-100"
             type="button"
@@ -44,10 +46,11 @@
             {{ 'listandcandidates.listselectionmode.assignemptypositions.button' | translate }}
         </button>
     } @else {
-        <p>
+        <p id="changelistonly-description">
             {{ 'listandcandidates.listselectionmode.changelistonly.text' | translate }}
         </p>
         <button
+            aria-describedby="changelistonly-description"
             (click)="selectMode(ListSelectionMode.ChangeListOnly)"
             class="btn btn-outline-dark w-100"
             type="button"

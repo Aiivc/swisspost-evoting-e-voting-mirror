@@ -4,41 +4,22 @@
 @use 'sass:map';
 @use '../bootstrap-overrides' as app;
 
-.vote,
-.vote > ol,
-.vote > li > ol.variant-ballot {
+ol:is(.vote, .vote *) {
     @include app.list-unstyled;
-}
-
-.vote {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: map.get(app.$spacers, 2);
-
-    > li,
-    > li > ol.variant-ballot,
-    > li > ol.variant-ballot > li {
-        grid-column: span 2;
-        display: grid;
-        grid-template-columns: subgrid;
-    }
-
-    > li,
-    > li > ol.variant-ballot > li {
-        &:not(:has(> ol)) {
-            padding-block: map.get(app.$spacers, 3);
-        }
-
-        > strong {
-            justify-self: flex-end;
-        }
-    }
+    margin: 0;
 
     > li {
-        padding-inline: map.get(app.$spacers, 3);
+        &:not(:first-child) {
+            padding-block-start: 1.5rem;
+        }
 
         &:not(:last-child) {
-            border-bottom: app.$border-width solid app.$border-color;
+            padding-block-end: 1.5rem;
+            border-bottom: app.$border-width app.$border-style app.$border-color;
         }
     }
+}
+
+.vote > li {
+    padding: 1rem;
 }

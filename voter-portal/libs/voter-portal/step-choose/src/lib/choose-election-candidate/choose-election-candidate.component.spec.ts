@@ -5,9 +5,10 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { By } from '@angular/platform-browser';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
+import { MockCandidate, MockElectionInformation } from '@vp/shared-util-testing';
 import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
 import { Candidate, ElectionInformation, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
-import { ConfirmationService } from 'libs/voter-portal/ui-confirmation/src/lib/confirmation.service';
 import { MockComponent, MockPipe } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ChooseElectionCandidateComponent } from './choose-election-candidate.component';
@@ -42,20 +43,15 @@ describe('ChooseElectionCandidateComponent', () => {
         component = fixture.componentInstance;
         fixture.nativeElement.getAnimations = jest.fn().mockReturnValue([]);
 
-        candidate = {
-            candidateIdentification: 'candidate-1',
-            displayCandidateLine1: { DE: 'Alice' },
-            displayCandidateLine2: { DE: 'Details' },
-        } as Candidate;
+        candidate = MockCandidate();
 
-        electionInformation = {
-            election: {
-                electionIdentification: 'election-1',
-                numberOfMandates: 2,
-                minimalCandidateSelectionInList: 1,
-                candidateAccumulation: 2,
-            },
-        } as ElectionInformation;
+        electionInformation = MockElectionInformation();
+        electionInformation.election = {
+            ...electionInformation.election,
+            numberOfMandates: 2,
+            candidateAccumulation: 2,
+            minimalCandidateSelectionInList: 1,
+        };
 
         fixture.componentRef.setInput('electionInformation', electionInformation);
         fixture.componentRef.setInput('filledPositionCount', 1);
@@ -75,8 +71,9 @@ describe('ChooseElectionCandidateComponent', () => {
         const button: HTMLButtonElement = fixture.debugElement.query(
             By.css('.btn-accumulate'),
         ).nativeElement;
-        expect(button.disabled).toBe(false);
-        expect(button.getAttribute('aria-describedby')).toBe('false');
+        expect(button.getAttribute('aria-disabled')).toBe('false');
+
+        expect(button.getAttribute('aria-describedby')).toBe(`candidate-${component.uniqueId()}`);
     });
 
     it('should block accumulation at mandate limit and describe the no-seats feedback', () => {
@@ -92,8 +89,10 @@ describe('ChooseElectionCandidateComponent', () => {
         const button: HTMLButtonElement = fixture.debugElement.query(
             By.css('.btn-accumulate'),
         ).nativeElement;
-        expect(button.disabled).toBe(true);
-        expect(button.getAttribute('aria-describedby')).toBe('no-seats-available');
+        expect(button.getAttribute('aria-disabled')).toBe('true');
+        expect(button.getAttribute('aria-describedby')).toBe(
+            `candidate-${component.uniqueId()} no-seats-available-${electionInformation.election.electionIdentification}`,
+        );
     });
 
     it('should block accumulation at candidate accumulation limit and describe the max-cumul feedback', () => {
@@ -107,11 +106,13 @@ describe('ChooseElectionCandidateComponent', () => {
         const button: HTMLButtonElement = fixture.debugElement.query(
             By.css('.btn-accumulate'),
         ).nativeElement;
-        expect(button.disabled).toBe(true);
-        expect(button.getAttribute('aria-describedby')).toBe('at-accumulation-limit');
+        expect(button.getAttribute('aria-disabled')).toBe('true');
+        expect(button.getAttribute('aria-describedby')).toBe(
+            `candidate-${component.uniqueId()} at-accumulation-limit-${component.uniqueId()}`,
+        );
 
         const feedback: HTMLElement = fixture.debugElement.query(
-            By.css('#at-accumulation-limit'),
+            By.css(`#at-accumulation-limit-${component.uniqueId()}`),
         ).nativeElement;
         expect(feedback.textContent).toContain('listandcandidates.maxcumulreached.screenreader');
     });
@@ -123,6 +124,19 @@ describe('ChooseElectionCandidateComponent', () => {
         fixture.debugElement.query(By.css('.btn-accumulate')).nativeElement.click();
 
         expect(accumulatedSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not emit accumulated when clicking the disabled accumulate button', () => {
+        fixture.componentRef.setInput('filledPositionCount', 0);
+        fixture.componentRef.setInput('chosenCandidates', [candidate, candidate]);
+        fixture.detectChanges();
+
+        const accumulatedSpy = jest.fn();
+        component.accumulated.subscribe(accumulatedSpy);
+
+        fixture.debugElement.query(By.css('.btn-accumulate')).nativeElement.click();
+
+        expect(accumulatedSpy).not.toHaveBeenCalled();
     });
 
     it('should emit deleted when clicking delete button', fakeAsync(() => {

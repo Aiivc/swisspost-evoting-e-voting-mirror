@@ -4,7 +4,10 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { VotingRoutePath } from '@vp/voter-portal-util-types';
+import { tap } from 'rxjs/operators';
 import {
+    CastActions,
     ChooseActions,
     ConfirmActions,
     InitializationActions,
@@ -13,9 +16,7 @@ import {
     SharedActions,
     StartVotingActions,
     VerifyActions,
-} from '@vp/voter-portal-ui-state';
-import { VotingRoutePath } from 'libs/voter-portal/util-types/src/lib/voting-route-path';
-import { tap } from 'rxjs/operators';
+} from '../actions/shared-state.actions';
 
 @Injectable()
 export class NavigationEffects {
@@ -88,10 +89,21 @@ export class NavigationEffects {
         { dispatch: false },
     );
 
+    navigateToCast$ = createEffect(
+        () =>
+            this.actions$.pipe(
+                ofType(VerifyActions.codesVerified),
+                tap(() => {
+                    this.navigate(VotingRoutePath.Cast);
+                }),
+            ),
+        { dispatch: false },
+    );
+
     navigateToConfirm$ = createEffect(
         () =>
             this.actions$.pipe(
-                ofType(VerifyActions.castVoteLoaded),
+                ofType(CastActions.castVoteLoaded),
                 tap(() => {
                     this.navigate(VotingRoutePath.Confirm);
                 }),
@@ -111,6 +123,6 @@ export class NavigationEffects {
     );
 
     private navigate(path: VotingRoutePath) {
-        this.router.navigate([`/${path}`], { info: { trusted: true } });
+        this.router.navigate([`/${path}`]);
     }
 }

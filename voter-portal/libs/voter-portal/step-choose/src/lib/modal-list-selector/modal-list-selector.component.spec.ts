@@ -4,12 +4,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MockElectionInformation, MockList, mockTranslateText } from '@vp/shared-util-testing';
-import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import { AnswerComponent, ListDetailsComponent } from '@vp/voter-portal-ui-components';
 import { TranslateTextPipe } from 'e-voting-libraries-ui-kit';
-import { MockComponent, MockModule, MockPipe } from 'ng-mocks';
+import { MockComponent, MockPipe } from 'ng-mocks';
 import { ModalListSelectorComponent } from './modal-list-selector.component';
 
 describe('ModalListSelectorComponent', () => {
@@ -24,8 +23,8 @@ describe('ModalListSelectorComponent', () => {
                 set: {
                     imports: [
                         FormsModule,
-                        MockModule(NgbCollapseModule),
                         MockComponent(AnswerComponent),
+                        MockComponent(ListDetailsComponent),
                         MockPipe(TranslatePipe, value => value),
                         MockPipe(TranslateTextPipe, mockTranslateText),
                     ],

@@ -5,23 +5,23 @@ import { LocationStrategy } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockStore } from '@ngrx/store/testing';
-import { ConfigurationService, ProcessCancellationService } from '@vp/voter-portal-ui-services';
-import { LanguageSelectorActions, SharedActions } from '@vp/voter-portal-ui-state';
-import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
+import { TranslatePipe, TranslateStore } from '@ngx-translate/core';
 import {
     MockStoreProvider,
     MockTranslateServiceProvider,
     RandomItem,
     setState,
 } from '@vp/shared-util-testing';
-import { TranslatePipe, TranslateStore } from '@ngx-translate/core';
+import { ConfigurationService, ProcessCancellationService } from '@vp/voter-portal-ui-services';
+import { LanguageSelectorActions, SharedActions } from '@vp/voter-portal-ui-state';
+import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
 
-import { AppComponent } from './app.component';
-import { HeaderComponent } from './header/header.component';
-import { StepperComponent } from './stepper/stepper.component';
-import { CompatibilityCheckComponent } from './compatibility-check/compatibility-check.component';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
+import { AppComponent } from './app.component';
+import { CompatibilityCheckComponent } from './compatibility-check/compatibility-check.component';
+import { HeaderComponent } from './header/header.component';
+import { StepperComponent } from './stepper/stepper.component';
 
 describe('AppComponent', () => {
     let fixture: ComponentFixture<AppComponent>;
@@ -82,19 +82,8 @@ describe('AppComponent', () => {
     });
 
     describe('route exit handling', () => {
-        let cancellationService: ProcessCancellationService;
-
         beforeEach(() => {
-            cancellationService = TestBed.inject(ProcessCancellationService);
             app.ngOnInit();
-        });
-
-        it('should mark the back button as pressed with every new "popstate" event', () => {
-            expect(cancellationService.backButtonPressed).toBeFalsy();
-
-            popStateCallback();
-
-            expect(cancellationService.backButtonPressed).toBeTruthy();
         });
 
         it('should dispatch a logout action on init when the user is authenticated', () => {

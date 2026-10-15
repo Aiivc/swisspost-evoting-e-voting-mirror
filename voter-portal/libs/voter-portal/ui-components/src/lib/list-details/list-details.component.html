@@ -1,0 +1,11 @@
+<!--
+  ~ (c) Copyright 2026 Swiss Post Ltd.
+  -->
+
+@if (detailLines().length > 0) {
+    <ul class="answer-text-meta list-unstyled" [ngbCollapse]="!showDetails()">
+        @for (line of detailLines(); track $index) {
+            <li>{{ line | translateText }}</li>
+        }
+    </ul>
+}

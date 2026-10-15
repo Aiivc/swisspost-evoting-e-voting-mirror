@@ -30,13 +30,16 @@ vp-answer {
         background-color: app.$gray-100;
     }
 
+    input:is(.disabled, :disabled) {
+        opacity: app.$form-check-input-disabled-opacity;
+    }
+
     &:not(.readonly):where(:has(input:is(.disabled, :disabled))) {
         input,
         input:active,
         input:focus {
             background-color: app.$input-disabled-bg;
             border: app.$form-check-input-border;
-            opacity: app.$form-check-input-disabled-opacity;
             filter: unset;
         }
     }
@@ -86,22 +89,22 @@ vp-answer {
             border-color: app.$gray-800;
         }
     }
+}
 
-    .answer-text-label {
-        font-weight: app.$font-weight-bold;
-        margin-bottom: 0;
-    }
+.answer-text-label {
+    font-weight: app.$font-weight-bold;
+    margin-bottom: 0;
+}
 
-    .answer-text-detail {
-        font-size: app.$small-font-size;
-        margin-bottom: 0;
-    }
+.answer-text-detail {
+    font-size: app.$small-font-size;
+    margin-bottom: 0;
+}
 
-    .answer-text-meta {
-        color: app.$text-muted;
-        font-size: app.$small-font-size;
-        margin-bottom: 0;
-    }
+.answer-text-meta {
+    color: app.$text-muted;
+    font-size: app.$small-font-size;
+    margin-bottom: 0;
 }
 
 .list-group-item:has(vp-answer) {

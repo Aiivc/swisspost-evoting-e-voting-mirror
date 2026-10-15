@@ -2,6 +2,7 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { TenantConfigurationService } from '@vp/landing-page-data-access';
@@ -32,6 +33,11 @@ export class AppComponent {
     availableLocales!: Locale[];
 
     constructor() {
+        // Keep the document language in sync with the displayed language
+        this.translate.onLangChange
+            .pipe(takeUntilDestroyed())
+            .subscribe(({ lang }) => (document.documentElement.lang = lang.toLowerCase()));
+
         // Load page element configurations
         this.configurationService
             .getHeaderConfiguration()
@@ -57,6 +63,7 @@ export class AppComponent {
             this.translate.addLangs(availableLanguages);
             this.translate.setFallbackLang(defaultLanguage);
             this.translate.use(defaultLanguage);
+            document.documentElement.lang = defaultLanguage.toLowerCase();
         });
     }
 }

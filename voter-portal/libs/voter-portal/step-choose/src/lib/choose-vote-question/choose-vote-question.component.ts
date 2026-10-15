@@ -1,14 +1,7 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {
-    AfterContentInit,
-    ChangeDetectionStrategy,
-    Component,
-    inject,
-    input,
-    signal,
-} from '@angular/core';
+import { AfterContentInit, ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
@@ -54,8 +47,6 @@ export class ChooseVoteQuestionComponent<
     nonEmptyAnswers!: TAnswer[];
     emptyAnswer?: TAnswer;
 
-    readonly showFeedback = signal<boolean>(false);
-
     private readonly chooseFormService = inject(ChooseFormService);
 
     get chosenAnswerIdentification(): string | undefined {
@@ -73,15 +64,12 @@ export class ChooseVoteQuestionComponent<
         );
     }
 
-    resetRadioButtons(inputId: string): void {
-        this.showFeedback.set(false);
+    reset(answerId: string): void {
         this.chosenAnswerFormGroup?.reset();
 
         setTimeout(() => {
-            this.showFeedback.set(true);
-
-            const question = document.querySelector<HTMLInputElement>(`#${inputId}`);
-            question?.focus();
+            const answerInput = document.querySelector<HTMLInputElement>(`#${answerId}`);
+            answerInput?.focus();
         });
     }
 }

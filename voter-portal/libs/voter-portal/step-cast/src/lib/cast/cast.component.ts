@@ -24,7 +24,7 @@ import {
     MultilineInputDirective,
     VpMaskDirective,
 } from '@vp/voter-portal-ui-directives';
-import { getBackendError, getLoading, VerifyActions } from '@vp/voter-portal-ui-state';
+import { getBackendError, getLoading, CastActions } from '@vp/voter-portal-ui-state';
 import { CancelMode, ErrorStatus, FAQSection } from '@vp/voter-portal-util-types';
 import { isElectionTexts, isVoteTexts, RichTextPipe } from 'e-voting-libraries-ui-kit';
 import { take } from 'rxjs/operators';
@@ -88,7 +88,7 @@ export class CastComponent {
         }
 
         this.store.dispatch(
-            VerifyActions.castVoteClicked({
+            CastActions.castVoteClicked({
                 confirmationKey: this.confirmationKey.value,
             }),
         );

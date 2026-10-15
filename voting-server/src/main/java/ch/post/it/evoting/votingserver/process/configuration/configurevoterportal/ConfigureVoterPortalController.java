@@ -44,6 +44,15 @@ public class ConfigureVoterPortalController {
 		configureVoterPortalService.saveVoterPortalConfiguration(electionEventId, voterPortalConfigPayload);
 	}
 
+	@GetMapping("electionevent/{electionEventId}/uploadallowed")
+	public boolean isUploadAllowed(
+			@PathVariable
+			final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return configureVoterPortalService.isUploadAllowed(electionEventId);
+	}
+
 	@GetMapping("electionevent/{electionEventId}")
 	public ResponseEntity<VoterPortalConfigPayload> getVoterPortalConfigPayload(
 			@PathVariable

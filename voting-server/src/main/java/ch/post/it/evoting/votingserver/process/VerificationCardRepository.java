@@ -4,9 +4,11 @@
 package ch.post.it.evoting.votingserver.process;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -41,10 +43,24 @@ public interface VerificationCardRepository extends CrudRepository<VerificationC
 
 	Optional<VerificationCardEntity> findByCredentialId(final String credentialId);
 
-	long countAllByVotingCardIdStartsWith(final String partialVotingCardId);
-
-	List<VerificationCardEntity> findTop5ByVotingCardIdStartsWithOrderByVotingCardIdAsc(
+	@Query("select count(vc) from VerificationCardEntity vc "
+			+ "where vc.votingCardId like concat(:partialVotingCardId, '%') "
+			+ "and vc.verificationCardSetEntity.electionEventEntity.electionEventId in :electionEventIds")
+	long countAllByVotingCardIdStartsWithAndElectionEventIdIn(
 			@Param("partialVotingCardId")
-			final String partialVotingCardId);
+			final String partialVotingCardId,
+			@Param("electionEventIds")
+			final Collection<String> electionEventIds);
+
+	@Query("select vc from VerificationCardEntity vc "
+			+ "where vc.votingCardId like concat(:partialVotingCardId, '%') "
+			+ "and vc.verificationCardSetEntity.electionEventEntity.electionEventId in :electionEventIds "
+			+ "order by vc.votingCardId asc")
+	List<VerificationCardEntity> findByVotingCardIdStartsWithAndElectionEventIdIn(
+			@Param("partialVotingCardId")
+			final String partialVotingCardId,
+			@Param("electionEventIds")
+			final Collection<String> electionEventIds,
+			final Limit limit);
 
 }

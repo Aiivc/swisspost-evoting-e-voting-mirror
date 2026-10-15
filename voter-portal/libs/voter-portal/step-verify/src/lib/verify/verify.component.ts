@@ -2,7 +2,6 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { ChangeDetectionStrategy, Component, computed, inject, Signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -24,6 +23,7 @@ import {
     getPresentationGroups,
     getVoteSentButNotCastInPreviousSession,
     getVoteSentMultipleTimes,
+    VerifyActions,
 } from '@vp/voter-portal-ui-state';
 import { CancelMode, FAQSection } from '@vp/voter-portal-util-types';
 import {
@@ -50,7 +50,6 @@ import { VerifyVoteQuestionComponent } from '../verify-vote-question/verify-vote
         FooterComponentComponent,
         PresentationGroupComponent,
         DynamicHeadingComponent,
-        RouterLink,
         TranslatePipe,
         TranslateTextPipe,
         ConcatPipe,
@@ -97,5 +96,9 @@ export class VerifyComponent {
 
     showFAQ(section: FAQSection): void {
         this.faqService.showFAQ(section);
+    }
+
+    validateCodes(): void {
+        this.store.dispatch(VerifyActions.codesVerified());
     }
 }

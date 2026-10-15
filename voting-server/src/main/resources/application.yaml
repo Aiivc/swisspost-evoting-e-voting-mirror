@@ -36,6 +36,8 @@ spring:
           batch_versioned_data: true
 
 voting-server:
+  voter-portal:
+    modification-allowed: false
   warmup:
     deserialization-cache-enabled: true
     vmgj-cache-enabled: false

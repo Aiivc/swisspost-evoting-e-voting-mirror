@@ -25,6 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.votingserver.process.ElectionEventContextService;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 
 @RestController
@@ -36,14 +37,17 @@ public class VotingCardManagerController {
 	private final ElectionEventService electionEventService;
 	private final ElectionEventContextService electionEventContextService;
 	private final VerificationCardService verificationCardService;
+	private final ElectionEventStateService electionEventStateService;
 
 	public VotingCardManagerController(
 			final ElectionEventService electionEventService,
 			final VerificationCardService verificationCardService,
-			final ElectionEventContextService electionEventContextService) {
+			final ElectionEventContextService electionEventContextService,
+			final ElectionEventStateService electionEventStateService) {
 		this.verificationCardService = verificationCardService;
 		this.electionEventService = electionEventService;
 		this.electionEventContextService = electionEventContextService;
+		this.electionEventStateService = electionEventStateService;
 	}
 
 	/**
@@ -59,6 +63,7 @@ public class VotingCardManagerController {
 		LOGGER.debug("Received request to get voting card. [votingCardId: {}]", votingCardId);
 
 		final VotingCardDto votingCard = verificationCardService.getVotingCard(votingCardId);
+		checkElectionEventIsConfigured(votingCard.electionEventId(), votingCardId);
 
 		LOGGER.info("Voting card successfully retrieved. [electionEventId: {}, verificationCardSetId: {}, verificationCardId: {}, votingCardId: {}]",
 				votingCard.electionEventId(), votingCard.verificationCardSetId(), votingCard.verificationCardId(), votingCard.votingCardId());
@@ -79,7 +84,7 @@ public class VotingCardManagerController {
 
 		LOGGER.debug("Received request to search voting card. [partialVotingCardId: {}]", partialVotingCardId);
 
-		return verificationCardService.searchVotingCard(partialVotingCardId);
+		return verificationCardService.searchVotingCard(partialVotingCardId, electionEventStateService.getConfiguredElectionEventIds());
 	}
 
 	/**
@@ -94,6 +99,8 @@ public class VotingCardManagerController {
 		validateUUID(votingCardId);
 
 		LOGGER.debug("Received request to block a voting card. [votingCardId: {}]", votingCardId);
+
+		checkElectionEventIsConfigured(verificationCardService.getVotingCard(votingCardId).electionEventId(), votingCardId);
 
 		final VotingCardDto blockedVotingCard = verificationCardService.blockVotingCard(votingCardId);
 
@@ -123,24 +130,33 @@ public class VotingCardManagerController {
 			LOGGER.debug("Received request to get used voting cards. [electionEventId: {}]", electionEventId);
 		}
 
-		if (!electionEventService.exists(electionEventId)) {
+		if (!electionEventService.exists(electionEventId) || !electionEventStateService.isConfigured(electionEventId)) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-					String.format("The election event id does not correspond to any existing event. [electionEventId: %s]", electionEventId));
+					String.format("The election event id does not correspond to any fully configured election event. [electionEventId: %s]",
+							electionEventId));
 		}
 
 		return verificationCardService.getUsedVotingCardsByElectionEventIdAndSinceUsageDateTime(electionEventId, usageDateTime);
 	}
 
 	/**
-	 * Lists all election events.
+	 * Lists the election events whose setup is complete.
 	 *
-	 * @return The list of all election events.
+	 * @return The list of configured election events.
 	 */
 	@GetMapping(value = "electionevents/")
 	public ImmutableList<ElectionEventDto> getAllElectionEvents() {
 
 		LOGGER.debug("Received request to get all election events.");
 
-		return electionEventContextService.retrieveAll();
+		return electionEventContextService.retrieveConfiguredElections();
+	}
+
+	private void checkElectionEventIsConfigured(final String electionEventId, final String votingCardId) {
+		if (!electionEventStateService.isConfigured(electionEventId)) {
+			throw new VerificationCardNotFoundException(
+					String.format("The voting card belongs to an election event that is not fully configured. [votingCardIdSearched: %s, "
+							+ "electionEventId: %s]", votingCardId, electionEventId));
+		}
 	}
 }

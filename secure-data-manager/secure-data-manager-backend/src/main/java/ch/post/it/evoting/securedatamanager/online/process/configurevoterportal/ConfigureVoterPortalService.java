@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.online.process.configurevoterportal;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.ELECTION_EVENT_ALREADY_CONFIGURED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.CONFIGURE_VOTER_PORTAL;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -83,6 +84,21 @@ public class ConfigureVoterPortalService {
 				.blockOptional();
 
 		return response.orElse(null);
+	}
+
+	public boolean isUploadAllowed(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final Optional<Boolean> response = webClientFactory.getWebClient(
+						String.format("Request for retrieving the voter portal configuration upload permission failed. [electionEventId: %s]",
+								electionEventId))
+				.get()
+				.uri(uriBuilder -> uriBuilder.path(
+						"api/v1/configuration/configurevoterportal/electionevent/{electionEventId}/uploadallowed").build(electionEventId))
+				.exchangeToMono(res -> res.statusCode() == HttpStatus.OK ? res.bodyToMono(Boolean.class) : Mono.<Boolean>empty())
+				.blockOptional();
+
+		return response.orElse(false);
 	}
 
 	public VoterPortalConfigPayload getVoterPortalConfigurationFromLocal(final String electionEventId) {
@@ -223,11 +239,12 @@ public class ConfigureVoterPortalService {
 						"api/v1/configuration/configurevoterportal/electionevent/{electionEventId}").build(electionEventId))
 				.body(Mono.just(voterPortalConfigPayload), VoterPortalConfigPayload.class)
 				.exchangeToMono(res -> {
-					if (res.statusCode() == HttpStatus.PRECONDITION_FAILED) {
-						throw new IllegalStateException(String.format("Invalid voter portal configuration. [electionEventId: %s]", electionEventId));
-					} else {
-						return res.toBodilessEntity();
-					}
+					checkState(res.statusCode() != HttpStatus.CONFLICT, ELECTION_EVENT_ALREADY_CONFIGURED_MESSAGE + " [electionEventId: %s]",
+							electionEventId);
+					checkState(res.statusCode() != HttpStatus.PRECONDITION_FAILED, "Invalid voter portal configuration. [electionEventId: %s]",
+							electionEventId);
+
+					return res.toBodilessEntity();
 				})
 				.block();
 		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());

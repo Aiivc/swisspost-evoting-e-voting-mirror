@@ -126,7 +126,7 @@
         }
 
         @if (emptyPositionCount() === 0) {
-            <p id="no-seats-available">
+            <p [id]="'no-seats-available-' + electionInformation().election.electionIdentification">
                 {{ 'listandcandidates.nomoreavailableseat.screenreader' | translate }}
             </p>
         }

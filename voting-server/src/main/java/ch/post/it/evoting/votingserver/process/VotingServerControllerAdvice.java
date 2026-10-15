@@ -35,6 +35,14 @@ public class VotingServerControllerAdvice {
 		return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
 	}
 
+	@ExceptionHandler(value = { ElectionEventAlreadyConfiguredException.class })
+	public ResponseEntity<Void> handleElectionEventAlreadyConfiguredException(final ServerHttpRequest serverHttpRequest,
+			final ElectionEventAlreadyConfiguredException exception) {
+		logInfo(serverHttpRequest, exception);
+
+		return new ResponseEntity<>(HttpStatus.CONFLICT);
+	}
+
 	@ExceptionHandler(value = { CompletionException.class })
 	public ResponseEntity<Void> handleCompletionException(final ServerHttpRequest serverHttpRequest, final CompletionException exception) {
 		logWarn(serverHttpRequest, exception);

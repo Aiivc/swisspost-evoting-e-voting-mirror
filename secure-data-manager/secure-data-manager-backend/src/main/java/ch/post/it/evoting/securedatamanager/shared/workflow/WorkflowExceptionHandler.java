@@ -9,13 +9,13 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_READ_
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_MISSING_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DOWNLOAD_UNSUCCESSFUL_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.ELECTION_EVENT_ALREADY_CONFIGURED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.FAILED_TO_CREATE_XML_OUTPUT_FILE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.GET_STATUS_UNSUCCESSFUL_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_STEP_NOT_EXIST_MESSAGE;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.MIX_BALLOT_BOX_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.MIXING_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.PAYLOAD_SIGNATURE_IS_INVALID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.START_ONLINE_MIXING_FAILED_MESSAGE;
@@ -26,6 +26,7 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExcep
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.BALLOT_BOX_NOT_CLOSED;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CHECK_ZIP_PASSWORD;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CONFIGURATION_ANONYMIZED_MISSING;
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CONFIGURE_VOTER_PORTAL_ALREADY_CONFIGURED;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CONFIGURE_VOTER_PORTAL_INVALID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CONNECTION_ERROR;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.DEFAULT;
@@ -68,7 +69,7 @@ public class WorkflowExceptionHandler {
 			case DOWNLOAD, DOWNLOAD_BALLOT_BOX -> handleConnectionException(toCheck, DOWNLOAD_UNSUCCESSFUL_MESSAGE);
 			// case GENERATE treated in default
 			case GENERATE_PRINT_FILE -> handleGeneratePrintFileException(toCheck);
-			case CONFIGURE_VOTER_PORTAL -> handleInvalidConfigureVoterPortalException(toCheck);
+			case CONFIGURE_VOTER_PORTAL -> handleConfigureVoterPortalException(toCheck);
 			case UPLOAD_CONFIGURATION_1, UPLOAD_CONFIGURATION_2 -> handleConnectionException(toCheck, UNSUCCESSFUL_RESPONSE_MESSAGE);
 			case MIX_DOWNLOAD -> handleMixBallotBoxException(toCheck);
 			case MIX_BALLOT_BOX -> handleMixBallotBoxException(toCheck);
@@ -77,11 +78,14 @@ public class WorkflowExceptionHandler {
 		};
 	}
 
-	private WorkflowExceptionCode handleInvalidConfigureVoterPortalException(final Throwable toCheck) {
-		if (toCheck instanceof IllegalStateException) {
-			return CONFIGURE_VOTER_PORTAL_INVALID;
-		}
-		return DEFAULT;
+	private WorkflowExceptionCode handleConfigureVoterPortalException(final Throwable toCheck) {
+		return switch (toCheck) {
+			case final IllegalStateException e
+					when e.getMessage() != null && e.getMessage().startsWith(ELECTION_EVENT_ALREADY_CONFIGURED_MESSAGE) ->
+					CONFIGURE_VOTER_PORTAL_ALREADY_CONFIGURED;
+			case final IllegalStateException _ -> CONFIGURE_VOTER_PORTAL_INVALID;
+			default -> DEFAULT;
+		};
 	}
 
 	private WorkflowExceptionCode handlePreComputeException(final Throwable toCheck) {

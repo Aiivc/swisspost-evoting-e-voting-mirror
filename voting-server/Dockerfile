@@ -11,6 +11,6 @@ COPY ${JAR_FILE} /home/evote/voting-server.jar
 RUN chown -R evote:evote /home/evote/
 
 USER evote
-CMD java -Dloader.path="libs" -jar voting-server.jar
+CMD ["java", "-Dloader.path=libs", "-jar", "voting-server.jar"]
 
 HEALTHCHECK --timeout=3s --retries=4 CMD curl --noproxy localhost -fk http://localhost:${SERVER_PORT}/vs-ws-rest/actuator/health | grep UP || exit 1

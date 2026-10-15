@@ -1,7 +1,15 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    ElementRef,
+    input,
+    output,
+    viewChild,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { AnswerComponent } from '@vp/voter-portal-ui-components';
@@ -15,6 +23,8 @@ import { ElectionInformation, TranslateTextPipe } from 'e-voting-libraries-ui-ki
     imports: [TranslateTextPipe, TranslatePipe, AnswerComponent, IconComponent],
 })
 export class ModalCandidateSelectorComponent {
+    private readonly candidateInput = viewChild<ElementRef<HTMLInputElement>>('input');
+
     readonly electionInformation = input.required<ElectionInformation>();
     readonly candidateId = input.required<string>();
     readonly allChosenCandidates = input.required<ChosenCandidate[]>();
@@ -73,8 +83,14 @@ export class ModalCandidateSelectorComponent {
 
     readonly selectionFullMessageId = computed(() => `${this.messageId()}-selection-full`);
 
+    readonly accumulationId = computed(() => `accumulation-${this.candidateId()}`);
+
     readonly describedBy = computed(() => {
         const ids: string[] = [];
+
+        if (this.accumulationCount() > 1) {
+            ids.push(this.accumulationId());
+        }
 
         if (this.isReadonly()) {
             ids.push(this.alreadySelectedMessageId());
@@ -90,4 +106,12 @@ export class ModalCandidateSelectorComponent {
 
         return ids.length > 0 ? ids.join(' ') : null;
     });
+
+    accumulate() {
+        this.accumulateChange.emit();
+
+        setTimeout(() => {
+            this.candidateInput()?.nativeElement.focus();
+        });
+    }
 }

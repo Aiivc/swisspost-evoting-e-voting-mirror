@@ -3,12 +3,12 @@
  */
 import { NgTemplateOutlet } from '@angular/common';
 import {
+    ChangeDetectionStrategy,
     Component,
     contentChild,
     inject,
     input,
     TemplateRef,
-    ChangeDetectionStrategy,
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { AccordionComponent } from '@vp/shared-ui-components';

@@ -86,7 +86,13 @@
         <!--		OnWarning-->
         <i onWarning aria-hidden="true" class="bi-exclamation-triangle-fill text-warning"></i>
 
-        @if (!isAllSynchronized && isAllFounded && this.voterPortalConfigJson) {
+        @if (isModificationNotAllowed) {
+            <p aria-live="polite" onWarning>
+                {{
+                    'configureVoterPortal.pageActions.warning.MODIFICATION_NOT_ALLOWED' | translate
+                }}
+            </p>
+        } @else if (!isAllSynchronized && isAllFounded && this.voterPortalConfigJson) {
             <p aria-live="polite" onWarning>
                 {{ 'configureVoterPortal.pageActions.warning.NOT_SYNCHRONIZED' | translate }}
             </p>

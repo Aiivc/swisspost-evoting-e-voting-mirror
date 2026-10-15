@@ -1,5 +1,33 @@
 # Changelog
 
+## Release 1.6.2
+
+Release 1.6.2 includes the following functionalities and improvements:
+
+* [Voter Portal] Various usability improvements, text adaptations, and bug fixes.
+* [Voter Portal] Accessibility improvements.
+* [Voting Client] Derived the voter credential id and the base authentication challenge once per session.
+* [Voting Client] Added a PrepareVote phase to speed up the sending of the vote.
+* [Voting Client] Aligned the ProcessAbstentionChoiceReturnCodes and GetDecryptedAbstentionVector algorithms with the specification.
+* [Voting Client] Fixed the exponent length check in the WriteInToInteger algorithm. This addresses [GitLab #77 / #YWH-PGM2323-490](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/work_items/77).
+* [Secure Data Manager] Assigned votes to counting circles in the eCH-0222 file using the signed ballot box description.
+* [Secure Data Manager] Added an identifier validator for the configuration XML.
+* [Secure Data Manager] Split the password creation and confirmation (constitute and partial decrypt) into two steps.
+* [Secure Data Manager, Voting Server] Fixed upload errors (Error 500) of the Return Codes Mapping Table by chunking the upload.
+* [Secure Data Manager] Improved the performance of the CCR exponentiation proofs verification through better parallelization and more efficient payload loading.
+* [Secure Data Manager] Hardened the handling of application settings against property injection (feedback from Orange Cyberdefense).
+* [Secure Data Manager, File Cryptor] Improved the streamable symmetric encryption with better handling of stream exceptions and explicit file checks (feedback from Thomas Haines and Aleksander Essex).
+* [Secure Data Manager] Prevented progress streaming failures from blocking the workflow step completion.
+* [Voting Server] Restricted the setup endpoints to the setup phase. This addresses [GitLab #81 / #YWH-PGM44388-9](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/work_items/81).
+* [Voting Server] Improved the graceful handling of an identical vote being sent twice.
+* [Voting Server] Fixed an inconsistency in the upload of the long vote cast return codes allow list by adding the missing signature. This addresses [GitLab #77 / #YWH-PGM2323-502](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/work_items/77).
+* [Voting Server] Added the authentication challenge verification to idempotent confirmation requests.
+* [Voting Server] Prevented repeated uploads of the voter portal configuration in production, with a controlled exception mechanism. This addresses [GitLab #81 / #YWH-PGM44388-7](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/work_items/81).
+* [Control Components] Removed the response payload from the command table.
+* Improved the graceful shutdown of the Spring Boot applications.
+* Various small improvements and bug fixes.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.6.1
 
 Release 1.6.1 includes the following functionalities and improvements:
@@ -12,7 +40,8 @@ Release 1.6.1 includes the following functionalities and improvements:
 * [Secure Data Manager] Improved performance with fixed-base exponentiations in the GenCMTable and VerifyCCRExponentiationProofs algorithms.
 * [Secure Data Manager] Minor UX improvements.
 * [Voting Server] Removed VMGJ cache support.
-* [Control Components] Hardened the GqGroup cache.
+* [Control Components] Hardened the GqGroup cache. This addresses [GitLab #81 / #YWH-PGM2323-1597](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/work_items/81).
+* [Voting Server] Improved context validation in the sendVote endpoint. This addresses [GitLab #81 / #YWH-PGM2323-1732](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/work_items/81).
 * [Control Components] Improved the Dispute Resolution process.
 * [Voting Client] Made message interpolation in checkArgument lazy for improved performance.
 * Various small improvements and bug fixes.

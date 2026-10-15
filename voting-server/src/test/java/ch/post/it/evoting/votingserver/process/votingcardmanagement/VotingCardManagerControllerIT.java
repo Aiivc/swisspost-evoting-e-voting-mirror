@@ -4,9 +4,13 @@
 package ch.post.it.evoting.votingserver.process.votingcardmanagement;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
@@ -19,6 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
@@ -34,6 +39,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
@@ -43,6 +49,7 @@ import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantServi
 import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 import ch.post.it.evoting.votingserver.process.ElectionEventContextService;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 
 @DisplayName("Given request to the Voting Card Manager API to")
@@ -71,6 +78,9 @@ class VotingCardManagerControllerIT {
 
 	@MockitoBean
 	private VerificationCardService verificationCardService;
+
+	@MockitoBean
+	private ElectionEventStateService electionEventStateService;
 
 	@MockitoBean
 	private ContextHolder contextHolder;
@@ -115,7 +125,8 @@ class VotingCardManagerControllerIT {
 					.collect(toImmutableList());
 			final String votingCardId = votingCards.get(0).votingCardId();
 
-			when(verificationCardService.searchVotingCard(votingCardId)).thenReturn(
+			when(electionEventStateService.getConfiguredElectionEventIds()).thenReturn(ImmutableSet.of(electionEvenId));
+			when(verificationCardService.searchVotingCard(votingCardId, ImmutableSet.of(electionEvenId))).thenReturn(
 					new VotingCardSearchDto(
 							votingCards.subList(0, LIMIT),
 							new VotingCardSearchDto.Metadata(LIMIT, votingCards.size())
@@ -143,7 +154,8 @@ class VotingCardManagerControllerIT {
 		void searchHappyPathEmptyResults() {
 			final String votingCardId = uuidGenerator.generate();
 
-			when(verificationCardService.searchVotingCard(votingCardId)).thenReturn(
+			when(electionEventStateService.getConfiguredElectionEventIds()).thenReturn(ImmutableSet.emptySet());
+			when(verificationCardService.searchVotingCard(votingCardId, ImmutableSet.emptySet())).thenReturn(
 					new VotingCardSearchDto(
 							ImmutableList.of(),
 							new VotingCardSearchDto.Metadata(LIMIT, 0)
@@ -176,6 +188,44 @@ class VotingCardManagerControllerIT {
 					.exchange()
 					.expectStatus().isEqualTo(HttpStatus.PRECONDITION_FAILED);
 		}
+
+		@DisplayName("only searches within the election events whose setup is complete")
+		@Test
+		void searchOmitsVotingCardsOfNonConfiguredElectionEvents() {
+			final String configuredElectionEventId = uuidGenerator.generate();
+			final String initialElectionEventId = uuidGenerator.generate();
+
+			final VotingCardDto configuredVotingCard = new VotingCardDto(configuredElectionEventId, uuidGenerator.generate(),
+					uuidGenerator.generate(), uuidGenerator.generate(), VerificationCardState.CONFIRMED, LocalDateTimeUtils.now());
+
+			final String partialVotingCardId = configuredVotingCard.votingCardId();
+			when(electionEventStateService.getConfiguredElectionEventIds()).thenReturn(ImmutableSet.of(configuredElectionEventId));
+			when(verificationCardService.searchVotingCard(partialVotingCardId, ImmutableSet.of(configuredElectionEventId))).thenReturn(
+					new VotingCardSearchDto(
+							ImmutableList.of(configuredVotingCard),
+							new VotingCardSearchDto.Metadata(LIMIT, 1)
+					)
+			);
+
+			final String jsonResult = webTestClient
+					.get()
+					.uri(UriComponentsBuilder.fromUriString(BASE_API + "/votingcards/?partialVotingCardId=" + partialVotingCardId).toUriString())
+					.header(HEADER_TENANT_ID, TENANT_ID)
+					.exchange()
+					.expectStatus().isOk()
+					.returnResult(String.class)
+					.getResponseBody()
+					.blockFirst();
+
+			final VotingCardSearchDto votingCardSearchDto = jsonMapper.readValue(jsonResult, new TypeReference<>() {
+			});
+
+			assertEquals(ImmutableList.of(configuredVotingCard), votingCardSearchDto.votingCards());
+
+			final ArgumentCaptor<ImmutableSet<String>> electionEventIdsCaptor = ArgumentCaptor.captor();
+			verify(verificationCardService).searchVotingCard(eq(partialVotingCardId), electionEventIdsCaptor.capture());
+			assertFalse(electionEventIdsCaptor.getValue().contains(initialElectionEventId));
+		}
 	}
 
 	@DisplayName("get the used voting cards of an election event")
@@ -187,6 +237,7 @@ class VotingCardManagerControllerIT {
 		@BeforeEach
 		void setUp() {
 			when(electionEventService.exists(electionEventId)).thenReturn(true);
+			when(electionEventStateService.isConfigured(electionEventId)).thenReturn(true);
 			when(tenantService.existTenant(TENANT_ID)).thenReturn(true);
 		}
 
@@ -298,6 +349,22 @@ class VotingCardManagerControllerIT {
 					.isNotFound());
 		}
 
+		@DisplayName("with an election event whose setup is not complete returns 404")
+		@Test
+		void usedVotingCardsOfNonConfiguredElectionEvent() {
+			when(electionEventStateService.isConfigured(electionEventId)).thenReturn(false);
+
+			final String URL = String.format(targetUrl, electionEventId);
+
+			assertNotNull(webTestClient
+					.get()
+					.uri(URL)
+					.header(HEADER_TENANT_ID, TENANT_ID)
+					.exchange()
+					.expectStatus()
+					.isNotFound());
+		}
+
 		@DisplayName("with an invalid election event id returns 412")
 		@Test
 		void electionEventIdInvalid() {
@@ -346,6 +413,7 @@ class VotingCardManagerControllerIT {
 			);
 
 			when(verificationCardService.getVotingCard(votingCardId)).thenReturn(votingCardDto);
+			when(electionEventStateService.isConfigured(votingCardDto.electionEventId())).thenReturn(true);
 
 			final String retrievedJson = webTestClient
 					.get()
@@ -360,6 +428,29 @@ class VotingCardManagerControllerIT {
 			final VotingCardDto retrievedVotingCard = jsonMapper.readValue(retrievedJson, VotingCardDto.class);
 
 			assertEquals(votingCardDto, retrievedVotingCard);
+		}
+
+		@DisplayName("of an election event whose setup is not complete returns 404")
+		@Test
+		void getVotingCardOfNonConfiguredElectionEvent() {
+			final VotingCardDto votingCardDto = new VotingCardDto(
+					uuidGenerator.generate(),
+					uuidGenerator.generate(),
+					uuidGenerator.generate(),
+					votingCardId,
+					VerificationCardState.CONFIRMED,
+					LocalDateTimeUtils.now()
+			);
+
+			when(verificationCardService.getVotingCard(votingCardId)).thenReturn(votingCardDto);
+			when(electionEventStateService.isConfigured(votingCardDto.electionEventId())).thenReturn(false);
+
+			assertNotNull(webTestClient
+					.get()
+					.uri(String.format(targetUrl, votingCardId))
+					.header(HEADER_TENANT_ID, TENANT_ID)
+					.exchange()
+					.expectStatus().isNotFound());
 		}
 
 		@DisplayName("with a non-existing voting card id returns 404")
@@ -401,6 +492,8 @@ class VotingCardManagerControllerIT {
 			final VotingCardDto votingCardDto = new VotingCardDto(uuidGenerator.generate(), uuidGenerator.generate(), uuidGenerator.generate(),
 					votingCardId, VerificationCardState.BLOCKED, LocalDateTimeUtils.now());
 
+			when(verificationCardService.getVotingCard(votingCardId)).thenReturn(votingCardDto);
+			when(electionEventStateService.isConfigured(votingCardDto.electionEventId())).thenReturn(true);
 			when(verificationCardService.blockVotingCard(votingCardId)).thenReturn(votingCardDto);
 
 			webTestClient
@@ -409,6 +502,25 @@ class VotingCardManagerControllerIT {
 					.header(HEADER_TENANT_ID, TENANT_ID)
 					.exchange()
 					.expectStatus().isOk();
+		}
+
+		@DisplayName("of an election event whose setup is not complete returns 404 and does not block")
+		@Test
+		void blockVotingCardOfNonConfiguredElectionEvent() {
+			final VotingCardDto votingCardDto = new VotingCardDto(uuidGenerator.generate(), uuidGenerator.generate(), uuidGenerator.generate(),
+					votingCardId, VerificationCardState.SENT, LocalDateTimeUtils.now());
+
+			when(verificationCardService.getVotingCard(votingCardId)).thenReturn(votingCardDto);
+			when(electionEventStateService.isConfigured(votingCardDto.electionEventId())).thenReturn(false);
+
+			assertNotNull(webTestClient
+					.put()
+					.uri(String.format(targetUrl, votingCardId))
+					.header(HEADER_TENANT_ID, TENANT_ID)
+					.exchange()
+					.expectStatus().isNotFound());
+
+			verify(verificationCardService, never()).blockVotingCard(votingCardId);
 		}
 
 		@DisplayName("with an invalid voting card id returns 412")
@@ -427,7 +539,7 @@ class VotingCardManagerControllerIT {
 		@DisplayName("with a non-existing voting card id returns 404")
 		@Test
 		void votingCardNotFound() {
-			doThrow(new VerificationCardNotFoundException("")).when(verificationCardService).blockVotingCard(votingCardId);
+			doThrow(new VerificationCardNotFoundException("")).when(verificationCardService).getVotingCard(votingCardId);
 
 			assertNotNull(webTestClient
 					.put()
@@ -440,6 +552,11 @@ class VotingCardManagerControllerIT {
 		@DisplayName("with a voting card whose status does not allow blocking returns 409")
 		@Test
 		void invalidState() {
+			final VotingCardDto votingCardDto = new VotingCardDto(uuidGenerator.generate(), uuidGenerator.generate(), uuidGenerator.generate(),
+					votingCardId, VerificationCardState.CONFIRMED, LocalDateTimeUtils.now());
+
+			when(verificationCardService.getVotingCard(votingCardId)).thenReturn(votingCardDto);
+			when(electionEventStateService.isConfigured(votingCardDto.electionEventId())).thenReturn(true);
 			doThrow(new InvalidVerificationCardStateException(votingCardId, VerificationCardState.CONFIRMED))
 					.when(verificationCardService).blockVotingCard(votingCardId);
 
@@ -467,7 +584,7 @@ class VotingCardManagerControllerIT {
 					new ElectionEventDto(uuidGenerator.generate(), "Alias2", "Description2", startTime, finishTime)
 			);
 
-			when(electionEventContextService.retrieveAll()).thenReturn(electionEvents);
+			when(electionEventContextService.retrieveConfiguredElections()).thenReturn(electionEvents);
 
 			final String retrievedJson = webTestClient
 					.get()
@@ -488,7 +605,7 @@ class VotingCardManagerControllerIT {
 		@DisplayName("without any known election events returns successfully")
 		@Test
 		void happyPathEmptyResults() {
-			when(electionEventContextService.retrieveAll()).thenReturn(ImmutableList.of());
+			when(electionEventContextService.retrieveConfiguredElections()).thenReturn(ImmutableList.of());
 
 			final String retrievedJson = webTestClient
 					.get()

@@ -2,7 +2,7 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
-<div class="modal-header">
+<div class="modal-header" #header>
     <div>
         <h1 class="h4 modal-title" ngbAutofocus tabindex="-1">{{ title() }}</h1>
         @if (subtitle(); as sub) {
@@ -37,34 +37,45 @@
                         <ng-content select="[search]" />
                     </div>
 
-                    <button
-                        type="button"
-                        class="btn selection-modal-filters-toggle d-lg-none"
-                        [class.btn-outline-dark]="!activeFilterCount()"
-                        [class.btn-outline-primary]="activeFilterCount()"
-                        [class.open]="!isCollapsed()"
-                        (click)="collapse.toggle()"
-                        [attr.aria-expanded]="!isCollapsed()"
-                        aria-controls="collapseExample"
-                    >
-                        <vp-icon name="sliders2"></vp-icon>
-                        <span aria-hidden="true">
-                            {{ 'common.filter' | translate }}
-                            @if (activeFilterCount(); as count) {
-                                ({{ count }})
-                            }
-                        </span>
-                        <span class="visually-hidden">{{
-                            (isCollapsed() ? 'common.showFilters' : 'common.hideFilters')
-                                | translate
-                        }}</span>
-                        <vp-icon name="chevron-down"></vp-icon>
-                    </button>
+                    @if (hasFilters()) {
+                        <button
+                            type="button"
+                            class="btn selection-modal-filters-toggle d-lg-none"
+                            [class.btn-outline-dark]="!activeFilterCount()"
+                            [class.btn-outline-primary]="activeFilterCount()"
+                            [class.open]="!isCollapsed()"
+                            (click)="collapse.toggle()"
+                            [attr.aria-expanded]="!isCollapsed()"
+                            aria-controls="filterCollapse"
+                        >
+                            <vp-icon name="sliders2"></vp-icon>
+                            <span aria-hidden="true">
+                                {{ 'common.filter' | translate }}
+                                @if (activeFilterCount(); as count) {
+                                    <span aria-hidden="true">({{ count }})</span>
+                                    <span class="visually-hidden">
+                                        {{ 'common.activefiltercount' | translate: { count } }}
+                                    </span>
+                                }
+                            </span>
+                            <span class="visually-hidden">{{
+                                (isCollapsed() ? 'common.showFilters' : 'common.hideFilters')
+                                    | translate
+                            }}</span>
+                            <vp-icon name="chevron-down"></vp-icon>
+                        </button>
+                    }
                 </div>
 
-                <div #collapse="ngbCollapse" [(ngbCollapse)]="isCollapsed" class="w-100 d-lg-block">
+                <div
+                    #filterCollapse
+                    #collapse="ngbCollapse"
+                    [(ngbCollapse)]="isCollapsed"
+                    id="filterCollapse"
+                    class="w-100 d-lg-block"
+                >
                     <div
-                        #filtersSlot
+                        #filterContent
                         class="d-flex flex-column pt-3 pt-lg-0 gap-3 gap-lg-0"
                         (input)="updateActiveFilterCount()"
                         (change)="updateActiveFilterCount()"
@@ -84,21 +95,20 @@
     </div>
 </div>
 
-<div class="modal-footer flex-row-reverse">
-    <button class="btn btn-dark order-md-0" type="submit" form="selection-form">
+<div
+    class="modal-footer flex-column flex-sm-row-reverse align-items-stretch align-items-sm-center justify-content-between"
+    #footer
+>
+    <button class="btn btn-dark order-sm-0" type="submit" form="selection-form">
         {{ 'common.confirm' | translate }}
     </button>
 
-    <button (click)="activeModal.dismiss()" class="btn btn-outline-dark order-md-2" type="button">
+    <button (click)="activeModal.dismiss()" class="btn btn-outline-dark order-sm-2" type="button">
         {{ 'common.cancel' | translate }}
     </button>
 
     @if (footerMessage(); as message) {
-        <p
-            aria-live="polite"
-            aria-atomic="true"
-            class="text-primary order-md-1 flex-grow-1 text-center"
-        >
+        <p aria-live="polite" aria-atomic="true" class="text-primary order-sm-1 text-center">
             {{ message }}
         </p>
     }

@@ -3,12 +3,12 @@
   -->
 
 <vp-selection-modal [title]="'listselection.title' | translate" (confirm)="closeModal()">
-    <ng-content search>
+    <ng-container search>
         <h3 class="selection-modal-filter-title">
             <vp-icon name="search"></vp-icon>
 
             <label class="form-label" for="list-search--term">
-                {{ 'listselection.namefilter.search' | translate }}
+                {{ 'listselection.namefilter.label' | translate }}
             </label>
         </h3>
 
@@ -20,13 +20,13 @@
                 id="list-search--term"
                 (input)="searchTerm.set(searchTermInput.value)"
                 ngModel
-                placeholder="{{ 'listselection.namefilter.label' | translate }}"
+                placeholder="{{ 'listselection.namefilter.search' | translate }}"
                 type="text"
             />
         </vp-clearable-input>
-    </ng-content>
+    </ng-container>
 
-    <ng-content filters>
+    <ng-container filters>
         @if (electionInformation.listUnions.length !== 0) {
             <h3 class="selection-modal-filter-title visually-hidden">
                 {{ 'listandcandidates.chooselist.display' | translate }}
@@ -40,6 +40,7 @@
                     role="switch"
                     [attr.aria-checked]="showUnions"
                     [(ngModel)]="showUnions"
+                    [ngModelOptions]="{ standalone: true }"
                     type="checkbox"
                 />
                 <label class="form-check-label" for="list-search--show-connections">
@@ -47,16 +48,7 @@
                 </label>
             </div>
         }
-    </ng-content>
-
-    <h2 class="visually-hidden">
-        {{
-            (searchResults().term
-                ? 'listselection.searchresults.title'
-                : 'listselection.searchresults.title.nosearch'
-            ) | translate
-        }}
-    </h2>
+    </ng-container>
 
     <output aria-live="polite" class="visually-hidden" id="resultCount">
         <!-- no search -->
@@ -75,7 +67,11 @@
         }
     </output>
 
-    <ul class="list-group list-group-flush">
+    <fieldset class="list-group list-group-flush">
+        <legend class="visually-hidden">
+            <h2>{{ 'listselection.searchresults.title' | translate }}</h2>
+        </legend>
+
         @if (emptyListPosition === 'START') {
             <ng-container
                 [ngTemplateOutlet]="listTemplate"
@@ -101,15 +97,14 @@
             @let wasPreviouslySelected =
                 list.listIdentification === currentList?.listIdentification;
 
-            <li class="list-group-item">
-                <vp-modal-list-selector
-                    [electionInformation]="electionInformation"
-                    [list]="list"
-                    [showDetails]="showUnions"
-                    [wasPreviouslySelected]="wasPreviouslySelected"
-                    (selectedChange)="newList = list"
-                />
-            </li>
+            <vp-modal-list-selector
+                class="list-group-item"
+                [electionInformation]="electionInformation"
+                [list]="list"
+                [showDetails]="showUnions"
+                [wasPreviouslySelected]="wasPreviouslySelected"
+                (selectedChange)="newList = list"
+            />
         </ng-template>
-    </ul>
+    </fieldset>
 </vp-selection-modal>

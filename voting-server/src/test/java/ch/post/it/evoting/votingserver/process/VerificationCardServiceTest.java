@@ -7,9 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
@@ -24,9 +30,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.data.domain.Limit;
 import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -60,6 +68,7 @@ class VerificationCardServiceTest {
 	private String credentialId;
 	private String votingCardId;
 	private String partialVotingCardId;
+	private String electionEventId;
 
 	@BeforeAll
 	static void setupAll() {
@@ -68,7 +77,8 @@ class VerificationCardServiceTest {
 		verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
 		final ElectionEventRepository electionEventRepository = mock(ElectionEventRepository.class);
-		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
+		final ElectionEventStateRepository electionEventStateRepository = mock(ElectionEventStateRepository.class);
+		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository, electionEventStateRepository);
 		final JsonMapper jsonMapper = DomainJsonMapper.getNewInstance();
 		final BallotBoxRepository ballotBoxRepository = mock(BallotBoxRepository.class);
 		final BallotBoxService ballotBoxService = spy(
@@ -84,7 +94,7 @@ class VerificationCardServiceTest {
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity(verificationCardId);
 		doReturn(Optional.of(verificationCardStateEntity)).when(verificationCardStateRepository).findById(verificationCardId);
 
-		final String electionEventId = uuidGenerator.generate();
+		electionEventId = uuidGenerator.generate();
 		final String verificationCardSetId = uuidGenerator.generate();
 		final String ballotBoxId = uuidGenerator.generate();
 		credentialId = uuidGenerator.generate();
@@ -104,7 +114,7 @@ class VerificationCardServiceTest {
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findByVotingCardId(votingCardId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findByCredentialId(credentialId);
 		doReturn(List.of(verificationCardEntity)).when(verificationCardRepository)
-				.findTop5ByVotingCardIdStartsWithOrderByVotingCardIdAsc(partialVotingCardId);
+				.findByVotingCardIdStartsWithAndElectionEventIdIn(eq(partialVotingCardId), anyCollection(), any(Limit.class));
 	}
 
 	@Nested
@@ -382,9 +392,11 @@ class VerificationCardServiceTest {
 		void searchVotingCardWhenMoreMatchingThanLimitReturns() {
 			final long totalCount = 6L;
 
-			doReturn(totalCount).when(verificationCardRepository).countAllByVotingCardIdStartsWith(partialVotingCardId);
+			doReturn(totalCount).when(verificationCardRepository)
+					.countAllByVotingCardIdStartsWithAndElectionEventIdIn(eq(partialVotingCardId), anyCollection());
 
-			final VotingCardSearchDto votingCardSearchDto = assertDoesNotThrow(() -> verificationCardService.searchVotingCard(partialVotingCardId));
+			final VotingCardSearchDto votingCardSearchDto = assertDoesNotThrow(
+					() -> verificationCardService.searchVotingCard(partialVotingCardId, ImmutableSet.of(electionEventId)));
 
 			assertFalse(votingCardSearchDto.votingCards().isEmpty());
 			assertEquals(votingCardLimit, votingCardSearchDto.metadata().limit());
@@ -395,14 +407,34 @@ class VerificationCardServiceTest {
 		@DisplayName("with valid argument returns list of matching voting cards")
 		void searchVotingCardWithValidArgumentReturns() {
 			final long totalCount = 1L;
-			doReturn(totalCount).when(verificationCardRepository).countAllByVotingCardIdStartsWith(partialVotingCardId);
+			doReturn(totalCount).when(verificationCardRepository)
+					.countAllByVotingCardIdStartsWithAndElectionEventIdIn(eq(partialVotingCardId), anyCollection());
 
-			final VotingCardSearchDto votingCardSearchDto = assertDoesNotThrow(() -> verificationCardService.searchVotingCard(partialVotingCardId));
+			final VotingCardSearchDto votingCardSearchDto = assertDoesNotThrow(
+					() -> verificationCardService.searchVotingCard(partialVotingCardId, ImmutableSet.of(electionEventId)));
 
 			assertEquals(1, votingCardSearchDto.votingCards().size());
 			assertEquals(votingCardId, votingCardSearchDto.votingCards().get(0).votingCardId());
 			assertEquals(votingCardLimit, votingCardSearchDto.metadata().limit());
 			assertEquals(totalCount, votingCardSearchDto.metadata().totalCount());
+		}
+
+		@Test
+		@DisplayName("with no election event returns nothing and does not query the database")
+		void searchVotingCardWithoutElectionEventReturnsEmpty() {
+			final VotingCardSearchDto votingCardSearchDto = assertDoesNotThrow(
+					() -> verificationCardService.searchVotingCard(partialVotingCardId, ImmutableSet.emptySet()));
+
+			assertTrue(votingCardSearchDto.votingCards().isEmpty());
+			assertEquals(0, votingCardSearchDto.metadata().totalCount());
+			verify(verificationCardRepository, never())
+					.countAllByVotingCardIdStartsWithAndElectionEventIdIn(any(), anyCollection());
+		}
+
+		@Test
+		@DisplayName("with null election events throws NullPointerException")
+		void searchVotingCardWithNullElectionEventsThrows() {
+			assertThrows(NullPointerException.class, () -> verificationCardService.searchVotingCard(partialVotingCardId, null));
 		}
 	}
 }

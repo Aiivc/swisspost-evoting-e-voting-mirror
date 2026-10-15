@@ -6,7 +6,10 @@ package ch.post.it.evoting.votingserver.process.configuration.upload;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -35,6 +38,7 @@ import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.idempotence.IdempotentExecution;
 import ch.post.it.evoting.votingserver.idempotence.IdempotentExecutionRepository;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 import ch.post.it.evoting.votingserver.process.ReturnCodesMappingTableService;
 
 @DisplayName("UploadReturnCodesMappingTableController")
@@ -46,6 +50,7 @@ class UploadReturnCodesMappingTableControllerTest {
 	private static SignatureKeystore<Alias> signatureKeystoreService;
 	private static IdempotentExecutionRepository idempotentExecutionRepository;
 	private static ReturnCodesMappingTableService returnCodesMappingTableService;
+	private static ElectionEventStateService electionEventStateService;
 	private static UploadReturnCodesMappingTableController uploadReturnCodesMappingTableController;
 
 	@BeforeAll
@@ -57,8 +62,9 @@ class UploadReturnCodesMappingTableControllerTest {
 				idempotentExecutionRepository
 		);
 		returnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
+		electionEventStateService = mock(ElectionEventStateService.class);
 		uploadReturnCodesMappingTableController = new UploadReturnCodesMappingTableController(
-				signatureKeystoreService, returnCodesMappingTableService, idempotenceService);
+				signatureKeystoreService, returnCodesMappingTableService, idempotenceService, electionEventStateService);
 
 		final InputStream returnCodesMappingTablePayloadInputStream = UploadReturnCodesMappingTableControllerTest.class.getResourceAsStream(
 				"/process/returnCodesMappingTableResourceTest/setupComponentCMTablePayload.0.json");
@@ -126,5 +132,21 @@ class UploadReturnCodesMappingTableControllerTest {
 				electionEventId, verificationCardSetId);
 
 		assertEquals(errorMessage, exception.getMessage());
+	}
+
+	@Test
+	@DisplayName("calling save outside the setup phase is refused before the body is consumed")
+	void saveReturnCodesMappingTableOutsideSetupPhaseThrows() {
+		reset(returnCodesMappingTableService);
+		doThrow(new IllegalStateException("The election event is not in the setup phase.")).when(electionEventStateService)
+				.checkInSetupPhase(electionEventId);
+
+		final Flux<SetupComponentCMTablePayload> setupComponentCMTablePayloadFlux = Flux.just(setupComponentCMTablePayload);
+
+		assertThrows(IllegalStateException.class,
+				() -> uploadReturnCodesMappingTableController.upload(electionEventId, verificationCardSetId, setupComponentCMTablePayloadFlux));
+
+		verify(returnCodesMappingTableService, never()).save(any());
+		reset(electionEventStateService);
 	}
 }

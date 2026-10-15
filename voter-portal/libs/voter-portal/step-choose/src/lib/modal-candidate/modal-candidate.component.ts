@@ -12,12 +12,16 @@ import {
     viewChild,
     WritableSignal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
-import { ClearableInputComponent, SelectionModalComponent } from '@vp/voter-portal-ui-components';
+import {
+    ClearableInputComponent,
+    ListDetailsComponent,
+    SelectionModalComponent,
+} from '@vp/voter-portal-ui-components';
 import { normalizeForSearch } from '@vp/voter-portal-util-helpers';
 import {
     Candidate,
@@ -28,7 +32,7 @@ import {
     List,
     TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { map } from 'rxjs/operators';
+import { debounceTime, map } from 'rxjs/operators';
 import { ModalCandidateSelectorComponent } from '../modal-candidate-selector/modal-candidate-selector.component';
 import { WriteInInputComponent } from '../write-in-input/write-in-input.component';
 import { WriteInSelectorComponent } from '../write-in-selector/write-in-selector.component';
@@ -44,6 +48,7 @@ import { WriteInSelectorComponent } from '../write-in-selector/write-in-selector
         FormsModule,
         SelectionModalComponent,
         ClearableInputComponent,
+        ListDetailsComponent,
         IconComponent,
         ModalCandidateSelectorComponent,
         WriteInInputComponent,
@@ -72,9 +77,10 @@ export class ModalCandidateComponent implements AfterContentInit {
 
     addedCandidates: WritableSignal<ChosenCandidate[]> = signal([]);
     readonly writeInOptions = signal<{ text: string; selected: boolean }[]>([]);
+    readonly showUnions = signal(false);
 
-    private candidatesByList?: Map<List, ChosenCandidate[]>;
-    private sortedCandidates: ChosenCandidate[] = [];
+    private readonly candidatesByList = signal<Map<List, ChosenCandidate[]> | undefined>(undefined);
+    private readonly sortedCandidates = signal<ChosenCandidate[]>([]);
 
     private readonly translateTextPipe = inject(TranslateTextPipe);
     private readonly filterValues = toSignal(
@@ -103,16 +109,26 @@ export class ModalCandidateComponent implements AfterContentInit {
 
     readonly filteredCandidates = computed(() => {
         const { name, selectedOnly } = this.filterValues();
-        return this.sortedCandidates.filter(
+        return this.sortedCandidates().filter(
             c => this.matchesNameFilter(c, name) && this.matchesSelectedOnlyFilter(c, selectedOnly),
         );
     });
 
-    readonly searchResults = computed(() => ({
-        found: this.filteredCandidates().length,
-        total: this.electionInformation.candidates.length,
-        term: this.filterValues().name,
-    }));
+    readonly searchResults = toSignal(
+        toObservable(
+            computed(() => ({
+                found: this.electionInformation.lists.length
+                    ? this.filteredCandidatesByList().reduce(
+                          (sum, group) => sum + group.candidates.length,
+                          0,
+                      )
+                    : this.filteredCandidates().length,
+                total: this.electionInformation.candidates.length,
+                term: this.filterValues().name,
+            })),
+        ).pipe(debounceTime(1000)),
+        { initialValue: { total: 0, found: 0, term: '' } },
+    );
 
     readonly isSelectionFull = computed(() => this.numberOfMandates().remaining === 0);
 
@@ -122,12 +138,13 @@ export class ModalCandidateComponent implements AfterContentInit {
             candidates: ChosenCandidate[];
         }[] = [];
 
-        if (!this.candidatesByList) return filteredCandidatesByList;
+        const candidatesByList = this.candidatesByList();
+        if (!candidatesByList) return filteredCandidatesByList;
 
         const selectedListId = this.filterValues().list;
         const filteredSet = new Set(this.filteredCandidates());
 
-        this.candidatesByList.forEach((candidates, list) => {
+        candidatesByList.forEach((candidates, list) => {
             if (selectedListId && list.listIdentification !== selectedListId) return;
 
             const filteredCandidates = candidates.filter(candidate => filteredSet.has(candidate));
@@ -141,10 +158,11 @@ export class ModalCandidateComponent implements AfterContentInit {
     });
 
     ngAfterContentInit() {
-        this.candidatesByList =
-            this.electionInformation.lists.length > 0 ? this.getCandidatesByList() : undefined;
+        this.candidatesByList.set(
+            this.electionInformation.lists.length > 0 ? this.getCandidatesByList() : undefined,
+        );
 
-        this.sortedCandidates = this.getSortedCandidates();
+        this.sortedCandidates.set(this.getSortedCandidates());
     }
 
     toggleCandidate(candidate: ChosenCandidate): void {
@@ -272,8 +290,9 @@ export class ModalCandidateComponent implements AfterContentInit {
     }
 
     private getSortedCandidates(): ChosenCandidate[] {
-        if (this.candidatesByList) {
-            return Array.from(this.candidatesByList.values()).flat();
+        const candidatesByList = this.candidatesByList();
+        if (candidatesByList) {
+            return Array.from(candidatesByList.values()).flat();
         }
 
         // Sort by position, then move implicitly eligible candidates to the top
@@ -289,7 +308,7 @@ export class ModalCandidateComponent implements AfterContentInit {
 
     private sortByElectionOrder(candidates: ChosenCandidate[]): ChosenCandidate[] {
         const candidateOrder = new Map<string, number>();
-        this.sortedCandidates.forEach((candidate, index) => {
+        this.sortedCandidates().forEach((candidate, index) => {
             const candidateIdentification = candidate.candidateIdentification;
             if (candidateIdentification) {
                 candidateOrder.set(

@@ -70,11 +70,6 @@ export class AppComponent implements OnInit, AfterViewInit {
             window.store = this.store;
         }
 
-        this.location.onPopState(() => {
-            this.cancellationService.backButtonPressed = true;
-            return false;
-        });
-
         this.store.dispatch(SharedActions.serverErrorCleared());
 
         this.isCurrentlyAuthenticated$.pipe(filter(Boolean)).subscribe(() => {

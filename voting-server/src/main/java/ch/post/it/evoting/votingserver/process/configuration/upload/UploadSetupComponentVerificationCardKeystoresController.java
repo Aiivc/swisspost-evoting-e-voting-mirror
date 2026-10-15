@@ -29,6 +29,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 import ch.post.it.evoting.votingserver.process.SetupComponentVerificationCardKeystoreService;
 
 /**
@@ -49,14 +50,17 @@ public class UploadSetupComponentVerificationCardKeystoresController {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 	private final IdempotenceService<IdempotenceContext> idempotenceService;
+	private final ElectionEventStateService electionEventStateService;
 
 	public UploadSetupComponentVerificationCardKeystoresController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService,
-			final IdempotenceService<IdempotenceContext> idempotenceService) {
+			final IdempotenceService<IdempotenceContext> idempotenceService,
+			final ElectionEventStateService electionEventStateService) {
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.idempotenceService = idempotenceService;
+		this.electionEventStateService = electionEventStateService;
 	}
 
 	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
@@ -76,6 +80,8 @@ public class UploadSetupComponentVerificationCardKeystoresController {
 				"The election event id does not correspond to the id in the uploaded payload.");
 		checkArgument(verificationCardSetId.equals(setupComponentVerificationCardKeystoresPayload.getVerificationCardSetId()),
 				"The verification card set id does not correspond to the id in the uploaded payload.");
+
+		electionEventStateService.checkInSetupPhase(electionEventId);
 
 		verifySignature(setupComponentVerificationCardKeystoresPayload);
 

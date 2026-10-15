@@ -3,24 +3,25 @@
  */
 import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { Routes } from '@angular/router';
+import { By, Title } from '@angular/platform-browser';
+import { ActivatedRouteSnapshot, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
 import {
     MockTranslateServiceProvider,
     RandomElectionEventId,
     RandomKey,
 } from '@vp/shared-util-testing';
-import { StepperComponent } from './stepper.component';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
 import {
     ExtendedAuthenticationFactorType,
     VoterPortalConfig,
     VotingStep,
 } from '@vp/voter-portal-util-types';
-import { ConfigurationService } from '@vp/voter-portal-ui-services';
 import { MockComponent, MockProvider } from 'ng-mocks';
-import { IconComponent } from '@vp/shared-ui-components';
+import { of } from 'rxjs';
+import { StepperComponent } from './stepper.component';
 
 describe('stepperComponent', () => {
     let component: StepperComponent;
@@ -111,6 +112,41 @@ describe('stepperComponent', () => {
                     expectedAriaCurrent,
                 );
             });
+        });
+    });
+
+    describe('page title', () => {
+        let titleService: Title;
+        let translate: TranslateService;
+
+        beforeEach(() => {
+            titleService = TestBed.inject(Title);
+            translate = TestBed.inject(TranslateService);
+            jest.spyOn(titleService, 'setTitle');
+            jest.spyOn(translate, 'get').mockReturnValue(of('Online Voting'));
+        });
+
+        function navigateToStep(step: VotingStep) {
+            fixture.componentRef.setInput('childRouteSnapshot', {
+                url: [{ path: step }],
+            } as unknown as ActivatedRouteSnapshot);
+            fixture.detectChanges();
+        }
+
+        it('should prefix the page title with the step name when the step has a name', () => {
+            jest.spyOn(translate, 'stream').mockReturnValue(of('Verify your vote'));
+
+            navigateToStep(VotingStep.Verify);
+
+            expect(titleService.setTitle).toHaveBeenCalledWith('Verify your vote - Online Voting');
+        });
+
+        it('should use the page title only when the step has no name', () => {
+            jest.spyOn(translate, 'stream').mockReturnValue(of(''));
+
+            navigateToStep(VotingStep.Verify);
+
+            expect(titleService.setTitle).toHaveBeenCalledWith('Online Voting');
         });
     });
 });

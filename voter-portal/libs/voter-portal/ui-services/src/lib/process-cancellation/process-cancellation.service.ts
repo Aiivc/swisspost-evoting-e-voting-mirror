@@ -23,7 +23,6 @@ export class ProcessCancellationService {
     private readonly confirmationService = inject(ConfirmationService);
 
     public cancelState = CancelState.NO_CANCEL_VOTE_OR_LEAVE_PROCESS;
-    public backButtonPressed = false;
 
     public confirm(cancelMode: CancelMode): void {
         switch (cancelMode) {

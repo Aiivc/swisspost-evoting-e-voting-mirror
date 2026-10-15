@@ -11,6 +11,7 @@ import java.util.Optional;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -20,13 +21,16 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 public class ElectionEventService {
 
 	private final ElectionEventRepository electionEventRepository;
+	private final ElectionEventStateRepository electionEventStateRepository;
 
-	public ElectionEventService(final ElectionEventRepository electionEventRepository) {
+	public ElectionEventService(final ElectionEventRepository electionEventRepository,
+			final ElectionEventStateRepository electionEventStateRepository) {
 		this.electionEventRepository = electionEventRepository;
+		this.electionEventStateRepository = electionEventStateRepository;
 	}
 
 	/**
-	 * Saves the given election event.
+	 * Saves the given election event and its associated initial state ({@link ElectionEventState#INITIAL}).
 	 *
 	 * @param electionEventId the election event identifier. Must be non-null.
 	 * @param encryptionGroup the G<sub>q</sub> group. Must be non-null.
@@ -34,12 +38,18 @@ public class ElectionEventService {
 	 * @throws NullPointerException      if any input parameter is null.
 	 * @throws FailedValidationException if the {@code electionEventId} is invalid.
 	 */
+	@Transactional
 	public ElectionEventEntity save(final String electionEventId, final GqGroup encryptionGroup) {
 		validateUUID(electionEventId);
 		checkNotNull(encryptionGroup);
 
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
-		return electionEventRepository.save(electionEventEntity);
+		final ElectionEventEntity savedElectionEventEntity = electionEventRepository.save(electionEventEntity);
+
+		final ElectionEventStateEntity electionEventStateEntity = new ElectionEventStateEntity(savedElectionEventEntity);
+		electionEventStateRepository.save(electionEventStateEntity);
+
+		return savedElectionEventEntity;
 	}
 
 	/**

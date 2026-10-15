@@ -144,8 +144,7 @@ export class ChooseElectionListComponent implements AfterContentInit {
             .then((newList: List | EmptyList) => {
                 const skipConfirmModal = listSelectionMode === ListSelectionMode.ChangeListOnly;
                 const showConfirmModal: boolean =
-                    !skipConfirmModal &&
-                    (this.selectedList() !== undefined || this.filledPositionCount() > 0);
+                    !skipConfirmModal && this.filledPositionCount() > 0;
 
                 if (showConfirmModal) {
                     setTimeout(() => this.confirmListChange(newList));

@@ -5,6 +5,7 @@ package ch.post.it.evoting.controlcomponent;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import jakarta.annotation.PreDestroy;
 import jakarta.jms.ConnectionFactory;
 import org.flywaydb.core.Flyway;
 import org.springframework.beans.factory.annotation.Value;
@@ -202,7 +203,12 @@ public class ControlComponentsConfig {
 			tenantHikariConfig.setPoolName(hikariConfig().getPoolName() + "-" + tenantId);
 
 			return new HikariDataSource(tenantHikariConfig);
-		}, true);
+		}, true) {
+			@PreDestroy
+			private void closeDataSources() {
+				getTenants().forEach(tenant -> ((HikariDataSource) tenant.dataSource()).close());
+			}
+		};
 	}
 
 	@Bean

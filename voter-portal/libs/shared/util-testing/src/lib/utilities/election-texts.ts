@@ -121,10 +121,12 @@ export const MockEmptyPosition = (): EmptyPosition => {
 export const MockList = (
     props: {
         displayListLine1?: string;
+        displayListLine2?: string;
+        displayListLine3?: string;
     } = {},
 ): List => {
     listPosition++;
-    return {
+    const list: List = {
         listIdentification: `listIdentification-${listPosition}`,
         listIndentureNumber: `listIndentureNumber-${listPosition}`,
         listOrderOfPrecedence: listPosition,
@@ -140,6 +142,16 @@ export const MockList = (
             position: listPosition,
         }),
     };
+
+    if (props.displayListLine2) {
+        list.displayListLine2 = MockTranslatableText({ value: props.displayListLine2 });
+    }
+
+    if (props.displayListLine3) {
+        list.displayListLine3 = MockTranslatableText({ value: props.displayListLine3 });
+    }
+
+    return list;
 };
 
 export const MockCandidate = (

@@ -4,11 +4,21 @@
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
-import { MockCandidate, MockElectionInformation, mockTranslateText } from '@vp/shared-util-testing';
-import { ClearableInputComponent, SelectionModalComponent } from '@vp/voter-portal-ui-components';
+import {
+    MockCandidate,
+    MockElectionInformation,
+    MockList,
+    mockTranslateText,
+} from '@vp/shared-util-testing';
+import {
+    ClearableInputComponent,
+    ListDetailsComponent,
+    SelectionModalComponent,
+} from '@vp/voter-portal-ui-components';
 import {
     Candidate,
     CandidatePosition,
@@ -16,7 +26,7 @@ import {
     List,
     TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
+import { MockComponent, MockPipe, MockProvider, ngMocks } from 'ng-mocks';
 import { ModalCandidateSelectorComponent } from '../modal-candidate-selector/modal-candidate-selector.component';
 import { WriteInInputComponent } from '../write-in-input/write-in-input.component';
 import { WriteInSelectorComponent } from '../write-in-selector/write-in-selector.component';
@@ -39,6 +49,7 @@ describe('ModalCandidateComponent', () => {
                         FormsModule,
                         MockComponent(SelectionModalComponent),
                         MockComponent(ClearableInputComponent),
+                        MockComponent(ListDetailsComponent),
                         MockComponent(IconComponent),
                         MockComponent(ModalCandidateSelectorComponent),
                         MockComponent(WriteInInputComponent),
@@ -83,7 +94,7 @@ describe('ModalCandidateComponent', () => {
 
         // Implicit candidates first (sorted by position), then explicit (sorted by position)
         expect(
-            (component as any).sortedCandidates.map((c: any) => c.candidateIdentification),
+            (component as any).sortedCandidates().map((c: any) => c.candidateIdentification),
         ).toEqual([
             implicitPos2.candidateIdentification,
             implicitPos3.candidateIdentification,
@@ -127,7 +138,7 @@ describe('ModalCandidateComponent', () => {
 
         // Sorted by positionOnList within each list, lists in order
         expect(
-            (component as any).sortedCandidates.map((c: any) => c.candidateIdentification),
+            (component as any).sortedCandidates().map((c: any) => c.candidateIdentification),
         ).toEqual([
             candidateC.candidateIdentification,
             candidateA.candidateIdentification,
@@ -135,8 +146,11 @@ describe('ModalCandidateComponent', () => {
         ]);
     });
 
-    it('should expose search result properties', () => {
+    it('should expose search result properties', async () => {
         component.filters.controls.name.setValue('Alice');
+        fixture.detectChanges();
+        // searchResults is debounced by 1000ms, so wait for the real timer to emit
+        await new Promise(resolve => setTimeout(resolve, 1100));
 
         expect(component.searchResults()).toEqual({
             found: component.filteredCandidates().length,
@@ -193,7 +207,7 @@ describe('ModalCandidateComponent', () => {
                 displayCandidateLine1: 'Grégoire Søren',
             });
             component.electionInformation.candidates = [johnDoe, janeSmith, gregoire];
-            (component as any).sortedCandidates = [johnDoe, janeSmith, gregoire];
+            (component as any).sortedCandidates.set([johnDoe, janeSmith, gregoire]);
 
             component.filters.controls.name.setValue('gregoire soren');
 
@@ -229,6 +243,71 @@ describe('ModalCandidateComponent', () => {
         });
     });
 
+    describe('list unions', () => {
+        const listUnion = {
+            listUnionIdentification: 'union-1',
+            listUnionDescription: { DE: 'Union', FR: 'Union', IT: 'Union', RM: 'Union' },
+            listUnionType: 1,
+            referencedList: [],
+        };
+
+        function setUpElection(listUnions: unknown[]) {
+            const candidate = MockCandidate();
+            const list = MockList({ displayListLine2: 'Listenverbindung: 02a, 02b' });
+            list.candidatePositions = [
+                {
+                    candidateIdentification: candidate.candidateIdentification,
+                    positionOnList: 1,
+                } as CandidatePosition,
+            ];
+
+            component.electionInformation = {
+                ...component.electionInformation,
+                candidates: [candidate],
+                lists: [list],
+                listUnions: listUnions as never,
+            };
+
+            component.ngAfterContentInit();
+            // force the filter-driven computeds to re-evaluate with the new election data
+            component.filters.controls.name.setValue('');
+            fixture.detectChanges();
+
+            return list;
+        }
+
+        function getSwitch() {
+            return fixture.debugElement.query(By.css('#candidate-filter--show-connections'));
+        }
+
+        it('should hide the switch when no list unions exist', () => {
+            setUpElection([]);
+
+            expect(getSwitch()).toBeNull();
+        });
+
+        it('should show the switch, off by default, when list unions exist', () => {
+            setUpElection([listUnion]);
+
+            expect(getSwitch()).toBeTruthy();
+            expect(component.showUnions()).toBe(false);
+        });
+
+        it('should pass the list and the switch state to the list details', () => {
+            const list = setUpElection([listUnion]);
+
+            const listDetails = fixture.debugElement.query(By.css('vp-list-details'));
+            expect(listDetails).toBeTruthy();
+            expect(ngMocks.input(listDetails, 'list')).toBe(list);
+            expect(ngMocks.input(listDetails, 'showDetails')).toBe(false);
+
+            component.showUnions.set(true);
+            fixture.detectChanges();
+
+            expect(ngMocks.input(listDetails, 'showDetails')).toBe(true);
+        });
+    });
+
     describe('selection and accumulation behavior', () => {
         beforeEach(() => {
             component.electionInformation = MockElectionInformation({ hasLists: false });
@@ -236,7 +315,7 @@ describe('ModalCandidateComponent', () => {
         });
 
         it('should keep accumulation of existing candidates when adding a new candidate', () => {
-            const [first, second, third] = (component as any).sortedCandidates;
+            const [first, second, third] = (component as any).sortedCandidates();
             expect(first).toBeDefined();
             expect(second).toBeDefined();
             expect(third).toBeDefined();
@@ -254,7 +333,7 @@ describe('ModalCandidateComponent', () => {
         });
 
         it('should keep accumulation of another candidate when deselecting a different candidate', () => {
-            const [first, second] = (component as any).sortedCandidates;
+            const [first, second] = (component as any).sortedCandidates();
             expect(first).toBeDefined();
             expect(second).toBeDefined();
             component.addedCandidates.set([first, first, second]);
@@ -268,7 +347,7 @@ describe('ModalCandidateComponent', () => {
         });
 
         it('should keep existing accumulations when selecting another candidate through modal actions', () => {
-            const [first, second, third] = (component as any).sortedCandidates;
+            const [first, second, third] = (component as any).sortedCandidates();
             expect(first).toBeDefined();
             expect(second).toBeDefined();
             expect(third).toBeDefined();
@@ -287,7 +366,7 @@ describe('ModalCandidateComponent', () => {
         });
 
         it('should keep accumulated candidate when deselecting another candidate through modal actions', () => {
-            const [first, second] = (component as any).sortedCandidates;
+            const [first, second] = (component as any).sortedCandidates();
             expect(first).toBeDefined();
             expect(second).toBeDefined();
 

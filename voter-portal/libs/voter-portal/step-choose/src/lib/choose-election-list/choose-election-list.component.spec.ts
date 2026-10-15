@@ -262,6 +262,30 @@ describe('ChooseElectionListComponent', () => {
         expect(modalService.open.mock.calls[0][0]).toBe(ModalListComponent);
     });
 
+    it('should apply the new list without the confirm modal when the empty list is selected and no position is filled', async () => {
+        const electionInformation = MockElectionInformation({ hasLists: true });
+        const newList = electionInformation.lists[0] as List;
+        electionInformation.election.minimalCandidateSelectionInList = 1;
+
+        fixture.componentRef.setInput('electionInformation', electionInformation);
+        fixture.componentRef.setInput('filledPositionCount', 0);
+        fixture.detectChanges();
+        component.selectList(electionInformation.emptyList);
+
+        const listModalRef = {
+            componentInstance: {},
+            result: Promise.resolve(newList),
+        };
+        modalService.open.mockReturnValue(listModalRef as never);
+        const selectListSpy = jest.spyOn(component, 'selectList');
+
+        component.openListSelectionModal();
+        await fixture.whenStable();
+
+        expect(modalService.open).toHaveBeenCalledTimes(1);
+        expect(selectListSpy).toHaveBeenCalledWith(newList, undefined);
+    });
+
     it('should open the selection mode modal when minimalCandidateSelectionInList > 0 and candidates are selected', async () => {
         const electionInformation = MockElectionInformation({ hasLists: true });
         const selectedList = electionInformation.lists[0] as List;
@@ -436,6 +460,31 @@ describe('ChooseElectionListComponent', () => {
 
             expect(modalService.open).toHaveBeenCalledTimes(3);
             expect(modalService.open.mock.calls[2][0]).toBe(ModalListChangeConfirmComponent);
+        }));
+
+        it('should skip the confirm modal for ChangeListAndCandidates when no position is filled', fakeAsync(() => {
+            const { newList } = setupProportionalWithSelectedList(3, 0);
+
+            const selectionModeModalRef = {
+                componentInstance: {},
+                result: Promise.resolve(ListSelectionMode.ChangeListAndCandidates),
+            };
+            const listModalRef = {
+                componentInstance: {},
+                result: Promise.resolve(newList),
+            };
+            modalService.open.mockReturnValueOnce(selectionModeModalRef as never);
+            modalService.open.mockReturnValueOnce(listModalRef as never);
+            const selectListSpy = jest.spyOn(component, 'selectList');
+
+            component.openListSelectionModal();
+            tick();
+
+            expect(modalService.open).toHaveBeenCalledTimes(2);
+            expect(selectListSpy).toHaveBeenCalledWith(
+                newList,
+                ListSelectionMode.ChangeListAndCandidates,
+            );
         }));
     });
 

@@ -381,14 +381,16 @@
             "processCompleted": "Configuration has been successfully uploaded.",
             "warning": {
                 "NOT_SYNCHRONIZED": "The local configuration is not synchronized with the server configuration.",
-                "NO_CONFIGURATION": "The configuration file and/or the voter portal images are missing or corrupted."
+                "NO_CONFIGURATION": "The configuration file and/or the voter portal images are missing or corrupted.",
+                "MODIFICATION_NOT_ALLOWED": "The local configuration is not synchronized with the server configuration, but the voter portal configuration has already been uploaded and cannot be modified in this environment."
             },
             "submit": "Upload",
             "reload": "Reload",
             "SearchConfiguration": "Searching for configuration...",
             "error": {
                 "DEFAULT": "The upload of the voter portal configuration failed.",
-                "CONFIGURE_VOTER_PORTAL_INVALID": "The files you provided are not in the right format."
+                "CONFIGURE_VOTER_PORTAL_INVALID": "The files you provided are not in the right format.",
+                "CONFIGURE_VOTER_PORTAL_ALREADY_CONFIGURED": "The voter portal configuration has already been uploaded and cannot be modified in this environment."
             }
         },
         "reload": "Reload",

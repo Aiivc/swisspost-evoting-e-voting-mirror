@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -44,6 +45,7 @@ public class ElectionEventContextService {
 	private final VerificationCardSetService verificationCardSetService;
 	private final BallotBoxService ballotBoxService;
 	private final ElectionEventContextRepository electionEventContextRepository;
+	private final ElectionEventStateService electionEventStateService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public ElectionEventContextService(
@@ -51,11 +53,13 @@ public class ElectionEventContextService {
 			final VerificationCardSetService verificationCardSetService,
 			final BallotBoxService ballotBoxService,
 			final ElectionEventContextRepository electionEventContextRepository,
+			final ElectionEventStateService electionEventStateService,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.ballotBoxService = ballotBoxService;
 		this.electionEventContextRepository = electionEventContextRepository;
+		this.electionEventStateService = electionEventStateService;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
@@ -137,10 +141,14 @@ public class ElectionEventContextService {
 	}
 
 	/**
-	 * Retrieves all election events.
+	 * Retrieves the election events whose setup is complete. Election events that are still being configured are not returned, since they are
+	 * not yet meaningful to the caller of this endpoint.
 	 */
-	public ImmutableList<ElectionEventDto> retrieveAll() {
+	public ImmutableList<ElectionEventDto> retrieveConfiguredElections() {
+		final ImmutableSet<String> configuredElectionEventIds = electionEventStateService.getConfiguredElectionEventIds();
+
 		return electionEventContextRepository.findAll().stream()
+				.filter(electionEventContextEntity -> configuredElectionEventIds.contains(electionEventContextEntity.getElectionEventId()))
 				.map(electionEventContextEntity -> new ElectionEventDto(
 						electionEventContextEntity.getElectionEventId(),
 						electionEventContextEntity.getElectionEventAlias(),

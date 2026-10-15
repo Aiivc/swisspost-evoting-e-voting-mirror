@@ -23,6 +23,7 @@ import {
     ModalInvalidCodesComponent,
     PresentationGroupComponent,
 } from '@vp/voter-portal-ui-components';
+import { VerifyActions } from '@vp/voter-portal-ui-state';
 import { FAQSection } from '@vp/voter-portal-util-types';
 import { ConcatPipe, SortByPipe } from 'e-voting-libraries-ui-kit';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
@@ -114,6 +115,14 @@ describe('VerifyComponent', () => {
             invalidCodesButton.nativeElement.click();
 
             expect(modal.open).toHaveBeenCalledWith(ModalInvalidCodesComponent, expect.any(Object));
+        });
+
+        it('should dispatch codesVerified on validateCodes', () => {
+            jest.spyOn(store, 'dispatch');
+
+            component.validateCodes();
+
+            expect(store.dispatch).toHaveBeenCalledWith(VerifyActions.codesVerified());
         });
     });
 });

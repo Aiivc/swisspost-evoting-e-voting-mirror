@@ -75,7 +75,7 @@ describe('ModalCandidateSelectorComponent', () => {
         fixture.detectChanges();
 
         expect(component.isEligible()).toBe(false);
-        expect(getCheckbox().disabled).toBe(true);
+        expect(getCheckbox().getAttribute('aria-disabled')).toBe('true');
         expect(getCheckbox().getAttribute('aria-describedby')).toBe(
             `selector-disabled-message-${candidate.candidateIdentification}-not-eligible`,
         );
@@ -86,7 +86,7 @@ describe('ModalCandidateSelectorComponent', () => {
         fixture.componentRef.setInput('isSelectionFull', true);
         fixture.detectChanges();
 
-        expect(getCheckbox().disabled).toBe(true);
+        expect(getCheckbox().getAttribute('aria-disabled')).toBe('true');
         expect(getCheckbox().getAttribute('aria-describedby')).toBe(
             `selector-disabled-message-${candidate.candidateIdentification}-selection-full`,
         );
@@ -98,14 +98,14 @@ describe('ModalCandidateSelectorComponent', () => {
         fixture.componentRef.setInput('isSelectionFull', false);
         fixture.detectChanges();
 
-        expect(getCheckbox().disabled).toBe(false);
+        expect(getCheckbox().getAttribute('aria-disabled')).toBe('false');
     });
 
     it('should render a disabled checkbox when the candidate is not eligible', () => {
         fixture.componentRef.setInput('allowedCandidateIds', new Set(['other-id']));
         fixture.detectChanges();
 
-        expect(getCheckbox().disabled).toBe(true);
+        expect(getCheckbox().getAttribute('aria-disabled')).toBe('true');
     });
 
     it('should render an enabled checked checkbox when the candidate is selected on the current position', () => {
@@ -115,7 +115,7 @@ describe('ModalCandidateSelectorComponent', () => {
         ]);
         fixture.detectChanges();
 
-        expect(getCheckbox().disabled).toBe(false);
+        expect(getCheckbox().getAttribute('aria-disabled')).toBe('false');
         expect(getCheckbox().checked).toBe(true);
         expect(getCheckbox().getAttribute('aria-describedby')).toBeNull();
     });
@@ -126,7 +126,7 @@ describe('ModalCandidateSelectorComponent', () => {
         fixture.componentRef.setInput('allChosenCandidates', []);
         fixture.detectChanges();
 
-        expect(getCheckbox().disabled).toBe(true);
+        expect(getCheckbox().getAttribute('aria-disabled')).toBe('true');
         expect(getCheckbox().getAttribute('aria-describedby')).toBe(
             `selector-disabled-message-${candidate.candidateIdentification}-selection-full`,
         );
@@ -138,7 +138,7 @@ describe('ModalCandidateSelectorComponent', () => {
         ]);
         fixture.detectChanges();
 
-        expect(getCheckbox().disabled).toBe(true);
+        expect(getCheckbox().getAttribute('aria-disabled')).toBe('true');
         expect(getCheckbox().getAttribute('aria-describedby')).toBe(
             `selector-disabled-message-${candidate.candidateIdentification}-already-selected`,
         );

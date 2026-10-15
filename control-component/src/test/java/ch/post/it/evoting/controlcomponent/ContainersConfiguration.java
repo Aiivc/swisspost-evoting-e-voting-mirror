@@ -29,7 +29,7 @@ public class ContainersConfiguration {
 	@Bean
 	@ServiceConnection
 	public PostgreSQLContainer postgreSQLContainer() {
-		try (final PostgreSQLContainer postgreSQLContainer = new PostgreSQLContainer("postgres:17.9")) {
+		try (final PostgreSQLContainer postgreSQLContainer = new PostgreSQLContainer("postgres:17.11")) {
 			postgreSQLContainer.start();
 			return postgreSQLContainer;
 		}

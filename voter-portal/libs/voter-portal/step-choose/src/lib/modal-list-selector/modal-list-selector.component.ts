@@ -3,9 +3,8 @@
  */
 import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import { AnswerComponent, ListDetailsComponent } from '@vp/voter-portal-ui-components';
 import { ElectionInformation, EmptyList, List, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
 
 @Component({
@@ -13,7 +12,7 @@ import { ElectionInformation, EmptyList, List, TranslateTextPipe } from 'e-votin
     templateUrl: './modal-list-selector.component.html',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, NgbCollapse, TranslatePipe, TranslateTextPipe, AnswerComponent],
+    imports: [FormsModule, TranslatePipe, TranslateTextPipe, AnswerComponent, ListDetailsComponent],
 })
 export class ModalListSelectorComponent {
     readonly electionInformation = input.required<ElectionInformation>();
@@ -24,11 +23,6 @@ export class ModalListSelectorComponent {
     readonly displayLabel = computed(() => {
         const list = this.list();
         return 'displayListLine1' in list ? list.displayListLine1 : list.listDescription;
-    });
-
-    readonly regularList = computed(() => {
-        const list = this.list();
-        return 'displayListLine1' in list ? list : null;
     });
 
     selectedChange = output<void>();

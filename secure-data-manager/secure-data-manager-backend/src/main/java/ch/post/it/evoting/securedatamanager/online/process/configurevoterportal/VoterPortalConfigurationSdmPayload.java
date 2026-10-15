@@ -12,5 +12,6 @@ public record VoterPortalConfigurationSdmPayload(
 		String sourcePath,
 		String url,
 		VoterPortalConfigPayload payload,
-		VoterPortalConfigurationPayloadState state) {
+		VoterPortalConfigurationPayloadState state,
+		boolean uploadAllowed) {
 }

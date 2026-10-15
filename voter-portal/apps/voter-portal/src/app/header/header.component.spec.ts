@@ -273,10 +273,10 @@ describe('HeaderComponent', () => {
                 expect(translateUseSpy).toHaveBeenNthCalledWith(1, newLanguage.id);
             });
 
-            it('should update the document language', () => {
+            it('should update the document language with a lowercase language tag', () => {
                 setConfigLanguage(newLanguage);
 
-                expect(document.documentElement.lang).toBe(newLanguage.id);
+                expect(document.documentElement.lang).toBe(newLanguage.id.toLowerCase());
             });
         });
     });

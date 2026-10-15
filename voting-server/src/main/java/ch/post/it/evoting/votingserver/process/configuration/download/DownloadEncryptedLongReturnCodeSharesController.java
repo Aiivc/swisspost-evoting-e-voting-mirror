@@ -22,6 +22,7 @@ import reactor.core.scheduler.Schedulers;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.reactor.Box;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 
 @RestController
 @RequestMapping("/api/v1/configuration/")
@@ -30,10 +31,13 @@ public class DownloadEncryptedLongReturnCodeSharesController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(DownloadEncryptedLongReturnCodeSharesController.class);
 
 	private final DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService;
+	private final ElectionEventStateService electionEventStateService;
 
 	public DownloadEncryptedLongReturnCodeSharesController(
-			final DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService) {
+			final DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService,
+			final ElectionEventStateService electionEventStateService) {
 		this.downloadEncryptedLongReturnCodeSharesService = downloadEncryptedLongReturnCodeSharesService;
+		this.electionEventStateService = electionEventStateService;
 	}
 
 	@PostMapping(value = "/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/download", consumes = MediaType.APPLICATION_NDJSON_VALUE, produces = MediaType.APPLICATION_NDJSON_VALUE)
@@ -48,6 +52,8 @@ public class DownloadEncryptedLongReturnCodeSharesController {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(chunkIds);
+
+		electionEventStateService.checkInSetupPhase(electionEventId);
 
 		return chunkIds
 				.map(chunkId -> {

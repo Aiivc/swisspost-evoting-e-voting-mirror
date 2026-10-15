@@ -3,20 +3,11 @@
  */
 import { Action, createReducer, on } from '@ngrx/store';
 import {
-    ChooseActions,
-    InitializationActions,
-    LanguageSelectorActions,
-    LegalTermsActions,
-    ReviewActions,
-    SharedActions,
-    StartVotingActions,
-    VerifyActions,
-} from '@vp/voter-portal-ui-state';
-import {
     ErrorStatus,
     ExtendedAuthenticationFactorType,
     SharedState,
 } from '@vp/voter-portal-util-types';
+import { CastActions, ChooseActions, InitializationActions, LanguageSelectorActions, LegalTermsActions, ReviewActions, SharedActions, StartVotingActions } from '../actions/shared-state.actions';
 
 export const initialState: SharedState = {
     // set initial required properties
@@ -188,12 +179,12 @@ const stateReducer = createReducer(
         loading: false,
         error: error,
     })),
-    on(VerifyActions.castVoteClicked, state => ({
+    on(CastActions.castVoteClicked, state => ({
         ...state,
         loading: true,
         error: null,
     })),
-    on(VerifyActions.castVoteLoaded, (state, { voteCastReturnCode, idempotentResponse }) => ({
+    on(CastActions.castVoteLoaded, (state, { voteCastReturnCode, idempotentResponse }) => ({
         ...state,
         voteCastReturnCode,
         voteCastMultipleTimes: idempotentResponse,
@@ -205,7 +196,7 @@ const stateReducer = createReducer(
         loading: false,
         error: null,
     })),
-    on(VerifyActions.castVoteLoadFailed, (state, { error }) => ({
+    on(CastActions.castVoteLoadFailed, (state, { error }) => ({
         ...state,
         error,
         loading: false,

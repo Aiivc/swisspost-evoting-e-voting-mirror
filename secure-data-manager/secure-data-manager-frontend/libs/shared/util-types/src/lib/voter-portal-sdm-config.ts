@@ -6,6 +6,7 @@ export interface VoterPortalSdmConfig {
     payload: VoterPortalConfig | undefined;
     state: VoterPortalConfigState | undefined;
     url: string | undefined;
+    uploadAllowed: boolean | undefined;
 }
 
 export interface VoterPortalConfig {

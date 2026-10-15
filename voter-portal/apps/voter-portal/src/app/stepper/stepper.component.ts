@@ -2,13 +2,12 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {
+    ChangeDetectionStrategy,
     Component,
     DestroyRef,
     inject,
     input,
     OnChanges,
-    SimpleChanges,
-    ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
@@ -47,7 +46,7 @@ export class StepperComponent implements OnChanges {
 
     private pageTitleSubscription?: Subscription;
 
-    ngOnChanges(changes: SimpleChanges) {
+    ngOnChanges() {
         const childRouteSnapshot = this?.childRouteSnapshot();
         const currentStep = childRouteSnapshot?.url[0]
             ? childRouteSnapshot?.url[0].path
@@ -84,7 +83,7 @@ export class StepperComponent implements OnChanges {
                 takeUntilDestroyed(this.destroyRef),
             )
             .subscribe(([stepName, pageTitle]) => {
-                this.titleService.setTitle(pageTitle + (stepName ? ` - ${stepName}` : ''));
+                this.titleService.setTitle(stepName ? `${stepName} - ${pageTitle}` : pageTitle);
             });
     }
 

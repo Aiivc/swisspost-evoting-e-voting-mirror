@@ -1,59 +1,52 @@
 <!--
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<div
-    [id]="'question-' + question().questionIdentification"
-    [innerHTML]="
-        question().ballotQuestion.question | translateText | richText: { allowBlocks: true }
-    "
-    class="d-inline fs-inherit"
->
-    This content will be replaced.
-</div>
 
-@if (chosenAnswerFormGroup) {
-    <div
-        [attr.aria-labelledby]="'question-' + question().questionIdentification"
-        [formGroup]="chosenAnswerFormGroup"
-        role="radiogroup"
-    >
-        @for (answer of nonEmptyAnswers | sortBy: 'answerPosition'; track answer) {
-            @let inputId = 'answer-' + answer.answerIdentification;
-            <vp-answer class="d-flex gap-2 my-2">
-                <input
-                    [attr.name]="'answer-' + question().questionIdentification"
-                    [id]="inputId"
-                    [value]="answer.answerIdentification"
-                    class="form-check-input"
-                    formControlName="answerIdentification"
-                    type="radio"
-                />
+@let questionId = 'question-' + question().questionIdentification;
+<fieldset [formGroup]="chosenAnswerFormGroup">
+    <legend [id]="questionId" class="mb-2 d-flex gap-1 fs-inherit">
+        <strong>{{ question().questionNumber }}.</strong>
+        <div
+            [innerHTML]="
+                question().ballotQuestion.question | translateText | richText: { allowBlocks: true }
+            "
+        >
+            This content will be replaced.
+        </div>
+    </legend>
 
-                <label [for]="inputId">
-                    {{ answer.answerInformation | translateText }}
-                </label>
+    @for (answer of nonEmptyAnswers | sortBy: 'answerPosition'; track answer) {
+        @let answerId = 'answer-' + answer.answerIdentification;
+        <vp-answer class="d-flex gap-2 my-2">
+            <input
+                [id]="answerId"
+                [value]="answer.answerIdentification"
+                [attr.name]="'answer-' + question().questionIdentification"
+                class="form-check-input"
+                formControlName="answerIdentification"
+                type="radio"
+            />
 
-                @if (chosenAnswerIdentification === answer.answerIdentification) {
-                    <button
-                        (click)="resetRadioButtons(inputId)"
-                        class="btn btn-link text-decoration-none my-n3 ms-auto"
-                        id="btn_clear_{{ question().questionIdentification }}"
-                        type="button"
-                    >
-                        <vp-icon name="x-lg" />
-                        <span aria-hidden="true">{{ 'common.clear' | translate }}</span>
-                        <span class="visually-hidden">{{
-                            'choose.options.clearcurrent' | translate
-                        }}</span>
-                    </button>
-                }
-            </vp-answer>
-        }
-    </div>
+            <label [for]="answerId">
+                {{ answer.answerInformation | translateText }}
+            </label>
 
-    <div aria-live="polite" class="visually-hidden">
-        @if (showFeedback()) {
-            <p>{{ 'choose.options.cleared.screenreader' | translate }}</p>
-        }
-    </div>
-}
+            @if (chosenAnswerIdentification === answer.answerIdentification) {
+                <button
+                    type="button"
+                    class="btn btn-link text-decoration-none my-n3 ms-auto"
+                    [attr.aria-describedby]="questionId"
+                    (click)="reset(answerId)"
+                >
+                    <vp-icon name="x-lg" />
+                    <span aria-hidden="true">
+                        {{ 'common.clear' | translate }}
+                    </span>
+                    <span class="visually-hidden">
+                        {{ 'choose.options.clearcurrent' | translate }}
+                    </span>
+                </button>
+            }
+        </vp-answer>
+    }
+</fieldset>

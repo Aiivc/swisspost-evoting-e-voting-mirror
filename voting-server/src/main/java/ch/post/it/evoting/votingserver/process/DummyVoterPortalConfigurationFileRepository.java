@@ -14,7 +14,10 @@ import java.nio.charset.StandardCharsets;
 
 import org.springframework.stereotype.Repository;
 
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 
 @Repository
 public class DummyVoterPortalConfigurationFileRepository {
@@ -31,7 +34,14 @@ public class DummyVoterPortalConfigurationFileRepository {
 		try (final InputStream resourceAsStream = this.getClass().getResourceAsStream(DUMMY_FILE_NAME)) {
 			checkNotNull(resourceAsStream);
 			final BufferedReader in = new BufferedReader(new InputStreamReader(resourceAsStream, StandardCharsets.UTF_8));
-			return jsonMapper.readValue(in, VoterPortalConfiguration.class);
+			final JsonNode dummy = jsonMapper.readTree(in);
+
+			final VoterPortalConfiguration voterPortalConfiguration = new VoterPortalConfiguration(
+					checkNotNull(dummy.get("electionEventId")).asString());
+			voterPortalConfiguration.setConfig(ImmutableByteArray.of(jsonMapper.writeValueAsBytes(checkNotNull(dummy.get("config")))));
+			voterPortalConfiguration.setFavicon(jsonMapper.treeToValue(checkNotNull(dummy.get("favicon")), ImmutableByteArray.class));
+			voterPortalConfiguration.setLogo(jsonMapper.treeToValue(checkNotNull(dummy.get("logo")), ImmutableByteArray.class));
+			return voterPortalConfiguration;
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to read the dummy voter portal config payload file.", e);
 		}

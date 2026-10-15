@@ -8,13 +8,13 @@
 @let confirmDisabledDescriptionId = inputId + '-confirm-disabled-description';
 
 <div class="w-100">
-    <div class="d-flex align-items-baseline mb-2">
+    <div class="d-flex align-items-baseline mb-2 gap-1">
         <label [for]="inputId" class="form-label mb-0">
             {{ 'listandcandidates.writein.label' | translate }}
         </label>
         <button
             type="button"
-            class="btn btn-link link-body-emphasis link-opacity-75-hover py-0 px-1 mx-2"
+            class="btn btn-link link-body-emphasis link-opacity-75-hover py-0 px-1"
             [ngbTooltip]="writeInTooltip"
             placement="bottom"
             container="body"
@@ -58,11 +58,10 @@
         }
     </div>
 
-    <output [class.d-none]="!hasErrors()">
+    <output [class.d-none]="!hasErrors()" [class.visually-hidden]="!showErrors()">
         @if (hasErrors()) {
             <p
-                class="text-warning fs-small mt-1 mb-0"
-                [class.visually-hidden]="!showErrors()"
+                class="text-warning fs-small mt-1 mb-0 d-flex align-items-baseline gap-2"
                 [id]="errorMessageId"
             >
                 @if (isAtMandateLimit()) {

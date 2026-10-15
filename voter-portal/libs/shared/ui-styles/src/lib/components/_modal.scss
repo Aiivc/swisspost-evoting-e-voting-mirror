@@ -94,7 +94,13 @@ html:has(.modal.show) {
     }
 
     .modal-footer {
-        justify-content: space-between;
+        @include app.media-breakpoint-up(md) {
+            justify-content: space-between;
+        }
+
+        @include app.media-breakpoint-down(md) {
+            justify-content: flex-start;
+        }
     }
 
     .selection-modal-filter-title {
@@ -200,9 +206,50 @@ html:has(.modal.show) {
             font-weight: app.$font-weight-normal;
             margin-block-start: app.$spacer;
 
-            &:first-of-type {
+            &:is(fieldset:first-of-type *) {
                 margin-block-start: 0;
             }
+
+            &:is(legend:has(+ vp-list-details) *) {
+                margin-block-end: 0;
+            }
+        }
+
+        legend {
+            margin: 0;
+
+            + vp-list-details {
+                margin-block-end: app.$headings-margin-bottom;
+            }
+        }
+    }
+
+    // Compact layout to enhance accessibility when the body is less than 2/3rd of the total screen height
+    &.compact {
+        height: auto;
+        max-height: 100%;
+
+        .modal-content {
+            height: auto;
+            max-height: 100%;
+            overflow-y: auto;
+
+            .modal-body,
+            :has(.modal-body) {
+                height: auto;
+                overflow: visible;
+            }
+        }
+
+        .modal-body {
+            overflow: visible;
+        }
+
+        .selection-modal-content,
+        .selection-modal-filters,
+        .selection-modal-form {
+            height: auto;
+            overflow: visible;
         }
     }
 }

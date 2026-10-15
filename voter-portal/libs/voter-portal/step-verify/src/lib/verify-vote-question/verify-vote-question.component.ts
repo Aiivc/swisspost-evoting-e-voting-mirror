@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { AfterContentInit, Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { AfterContentInit, ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
@@ -10,8 +10,8 @@ import { getChosenAnswer, getVoteShortChoiceReturnCode } from '@vp/voter-portal-
 import { isEmptyAnswer } from '@vp/voter-portal-util-helpers';
 import {
     AnswerBase,
-    RichTextPipe,
     QuestionBase,
+    RichTextPipe,
     TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
 

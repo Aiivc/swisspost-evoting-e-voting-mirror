@@ -9,6 +9,7 @@ import java.util.Optional;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.rsocket.frame.decoder.PayloadDecoder;
+import jakarta.annotation.PreDestroy;
 import jakarta.jms.ConnectionFactory;
 import org.flywaydb.core.Flyway;
 import org.springframework.beans.BeanUtils;
@@ -228,7 +229,12 @@ public class VotingServerConfig {
 			tenantHikariConfig.setPoolName(hikariConfig().getPoolName() + "-" + tenantId);
 
 			return new HikariDataSource(tenantHikariConfig);
-		}, true);
+		}, true) {
+			@PreDestroy
+			private void closeDataSources() {
+				getTenants().forEach(tenant -> ((HikariDataSource) tenant.dataSource()).close());
+			}
+		};
 	}
 
 	@Bean

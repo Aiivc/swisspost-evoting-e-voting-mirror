@@ -28,6 +28,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.process.Constants;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 
 @RestController
@@ -39,14 +40,17 @@ public class UploadVoterAuthenticationDataController {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService;
 	private final IdempotenceService<IdempotenceContext> idempotenceService;
+	private final ElectionEventStateService electionEventStateService;
 
 	public UploadVoterAuthenticationDataController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService,
-			final IdempotenceService<IdempotenceContext> idempotenceService) {
+			final IdempotenceService<IdempotenceContext> idempotenceService,
+			final ElectionEventStateService electionEventStateService) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.setupComponentVoterAuthenticationDataPayloadService = setupComponentVoterAuthenticationDataPayloadService;
 		this.idempotenceService = idempotenceService;
+		this.electionEventStateService = electionEventStateService;
 	}
 
 	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
@@ -62,6 +66,8 @@ public class UploadVoterAuthenticationDataController {
 		validateUUID(verificationCardSetId);
 		checkArgument(electionEventId.equals(setupComponentVoterAuthenticationDataPayload.getElectionEventId()));
 		checkArgument(verificationCardSetId.equals(setupComponentVoterAuthenticationDataPayload.getVerificationCardSetId()));
+
+		electionEventStateService.checkInSetupPhase(electionEventId);
 
 		LOGGER.debug("Verifying voter authentication data payload signature... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);

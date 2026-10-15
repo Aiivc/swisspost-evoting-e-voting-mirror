@@ -5,6 +5,7 @@ import {
     afterNextRender,
     ChangeDetectionStrategy,
     Component,
+    DestroyRef,
     ElementRef,
     inject,
     input,
@@ -26,23 +27,72 @@ import { IconComponent } from '@vp/shared-ui-components';
 export class SelectionModalComponent {
     readonly activeModal = inject(NgbActiveModal);
 
+    private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly destroyRef = inject(DestroyRef);
+
     readonly title = input.required<string>();
     readonly subtitle = input<string>();
     readonly footerMessage = input<string>();
 
     readonly confirm = output<void>();
 
-    readonly isCollapsed = signal(true);
-
     readonly scrollY = signal(0);
+    readonly isCompact = signal(false);
+    readonly isCollapsed = signal(true);
+    readonly hasFilters = signal(false);
     readonly areFiltersHidden = signal(false);
-
     readonly activeFilterCount = signal(0);
 
-    private readonly filtersSlot = viewChild<ElementRef<HTMLElement>>('filtersSlot');
+    private readonly header = viewChild<ElementRef<HTMLElement>>('header');
+    private readonly footer = viewChild<ElementRef<HTMLElement>>('footer');
+    private readonly filterContent = viewChild<ElementRef<HTMLElement>>('filterContent');
+    private readonly filterCollapse = viewChild<ElementRef<HTMLElement>>('filterCollapse');
+
+    private dialog: HTMLElement | null = null;
 
     constructor() {
-        afterNextRender(() => this.updateActiveFilterCount());
+        afterNextRender(() => {
+            this.updateActiveFilterCount();
+            this.hasFilters.set((this.filterContent()?.nativeElement.childElementCount ?? 0) > 0);
+
+            this.dialog = this.elementRef.nativeElement.closest('.selection-modal');
+            this.updateCompact();
+
+            const onResize = (): void => this.updateCompact();
+            const observer = new ResizeObserver(onResize);
+            const header = this.header()?.nativeElement;
+            const footer = this.footer()?.nativeElement;
+
+            if (header) {
+                observer.observe(header);
+            }
+
+            if (footer) {
+                observer.observe(footer);
+            }
+
+            window.addEventListener('resize', onResize);
+
+            this.destroyRef.onDestroy(() => {
+                observer.disconnect();
+                window.removeEventListener('resize', onResize);
+            });
+        });
+    }
+
+    private updateCompact(): void {
+        const header = this.header()?.nativeElement;
+        const footer = this.footer()?.nativeElement;
+
+        if (!header || !footer) {
+            return;
+        }
+
+        const compact = header.offsetHeight + footer.offsetHeight > window.innerHeight / 3;
+
+        this.isCompact.set(compact);
+        this.dialog?.classList.toggle('compact', compact);
+        this.scrollY.update(scrollY => (compact ? 0 : scrollY));
     }
 
     onScroll(event: Event): void {
@@ -52,7 +102,7 @@ export class SelectionModalComponent {
     }
 
     updateActiveFilterCount(): void {
-        const container = this.filtersSlot()?.nativeElement;
+        const container = this.filterCollapse()?.nativeElement;
 
         if (!container) {
             this.activeFilterCount.set(0);

@@ -2,30 +2,35 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
+@let inputId = 'candidate-' + candidateId();
+
 <vp-answer class="d-flex gap-3 align-items-center" [class.readonly]="isReadonly()">
     <input
+        #input
         [checked]="isSelected()"
-        [disabled]="!isEnabled()"
         [attr.aria-describedby]="describedBy()"
+        [aria-disabled]="!isEnabled()"
+        [class.disabled]="!isEnabled()"
+        (click)="isEnabled() ? null : $event.preventDefault()"
         (change)="selectedChange.emit()"
         class="form-check-input flex-shrink-0 mt-1"
-        id="candidate-item--{{ candidateId() }}"
+        [id]="inputId"
         type="checkbox"
     />
 
     <div class="flex-fill">
         <p class="m-0">
-            <label
-                class="form-check-label answer-text-label"
-                for="candidate-item--{{ candidateId() }}"
-            >
+            <label class="form-check-label answer-text-label" [for]="inputId">
                 {{ candidate().displayCandidateLine1 | translateText }}
             </label>
             @if (candidate().displayCandidateLine3; as displayCandidateLine3) {
                 <span class="text-muted"> ({{ displayCandidateLine3 | translateText }}) </span>
             }
             @if (accumulationCount() > 1) {
-                <small class="d-inline-block badge lh-sm text-bg-primary rounded-circle mx-2 my-n2">
+                <small
+                    [id]="accumulationId()"
+                    class="d-inline-block badge lh-sm text-bg-primary rounded-circle mx-2 my-n2"
+                >
                     <span aria-hidden="true">{{ accumulationCount() }}</span>
                     <span class="visually-hidden">
                         {{
@@ -66,7 +71,7 @@
 
         @if (canBeAccumulated()) {
             <button
-                (click)="accumulateChange.emit()"
+                (click)="accumulate()"
                 [disabled]="isSelectionFull()"
                 class="btn btn-link text-decoration-none my-n2"
                 type="button"

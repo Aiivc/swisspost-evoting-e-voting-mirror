@@ -33,6 +33,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 import ch.post.it.evoting.votingserver.process.ReturnCodesMappingTableService;
 
 /**
@@ -53,14 +54,17 @@ public class UploadReturnCodesMappingTableController {
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 
 	private final IdempotenceService<IdempotenceContext> idempotenceService;
+	private final ElectionEventStateService electionEventStateService;
 
 	public UploadReturnCodesMappingTableController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
-			final IdempotenceService<IdempotenceContext> idempotenceService) {
+			final IdempotenceService<IdempotenceContext> idempotenceService,
+			final ElectionEventStateService electionEventStateService) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.idempotenceService = idempotenceService;
+		this.electionEventStateService = electionEventStateService;
 	}
 
 	@PostMapping(value = "electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}", consumes = MediaType.APPLICATION_NDJSON_VALUE)
@@ -75,6 +79,8 @@ public class UploadReturnCodesMappingTableController {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(setupComponentCMTablePayloads);
+
+		electionEventStateService.checkInSetupPhase(electionEventId);
 
 		return setupComponentCMTablePayloads
 				.publishOn(Schedulers.boundedElastic())

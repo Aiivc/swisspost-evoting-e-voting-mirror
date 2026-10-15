@@ -13,8 +13,8 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
 import { Candidate, ElectionInformation, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
-import { ConfirmationService } from 'libs/voter-portal/ui-confirmation/src/lib/confirmation.service';
 
 @Component({
     selector: 'vp-choose-election-candidate',
@@ -37,6 +37,10 @@ export class ChooseElectionCandidateComponent {
     readonly deleted = output<void>();
     readonly accumulated = output<void>();
     readonly minimalCandidateSelectionReached = output<void>();
+
+    readonly uniqueId = computed(() => {
+        return `${this.electionInformation().election.electionIdentification}-${this.candidate().candidateIdentification}`;
+    });
 
     readonly isAtMandateLimit = computed(() => {
         return this.filledPositionCount() >= this.electionInformation().election.numberOfMandates;

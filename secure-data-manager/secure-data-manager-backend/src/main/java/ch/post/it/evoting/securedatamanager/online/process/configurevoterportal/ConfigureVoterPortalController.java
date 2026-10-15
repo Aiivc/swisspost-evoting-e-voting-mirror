@@ -67,7 +67,8 @@ public class ConfigureVoterPortalController {
 				sourcePath.toString(),
 				voterPortalUrl + electionEventId,
 				localVoterPortalConfiguration,
-				state);
+				state,
+				configureVoterPortalService.isUploadAllowed(electionEventId));
 
 		return ResponseEntity.ok(voterPortalConfigurationSdmPayload);
 	}

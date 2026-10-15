@@ -1,4 +1,4 @@
-import { provideZoneChangeDetection } from '@angular/core';
+import { inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
@@ -17,6 +17,7 @@ import {
     NgbDateAdapter,
     NgbDateParserFormatter,
     NgbDatepickerI18n,
+    NgbModalConfig,
 } from '@ng-bootstrap/ng-bootstrap';
 import { provideEffects } from '@ngrx/effects';
 import { provideStore } from '@ngrx/store';
@@ -69,6 +70,9 @@ bootstrapApplication(AppComponent, {
         { provide: NgbDateAdapter, useClass: SwpDateAdapter },
         { provide: NgbDateParserFormatter, useClass: SwpDateParserFormatter },
         { provide: NgbDatepickerI18n, useClass: SwpDatepickerI18n },
+        provideAppInitializer(() => {
+            inject(NgbModalConfig).windowClass = 'notranslate';
+        }),
         provideRouter(
             routes,
             withPreloading(PreloadAllModules),

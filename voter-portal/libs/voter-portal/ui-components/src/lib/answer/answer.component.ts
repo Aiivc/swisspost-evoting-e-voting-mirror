@@ -37,6 +37,8 @@ function isDisabled(element: HTMLElement): boolean {
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[class.active]': 'isActive()',
+        'class': 'notranslate',
+        'translate': 'no',
     },
 })
 export class AnswerComponent {

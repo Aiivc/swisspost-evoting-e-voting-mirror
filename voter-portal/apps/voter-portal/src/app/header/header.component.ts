@@ -62,7 +62,7 @@ export class HeaderComponent {
             ),
             tap(lang => translate.reloadLang(lang)),
             tap(lang => translate.use(lang)),
-            tap(lang => (document.documentElement.lang = lang)),
+            tap(lang => (document.documentElement.lang = lang.toLowerCase())),
         );
 
         if (this.configuration.favicon) {

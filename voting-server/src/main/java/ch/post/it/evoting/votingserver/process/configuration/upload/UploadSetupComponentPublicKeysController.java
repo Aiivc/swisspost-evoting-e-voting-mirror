@@ -20,6 +20,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKey
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.process.Constants;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 import ch.post.it.evoting.votingserver.process.SetupComponentPublicKeysService;
 
 @RestController
@@ -30,12 +31,15 @@ public class UploadSetupComponentPublicKeysController {
 
 	private final IdempotenceService<IdempotenceContext> idempotenceService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
+	private final ElectionEventStateService electionEventStateService;
 
 	public UploadSetupComponentPublicKeysController(
 			final IdempotenceService<IdempotenceContext> idempotenceService,
-			final SetupComponentPublicKeysService setupComponentPublicKeysService) {
+			final SetupComponentPublicKeysService setupComponentPublicKeysService,
+			final ElectionEventStateService electionEventStateService) {
 		this.idempotenceService = idempotenceService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
+		this.electionEventStateService = electionEventStateService;
 	}
 
 	@PostMapping("setupkeys/electionevent/{electionEventId}")
@@ -48,6 +52,9 @@ public class UploadSetupComponentPublicKeysController {
 		validateUUID(electionEventId);
 		checkNotNull(setupComponentPublicKeysPayload);
 		checkArgument(electionEventId.equals(setupComponentPublicKeysPayload.getElectionEventId()));
+
+		electionEventStateService.checkInSetupPhase(electionEventId);
+
 		setupComponentPublicKeysService.verifyPayloadSignature(setupComponentPublicKeysPayload);
 
 		LOGGER.debug("Saving the setup component public keys. [electionEventId: {}]", electionEventId);

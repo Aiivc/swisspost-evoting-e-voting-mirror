@@ -43,7 +43,8 @@ class VerificationCardSetServiceTest {
 	@BeforeAll
 	static void setupAll() {
 		electionEventRepository = mock(ElectionEventRepository.class);
-		electionEventService = spy(new ElectionEventService(electionEventRepository));
+		final ElectionEventStateRepository electionEventStateRepository = mock(ElectionEventStateRepository.class);
+		electionEventService = spy(new ElectionEventService(electionEventRepository, electionEventStateRepository));
 		verificationCardSetRepository = mock(VerificationCardSetRepository.class);
 		verificationCardSetService = new VerificationCardSetService(electionEventService, verificationCardSetRepository);
 	}

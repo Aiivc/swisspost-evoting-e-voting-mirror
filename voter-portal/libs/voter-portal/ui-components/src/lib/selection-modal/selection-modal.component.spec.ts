@@ -67,6 +67,64 @@ describe('SelectionModalComponent', () => {
     });
 });
 
+describe('SelectionModalComponent compact layout', () => {
+    let component: SelectionModalComponent;
+    let fixture: ComponentFixture<SelectionModalComponent>;
+
+    const setChromeHeight = (selector: string, height: number): void => {
+        const element: HTMLElement = fixture.nativeElement.querySelector(selector);
+        Object.defineProperty(element, 'offsetHeight', { value: height, configurable: true });
+    };
+
+    const updateCompact = (): void =>
+        (component as unknown as { updateCompact: () => void }).updateCompact();
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [SelectionModalComponent],
+            providers: [MockProvider(NgbActiveModal)],
+        })
+            .overrideComponent(SelectionModalComponent, {
+                set: {
+                    imports: [
+                        FormsModule,
+                        NgbCollapse,
+                        MockPipe(TranslatePipe, (value: string) => value),
+                        MockComponent(IconComponent),
+                    ],
+                },
+            })
+            .compileComponents();
+
+        fixture = TestBed.createComponent(SelectionModalComponent);
+        component = fixture.componentInstance;
+
+        fixture.componentRef.setInput('title', 'Mock Title');
+
+        fixture.detectChanges();
+
+        Object.defineProperty(window, 'innerHeight', { value: 900, configurable: true });
+    });
+
+    it('should enter compact layout when header and footer exceed a third of the screen', () => {
+        setChromeHeight('.modal-header', 200);
+        setChromeHeight('.modal-footer', 150);
+
+        updateCompact();
+
+        expect(component.isCompact()).toBe(true);
+    });
+
+    it('should stay in the default layout when the body keeps at least two thirds', () => {
+        setChromeHeight('.modal-header', 100);
+        setChromeHeight('.modal-footer', 100);
+
+        updateCompact();
+
+        expect(component.isCompact()).toBe(false);
+    });
+});
+
 @Component({
     imports: [SelectionModalComponent],
     template: `
@@ -111,6 +169,7 @@ describe('SelectionModalComponent active filter count', () => {
         fixture = TestBed.createComponent(TestHostComponent);
         fixture.detectChanges();
         await fixture.whenStable();
+        fixture.detectChanges();
 
         modal = fixture.debugElement.children[0].componentInstance;
     });
@@ -166,5 +225,49 @@ describe('SelectionModalComponent active filter count', () => {
         modal.updateActiveFilterCount();
 
         expect(modal.activeFilterCount()).toBe(3);
+    });
+
+    it('should show the filters toggle when filters are projected', () => {
+        const toggle = fixture.nativeElement.querySelector('.selection-modal-filters-toggle');
+
+        expect(toggle).not.toBeNull();
+    });
+});
+
+@Component({
+    imports: [SelectionModalComponent],
+    template: `<vp-selection-modal title="Mock Title" />`,
+})
+class NoFiltersHostComponent {}
+
+describe('SelectionModalComponent without filters', () => {
+    let fixture: ComponentFixture<NoFiltersHostComponent>;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [NoFiltersHostComponent],
+            providers: [MockProvider(NgbActiveModal)],
+        })
+            .overrideComponent(SelectionModalComponent, {
+                set: {
+                    imports: [
+                        FormsModule,
+                        NgbCollapse,
+                        MockPipe(TranslatePipe, (value: string) => value),
+                        MockComponent(IconComponent),
+                    ],
+                },
+            })
+            .compileComponents();
+
+        fixture = TestBed.createComponent(NoFiltersHostComponent);
+        fixture.detectChanges();
+        await fixture.whenStable();
+    });
+
+    it('should hide the filters toggle when no filters are projected', () => {
+        const toggle = fixture.nativeElement.querySelector('.selection-modal-filters-toggle');
+
+        expect(toggle).toBeNull();
     });
 });

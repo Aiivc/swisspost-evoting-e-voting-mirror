@@ -3,6 +3,7 @@
  */
 import { CommonModule } from '@angular/common';
 import {
+    ChangeDetectionStrategy,
     Component,
     computed,
     effect,
@@ -11,8 +12,8 @@ import {
     OnInit,
     signal,
     viewChild,
-    ChangeDetectionStrategy,
 } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -28,6 +29,7 @@ import {
     SortByPipe,
     TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
+import { debounceTime } from 'rxjs';
 import { ModalListSelectorComponent } from '../modal-list-selector/modal-list-selector.component';
 
 @Component({
@@ -76,11 +78,16 @@ export class ModalListComponent implements OnInit {
         });
     });
 
-    readonly searchResults = computed(() => ({
-        total: this.electionInformation.lists.length,
-        found: this.filteredLists().length,
-        term: this.searchTerm(),
-    }));
+    readonly searchResults = toSignal(
+        toObservable(
+            computed(() => ({
+                total: this.electionInformation.lists.length,
+                found: this.filteredLists().length,
+                term: this.searchTerm(),
+            })),
+        ).pipe(debounceTime(1000)),
+        { initialValue: { total: 0, found: 0, term: '' } },
+    );
 
     get emptyListPosition(): EmptyListPosition {
         return this.configurationService.emptyListPosition ?? EmptyListPosition.End;

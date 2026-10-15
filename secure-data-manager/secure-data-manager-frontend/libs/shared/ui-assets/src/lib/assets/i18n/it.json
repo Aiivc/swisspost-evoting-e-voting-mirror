@@ -381,14 +381,16 @@
             "processCompleted": "La configurazione è stata caricata con successo.",
             "warning": {
                 "NOT_SYNCHRONIZED": "La configurazione locale non è sincronizzata con quella del server.",
-                "NO_CONFIGURATION": "Il file di configurazione e/o le immagini del portale di voto sono assenti o danneggiati."
+                "NO_CONFIGURATION": "Il file di configurazione e/o le immagini del portale di voto sono assenti o danneggiati.",
+                "MODIFICATION_NOT_ALLOWED": "La configurazione locale non è sincronizzata con quella del server, ma la configurazione del portale di voto è già stata caricata e non può essere modificata in questo ambiente."
             },
             "submit": "Carica",
             "reload": "Ricarica",
             "SearchConfiguration": "Ricerca della configurazione in corso...",
             "error": {
                 "DEFAULT": "Il caricamento della configurazione del portale di voto è fallito.",
-                "CONFIGURE_VOTER_PORTAL_INVALID": "I file forniti non sono nel formato corretto."
+                "CONFIGURE_VOTER_PORTAL_INVALID": "I file forniti non sono nel formato corretto.",
+                "CONFIGURE_VOTER_PORTAL_ALREADY_CONFIGURED": "La configurazione del portale di voto è già stata caricata e non può essere modificata in questo ambiente."
             }
         },
         "reload": "Ricarica",

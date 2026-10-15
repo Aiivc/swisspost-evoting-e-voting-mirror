@@ -119,6 +119,33 @@ vp-stepper {
     font-weight: app.$font-weight-normal;
 }
 
+@media (forced-colors: active) {
+    .stepper-item {
+        &:not([aria-current], [aria-current] ~ *) {
+            --stepper-indicator-color: ButtonText;
+            --stepper-indicator-bg: ButtonFace;
+            --stepper-indicator-border: ButtonText;
+        }
+
+        &[aria-current] {
+            --stepper-indicator-color: HighlightText;
+            --stepper-indicator-bg: Highlight;
+            --stepper-indicator-border: Highlight;
+        }
+
+        &[aria-current] ~ & {
+            --stepper-indicator-color: GrayText;
+            --stepper-indicator-bg: ButtonFace;
+            --stepper-indicator-border: GrayText;
+        }
+    }
+
+    .stepper-indicator {
+        forced-color-adjust: none;
+        color: var(--stepper-indicator-color);
+    }
+}
+
 .stepper-symbol {
     --stepper-symbol-size: 0.875rem;
 

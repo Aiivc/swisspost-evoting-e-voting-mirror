@@ -8,7 +8,12 @@ import {
     provideTestAppRoutes,
     provideTestTranslate,
 } from '@sdm/shared-util-testing';
-import { WorkflowState, WorkflowStatus } from '@sdm/shared-util-types';
+import {
+    VoterPortalConfigStatus,
+    VoterPortalSdmConfig,
+    WorkflowState,
+    WorkflowStatus,
+} from '@sdm/shared-util-types';
 import { MockProvider } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ConfigureVoterPortalComponent } from './configure-voter-portal.component';
@@ -41,5 +46,62 @@ describe('ConfigureVoterPortalComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    describe('isModificationNotAllowed', () => {
+        it('should be false when the voting server allows the upload', () => {
+            component.voterPortalConfig = { uploadAllowed: true } as VoterPortalSdmConfig;
+
+            expect(component.isModificationNotAllowed).toBe(false);
+        });
+
+        it('should be false when the voting server did not answer', () => {
+            component.voterPortalConfig = undefined;
+
+            expect(component.isModificationNotAllowed).toBe(false);
+        });
+
+        it('should be true when the voting server refuses the upload', () => {
+            component.voterPortalConfig = { uploadAllowed: false } as VoterPortalSdmConfig;
+
+            expect(component.isModificationNotAllowed).toBe(true);
+        });
+    });
+
+    describe('updateIsUploadEnabled', () => {
+        const givenALocalConfigurationThatDiffersFromTheServer = (uploadAllowed: boolean): void => {
+            component.voterPortalConfig = {
+                payload: {
+                    config: btoa(
+                        JSON.stringify({
+                            extendedAuthenticationFactorType: 'birthYear',
+                            contestsCapabilities: { writeIns: false },
+                        }),
+                    ),
+                },
+                state: {
+                    config: VoterPortalConfigStatus.NotSynchronized,
+                    favicon: VoterPortalConfigStatus.Synchronized,
+                    logo: VoterPortalConfigStatus.Synchronized,
+                },
+                uploadAllowed,
+            } as VoterPortalSdmConfig;
+        };
+
+        it('should enable the upload when the voting server allows it', () => {
+            givenALocalConfigurationThatDiffersFromTheServer(true);
+
+            component.updateIsUploadEnabled();
+
+            expect(component.isUploadEnabled).toBe(true);
+        });
+
+        it('should disable the upload when the voting server refuses it', () => {
+            givenALocalConfigurationThatDiffersFromTheServer(false);
+
+            component.updateIsUploadEnabled();
+
+            expect(component.isUploadEnabled).toBe(false);
+        });
     });
 });

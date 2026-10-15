@@ -34,22 +34,8 @@ describe('confirmDeactivationIfNeeded', () => {
         cancellationService = TestBed.inject(ProcessCancellationService);
         modalService = TestBed.inject(NgbModal);
 
-        cancellationService.backButtonPressed = true;
         jest.spyOn(modalService, 'hasOpenModals').mockReturnValue(false);
-    });
-
-    it('should allow trusted navigations', () => {
-        mockNavigation.set({ extras: { info: { trusted: true } } } as Navigation);
-        expect(
-            TestBed.runInInjectionContext(() =>
-                confirmDeactivationIfNeeded(
-                    {} as Component,
-                    {} as unknown as ActivatedRouteSnapshot,
-                    {} as RouterStateSnapshot,
-                    {} as RouterStateSnapshot,
-                ),
-            ),
-        ).toBe(true);
+        jest.spyOn(history, 'pushState').mockImplementation();
     });
 
     describe('route data with reachableSteps', () => {
@@ -76,14 +62,6 @@ describe('confirmDeactivationIfNeeded', () => {
             const deactivationAllowed = runDeactivationGuard('unauthorized-url');
 
             expect(deactivationAllowed).toBe(false);
-        });
-
-        it('should allow deactivation if the "Back" button has not been pressed', () => {
-            cancellationService.backButtonPressed = false;
-
-            const deactivationAllowed = runDeactivationGuard('unauthorized-url');
-
-            expect(deactivationAllowed).toBe(true);
         });
 
         it('should not allow deactivation if a modal is currently open', () => {
@@ -152,6 +130,38 @@ describe('confirmDeactivationIfNeeded', () => {
 
             expect(deactivationAllowed).toBe(false);
             expect(cancellationService.logOut).toHaveBeenCalled();
+        });
+
+        it('should block the navigation when no navigate away action is defined', () => {
+            const deactivationAllowed = runDeactivationGuard(
+                undefined as unknown as NavigateAwayAction,
+            );
+
+            expect(deactivationAllowed).toBe(false);
+            expect(history.pushState).toHaveBeenCalled();
+        });
+    });
+
+    describe('imperative navigation', () => {
+        function runDeactivationGuard(nextURL: string) {
+            return TestBed.runInInjectionContext(() =>
+                confirmDeactivationIfNeeded(
+                    {} as Component,
+                    {
+                        data: { reachablePaths: ['authorized-url'] },
+                    } as unknown as ActivatedRouteSnapshot,
+                    {} as RouterStateSnapshot,
+                    { url: nextURL } as RouterStateSnapshot,
+                ),
+            );
+        }
+
+        it('should always allow application-driven navigation', () => {
+            mockNavigation.set({ trigger: 'imperative' } as Navigation);
+
+            const deactivationAllowed = runDeactivationGuard('unauthorized-url');
+
+            expect(deactivationAllowed).toBe(true);
         });
     });
 });

@@ -56,6 +56,7 @@ export function writeInToInteger(
 /**
  * Provides a check on the exponential form of a to s_length compared to q.
  * We use logarithm operation on lengths instead of exponentiation on big numbers, because exponentiation can be expensive.
+ * The exponentiation is only performed when the comparison of the bit lengths is inconclusive.
  * Corresponds to a ** s_length < q.
  *
  * @param {ImmutableBigInteger} a - the write-in alphabet length.
@@ -70,7 +71,6 @@ export function checkExpLength(a: ImmutableBigInteger, s_length: ImmutableBigInt
 	const a_int: number = a.intValue();
 	const s_length_int: number = s_length.intValue();
 	const q_bitLength: number = encryptionGroup.q.bitLength();
-	const p: ImmutableBigInteger = encryptionGroup.p;
 
 	const exp: number = Math.ceil(Math.log2(a_int) * s_length_int);
 
@@ -80,6 +80,11 @@ export function checkExpLength(a: ImmutableBigInteger, s_length: ImmutableBigInt
 	if (exp > q_bitLength) {
 		return false;
 	}
-	return a.modPow(s_length, p).intValue() < q_bitLength;
+
+	let a_pow_s: ImmutableBigInteger = ImmutableBigInteger.ONE;
+	for (let i: number = 0; i < s_length_int; i++) {
+		a_pow_s = a_pow_s.multiply(a);
+	}
+	return a_pow_s.compareTo(encryptionGroup.q) < 0;
 }
 

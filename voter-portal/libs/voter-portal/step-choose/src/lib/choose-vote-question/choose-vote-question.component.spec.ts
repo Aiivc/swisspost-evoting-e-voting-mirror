@@ -73,16 +73,15 @@ describe('ChooseVoteQuestionComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    describe('resetRadioButtons', () => {
-        it('should clear the selected answer and announce the change', fakeAsync(() => {
+    describe('reset', () => {
+        it('should clear the selected answer', fakeAsync(() => {
             component.chosenAnswerFormGroup.controls.answerIdentification.setValue('answer-1');
 
-            component.resetRadioButtons('mockId');
+            component.reset('mockId');
 
             expect(component.chosenAnswerFormGroup.controls.answerIdentification.value).toBeNull();
 
             tick();
-            expect(component.showFeedback()).toBe(true);
         }));
 
         it('should return focus to the previously selected answer', fakeAsync(() => {
@@ -91,7 +90,7 @@ describe('ChooseVoteQuestionComponent', () => {
             document.body.appendChild(radio);
             component.chosenAnswerFormGroup.controls.answerIdentification.setValue('answer-1');
 
-            component.resetRadioButtons(radio.id);
+            component.reset(radio.id);
 
             tick();
             expect(document.activeElement).toBe(radio);

@@ -5,7 +5,6 @@ package ch.post.it.evoting.domain;
 
 public class InvalidPayloadSignatureException extends RuntimeException {
 
-	private static final long serialVersionUID = 1L;
 	private static final String SIGNATURE_OF_PAYLOAD = "Signature of payload ";
 	private static final String IS_INVALID = " is invalid. ";
 

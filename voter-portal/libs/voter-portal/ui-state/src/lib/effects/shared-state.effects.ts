@@ -16,20 +16,12 @@ import {
 } from '@vp/voter-portal-util-types';
 import { EMPTY, from, merge, of } from 'rxjs';
 import { catchError, exhaustMap, filter, map, share, switchMap, takeUntil } from 'rxjs/operators';
-import {
-    ChooseActions,
-    InitializationActions,
-    LegalTermsActions,
-    ReviewActions,
-    SharedActions,
-    StartVotingActions,
-    VerifyActions,
-} from '@vp/voter-portal-ui-state';
+import { CastActions, ChooseActions, InitializationActions, LegalTermsActions, ReviewActions, SharedActions, StartVotingActions } from '../actions/shared-state.actions';
 import { catchConnectionError } from '../operators/catch-connection-error.operator';
 
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
 import * as SharedOperators from '../operators/shared-state.operators';
 import * as SharedSelectors from '../selectors/shared-state.selectors';
-import { ConfigurationService } from '@vp/voter-portal-ui-services';
 
 @Injectable()
 export class SharedStateEffects {
@@ -196,17 +188,17 @@ export class SharedStateEffects {
     );
     confirmVote$ = createEffect(() =>
         this.actions$.pipe(
-            ofType(VerifyActions.castVoteClicked),
+            ofType(CastActions.castVoteClicked),
             exhaustMap(action =>
                 from(this.backendService.confirmVote(action.confirmationKey)).pipe(
                     map(({ voteCastReturnCode, idempotentResponse }) =>
-                        VerifyActions.castVoteLoaded({
+                        CastActions.castVoteLoaded({
                             voteCastReturnCode,
                             idempotentResponse,
                         }),
                     ),
                     catchConnectionError(this.configuration.requestTimeout.confirmVote),
-                    catchError(error => of(VerifyActions.castVoteLoadFailed({ error }))),
+                    catchError(error => of(CastActions.castVoteLoadFailed({ error }))),
                 ),
             ),
         ),

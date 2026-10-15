@@ -9,10 +9,15 @@
         role="switch"
         [attr.aria-checked]="abstentionControl().value"
         (click)="confirmAbstention($event)"
+        (keydown.enter)="$event.preventDefault()"
     />
 
     <label class="form-check-label" [for]="id">
-        {{ 'abstentionswitch.label' | translate }}
+        <span aria-hidden="true">{{ 'abstentionswitch.label' | translate }}</span>
+        <span class="visually-hidden">{{
+            'abstentionswitch.label.screenreader'
+                | translate: { context: context() | translateText }
+        }}</span>
     </label>
 
     <ng-template #modal let-modal>

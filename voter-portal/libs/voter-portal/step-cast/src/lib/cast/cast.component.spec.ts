@@ -22,7 +22,7 @@ import {
     MultilineInputDirective,
     VpMaskDirective,
 } from '@vp/voter-portal-ui-directives';
-import { VerifyActions } from '@vp/voter-portal-ui-state';
+import { CastActions } from '@vp/voter-portal-ui-state';
 import { RichTextPipe } from 'e-voting-libraries-ui-kit';
 import { MockComponent, MockDirective, MockPipe, MockProvider } from 'ng-mocks';
 import { CastComponent } from './cast.component';
@@ -142,7 +142,7 @@ describe('CastComponent', () => {
                 const mockConfirmationKey = '123456789';
                 castVoteWithKey(mockConfirmationKey);
                 expect(store.dispatch).toHaveBeenCalledWith(
-                    VerifyActions.castVoteClicked({
+                    CastActions.castVoteClicked({
                         confirmationKey: mockConfirmationKey,
                     }),
                 );

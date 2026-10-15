@@ -24,6 +24,7 @@ import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAll
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 
 @RestController
 @RequestMapping("/api/v1/configuration/setupvoting")
@@ -31,12 +32,15 @@ public class UploadLongVoteCastReturnCodesAllowListController {
 
 	private final UploadLongVoteCastReturnCodesAllowListService uploadLongVoteCastReturnCodesAllowListService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ElectionEventStateService electionEventStateService;
 
 	public UploadLongVoteCastReturnCodesAllowListController(
 			final UploadLongVoteCastReturnCodesAllowListService uploadLongVoteCastReturnCodesAllowListService,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ElectionEventStateService electionEventStateService) {
 		this.uploadLongVoteCastReturnCodesAllowListService = uploadLongVoteCastReturnCodesAllowListService;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.electionEventStateService = electionEventStateService;
 	}
 
 	@PostMapping("/longvotecastreturncodesallowlist/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
@@ -54,6 +58,8 @@ public class UploadLongVoteCastReturnCodesAllowListController {
 		checkArgument(electionEventId.equals(setupComponentLVCCAllowListPayload.getElectionEventId()), "Election event id mismatch.");
 		checkArgument(verificationCardSetId.equals(setupComponentLVCCAllowListPayload.getVerificationCardSetId()),
 				"Verification card set id mismatch.");
+
+		electionEventStateService.checkInSetupPhase(electionEventId);
 
 		verifyPayloadSignature(setupComponentLVCCAllowListPayload, electionEventId, verificationCardSetId);
 

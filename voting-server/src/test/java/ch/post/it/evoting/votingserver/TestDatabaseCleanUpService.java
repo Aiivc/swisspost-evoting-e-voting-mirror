@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.votingserver.process.ElectionEventRepository;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateRepository;
 import ch.post.it.evoting.votingserver.process.tally.mixdecrypt.ControlComponentBallotBoxPayloadRepository;
 import ch.post.it.evoting.votingserver.process.tally.mixdecrypt.ControlComponentShufflePayloadRepository;
 import ch.post.it.evoting.votingserver.process.tally.mixdecrypt.ControlComponentVotesHashPayloadRepository;
@@ -16,6 +17,9 @@ public class TestDatabaseCleanUpService {
 
 	@Autowired
 	private ElectionEventRepository electionEventRepository;
+
+	@Autowired
+	private ElectionEventStateRepository electionEventStateRepository;
 
 	@Autowired
 	private ControlComponentShufflePayloadRepository controlComponentShufflePayloadRepository;
@@ -30,6 +34,7 @@ public class TestDatabaseCleanUpService {
 		controlComponentBallotBoxPayloadRepository.deleteAll();
 		controlComponentShufflePayloadRepository.deleteAll();
 		controlComponentVotesHashPayloadRepository.deleteAll();
+		electionEventStateRepository.deleteAll();
 		electionEventRepository.deleteAll();
 	}
 

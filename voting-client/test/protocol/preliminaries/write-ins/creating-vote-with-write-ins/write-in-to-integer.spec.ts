@@ -419,7 +419,7 @@ describe('checkExpLength method', (): void => {
         expect(actual).toBe(false);
     });
 
-    test('should return a result with exponential result equal to q', function (): void {
+    test('should return false with exponential result equal to or bigger than q', function (): void {
         for (let i: number = 0; i < 100; i++) {
             const smallGroup: GqGroup = getGqGroup();
             const q_bitLength: number = smallGroup.q.bitLength();
@@ -430,6 +430,54 @@ describe('checkExpLength method', (): void => {
 
             expect(actual).toBe(false);
         }
+    });
+
+    describe('with the small group p = 59, q = 29, g = 3, where q has a bit length of 5', (): void => {
+        const smallGroup: GqGroup = new GqGroup(
+            ImmutableBigInteger.fromNumber(59),
+            ImmutableBigInteger.fromNumber(29),
+            ImmutableBigInteger.fromNumber(3),
+        );
+
+        test.each([
+            { a: 2, s_length: 3, expected: true, reason: '2 ** 3 = 8 needs fewer bits than q' },
+            {
+                a: 4,
+                s_length: 2,
+                expected: true,
+                reason: '4 ** 2 = 16 is the largest power needing fewer bits than q',
+            },
+            { a: 2, s_length: 6, expected: false, reason: '2 ** 6 = 64 needs more bits than q' },
+            {
+                a: 3,
+                s_length: 3,
+                expected: true,
+                reason: '3 ** 3 = 27 needs as many bits as q and is smaller than q',
+            },
+            {
+                a: 5,
+                s_length: 2,
+                expected: true,
+                reason: '5 ** 2 = 25 needs as many bits as q and is smaller than q',
+            },
+            { a: 29, s_length: 1, expected: false, reason: '29 ** 1 is equal to q' },
+            { a: 30, s_length: 1, expected: false, reason: '30 ** 1 is just above q' },
+            { a: 31, s_length: 1, expected: false, reason: '31 ** 1 is just above q' },
+            {
+                a: 2,
+                s_length: 5,
+                expected: false,
+                reason: '2 ** 5 = 32 is above q and its logarithm is exact',
+            },
+        ])('should return $expected because $reason', ({ a, s_length, expected }): void => {
+            const actual: boolean = checkExpLength(
+                ImmutableBigInteger.fromNumber(a),
+                ImmutableBigInteger.fromNumber(s_length),
+                smallGroup,
+            );
+
+            expect(actual).toBe(expected);
+        });
     });
 });
 

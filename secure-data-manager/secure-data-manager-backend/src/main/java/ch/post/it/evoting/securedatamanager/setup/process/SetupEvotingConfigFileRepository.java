@@ -3,8 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
-import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
+
+import static ch.post.it.evoting.evotinglibraries.xml.ConfigurationIdentifierValidator.validateUniqueIdentifiers;
+import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.CANTON_CONFIG_XSD;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -74,9 +76,8 @@ public class SetupEvotingConfigFileRepository extends EvotingConfigFileRepositor
 		checkState(Files.exists(externalConfigurationPath),
 				"There is no configuration-anonymized file in the external configuration path.");
 		checkState(isSignatureValid(externalConfigurationPath), "The signature of the configuration-anonymized is not valid.");
-		checkNotNull(read(externalConfigurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class),
-				"The schema validation of the configuration-anonymized file failed.");
-		LOGGER.info("Schema validation successful. [sourceFilePath: {}, schema: {}]", externalConfigurationPath, XsdConstants.CANTON_CONFIG_XSD);
+		validateUniqueIdentifiers(read(externalConfigurationPath, CANTON_CONFIG_XSD, Configuration.class));
+		LOGGER.info("Schema validation successful. [sourceFilePath: {}, schema: {}]", externalConfigurationPath, CANTON_CONFIG_XSD);
 
 		fileSystemService.copyFile().accept(externalConfigurationPath, internalConfigurationPath);
 		LOGGER.debug("File successfully saved. [file: {}]", EVOTING_CONFIG_XML);

@@ -381,14 +381,16 @@
             "processCompleted": "La configuration a été transférée avec succès.",
             "warning": {
                 "NOT_SYNCHRONIZED": "La configuration locale n’est pas synchronisée avec celle du serveur.",
-                "NO_CONFIGURATION": "Le fichier de configuration et/ou les images du portail de vote sont absents ou corrompus."
+                "NO_CONFIGURATION": "Le fichier de configuration et/ou les images du portail de vote sont absents ou corrompus.",
+                "MODIFICATION_NOT_ALLOWED": "La configuration locale n’est pas synchronisée avec celle du serveur, mais la configuration du portail de vote a déjà été téléchargée et ne peut pas être modifiée dans cet environnement."
             },
             "submit": "Transférer",
             "reload": "Recharger",
             "SearchConfiguration": "Recherche de la configuration en cours...",
             "error": {
                 "DEFAULT": "Le transfert de la configuration du portail de vote a échoué.",
-                "CONFIGURE_VOTER_PORTAL_INVALID": "Les fichiers fournis ne sont pas au bon format."
+                "CONFIGURE_VOTER_PORTAL_INVALID": "Les fichiers fournis ne sont pas au bon format.",
+                "CONFIGURE_VOTER_PORTAL_ALREADY_CONFIGURED": "La configuration du portail de vote a déjà été téléchargée et ne peut pas être modifiée dans cet environnement."
             }
         },
         "reload": "Recharger",

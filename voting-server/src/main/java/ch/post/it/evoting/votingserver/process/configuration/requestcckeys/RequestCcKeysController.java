@@ -22,6 +22,8 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.process.ElectionEventContextService;
+import ch.post.it.evoting.votingserver.process.ElectionEventService;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 
 @RestController
 @RequestMapping("api/v1/configuration/setupvoting")
@@ -31,15 +33,21 @@ public class RequestCcKeysController {
 
 	private final RequestCcKeysService requestCcKeysService;
 	private final ElectionEventContextService electionEventContextService;
+	private final ElectionEventService electionEventService;
+	private final ElectionEventStateService electionEventStateService;
 	private final IdempotenceService<IdempotenceContext> idempotenceService;
 
 	public RequestCcKeysController(
 			final RequestCcKeysService requestCcKeysService,
 			final ElectionEventContextService electionEventContextService,
+			final ElectionEventService electionEventService,
+			final ElectionEventStateService electionEventStateService,
 			final IdempotenceService<IdempotenceContext> idempotenceService) {
 		this.idempotenceService = idempotenceService;
 		this.requestCcKeysService = requestCcKeysService;
 		this.electionEventContextService = electionEventContextService;
+		this.electionEventService = electionEventService;
+		this.electionEventStateService = electionEventStateService;
 	}
 
 	@PostMapping("keygeneration/electionevent/{electionEventId}")
@@ -53,6 +61,10 @@ public class RequestCcKeysController {
 		checkNotNull(electionEventContextPayload);
 		checkArgument(electionEventId.equals(electionEventContextPayload.getElectionEventContext().electionEventId()));
 		electionEventContextService.verifyPayloadSignature(electionEventContextPayload);
+
+		if (electionEventService.exists(electionEventId)) {
+			electionEventStateService.checkInSetupPhase(electionEventId);
+		}
 
 		LOGGER.debug("Saving the election event context. [contextId: {}]", electionEventId);
 		idempotenceService.execute(IdempotenceContext.SAVE_ELECTION_EVENT_CONTEXT, electionEventId, electionEventContextPayload,

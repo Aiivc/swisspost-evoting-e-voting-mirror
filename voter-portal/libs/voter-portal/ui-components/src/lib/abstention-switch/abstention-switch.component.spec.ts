@@ -7,7 +7,14 @@ import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular
 import { By } from '@angular/platform-browser';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
-import { MockPresentationGroups, mockTranslateText } from '@vp/shared-util-testing';
+import {
+    MockElectionInformation,
+    MockElectionTexts,
+    MockPresentationGroups,
+    mockTranslateText,
+    MockVoteTexts,
+} from '@vp/shared-util-testing';
+import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
     ElectionAnswers,
     PresentationGroup,
@@ -15,7 +22,6 @@ import {
     TranslateTextPipe,
     VoteAnswers,
 } from 'e-voting-libraries-ui-kit';
-import { FormGroupFrom } from 'libs/voter-portal/util-types/src/lib/forms';
 import { MockPipe, MockProvider } from 'ng-mocks';
 import { AbstentionSwitchComponent } from './abstention-switch.component';
 
@@ -83,6 +89,66 @@ describe('AbstentionSwitchComponent', () => {
         const component = fixture.debugElement.query(By.directive(AbstentionSwitchComponent))
             .componentInstance as AbstentionSwitchComponent;
         expect(component.abstentionControl()).toBe(host.answers.controls.abstention);
+    });
+
+    it('should expose the visible label to sighted users only and a context-aware label to screen readers', () => {
+        const label = fixture.debugElement.query(By.css('label'));
+        const visibleLabel = label.query(By.css('span[aria-hidden="true"]'));
+        const screenReaderLabel = label.query(By.css('span.visually-hidden'));
+
+        expect(visibleLabel.nativeElement.textContent).toContain('abstentionswitch.label');
+        expect(screenReaderLabel.nativeElement.textContent).toContain(
+            'abstentionswitch.label.screenreader',
+        );
+    });
+
+    describe('context', () => {
+        function createComponent(group: PresentationGroup): AbstentionSwitchComponent {
+            const componentFixture = TestBed.createComponent(AbstentionSwitchComponent);
+            componentFixture.componentRef.setInput('presentationGroupAnswers', createAnswers());
+            componentFixture.componentRef.setInput('group', group);
+            componentFixture.detectChanges();
+            return componentFixture.componentInstance;
+        }
+
+        it('should use the single vote description', () => {
+            const voteTexts = MockVoteTexts();
+            const component = createComponent(
+                MockPresentationGroups({
+                    abstentionAllowed: true,
+                    votesTexts: [voteTexts],
+                    electionsTexts: [],
+                }),
+            );
+
+            expect(component.context()).toBe(voteTexts.voteDescription);
+        });
+
+        it('should use the single election description', () => {
+            const electionInformation = MockElectionInformation();
+            const component = createComponent(
+                MockPresentationGroups({
+                    abstentionAllowed: true,
+                    votesTexts: [],
+                    electionsTexts: [
+                        { ...MockElectionTexts(), electionsInformation: [electionInformation] },
+                    ],
+                }),
+            );
+
+            expect(component.context()).toBe(electionInformation.election.electionDescription);
+        });
+
+        it('should fall back to the presentation group description for multiple items', () => {
+            const group = MockPresentationGroups({
+                abstentionAllowed: true,
+                votesTexts: [MockVoteTexts(), MockVoteTexts()],
+                electionsTexts: [],
+            });
+            const component = createComponent(group);
+
+            expect(component.context()).toBe(group.presentationGroupDescriptions);
+        });
     });
 
     it('should re-enable the form when checkbox is unchecked', () => {

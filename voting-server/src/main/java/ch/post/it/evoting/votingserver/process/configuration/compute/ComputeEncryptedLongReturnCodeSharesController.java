@@ -25,6 +25,7 @@ import reactor.core.scheduler.Schedulers;
 
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
+import ch.post.it.evoting.votingserver.process.ElectionEventStateService;
 
 @RestController
 @RequestMapping("/api/v1/configuration/")
@@ -33,10 +34,13 @@ public class ComputeEncryptedLongReturnCodeSharesController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ComputeEncryptedLongReturnCodeSharesController.class);
 
 	private final ComputeEncryptedLongReturnCodeSharesService computeEncryptedLongReturnCodeSharesService;
+	private final ElectionEventStateService electionEventStateService;
 
 	public ComputeEncryptedLongReturnCodeSharesController(
-			final ComputeEncryptedLongReturnCodeSharesService computeEncryptedLongReturnCodeSharesService) {
+			final ComputeEncryptedLongReturnCodeSharesService computeEncryptedLongReturnCodeSharesService,
+			final ElectionEventStateService electionEventStateService) {
 		this.computeEncryptedLongReturnCodeSharesService = computeEncryptedLongReturnCodeSharesService;
+		this.electionEventStateService = electionEventStateService;
 	}
 
 	@PutMapping(value = "/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/computegenenclongcodeshares", consumes = MediaType.APPLICATION_NDJSON_VALUE)
@@ -51,6 +55,7 @@ public class ComputeEncryptedLongReturnCodeSharesController {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(setupComponentVerificationDataPayloads);
+		electionEventStateService.checkInSetupPhase(electionEventId);
 
 		return setupComponentVerificationDataPayloads
 				.publishOn(Schedulers.boundedElastic())
@@ -85,6 +90,7 @@ public class ComputeEncryptedLongReturnCodeSharesController {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkArgument(chunkCount >= 0);
+		electionEventStateService.checkInSetupPhase(electionEventId);
 
 		LOGGER.debug(
 				"Received request to check EncLongCodeShares generation status. [electionEventId: {}, verificationCardSetId: {},  chunkCount: {}]",

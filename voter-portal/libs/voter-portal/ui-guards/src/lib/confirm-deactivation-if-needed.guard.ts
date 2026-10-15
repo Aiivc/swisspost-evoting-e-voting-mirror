@@ -17,17 +17,11 @@ export const confirmDeactivationIfNeeded = (
     const router = inject(Router);
     const modalService = inject(NgbModal);
 
-    // allow all trusted navigation
-    const navigationInfo = router.currentNavigation()?.extras.info;
-    if (navigationInfo && typeof navigationInfo === 'object' && 'trusted' in navigationInfo) {
+    // Navigation started by the application (effects, routerLink) are always allowed.
+    // Only browser-driven navigation (back/forward/URL edit) are intercepted.
+    if (router.currentNavigation()?.trigger === 'imperative') {
         return true;
     }
-
-    if (!cancellationService.backButtonPressed) {
-        return true;
-    }
-
-    cancellationService.backButtonPressed = false;
 
     if (modalService.hasOpenModals()) {
         history.pushState(null, '', location.href);

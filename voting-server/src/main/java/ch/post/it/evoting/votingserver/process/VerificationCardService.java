@@ -14,15 +14,18 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.votingserver.process.VerificationCardStateValidator.validateVerificationCardState;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -38,6 +41,8 @@ import ch.post.it.evoting.votingserver.process.votingcardmanagement.VotingCardSe
 public class VerificationCardService {
 
 	public static final int MIN_PARTIAL_UUID_LENGTH = 3;
+
+	public static final int VOTING_CARD_SEARCH_LIMIT = 5;
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardService.class);
 	private static final String UPDATED_STATE_MESSAGE = "Updated state. [verificationCardId: {}, state: {}]";
@@ -345,15 +350,21 @@ public class VerificationCardService {
 	}
 
 	@Transactional // Required due to the lazy loading of entities.
-	public VotingCardSearchDto searchVotingCard(final String partialVotingCardId) {
+	public VotingCardSearchDto searchVotingCard(final String partialVotingCardId, final ImmutableSet<String> electionEventIds) {
 		validatePartialUUID(partialVotingCardId, MIN_PARTIAL_UUID_LENGTH);
+		checkNotNull(electionEventIds);
 
-		final long matchingVerificationCards = verificationCardRepository.countAllByVotingCardIdStartsWith(partialVotingCardId);
+		if (electionEventIds.isEmpty()) {
+			return new VotingCardSearchDto(ImmutableList.of(),
+					new VotingCardSearchDto.Metadata(VOTING_CARD_SEARCH_LIMIT, 0));
+		}
 
-		// This limit must be aligned with the number in the findTop5ByVotingCardIdStartsWithOrderByVotingCardIdAsc method.
-		final long votingCardLimitNumber = 5;
-		final ImmutableList<VotingCardDto> votingCards = verificationCardRepository.findTop5ByVotingCardIdStartsWithOrderByVotingCardIdAsc(
-						partialVotingCardId).stream()
+		// Scoped like the search, so that the count cannot reveal how many voting cards the excluded election events hold.
+		final long matchingVerificationCards = verificationCardRepository.countAllByVotingCardIdStartsWithAndElectionEventIdIn(
+				partialVotingCardId, electionEventIds.asSet());
+
+		final ImmutableList<VotingCardDto> votingCards = verificationCardRepository.findByVotingCardIdStartsWithAndElectionEventIdIn(
+						partialVotingCardId, electionEventIds.asSet(), Limit.of(VOTING_CARD_SEARCH_LIMIT)).stream()
 				.map(verificationCardEntity -> {
 					final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
 					return new VotingCardDto(
@@ -368,7 +379,7 @@ public class VerificationCardService {
 
 		return new VotingCardSearchDto(
 				votingCards,
-				new VotingCardSearchDto.Metadata(votingCardLimitNumber, matchingVerificationCards));
+				new VotingCardSearchDto.Metadata(VOTING_CARD_SEARCH_LIMIT, matchingVerificationCards));
 	}
 
 	@Transactional

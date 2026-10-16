@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.6.2.0-RC3</version>
+		<version>1.6.2.0-RC4</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -18,7 +18,7 @@
 	<name>Voting Server</name>
 
 	<properties>
-		<caffeine.version>3.3.0</caffeine.version>
+		<caffeine.version>3.3.1</caffeine.version>
 		<hash-generator.excludeClassifiers>none,tests</hash-generator.excludeClassifiers>
 	</properties>
 

@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.6.2.0-RC3</version>
+		<version>1.6.2.0-RC4</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -36,8 +36,8 @@
 		<!-- version used to patch artemis brought in spring-boot-starter-artemis. Must be aligned with the message broker activemq-artemis version. -->
 		<artemis-jakarta-client.version>2.57.0</artemis-jakarta-client.version>
 		<bouncycastle.version>1.86</bouncycastle.version>
-		<caffeine.version>3.3.0</caffeine.version>
-		<flyway-core.version>13.10.0</flyway-core.version>
+		<caffeine.version>3.3.1</caffeine.version>
+		<flyway-core.version>13.10.3</flyway-core.version>
 		<guava.version>33.7.2-jre</guava.version>
 		<jackson.version>3.2.3</jackson.version>
 		<jackson.annotation.version>2.20.1</jackson.annotation.version>

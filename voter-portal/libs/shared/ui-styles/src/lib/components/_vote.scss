@@ -4,7 +4,7 @@
 @use 'sass:map';
 @use '../bootstrap-overrides' as app;
 
-ol:is(.vote, .vote *) {
+ol:is(.vote, .variant-ballot) {
     @include app.list-unstyled;
     margin: 0;
 

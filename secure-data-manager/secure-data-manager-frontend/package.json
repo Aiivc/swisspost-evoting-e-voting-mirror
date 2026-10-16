@@ -1,6 +1,6 @@
 {
     "name": "secure-data-manager-frontend",
-    "version": "1.6.2-0-RC3",
+    "version": "1.6.2-0-RC4",
     "author": "Swiss Post Ltd.",
     "license": "(c) Copyright 2026 Swiss Post Ltd.",
     "description": "Secure Data Manager",
@@ -96,5 +96,6 @@
         "ts-jest": "29.4.14",
         "ts-node": "10.9.2",
         "typescript": "6.0.3"
-    }
+    },
+    "builders": "builders.json"
 }

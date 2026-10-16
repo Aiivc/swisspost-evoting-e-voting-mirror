@@ -7,7 +7,7 @@
     "tags": ["scope:setup", "type:app"],
     "targets": {
         "build": {
-            "executor": "@angular-devkit/build-angular:browser",
+            "executor": "./:browser",
             "outputs": ["{options.outputPath}"],
             "options": {
                 "outputPath": "dist/apps/sdm-setup",

@@ -24,9 +24,9 @@ export function catchConnectionError<T, O extends ObservableInput<any>>(
         throwError(() => new BackendError({ errorStatus: ErrorStatus.ConnectionError }));
 
     // An observable that throws a connection BackendError whenever the browser is offline
-    const noConnection$ = fromEvent(window, 'offline').pipe(
+    const noConnection$ = fromEvent(globalThis, 'offline').pipe(
         map(() => true),
-        startWith(!window.navigator.onLine),
+        startWith(!globalThis.navigator.onLine),
         filter(isOffLine => isOffLine),
         switchMap(() => throwConnectionError()),
     );

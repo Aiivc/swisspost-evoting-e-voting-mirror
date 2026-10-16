@@ -66,8 +66,8 @@ export class AppComponent implements OnInit, AfterViewInit {
     }
 
     ngOnInit() {
-        if (window.Cypress) {
-            window.store = this.store;
+        if (globalThis.window.Cypress) {
+            globalThis.window.store = this.store;
         }
 
         this.store.dispatch(SharedActions.serverErrorCleared());

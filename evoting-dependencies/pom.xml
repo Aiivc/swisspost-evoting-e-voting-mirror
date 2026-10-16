@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.6.2.0-RC4</version>
+		<version>1.6.2.0-RC5</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -24,7 +24,7 @@
 		<crypto-primitives.version>1.6.2.0-RC1</crypto-primitives.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.6.2.0-RC2</e-voting-libraries.version>
+		<e-voting-libraries.version>1.6.1.2-b8</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
 		<testdata.version>1.6.2.0-RC2</testdata.version>

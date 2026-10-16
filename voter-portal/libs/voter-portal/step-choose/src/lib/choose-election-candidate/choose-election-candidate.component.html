@@ -4,7 +4,6 @@
 @let candidateId = 'candidate-' + uniqueId();
 <vp-answer
     [isActive]="true"
-    [animate.enter]="animatedEntry() ? 'candidate-entry-animated' : ''"
     class="d-flex flex-column align-items-start flex-sm-row align-items-sm-center row-gap-2 column-gap-3"
 >
     <div class="flex-fill">
@@ -54,7 +53,7 @@
         }
 
         <button
-            (click)="unselectCandidate()"
+            (click)="deleted.emit()"
             [attr.aria-describedby]="candidateId"
             class="btn btn-link text-decoration-none btn-delete"
             type="button"

@@ -52,8 +52,8 @@ export function validateBase64String(toValidate: string): string {
 export function validateBallotCastingKey(ballotCastingKey: string): void {
 	checkNotNull(ballotCastingKey);
 	checkArgument(ballotCastingKey.length === BALLOT_CASTING_KEY_LENGTH, "The ballot casting key must have the correct size");
-	checkArgument(ballotCastingKey.match("^\\d+$") != null, "The ballot casting key must be a numeric value");
-	checkArgument(ballotCastingKey.match("^0+$") == null, "The ballot casting key must contain at least one non-zero element");
+	checkArgument(/^\d+$/.test(ballotCastingKey), "The ballot casting key must be a numeric value");
+	checkArgument(!/^0+$/.test(ballotCastingKey), "The ballot casting key must contain at least one non-zero element");
 }
 
 /**
@@ -89,7 +89,7 @@ export function validateNonBlankUCS(toValidate: string): string {
 export function validateXsToken(toValidate: string): string {
 	checkNotNull(toValidate);
 
-	return validateInAlphabet(toValidate, `^[\\w-]{1,${MAXIMUM_XS_TOKEN_LENGTH}}$`);
+	return validateInAlphabet(toValidate, String.raw`^[\w-]{1,${MAXIMUM_XS_TOKEN_LENGTH}}$`);
 }
 
 /**

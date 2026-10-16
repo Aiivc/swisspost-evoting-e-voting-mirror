@@ -32,7 +32,7 @@ describe('WriteIn to quadratic residue algorithm', (): void => {
     }
 
     function jsonFileArgumentProvider(): JsonFileArgument[] {
-        const parametersList = JSON.parse(JSON.stringify(realValuesJson));
+        const parametersList = structuredClone(realValuesJson);
 
         const args: JsonFileArgument[] = [];
         parametersList.forEach(testParameters => {

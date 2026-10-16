@@ -5,7 +5,6 @@
 @let readonlyMessageId = checkboxId + '-readonly-message';
 
 <vp-answer
-    [animate.enter]="isEntryAnimated() ? 'candidate-entry-animated' : ''"
     class="d-flex flex-column align-items-start flex-sm-row align-items-sm-center row-gap-2 column-gap-3"
     [class.readonly]="isReadonly()"
     [class.active]="!isModificationAllowed()"
@@ -46,14 +45,18 @@
     @if (!isReadonly()) {
         <div>
             @if (isModificationAllowed()) {
-                <button type="button" class="btn btn-link my-n2" (click)="modified.emit()">
+                <button
+                    type="button"
+                    class="btn btn-link text-decoration-none my-n2"
+                    (click)="modified.emit()"
+                >
                     <vp-icon name="pencil" />
                     {{ 'listandcandidates.writein.modify' | translate }}
                 </button>
                 <button
                     type="button"
                     class="btn btn-link link-secondary my-n2 btn-delete"
-                    (click)="deleteWriteIn()"
+                    (click)="deleted.emit()"
                 >
                     <vp-icon name="x-lg" />
                     <span class="visually-hidden">
@@ -63,8 +66,8 @@
             } @else {
                 <button
                     type="button"
-                    class="btn btn-link my-n2 btn-delete"
-                    (click)="deleteWriteIn()"
+                    class="btn btn-link text-decoration-none my-n2 btn-delete"
+                    (click)="deleted.emit()"
                 >
                     <vp-icon name="x-lg" />
                     {{ 'listandcandidates.clear' | translate }}

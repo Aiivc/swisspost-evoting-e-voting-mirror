@@ -45,10 +45,7 @@ export class SwpTranslateCompiler implements TranslateCompiler {
                 typeof translation === 'object' &&
                 !Array.isArray(translation)
             ) {
-                parsedTranslations[key] = this.compileTranslations(
-                    translation as TranslationObject,
-                    lang,
-                );
+                parsedTranslations[key] = this.compileTranslations(translation, lang);
             } else {
                 // For arrays, null, undefined, keep as is
                 parsedTranslations[key] = translation;

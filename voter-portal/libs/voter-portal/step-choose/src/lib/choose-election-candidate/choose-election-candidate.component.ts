@@ -1,19 +1,10 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    ElementRef,
-    inject,
-    input,
-    output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { AnswerComponent } from '@vp/voter-portal-ui-components';
-import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
 import { Candidate, ElectionInformation, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
 
 @Component({
@@ -23,20 +14,13 @@ import { Candidate, ElectionInformation, TranslateTextPipe } from 'e-voting-libr
     imports: [AnswerComponent, TranslateTextPipe, IconComponent, TranslatePipe],
 })
 export class ChooseElectionCandidateComponent {
-    private readonly confirmationService = inject(ConfirmationService);
-    private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef, {
-        self: true,
-    });
-
     readonly electionInformation = input.required<ElectionInformation>();
     readonly filledPositionCount = input.required<number>();
     readonly chosenCandidates = input.required<Candidate[]>();
     readonly candidate = input.required<Candidate>();
-    readonly animatedEntry = input.required<boolean>();
 
     readonly deleted = output<void>();
     readonly accumulated = output<void>();
-    readonly minimalCandidateSelectionReached = output<void>();
 
     readonly uniqueId = computed(() => {
         return `${this.electionInformation().election.electionIdentification}-${this.candidate().candidateIdentification}`;
@@ -61,37 +45,4 @@ export class ChooseElectionCandidateComponent {
     readonly isAccumulationAllowed = computed(() => {
         return this.electionInformation().election.candidateAccumulation > 1;
     });
-
-    unselectCandidate() {
-        if (
-            this.filledPositionCount() !==
-            this.electionInformation().election.minimalCandidateSelectionInList
-        ) {
-            this.emitDeletion();
-            return;
-        }
-
-        this.confirmationService
-            .confirm({
-                title: 'listandcandidates.clearconfirm.title',
-                content: ['listandcandidates.clearconfirm.message'],
-                confirmLabel: 'listandcandidates.clearconfirm.confirm',
-            })
-            .subscribe(confirmed => {
-                if (confirmed) this.minimalCandidateSelectionReached.emit();
-            });
-    }
-
-    private emitDeletion() {
-        const el = this.elementRef.nativeElement;
-        el.classList.add('candidate-exit-animated');
-        el.setAttribute('inert', '');
-
-        const animations = el.getAnimations();
-        Promise.allSettled(animations.map(a => a.finished)).then(() => {
-            el.classList.remove('candidate-exit-animated');
-            el.removeAttribute('inert');
-            this.deleted.emit();
-        });
-    }
 }

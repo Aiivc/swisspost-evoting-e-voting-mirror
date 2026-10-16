@@ -143,7 +143,7 @@ describe("Get authentication challenge", function (): void {
 
 
 	describe("with specific values should give expected output", function (): void {
-		const parameters = JSON.parse(JSON.stringify(getAuthenticationChallengeJson));
+		const parameters = structuredClone(getAuthenticationChallengeJson);
 
 		let genRandomIntegerMock: jest.SpyInstance<ImmutableBigInteger>;
 		let dateNowMock: jest.SpyInstance<number>;
@@ -153,7 +153,7 @@ describe("Get authentication challenge", function (): void {
 			// Mock the genRandomInteger method on RandomService prototype
 			genRandomIntegerMock = jest.spyOn(RandomService.prototype, 'genRandomInteger');
 			// Mock the Date.now() call in the getTimestamp function
-			dateNowMock = jest.spyOn(global.Date, 'now');
+			dateNowMock = jest.spyOn(globalThis.Date, 'now');
 		});
 
 		// Clean up mocks after each test to avoid interference
@@ -171,7 +171,7 @@ describe("Get authentication challenge", function (): void {
 			const expectedNonceValue = ImmutableBigInteger.fromString(x.output.nonce);
 
 			const mockedNonceValue = ImmutableBigInteger.fromString(x.mocked.nonce);
-			const mockedTimestampValue = x.mocked.t;
+			const mockedTimestampValue = Number(x.mocked.t);
 
 			test(x.description, async function (): Promise<void> {
 				// Set the mock to return the correct nonce value for this test

@@ -25,6 +25,12 @@ import {parseElectoralModelContext} from "../../../../src/domain/election/electo
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
 
+function getSelectedVotingOptions(actualVotingOptions: string[], length: number): ImmutableArray<string> {
+
+	return ImmutableArray.from(actualVotingOptions.slice(0, length));
+
+}
+
 describe("Create vote algorithm", function (): void {
 	"use strict";
 
@@ -63,12 +69,6 @@ describe("Create vote algorithm", function (): void {
 		"nrw_test|899e6604-8374-370d-961c-e1537d2f7d53", // 839
 		"nrw_test|1a6ea144-5fe6-376a-a659-aa8d72bb2ad8" // 853
 	];
-
-	function getSelectedVotingOptions(actualVotingOptions: string[], length: number): ImmutableArray<string> {
-
-		return ImmutableArray.from(actualVotingOptions.slice(0, length));
-
-	}
 
 	const zq2: ZqGroup = new ZqGroup(ImmutableBigInteger.fromNumber(2));
 	const abstentionGroups: GroupVector<ZqElement, ZqGroup> = GroupVector.from(authenticateVoterResponseJson.voterMaterial.presentationGroups

@@ -8,6 +8,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
+
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -26,6 +27,7 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.CertificateException;
+import java.security.cert.X509Certificate;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -91,8 +93,9 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 					final InputStream eCH0222InputStream = converter.convert(os -> write(os, delivery, TALLY_COMPONENT_ECH_0222))) {
 				LOGGER.debug("Signing tally component eCH-0222... [electionEventId: {}]", electionEventId);
 				try (final OutputStream signedEch0222Output = Files.newOutputStream(xmlElectionEventPath)) {
-					xmlSignatureService.genXMLSignature(eCH0222InputStream, signedEch0222Output, getSigningKey(), "eCH-0222:rawDataDelivery",
-							"eCH-0222:extension");
+					final KeyStore keystore = getKeystore();
+					xmlSignatureService.genXMLSignature(eCH0222InputStream, signedEch0222Output, getSigningKey(keystore), getSigningCertificate(keystore),
+							"eCH-0222:rawDataDelivery", "eCH-0222:extension");
 					LOGGER.debug("Tally component eCH-0222 successfully signed. Saving file... [filename: {}, electionEventId: {}]", filename,
 							electionEventId);
 				}
@@ -125,14 +128,31 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 		LOGGER.debug("File successfully copied. [filename: {}, electionEventId: {}]", filename, electionEventId);
 	}
 
-	private PrivateKey getSigningKey() {
+	private KeyStore getKeystore() {
 		try (final InputStream keystoreIn = keystoreRepository.getKeyStore()) {
 			final char[] keystorePassword = keystoreRepository.getKeystorePassword();
 			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 			keyStore.load(keystoreIn, keystorePassword);
+			return keyStore;
+		} catch (final KeyStoreException | CertificateException | NoSuchAlgorithmException | IOException e) {
+			throw new IllegalStateException("Could not load keystore.", e);
+		}
+	}
+
+	private PrivateKey getSigningKey(final KeyStore keyStore) {
+		try {
+			final char[] keystorePassword = keystoreRepository.getKeystorePassword();
 			return (PrivateKey) keyStore.getKey(Alias.SDM_TALLY.get(), keystorePassword);
-		} catch (final KeyStoreException | CertificateException | NoSuchAlgorithmException | IOException | UnrecoverableKeyException e) {
+		} catch (final KeyStoreException | NoSuchAlgorithmException | IOException | UnrecoverableKeyException e) {
 			throw new IllegalStateException("Could not load signing key.", e);
+		}
+	}
+
+	private X509Certificate getSigningCertificate(final KeyStore keyStore) {
+		try {
+			return (X509Certificate) keyStore.getCertificate(Alias.SDM_TALLY.get());
+		} catch (final KeyStoreException e) {
+			throw new IllegalStateException("Could not load signing certificate.", e);
 		}
 	}
 

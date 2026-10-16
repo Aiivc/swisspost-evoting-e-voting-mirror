@@ -81,7 +81,7 @@ export class ContentElementEventReferenceComponent implements OnInit, OnDestroy 
                 const [, phaseLevel] = phaseInfo;
                 const phase = event.phases.find(p => p.phaseLevel === phaseLevel);
                 if (phase) {
-                    return phase as EventPhaseElement;
+                    return phase;
                 }
             }
         }

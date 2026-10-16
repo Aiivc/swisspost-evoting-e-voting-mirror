@@ -89,7 +89,7 @@ export class WorkerApi {
  * @param {MessageEvent} workerMessage - the message received from the worker.
  * @returns {Promise<unknown>} - operation response.
  */
-self.onmessage = function handleRequestFromApi(workerMessage: MessageEvent): void {
+globalThis.onmessage = function handleRequestFromApi(workerMessage: MessageEvent): void {
     const { callId, operation, args } = workerMessage.data;
     // Validate operation
     if (!operation || !WorkerApi[operation]) {

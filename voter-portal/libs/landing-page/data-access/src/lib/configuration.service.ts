@@ -111,7 +111,7 @@ export abstract class ConfigurationService {
     getFooterConfiguration(): Observable<FooterElement> {
         return this.pageConfigurationSubject
             .asObservable()
-            .pipe(map(pageConfiguration => pageConfiguration.footerConfiguration as FooterElement));
+            .pipe(map(pageConfiguration => pageConfiguration.footerConfiguration));
     }
 
     getLanguageConfiguration(): Observable<LanguageConfiguration> {

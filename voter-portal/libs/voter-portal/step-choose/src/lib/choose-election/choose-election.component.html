@@ -62,27 +62,27 @@
             @let candidateId = filledPosition.candidateIdentification;
             @let candidate = candidateId && candidateById().get(candidateId);
 
-            @if (candidate) {
-                <vp-choose-election-candidate
-                    [candidate]="candidate"
-                    [chosenCandidates]="selectedCandidates()"
-                    [filledPositionCount]="filledPositions().length"
-                    [electionInformation]="electionInformation()"
-                    [animatedEntry]="shouldAnimateCandidateEntry()"
-                    (deleted)="deleteCandidate(index)"
-                    (accumulated)="accumulateCandidate(index)"
-                    (minimalCandidateSelectionReached)="resetEmptyList()"
-                />
-            } @else {
-                <vp-write-in-selector
-                    [writeIn]="filledPosition.writeIn"
-                    [allowedWriteIns]="allowedWriteIns()"
-                    [isModificationAllowed]="false"
-                    [isAtMandateLimit]="filledPositions().length === 0"
-                    [isEntryAnimated]="shouldAnimateCandidateEntry()"
-                    (deleted)="deleteCandidate(index)"
-                />
-            }
+            <vp-choose-election-position
+                [animatedEntry]="shouldAnimateCandidateEntry()"
+                (deleted)="handleDeletion($event, index)"
+            >
+                @if (candidate) {
+                    <vp-choose-election-candidate
+                        [candidate]="candidate"
+                        [chosenCandidates]="selectedCandidates()"
+                        [filledPositionCount]="filledPositions().length"
+                        [electionInformation]="electionInformation()"
+                        (accumulated)="accumulateCandidate(index)"
+                    />
+                } @else {
+                    <vp-write-in-selector
+                        [writeIn]="filledPosition.writeIn"
+                        [allowedWriteIns]="allowedWriteIns()"
+                        [isModificationAllowed]="false"
+                        [isAtMandateLimit]="filledPositions().length === 0"
+                    />
+                }
+            </vp-choose-election-position>
         </ng-template>
 
         @if (emptyPositionCount() > 0) {

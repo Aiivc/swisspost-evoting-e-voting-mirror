@@ -97,7 +97,7 @@ export class ClearableInputComponent implements AfterViewInit, OnDestroy {
                 fontSize: inputFontSize,
                 paddingLeft: inputPaddingLeft,
                 paddingRight: inputPaddingRight,
-            } = window.getComputedStyle(this.clearableInput);
+            } = globalThis.getComputedStyle(this.clearableInput);
 
             Object.assign(this.clearButton.style, {
                 borderTopRightRadius: inputBorderTopRightRadius,

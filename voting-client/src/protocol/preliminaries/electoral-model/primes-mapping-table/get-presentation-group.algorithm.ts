@@ -29,10 +29,10 @@ export function getPresentationGroup(primesMappingTable: PrimesMappingTable, act
 	const sigma_i_prime: string = pTable.getPrimesMappingTableEntry(v_i_prime).semanticInformation;
 
 	// @ts-ignore
-	if (!sigma_i_prime.startsWith(VotingOptionType.ABSTENTION)) {
-		return -1;
-	} else {
-		const pg: string = new RegExp(/PRESENTATION_GROUP_POSITION-(\d+)/).exec(sigma_i_prime)[1];
+	if (sigma_i_prime.startsWith(VotingOptionType.ABSTENTION)) {
+		const pg: string = /PRESENTATION_GROUP_POSITION-(\d+)/.exec(sigma_i_prime)[1];
 		return Number(pg);
+	} else {
+		return -1;
 	}
 }

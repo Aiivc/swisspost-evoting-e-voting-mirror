@@ -139,7 +139,7 @@ class TaskProgressServiceTest {
 		void stopTrackingDoesNotThrowWhenSendFailsUnexpectedly() {
 			final WorkflowStep step = WorkflowStep.PRE_CONFIGURE;
 
-			try (final MockedConstruction<SseEmitter> ignored = mockConstruction(SseEmitter.class,
+			try (final var _ = mockConstruction(SseEmitter.class,
 					(emitter, context) -> doThrow(new RuntimeException("unexpected send failure")).when(emitter).send(any(TaskProgressState.class)))) {
 				taskProgressService.subscribe(step);
 				taskProgressService.startTracking(step, 2);

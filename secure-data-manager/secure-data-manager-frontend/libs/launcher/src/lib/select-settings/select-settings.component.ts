@@ -58,6 +58,6 @@ export class SelectSettingsComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this.settingsList = window.SettingsApi?.getSettingsList();
+        this.settingsList = globalThis.window.SettingsApi?.getSettingsList();
     }
 }

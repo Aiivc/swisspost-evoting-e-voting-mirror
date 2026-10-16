@@ -60,7 +60,7 @@ export class StepperComponent implements OnChanges {
     protected readonly VotingStep = VotingStep;
 
     private setFirstFocus(): void {
-        window.requestAnimationFrame(() => {
+        globalThis.requestAnimationFrame(() => {
             const stepper = document.querySelector<HTMLElement>(
                 '#voting-progress-stepper [aria-current="step"]',
             );

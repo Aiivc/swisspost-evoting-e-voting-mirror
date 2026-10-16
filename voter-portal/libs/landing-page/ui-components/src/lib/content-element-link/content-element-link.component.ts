@@ -40,10 +40,10 @@ export class ContentElementLinkComponent implements OnInit {
 
         this.translateService.onLangChange.subscribe((event: LangChangeEvent) => {
             this.currentLanguage =
-                event.lang !== 'en'
-                    ? event.lang
-                    : (this.translateService.getFallbackLang() ??
-                      this.translateService.getLangs()[0]);
+                event.lang === 'en'
+                    ? (this.translateService.getFallbackLang() ??
+                      this.translateService.getLangs()[0])
+                    : event.lang;
         });
     }
 }

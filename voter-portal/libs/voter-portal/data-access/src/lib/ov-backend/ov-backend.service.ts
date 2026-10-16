@@ -27,7 +27,7 @@ declare global {
 })
 export class OvBackendService implements BackendService {
     private get ovApi(): OvApi {
-        return window.OvApi;
+        return globalThis.window.OvApi;
     }
 
     async authenticateVoter(

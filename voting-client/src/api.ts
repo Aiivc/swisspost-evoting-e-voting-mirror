@@ -143,14 +143,14 @@ export class OnlineVotingApi {
             const hashedId = this.digest(requestId);
             const encodedHashedId = encodeURIComponent(hashedId);
 
-            const baseUrl = window.location.href.split('#')[0];
+            const baseUrl = globalThis.location.href.split('#')[0];
             const returnUrl = `${baseUrl}#/init/${electionEventId}/${encodedHashedId}/`;
 
             const redirectUrl = new URL(config.eGovTokenRedirectUrl);
             redirectUrl.searchParams.set('eeId', electionEventId);
             redirectUrl.searchParams.set('requestId', encodedHashedId);
             redirectUrl.searchParams.set('returnUrl', encodeURIComponent(returnUrl));
-            window.location.href = redirectUrl.toString();
+            globalThis.location.href = redirectUrl.toString();
 
             // Return a never-resolving promise since the page is redirecting
             return new Promise(() => {});
@@ -196,4 +196,4 @@ export class OnlineVotingApi {
     }
 }
 
-(window as any).OvApi = OnlineVotingApi;
+(globalThis as any).OvApi = OnlineVotingApi;

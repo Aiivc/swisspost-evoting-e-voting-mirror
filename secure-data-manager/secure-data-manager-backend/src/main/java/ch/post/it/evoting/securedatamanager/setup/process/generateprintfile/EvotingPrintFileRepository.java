@@ -20,6 +20,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.CertificateException;
+import java.security.cert.X509Certificate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,18 +94,20 @@ public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList
 	}
 
 	private void sign(final InputStream print, final OutputStream signedPrintOutput) {
-		final PrivateKey signatureVerificationKey;
+		final PrivateKey signingKey;
+		final X509Certificate signingCertificate;
 		try (final InputStream keyStoreStream = keystoreRepository.getKeyStore()) {
 			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 			keyStore.load(keyStoreStream, keystoreRepository.getKeystorePassword());
-			signatureVerificationKey = (PrivateKey) keyStore.getKey(Alias.SDM_CONFIG.get(),
+			signingKey = (PrivateKey) keyStore.getKey(Alias.SDM_CONFIG.get(),
 					keystoreRepository.getKeystorePassword());
+			signingCertificate = (X509Certificate) keyStore.getCertificate(Alias.SDM_CONFIG.get());
 		} catch (final KeyStoreException | CertificateException | NoSuchAlgorithmException | IOException e) {
 			throw new IllegalStateException("Could not load keystore", e);
 		} catch (final UnrecoverableKeyException e) {
 			throw new IllegalStateException("Could not get signing key. [alias: %s]".formatted(Alias.SDM_CONFIG.get()), e);
 		}
-		xmlSignatureService.genXMLSignature(print, signedPrintOutput, signatureVerificationKey);
+		xmlSignatureService.genXMLSignature(print, signedPrintOutput, signingKey, signingCertificate);
 	}
 
 	public String getFilename() {

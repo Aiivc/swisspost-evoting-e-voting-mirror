@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.security.KeyStore;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.security.cert.X509Certificate;
 
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.tools.xmlsignature.keystore.KeystoreRepository;
@@ -20,7 +21,8 @@ public enum Action {
 				final KeyStore keyStore = KeyStore.getInstance(KEYSTORE_TYPE);
 				keyStore.load(keystoreRepository.getKeyStore(), keystoreRepository.getKeystorePassword());
 				final PrivateKey signingKey = (PrivateKey) keyStore.getKey(alias.get(), keystoreRepository.getKeystorePassword());
-				xmlSigner.sign(filePath, signingKey);
+				final X509Certificate signingCertificate = (X509Certificate) keyStore.getCertificate(alias.get());
+				xmlSigner.sign(filePath, signingKey, signingCertificate);
 				return new Result(true, null);
 			} catch (final Exception e) {
 				throw new IllegalStateException(String.format("An error occurred signing the file. [filePath: %s]", filePath), e);

@@ -6,10 +6,19 @@
 
 // Candidate card entry animation (fade in)
 .candidate-entry-animated {
-    animation: candidate-entry-animation 3s ease-out;
+    display: block;
+    border-radius: app.$border-radius;
+
+    &,
+    vp-answer {
+        animation: candidate-entry-animation 3s ease-out;
+    }
 
     @media (prefers-reduced-motion: reduce) {
-        animation: none;
+        &,
+        vp-answer {
+            animation: none;
+        }
     }
 }
 
@@ -30,9 +39,11 @@
 // Candidate card exit animation (fade out)
 .candidate-exit-animated {
     display: block;
+    overflow: hidden;
     animation: candidate-exit-animation 0.6s ease-out;
 
     > * {
+        display: block;
         overflow: hidden;
     }
 

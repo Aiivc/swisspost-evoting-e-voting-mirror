@@ -25,11 +25,11 @@ export class PageNotFoundComponent implements OnInit {
     public ngOnInit(): void {
         if (typeof window !== 'undefined') {
             // Keep user on the error page and block browser back/forward navigation.
-            window.history.pushState(null, '', window.location.href);
-            fromEvent(window, 'popstate')
+            globalThis.history.pushState(null, '', globalThis.location.href);
+            fromEvent(globalThis, 'popstate')
                 .pipe(takeUntilDestroyed(this.destroyRef))
                 .subscribe(() => {
-                    window.history.pushState(null, '', window.location.href);
+                    globalThis.history.pushState(null, '', globalThis.location.href);
                 });
         }
 

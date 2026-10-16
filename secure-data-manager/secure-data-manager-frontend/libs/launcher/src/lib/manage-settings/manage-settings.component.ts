@@ -170,7 +170,7 @@ export class ManageSettingsComponent implements OnInit {
     }
 
     delete() {
-        window.SettingsApi?.deleteSettings(this.settings?.id ?? -1);
+        globalThis.window.SettingsApi?.deleteSettings(this.settings?.id ?? -1);
         this.delay(100).then(() => this.router.navigate(['select-settings']));
     }
 
@@ -289,7 +289,7 @@ export class ManageSettingsComponent implements OnInit {
 
     private saveSettings(startSDM: boolean) {
         this.startingSDM = true;
-        this.workspaceValid = window.SettingsApi?.isValidPath(
+        this.workspaceValid = globalThis.window.SettingsApi?.isValidPath(
             this.settingsForm.controls['workspaceFolder'].value,
         );
         if (!this.workspaceValid) {
@@ -319,6 +319,6 @@ export class ManageSettingsComponent implements OnInit {
             directTrustPwdLocation: this.settingsForm.controls['directTrustPwdLocation'].value,
             proxyConfig: this.useProxy ? this.settingsForm.controls['proxyConfig'].value : '',
         };
-        window.SettingsApi?.saveSettings(settings, startSDM);
+        globalThis.window.SettingsApi?.saveSettings(settings, startSDM);
     }
 }

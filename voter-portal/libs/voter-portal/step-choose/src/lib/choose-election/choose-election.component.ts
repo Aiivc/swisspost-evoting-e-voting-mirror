@@ -27,6 +27,7 @@ import {
     ElectionCandidateGroupDirective,
 } from '@vp/voter-portal-ui-components';
 import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
+import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
     Candidate,
     ChosenCandidate,
@@ -37,12 +38,15 @@ import {
     List,
     TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { ModalCandidateComponent } from 'libs/voter-portal/step-choose/src/lib/modal-candidate/modal-candidate.component';
-import { FormGroupFrom } from 'libs/voter-portal/util-types/src/lib/forms';
-import { startWith } from 'rxjs';
+import { firstValueFrom, startWith } from 'rxjs';
 import { ChooseElectionCandidateComponent } from '../choose-election-candidate/choose-election-candidate.component';
 import { ChooseElectionListComponent } from '../choose-election-list/choose-election-list.component';
+import {
+    ChooseElectionPositionComponent,
+    DeletionEvent,
+} from '../choose-election-position/choose-election-position.component';
 import { ChooseFormService } from '../choose-form.service';
+import { ModalCandidateComponent } from '../modal-candidate/modal-candidate.component';
 import { WriteInSelectorComponent } from '../write-in-selector/write-in-selector.component';
 
 enum FeedbackMessage {
@@ -91,8 +95,9 @@ function isInViewport(element: HTMLElement): boolean {
         IconComponent,
         AccordionElectionComponent,
         ChooseElectionListComponent,
-        ChooseElectionCandidateComponent,
+        ChooseElectionPositionComponent,
         ElectionCandidateGroupDirective,
+        ChooseElectionCandidateComponent,
         WriteInSelectorComponent,
     ],
 })
@@ -267,6 +272,34 @@ export class ChooseElectionComponent implements OnInit {
         this.focusElement(`.candidate:nth-child(${index + 2}) .btn-delete`);
     }
 
+    async handleDeletion(deletion: DeletionEvent, index: number): Promise<void> {
+        const isEmptyListSelected = this.isEmptyList(this.selectedList());
+        const isMinimalSelectionReached =
+            this.filledPositions().length ===
+            this.electionInformation().election.minimalCandidateSelectionInList;
+
+        const shouldResetList = !isEmptyListSelected && isMinimalSelectionReached;
+
+        if (shouldResetList) {
+            const confirmed = await firstValueFrom(
+                this.confirmationService.confirm({
+                    title: 'listandcandidates.clearconfirm.title',
+                    content: ['listandcandidates.clearconfirm.message'],
+                    confirmLabel: 'listandcandidates.clearconfirm.confirm',
+                }),
+                { defaultValue: false },
+            );
+
+            if (!confirmed) return;
+
+            await deletion.animate();
+            this.resetEmptyList();
+        } else {
+            await deletion.animate();
+            this.deleteCandidate(index);
+        }
+    }
+
     accumulateCandidate(index: number) {
         const filledPositions = [...this.filledPositions()];
         const accumulatedCandidate = filledPositions[index];
@@ -331,7 +364,8 @@ export class ChooseElectionComponent implements OnInit {
         this.setFeedback(feedbackKey, this.getChangedPositions(previousPositions, filledPositions));
     }
 
-    private isEmptyList(list: List | EmptyList): list is EmptyList {
+    private isEmptyList(list: List | EmptyList | undefined): list is EmptyList {
+        if (!list) return false;
         return list.listIdentification === this.electionInformation().emptyList.listIdentification;
     }
 

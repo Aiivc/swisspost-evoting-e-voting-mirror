@@ -4,7 +4,6 @@
 
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {
-	AnswerType,
 	Ballot,
 	BallotQuestion,
 	StandardAnswer,
@@ -94,7 +93,7 @@ function validateStandardAnswer(standardAnswer: StandardAnswer): StandardAnswer 
 	checkNotNull(standardAnswer);
 	validateXsToken(standardAnswer.answerIdentification);
 	checkArgument(standardAnswer.answerPosition >= 0, "The answer position must be positive.");
-	checkArgument(standardAnswer.answerType as AnswerType !== undefined, "The answer type must be valid.");
+	checkArgument(standardAnswer.answerType !== undefined, "The answer type must be valid.");
 	validateTranslatableText(standardAnswer.answerInformation);
 	return standardAnswer;
 }

@@ -14,6 +14,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.security.cert.X509Certificate;
 
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 
@@ -24,11 +25,11 @@ public class XmlSigner {
 		this.xmlSignatureService = new XMLSignatureService();
 	}
 
-	public void sign(final Path path, final PrivateKey signingKey) {
+	public void sign(final Path path, final PrivateKey signingKey, final X509Certificate signingCertificate) {
 		final Path realPath = validatePath(path);
 		try (final InputStream fileInputStream = Files.newInputStream(realPath);
 				final ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-			xmlSignatureService.genXMLSignature(fileInputStream, outputStream, signingKey);
+			xmlSignatureService.genXMLSignature(fileInputStream, outputStream, signingKey, signingCertificate);
 			Files.write(realPath, outputStream.toByteArray());
 		} catch (final IOException e) {
 			throw new IllegalArgumentException("Could not find file to sign", e);

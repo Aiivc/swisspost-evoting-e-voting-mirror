@@ -17,7 +17,7 @@ export class TenantConfigurationService extends ConfigurationService {
     }
 
     protected getTenant(): string {
-        const hostname = window.location.hostname;
+        const hostname = globalThis.location.hostname;
         let tenant = '';
         if (hostname && hostname !== 'localhost') {
             tenant = hostname.split('.')[0];

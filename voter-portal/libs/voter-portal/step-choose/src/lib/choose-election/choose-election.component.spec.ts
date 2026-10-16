@@ -9,7 +9,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
 import { Candidate, ElectionInformation, List, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
 import { MockProvider } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
+import { DeletionEvent } from '../choose-election-position/choose-election-position.component';
 import { ChooseFormService } from '../choose-form.service';
 import { ModalCandidateComponent } from '../modal-candidate/modal-candidate.component';
 import { ChooseElectionComponent } from './choose-election.component';
@@ -643,5 +644,139 @@ describe('ChooseElectionComponent', () => {
 
             expect(deleteFocus).toHaveBeenCalledTimes(1);
         }));
+    });
+
+    describe('handleDeletion', () => {
+        const confirmationConfig = {
+            title: 'listandcandidates.clearconfirm.title',
+            content: ['listandcandidates.clearconfirm.message'],
+            confirmLabel: 'listandcandidates.clearconfirm.confirm',
+        };
+
+        let exitAnimation: jest.Mock;
+        let deletion: DeletionEvent;
+
+        beforeEach(() => {
+            exitAnimation = jest.fn().mockReturnValue([]);
+            const element = document.createElement('div');
+            element.getAnimations = exitAnimation;
+            deletion = new DeletionEvent(element);
+
+            electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
+                { candidateIdentification: 'candidate-1' },
+                { candidateIdentification: 'candidate-2' },
+            ]);
+        });
+
+        function setMinimalCandidateSelection(minimum: number): void {
+            fixture.componentRef.setInput('electionInformation', {
+                ...electionInformation,
+                election: {
+                    ...electionInformation.election,
+                    minimalCandidateSelectionInList: minimum,
+                },
+            });
+            fixture.detectChanges();
+        }
+
+        function emitDeletion(index: number): Promise<void> {
+            return component.handleDeletion(deletion, index);
+        }
+
+        function chosenCandidateIds(): (string | null)[] {
+            return electionInformationAnswerFormGroup.controls['chosenCandidates'].value.map(
+                (position: { candidateIdentification: string | null }) =>
+                    position.candidateIdentification,
+            );
+        }
+
+        function chosenListId(): string | null {
+            return (electionInformationAnswerFormGroup.controls['chosenList'] as FormGroup)
+                .controls['listIdentification'].value;
+        }
+
+        it('should delete the position without confirmation when the minimal selection stays met', async () => {
+            setMinimalCandidateSelection(1);
+            const confirmSpy = jest.spyOn(confirmationService, 'confirm');
+
+            await emitDeletion(0);
+
+            expect(confirmSpy).not.toHaveBeenCalled();
+            expect(exitAnimation).toHaveBeenCalledTimes(1);
+            expect(chosenCandidateIds()).toEqual(['candidate-2', null]);
+        });
+
+        it('should ask for confirmation before animating when the deletion breaks the minimal selection', async () => {
+            component.selectList(electionInformation.lists[0] as List);
+            setMinimalCandidateSelection(2);
+            const confirmSpy = jest.spyOn(confirmationService, 'confirm');
+
+            const handled = emitDeletion(0);
+
+            expect(exitAnimation).not.toHaveBeenCalled();
+
+            await handled;
+
+            expect(confirmSpy).toHaveBeenCalledWith(confirmationConfig);
+        });
+
+        it('should reset to the empty list once confirmed', async () => {
+            component.selectList(electionInformation.lists[0] as List);
+            setMinimalCandidateSelection(2);
+            jest.spyOn(confirmationService, 'confirm').mockReturnValue(of(true));
+
+            await emitDeletion(0);
+
+            expect(exitAnimation).toHaveBeenCalledTimes(1);
+            expect(chosenListId()).toBe(electionInformation.emptyList.listIdentification);
+            expect(chosenCandidateIds()).toEqual([null, null]);
+        });
+
+        it('should keep the selection untouched when the confirmation is rejected', async () => {
+            const list = electionInformation.lists[0] as List;
+            component.selectList(list);
+            setMinimalCandidateSelection(2);
+            jest.spyOn(confirmationService, 'confirm').mockReturnValue(of(false));
+
+            await emitDeletion(0);
+
+            expect(exitAnimation).not.toHaveBeenCalled();
+            expect(chosenListId()).toBe(list.listIdentification);
+            expect(chosenCandidateIds()).toEqual(['candidate-1', 'candidate-2']);
+        });
+
+        it('should keep the selection untouched when the confirmation is dismissed', async () => {
+            const list = electionInformation.lists[0] as List;
+            component.selectList(list);
+            setMinimalCandidateSelection(2);
+            jest.spyOn(confirmationService, 'confirm').mockReturnValue(EMPTY);
+
+            await emitDeletion(0);
+
+            expect(exitAnimation).not.toHaveBeenCalled();
+            expect(chosenListId()).toBe(list.listIdentification);
+            expect(chosenCandidateIds()).toEqual(['candidate-1', 'candidate-2']);
+        });
+
+        it('should gate write-in deletions with the same minimal selection rule', async () => {
+            component.selectList(electionInformation.lists[0] as List);
+            electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
+                { candidateIdentification: 'candidate-1' },
+                { candidateIdentification: null },
+            ]);
+            electionInformationAnswerFormGroup.controls['chosenWriteIns'].patchValue([
+                { writeIn: null },
+                { writeIn: 'Jane Doe' },
+            ]);
+            setMinimalCandidateSelection(2);
+            const confirmSpy = jest.spyOn(confirmationService, 'confirm');
+
+            expect(component.filledPositions()).toHaveLength(2);
+
+            await emitDeletion(1);
+
+            expect(confirmSpy).toHaveBeenCalledWith(confirmationConfig);
+            expect(chosenListId()).toBe(electionInformation.emptyList.listIdentification);
+        });
     });
 });

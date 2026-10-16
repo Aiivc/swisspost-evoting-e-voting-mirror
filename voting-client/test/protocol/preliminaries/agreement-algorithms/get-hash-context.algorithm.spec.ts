@@ -120,7 +120,7 @@ describe("getHashContext", () => {
 		}
 
 		function jsonFileArgumentProvider(): JsonFileArgument[] {
-			const parametersList: any[] = JSON.parse(JSON.stringify(realValuesJson));
+			const parametersList: any[] = structuredClone(realValuesJson);
 
 			const args: JsonFileArgument[] = [];
 			parametersList.forEach(testParameters => {

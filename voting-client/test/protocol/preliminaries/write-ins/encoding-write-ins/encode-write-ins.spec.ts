@@ -67,7 +67,7 @@ describe('Encode WriteIns algorithm', (): void => {
     });
 
     describe('with real values', (): void => {
-        const parametersList = JSON.parse(JSON.stringify(realValuesJson));
+        const parametersList = structuredClone(realValuesJson);
         parametersList.forEach(testParameters => {
             // Context.
             const p: ImmutableBigInteger = deserializeImmutableBigInteger(testParameters.context.p);

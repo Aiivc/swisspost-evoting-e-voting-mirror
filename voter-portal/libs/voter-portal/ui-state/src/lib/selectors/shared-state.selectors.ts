@@ -3,7 +3,6 @@
  */
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import {
-    CandidateShortChoiceReturnCode,
     SHARED_FEATURE_KEY,
     SharedState,
 } from '@vp/voter-portal-util-types';
@@ -179,10 +178,6 @@ export const getCandidateShortChoiceReturnCode = (
         shortChoiceReturnCodes =>
             shortChoiceReturnCodes
                 ?.filter(shortChoiceReturnCode => 'position' in shortChoiceReturnCode)
-                .map(
-                    shortChoiceReturnCode =>
-                        shortChoiceReturnCode as CandidateShortChoiceReturnCode,
-                )
                 .find(shortChoiceReturnCode => shortChoiceReturnCode.position === position),
     );
 

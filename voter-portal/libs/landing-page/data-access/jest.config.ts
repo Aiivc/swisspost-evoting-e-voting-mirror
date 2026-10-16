@@ -7,7 +7,7 @@ module.exports = {
     setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
     coverageDirectory: '../../../coverage/libs/landing-page/data-access',
     transform: {
-        '^.+\\.(ts|mjs|js|html)$': [
+        [String.raw`^.+\.(ts|mjs|js|html)$`]: [
             'jest-preset-angular',
             {
                 tsconfig: '<rootDir>/tsconfig.spec.json',
@@ -15,7 +15,7 @@ module.exports = {
             },
         ],
     },
-    transformIgnorePatterns: ['node_modules/(?!marked/|.*\\.mjs|@angular/common)'],
+    transformIgnorePatterns: [String.raw`node_modules/(?!marked/|.*\.mjs|@angular/common)`],
     snapshotSerializers: [
         'jest-preset-angular/build/serializers/no-ng-attributes',
         'jest-preset-angular/build/serializers/ng-snapshot',

@@ -111,13 +111,12 @@ public class MixOfflineFacade {
 
 		final ElectionEventContextPayload electionEventContextPayload = loadElectionEventContextPayload(electionEventId);
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
-
-		validateConsistency(electionEventId, ballotBoxId);
-
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().stream()
-				.filter(vcsContext -> vcsContext.getBallotBoxId().equals(ballotBoxId))
+				.filter(context -> context.getBallotBoxId().equals(ballotBoxId))
 				.collect(MoreCollectors.onlyElement());
+
+		validateConsistency(electionEventContext, verificationCardSetContext);
 
 		final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 
@@ -148,37 +147,43 @@ public class MixOfflineFacade {
 				ballotBoxId);
 	}
 
-	private void validateConsistency(final String electionEventId, final String ballotBoxId) {
+	private void validateConsistency(final ElectionEventContext electionEventContext, final VerificationCardSetContext verificationCardSetContext) {
+		final String electionEventId = electionEventContext.electionEventId();
+		final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
+
 		checkState(ballotBoxService.isDownloaded(ballotBoxId),
 				"Ballot box has not been downloaded, hence it cannot be mixed. [electionEventId: %s, ballotBoxId: %S]", electionEventId, ballotBoxId);
 
-		validateMixIsAllowed(electionEventId, ballotBoxId, LocalDateTime::now);
-		validateBallotBoxConsistency(electionEventId);
+		validateMixIsAllowed(electionEventContext, verificationCardSetContext, LocalDateTime::now);
+		validateBallotBoxConsistency(electionEventContext);
 	}
 
 	@VisibleForTesting
-	void validateMixIsAllowed(final String electionEventId, final String ballotBoxId, final Supplier<LocalDateTime> now) {
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
+	void validateMixIsAllowed(final ElectionEventContext electionEventContext, final VerificationCardSetContext verificationCardSetContext,
+			final Supplier<LocalDateTime> now) {
+		checkNotNull(electionEventContext);
+		checkNotNull(verificationCardSetContext);
 		checkNotNull(now);
 
-		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
-		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
-		final ElectionEventContext electionEventContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext();
+		final int gracePeriod = verificationCardSetContext.getGracePeriod();
+		final boolean isTestBallotBox = verificationCardSetContext.isTestBallotBox();
 
 		final boolean afterGracePeriod = now.get().isAfter(electionEventContext.finishTime().plusSeconds(gracePeriod));
 
 		// Test ballot boxes can be mixed and decrypted at any time. Real ballot boxes can be mixed and decrypted only after the election event period ended.
 		checkState(isTestBallotBox || afterGracePeriod,
 				BALLOT_BOX_CANNOT_BE_MIXED_MESSAGE + "[isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
-				isTestBallotBox, electionEventContext.finishTime(), electionEventId, ballotBoxId);
+				isTestBallotBox, electionEventContext.finishTime(), electionEventContext.electionEventId(),
+				verificationCardSetContext.getBallotBoxId());
 	}
 
 	@VisibleForTesting
-	void validateBallotBoxConsistency(final String electionEventId) {
-		validateUUID(electionEventId);
+	void validateBallotBoxConsistency(final ElectionEventContext electionEventContext) {
+		checkNotNull(electionEventContext);
 
-		final ImmutableList<String> ballotBoxIdsFromContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext()
+		final String electionEventId = electionEventContext.electionEventId();
+
+		final ImmutableList<String> ballotBoxIdsFromContext = electionEventContext
 				.verificationCardSetContexts().stream()
 				.map(VerificationCardSetContext::getBallotBoxId)
 				.collect(toImmutableList());

@@ -5,7 +5,7 @@ package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.securedatamanager.setup.Constants.VERIFICATION_CARD_SET_PREFIX;
+import static ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext.VERIFICATION_CARD_SET_PREFIX;
 
 import com.google.common.collect.MoreCollectors;
 

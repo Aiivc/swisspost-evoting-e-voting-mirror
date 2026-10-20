@@ -6,34 +6,26 @@ package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import tools.jackson.databind.json.JsonMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterTypeType;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -41,20 +33,17 @@ public class BallotBoxesReportService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxesReportService.class);
 
-	private final PathResolver pathResolver;
-	private final JsonMapper jsonMapper;
 	private final EvotingConfigService evotingConfigService;
 	private final BallotBoxesReportFileRepository ballotBoxesReportFileRepository;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public BallotBoxesReportService(
-			final PathResolver pathResolver,
-			final JsonMapper jsonMapper,
 			final EvotingConfigService evotingConfigService,
-			final BallotBoxesReportFileRepository ballotBoxesReportFileRepository) {
-		this.pathResolver = pathResolver;
-		this.jsonMapper = jsonMapper;
+			final BallotBoxesReportFileRepository ballotBoxesReportFileRepository,
+			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.evotingConfigService = evotingConfigService;
 		this.ballotBoxesReportFileRepository = ballotBoxesReportFileRepository;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -69,29 +58,14 @@ public class BallotBoxesReportService {
 
 		LOGGER.debug("Generating ballot boxes report... [electionEventId: {}]", electionEventId);
 
-		// Retrieve ballot boxes titles and verification card set ids from the setup component tally data payloads.
-		final Path verificationCardSetsPath = pathResolver.resolveVerificationCardSetsPath(electionEventId);
-		final ImmutableMap<String, String> tallyDataPayloadInfos;
-		try (final Stream<Path> verificationCardSetsWalk = Files.walk(verificationCardSetsPath, 2)) {
-			tallyDataPayloadInfos = verificationCardSetsWalk
-					.filter(path -> path.endsWith(Path.of(CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD)))
-					.map(path -> {
-						try {
-							return jsonMapper.readValue(Files.readAllBytes(path), SetupComponentTallyDataPayload.class);
-						} catch (final IOException e) {
-							throw new UncheckedIOException(
-									String.format("Failed to deserialize setup component tally data payload. [electionEventId: %s, path: %s]",
-											electionEventId, path), e);
-						}
-					})
-					.collect(toImmutableMap(
-							SetupComponentTallyDataPayload::getBallotBoxDefaultTitle,
-							SetupComponentTallyDataPayload::getVerificationCardSetId));
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to read setup component tally data payloads. [electionEventId: %s]", electionEventId), e);
-		}
-		LOGGER.debug("Loaded tally data payload information. [electionEventId: {}]", electionEventId);
+		// Retrieve authorization ids and verification card set ids from the election event context payload.
+		final ImmutableMap<String, String> authorizationIdToVcsId = electionEventContextPayloadService.load(electionEventId)
+				.getElectionEventContext().verificationCardSetContexts().stream()
+				.collect(toImmutableMap(
+						VerificationCardSetContext::getAuthorizationIdentification,
+						VerificationCardSetContext::getVerificationCardSetId
+				));
+		LOGGER.debug("Loaded election event context payload. [electionEventId: {}]", electionEventId);
 
 		// Retrieve voter counts by authorization.
 		final Configuration configuration = evotingConfigService.load();
@@ -111,14 +85,13 @@ public class BallotBoxesReportService {
 		final ImmutableList<BallotBoxInformation> ballotBoxesInformation = countsByAuthorization.entrySet().stream()
 				.map(entry -> {
 					final AuthorizationType authorizationType = entry.key();
-					final String authorizationName = authorizationType.getAuthorizationName();
-					final String verificationCardSetId = tallyDataPayloadInfos.get(authorizationName);
+					final String verificationCardSetId = authorizationIdToVcsId.get(authorizationType.getAuthorizationIdentification());
 					final int countICH = Math.toIntExact(entry.value().getOrDefault(VoterTypeType.SWISSRESIDENT, 0L));
 					final int countACH = Math.toIntExact(entry.value().getOrDefault(VoterTypeType.SWISSABROAD, 0L));
 					final int countForeigner = Math.toIntExact(entry.value().getOrDefault(VoterTypeType.FOREIGNER, 0L));
 
-					return new BallotBoxInformation(authorizationName, verificationCardSetId, authorizationType.isAuthorizationTest(), countICH,
-							countACH, countForeigner);
+					return new BallotBoxInformation(authorizationType.getAuthorizationName(), verificationCardSetId,
+							authorizationType.isAuthorizationTest(), countICH, countACH, countForeigner);
 				})
 				.collect(toImmutableList());
 

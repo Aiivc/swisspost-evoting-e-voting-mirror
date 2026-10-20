@@ -25,7 +25,7 @@ import { getDefinedWriteInAlphabet } from '@vp/voter-portal-ui-state';
 import { FAQSection } from '@vp/voter-portal-util-types';
 import { ElectionInformation } from 'e-voting-libraries-ui-kit';
 import { take } from 'rxjs/operators';
-import { WriteInValidators } from './write-in-input.validators';
+import { normalizeWriteIn, WriteInValidators } from './write-in-input.validators';
 
 @Component({
     selector: 'vp-write-in-input',
@@ -60,7 +60,7 @@ export class WriteInInputComponent implements OnDestroy {
     );
 
     get isConfirmDisabled(): boolean {
-        return !this.formControl.value || this.isAtMandateLimit();
+        return !normalizeWriteIn(this.formControl.value) || this.isAtMandateLimit();
     }
 
     private readonly inputElement = viewChild.required('writeInInput', { read: ElementRef });
@@ -105,7 +105,7 @@ export class WriteInInputComponent implements OnDestroy {
             return;
         }
 
-        const writeInValue = this.normalizeWriteIn(this.formControl.value);
+        const writeInValue = normalizeWriteIn(this.formControl.value);
         this.confirmed.emit(writeInValue);
 
         this.formControl.setValue('');
@@ -127,9 +127,5 @@ export class WriteInInputComponent implements OnDestroy {
     private addValidator(validator: ValidatorFn): void {
         this.formControl.addValidators(validator);
         this.formControl.updateValueAndValidity();
-    }
-
-    private normalizeWriteIn(rawValue: string): string {
-        return rawValue.trim().split(/\s+/).join(' ');
     }
 }

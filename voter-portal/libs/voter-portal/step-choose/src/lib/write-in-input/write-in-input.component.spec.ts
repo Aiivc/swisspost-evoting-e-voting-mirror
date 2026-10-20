@@ -14,6 +14,7 @@ describe('WriteInInputComponent', () => {
     let component: WriteInInputComponent;
     let fixture: ComponentFixture<WriteInInputComponent>;
     let faqService: FAQService;
+    let electionIdentification: string;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
@@ -47,6 +48,7 @@ describe('WriteInInputComponent', () => {
             writeInsAllowed: true,
         });
         electionInformation.implicitWriteInCandidates = implicitWriteInCandidates;
+        electionIdentification = electionInformation.election.electionIdentification;
 
         fixture.componentRef.setInput('electionInformation', electionInformation);
         fixture.componentRef.setInput('allowedWriteIns', allowedWriteIns);
@@ -78,9 +80,23 @@ describe('WriteInInputComponent', () => {
 
     it('should normalize the value on confirmation', () => {
         createComponent();
-        const normalizeWriteIn = (component as any).normalizeWriteIn as (value: string) => string;
+        const confirmed = jest.fn<void, [string]>();
+        component.confirmed.subscribe(confirmed);
 
-        expect(normalizeWriteIn('john    doe   ')).toBe('john doe');
+        component.formControl.setValue('  john   doe  ');
+        component.confirm();
+
+        expect(confirmed).toHaveBeenCalledWith('john doe');
+        expect(component.formControl.value).toBe('');
+    });
+
+    it('should accept a value that is only valid once normalized', () => {
+        createComponent();
+
+        component.formControl.setValue('  john   doe  ');
+        component.formControl.updateValueAndValidity();
+
+        expect(component.formControl.errors).toBeNull();
     });
 
     it('should focus the rendered input', () => {
@@ -110,9 +126,22 @@ describe('WriteInInputComponent', () => {
         );
 
         expect(confirmButton.getAttribute('aria-describedby')).toBe(
-            'electionIdentification-6-write-in-confirm-disabled-description',
+            `${electionIdentification}-write-in-confirm-disabled-description`,
         );
         expect(description).toBeTruthy();
+    });
+
+    it('should keep the confirmation disabled for a whitespace-only value', () => {
+        createComponent();
+
+        setRenderedValue('   ');
+
+        expect(component.isConfirmDisabled).toBe(true);
+        expect(
+            fixture.debugElement.query(
+                By.css('.visually-hidden[id$="-confirm-disabled-description"]'),
+            ),
+        ).toBeTruthy();
     });
 
     it('should emit confirmation payload and clear input when write-in is valid', () => {
@@ -184,6 +213,20 @@ describe('WriteInInputComponent', () => {
         component.formControl.updateValueAndValidity();
 
         expect(component.formControl.errors).toBeNull();
+    });
+
+    it('should accept padded write-ins that match after normalization', () => {
+        createComponent({
+            allowedWriteIns: new Set(['john roe']),
+            implicitWriteInCandidates: ['john doe'],
+        });
+
+        ['  john   roe  ', ' john    doe '].forEach(value => {
+            component.formControl.setValue(value);
+            component.formControl.updateValueAndValidity();
+
+            expect(component.formControl.errors).toBeNull();
+        });
     });
 
     it('should render the invalid format message', () => {

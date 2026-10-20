@@ -57,7 +57,7 @@ export const MockElectionInformation = (
 
     return {
         election: MockElection(options),
-        candidates: RandomArray(() => MockCandidate(), 100, 2),
+        candidates: RandomArray(() => MockCandidate(), 100, 3),
         lists: options.hasLists ? RandomArray(() => MockList()) : [],
         emptyList,
         listUnions: [],

@@ -1,6 +1,6 @@
 {
     "name": "@vp/root",
-    "version": "1.6.2-0-RC5",
+    "version": "1.6.2-0-RC6",
     "author": "Swiss Post Ltd.",
     "license": "(c) Copyright 2026 Swiss Post Ltd.",
     "scripts": {
@@ -98,5 +98,6 @@
     },
     "overrides": {
         "@babel/core": "7.29.7"
-    }
+    },
+    "builders": "builders.json"
 }

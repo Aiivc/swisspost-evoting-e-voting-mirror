@@ -34,19 +34,65 @@ having to install Docker.
 - **Memory**
 
   The result of the build process is a tarball containing the full e-voting system which requires a significant amount of memory. Please ensure the
-  shared folder (`C:/tmp`) has at least 15GB of free space.
+  drive that hosts your working directory (for example `C:/swisspost-evoting`) has at least 15GB of free space.
 
 - **Optional: Availability of a published compatible end-to-end**
 
   In case you want to perform an end-to-end test with the resulting built e-voting system, please check if the corresponding version
   of [end-to-end](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/README.md#e-voting-supported-versions) exists.
 
-## Build the Docker image
+## Prepare your working directories
+
+The build produces several artifacts. Use one directory per e-voting version under a dedicated base directory (for example `C:/swisspost-evoting`),
+and inside keep the sources of the build image separate from its output with two subdirectories:
+
+```
+C:/swisspost-evoting/
+└── <E-VOTING_VERSION>/   (one directory per e-voting version)
+    ├── builder/          (will hold the evoting-e2e-dev clone used to build the Docker image)
+    └── work/             (shared volume of the build container)
+```
+
+The `builder` directory holds the [evoting-e2e-dev](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev) clone you build the Docker image
+from. The `work` directory is the shared volume of the build
+container. Because each version lives in its own directory, builds never interfere with one another, and you can keep several versions side by side.
+To discard a version, simply delete its directory.
+
+For example, for e-voting 1.6.2.0 the structure is:
+
+```
+C:/swisspost-evoting/
+└── 1.6.2.0/
+    ├── builder/
+    └── work/
+```
+
+which you can create with:
 
 ```sh
-git clone https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev.git
+mkdir -p /c/swisspost-evoting/1.6.2.0/builder
+mkdir -p /c/swisspost-evoting/1.6.2.0/work
+```
+
+## Build the Docker image
+
+To build the image, you need to clone the [evoting-e2e-dev](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev) repository and checkout the
+tag matching the e-voting version you want to build:
+
+```sh
+cd /c/swisspost-evoting/<E-VOTING_VERSION>/builder
+git clone -b infrastructure-<E-VOTING_VERSION> https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev.git
 cd evoting-e2e-dev/build-image
-docker build -f evoting-build.Dockerfile -t evoting-build .
+docker build -f evoting-build.Dockerfile -t evoting-build:<E-VOTING_VERSION> .
+```
+
+For example, to build e-voting 1.6.2.0:
+
+```sh
+cd /c/swisspost-evoting/1.6.2.0/builder
+git clone -b infrastructure-1.6.2.0 https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev.git
+cd evoting-e2e-dev/build-image
+docker build -f evoting-build.Dockerfile -t evoting-build:1.6.2.0 .
 ```
 
 See the [build image documentation](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/build-image/README.md) for
@@ -57,15 +103,16 @@ more details.
 Run the command
 
 ```sh
-docker run -v <SHARED_VOLUME>:/home/baseuser/data -it evoting-build
+docker run -v <WORKING_DIRECTORY>:/home/baseuser/data -it evoting-build:<E-VOTING_VERSION>
 ```
 
-When running the Docker image, you need to specify a shared volume between your machine and the Docker container. **This shared volume must be empty**.
+When running the Docker image, you need to specify a shared volume between your machine and the Docker container. This shared volume is the `work`
+directory you prepared above. **It must be empty.**
 
-For example, if you want to share `C:/tmp` on a Windows machine, you need to run
+For example, to run the e-voting 1.6.2.0 build image:
 
 ```sh
-winpty docker run -v c:\\tmp:/home/baseuser/data -it evoting-build
+winpty docker run -v c:\\swisspost-evoting\\1.6.2.0\\work:/home/baseuser/data -it evoting-build:1.6.2.0
 ```
 
 If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than
@@ -77,37 +124,39 @@ It is automatically downloaded in the 'evoting-build' docker image.
 
 ## Run the e-voting build in the Docker container
 
-After having successfully ran the Docker image, you are connected to the bash of the Docker container. Now, in the container's bash, you need to run
+After having successfully run the Docker image, you are connected to the bash of the Docker container. Now, in the container's bash, you need to run
 the build script:
 
 ```sh
 ./build.sh -ev <E-VOTING_VERSION> -vv <VERIFIER_VERSION> -dv <DATA-INTEGRATION-SERVICE_VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.6.1.0, the verifier 1.7.1.0 and the data-integration-service 2.10.1.0 you need to run:
+For example, if you want to build the e-voting system 1.6.2.0, the verifier 1.7.2.0 and the data-integration-service 2.10.2.0 you need to run:
 
 ```sh
-./build.sh -ev 1.6.1.0 -vv 1.7.1.0 -dv 2.10.1.0
+./build.sh -ev 1.6.2.0 -vv 1.7.2.0 -dv 2.10.2.0
 ```
+
+The version passed to `-ev` must match the `infrastructure-<version>` tag you used to build the image, because the image pins the JDK, Maven and
+Node.js versions for that specific e-voting version. The build script ensures that the correct build dependencies are provided using
+the [environment-check script](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/build-image/resources/environment-checker.sh).
+Building with a mismatched image fails the environment check.
 
 If you do not provide the versions of the e-voting system, the verifier and/or the data-integration-service, the build script will use the latest
 master version of each missing repository version.
-
-The build script ensures that the correct build dependencies are provided using
-the [environment-check script](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/build-image/resources/environment-checker.sh).
 
 The build process will take some time, depending on the versions you want to build and the performance of your machine, but you can expect around 25
 minutes.
 
 Once the process of building is achieved, you can exit the container with the `exit` command.
 
-In the shared volume of your machine (for example `C:/tmp`), there will be
+In the `work` directory (`C:/swisspost-evoting/<E-VOTING_VERSION>/work`), there will be
 
 - a `build.tar.gz` archive containing the built e-voting system
-- an `prepare-e2e.sh` script that you can use to configure and deploy locally all services needed to run an e-voting end-to-end test.
+- a `prepare-e2e.sh` script that you can use to configure and deploy locally all services needed to run an e-voting end-to-end test.
 
 ## Remarks
 
-- For detailed instructions on how to use the e2e.sh script, please refer to
+- For detailed instructions on how to use the prepare-e2e.sh script, please refer to
   the [README.md](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/README.md) of the end-to-end repository.
 - Our build is fully [reproducible](https://reproducible-builds.org/), allowing researchers to verify the path from source code to binaries.

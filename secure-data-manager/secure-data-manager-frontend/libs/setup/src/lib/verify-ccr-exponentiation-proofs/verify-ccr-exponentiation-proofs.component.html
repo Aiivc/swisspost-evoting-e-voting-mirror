@@ -7,12 +7,14 @@
 >
     <sdm-page-actions #pageActionsComponent>
         <i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
-        <p onReady>
-            {{ 'verifyCcrExponentiationProofs.pageActions.instruction' | translate }}
-        </p>
-        <p onReady>
-            {{ 'verifyCcrExponentiationProofs.pageActions.continueReady' | translate }}
-        </p>
+        <div onReady>
+            <p class="mb-0">
+                {{ 'verifyCcrExponentiationProofs.pageActions.instruction' | translate }}
+            </p>
+            <p>
+                {{ 'verifyCcrExponentiationProofs.pageActions.continueReady' | translate }}
+            </p>
+        </div>
         <button (click)="verify()" class="btn btn-primary" onReady type="button">
             <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
             {{ 'verifyCcrExponentiationProofs.pageActions.verify' | translate }}
@@ -24,12 +26,14 @@
                 {{ 'common.loading' | translate }}
             </output>
         </div>
-        <p onProgress>
-            {{ 'verifyCcrExponentiationProofs.pageActions.inProgress' | translate }}
-        </p>
-        <p onProgress>
-            {{ 'verifyCcrExponentiationProofs.pageActions.continueProgress' | translate }}
-        </p>
+        <div onProgress>
+            <p class="mb-0">
+                {{ 'verifyCcrExponentiationProofs.pageActions.inProgress' | translate }}
+            </p>
+            <p>
+                {{ 'verifyCcrExponentiationProofs.pageActions.continueProgress' | translate }}
+            </p>
+        </div>
         <p onError>
             {{
                 'verifyCcrExponentiationProofs.pageActions.error.' +

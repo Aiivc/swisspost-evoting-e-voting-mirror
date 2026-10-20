@@ -4,6 +4,38 @@
 const { executeBrowserBuilder } = require('@angular-devkit/build-angular');
 const { createBuilder } = require('@angular-devkit/architect');
 const { Compilation, sources } = require('webpack');
+const { compareModulesByPreOrderIndexOrIdentifier } = require('webpack/lib/util/comparators');
+const { assignDeterministicIds, getUsedModuleIdsAndModules } = require('webpack/lib/ids/IdHelpers');
+
+class PathIndependentModuleIdsPlugin {
+    apply(compiler) {
+        compiler.hooks.compilation.tap(PathIndependentModuleIdsPlugin.name, compilation => {
+            compilation.hooks.moduleIds.tap(PathIndependentModuleIdsPlugin.name, () => {
+                const chunkGraph = compilation.chunkGraph;
+                const requestShortener = compilation.requestShortener;
+                const [usedIds, modules] = getUsedModuleIdsAndModules(compilation);
+                assignDeterministicIds(
+                    modules,
+                    module => module.readableIdentifier(requestShortener),
+                    compareModulesByPreOrderIndexOrIdentifier(compilation.moduleGraph),
+                    (module, id) => {
+                        const size = usedIds.size;
+                        usedIds.add(`${id}`);
+                        if (size === usedIds.size) {
+                            return false;
+                        }
+                        chunkGraph.setModuleId(module, id);
+                        return true;
+                    },
+                    [10 ** 3],
+                    10,
+                    usedIds.size,
+                    0,
+                );
+            });
+        });
+    }
+}
 
 class VarUnificationPlugin {
     apply(compiler) {
@@ -42,7 +74,12 @@ function buildCustomWebpackBrowser(options, context) {
         webpackConfiguration: config =>
             Promise.resolve({
                 ...config,
-                plugins: [...config.plugins, new VarUnificationPlugin()],
+                optimization: { ...config.optimization, moduleIds: false },
+                plugins: [
+                    ...config.plugins,
+                    new PathIndependentModuleIdsPlugin(),
+                    new VarUnificationPlugin(),
+                ],
             }),
     });
 }

@@ -7,7 +7,7 @@
     "tags": ["scope:voter-portal", "type:app"],
     "targets": {
         "build": {
-            "executor": "@angular-devkit/build-angular:browser",
+            "executor": "./:browser",
             "outputs": ["{options.outputPath}"],
             "options": {
                 "baseHref": "/vote/",

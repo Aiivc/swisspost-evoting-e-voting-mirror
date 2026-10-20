@@ -16,7 +16,7 @@
         {
             "from": "dist",
             "to": "app",
-            "filter": ["**/*"]
+            "filter": ["**/*", "!libs/**"]
         },
         {
             "from": "electron",

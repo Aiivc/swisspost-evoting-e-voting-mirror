@@ -126,8 +126,7 @@ public class VerifyMixOfflineService {
 
 		// Read mix net payloads and verify mix net payloads signatures.
 		final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = loadControlComponentBallotBoxPayloads(
-				electionEventId,
-				ballotBoxId);
+				electionEventId, ballotBoxId);
 		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = loadControlComponentShufflePayloads(electionEventId,
 				ballotBoxId);
 
@@ -137,6 +136,7 @@ public class VerifyMixOfflineService {
 
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,
 				verificationCardSetContext.getVerificationCardSetId());
+		verifyConsistency(verificationCardSetContext, setupComponentTallyDataPayload);
 
 		// After consistency checks, we know all payloads have the same votes, so we can pick one (first here).
 		final ImmutableList<EncryptedVerifiableVote> confirmedEncryptedVotes = controlComponentBallotBoxPayloads.get(0).getConfirmedEncryptedVotes();
@@ -220,6 +220,17 @@ public class VerifyMixOfflineService {
 		checkState(controlComponentBallotBoxPayloads.get(0).getBallotBoxId().equals(controlComponentShufflePayloads.get(0).getBallotBoxId()),
 				"The control component ballot box and shuffle payloads must have the same ballot box id.");
 
+	}
+
+	private void verifyConsistency(final VerificationCardSetContext verificationCardSetContext,
+			final SetupComponentTallyDataPayload setupComponentTallyDataPayload) {
+		checkState(
+				setupComponentTallyDataPayload.getEncryptionGroup().equals(verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup()),
+				"The setup component tally data payload must have the expected group.");
+		checkState(setupComponentTallyDataPayload.getVerificationCardSetId().equals(verificationCardSetContext.getVerificationCardSetId()),
+				"The setup component tally data payload must have the expected verification card set id.");
+		checkState(setupComponentTallyDataPayload.getVerificationCardIds().size() == verificationCardSetContext.getNumberOfEligibleVoters(),
+				"The setup component tally data payload number of verification card ids must equal the number of eligible voters.");
 	}
 
 	private SetupComponentPublicKeysPayload loadSetupComponentPublicKeysPayload(final String electionEventId) {

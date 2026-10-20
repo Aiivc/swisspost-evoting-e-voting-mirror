@@ -106,6 +106,10 @@ describe('SelectionModalComponent compact layout', () => {
         Object.defineProperty(window, 'innerHeight', { value: 900, configurable: true });
     });
 
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
     it('should enter compact layout when header and footer exceed a third of the screen', () => {
         setChromeHeight('.modal-header', 200);
         setChromeHeight('.modal-footer', 150);
@@ -122,6 +126,58 @@ describe('SelectionModalComponent compact layout', () => {
         updateCompact();
 
         expect(component.isCompact()).toBe(false);
+    });
+
+    it('should keep the current layout when the viewport height is unavailable', () => {
+        Object.defineProperty(window, 'innerHeight', { value: 0, configurable: true });
+        setChromeHeight('.modal-header', 200);
+        setChromeHeight('.modal-footer', 150);
+
+        updateCompact();
+
+        expect(component.isCompact()).toBe(false);
+    });
+
+    it('should re-measure the layout after a device rotation', async () => {
+        await fixture.whenStable();
+
+        expect(component.isCompact()).toBe(false);
+
+        const frames: FrameRequestCallback[] = [];
+
+        // Spy only once the component has rendered: Angular schedules `afterNextRender` through
+        // `requestAnimationFrame`, so stubbing it earlier would suppress the component's own setup.
+        jest.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => {
+            frames.push(callback);
+            return frames.length;
+        });
+
+        setChromeHeight('.modal-header', 200);
+        setChromeHeight('.modal-footer', 150);
+
+        globalThis.dispatchEvent(new Event('orientationchange'));
+        frames.splice(0, frames.length).forEach(frame => frame(0));
+
+        expect(component.isCompact()).toBe(true);
+    });
+
+    it('should stop reacting to rotations once the modal is destroyed', async () => {
+        await fixture.whenStable();
+
+        const frames: FrameRequestCallback[] = [];
+        jest.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => {
+            frames.push(callback);
+            return frames.length;
+        });
+
+        fixture.destroy();
+
+        setChromeHeight('.modal-header', 200);
+        setChromeHeight('.modal-footer', 150);
+
+        globalThis.dispatchEvent(new Event('orientationchange'));
+
+        expect(frames).toHaveLength(0);
     });
 });
 

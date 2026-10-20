@@ -58,14 +58,13 @@ public class SetupComponentTallyDataPayloadGenerator {
 
 	public SetupComponentTallyDataPayload generate(final String electionEventId, final String verificationCardSetId,
 			final ImmutableList<String> verificationCardIds) {
-		final String ballotBoxAlias = uuidGenerator.generate();
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = verificationCardIds.stream()
-				.map(verificationCardId -> elGamalGenerator.genRandomPublicKey(1))
+				.map(_ -> elGamalGenerator.genRandomPublicKey(1))
 				.collect(GroupVector.toGroupVector());
 
 		final SetupComponentTallyDataPayload setupComponentVerificationDataPayload = new SetupComponentTallyDataPayload(encryptionGroup,
-				electionEventId, verificationCardSetId, verificationCardIds, ballotBoxAlias, verificationCardPublicKeys);
+				electionEventId, verificationCardSetId, verificationCardIds, verificationCardPublicKeys);
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentVerificationDataPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);

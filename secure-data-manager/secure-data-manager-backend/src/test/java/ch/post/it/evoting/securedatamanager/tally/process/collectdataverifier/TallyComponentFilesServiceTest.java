@@ -15,7 +15,6 @@ import static org.mockito.Mockito.when;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
-import static ch.post.it.evoting.securedatamanager.setup.Constants.VERIFICATION_CARD_SET_PREFIX;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
 
@@ -31,6 +30,8 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
+import com.google.common.base.Throwables;
+import com.google.common.collect.MoreCollectors;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -44,9 +45,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.w3c.dom.Element;
 import tools.jackson.databind.json.JsonMapper;
-
-import com.google.common.base.Throwables;
-import com.google.common.collect.MoreCollectors;
 
 import ch.ech.xmlns.ech_0155._5.ExtensionType;
 import ch.ech.xmlns.ech_0222._3.Delivery;
@@ -272,6 +270,33 @@ class TallyComponentFilesServiceTest {
 		assertEquals(originalDigestValue, regeneratedDigestValue);
 	}
 
+	// Reads come from the test resources, writes go to the test's own temporary directory, so that
+	// assertNoEch0222Written inspects the directory the service would actually have written to.
+	private static final class IsolatedTallyPathResolver extends TallyPathResolver {
+
+		private final Path outputPath;
+
+		private IsolatedTallyPathResolver(final Path outputPath) throws IOException {
+			super(testFolderPath, outputPath, outputPath);
+			this.outputPath = outputPath;
+		}
+
+		@Override
+		public Path resolveConfigurationPath() {
+			return testFolderPath;
+		}
+
+		@Override
+		public Path resolveElectionEventPath(final String electionEventId) {
+			return outputPath;
+		}
+
+		@Override
+		public Path resolveBallotBoxPath(final String electionEventId, final String ballotBoxId) {
+			return testFolderPath.resolve(Constants.BALLOT_BOXES).resolve(ballotBoxId);
+		}
+	}
+
 	@Nested
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	@DisplayName("generate called with")
@@ -288,7 +313,8 @@ class TallyComponentFilesServiceTest {
 		void happyPath() {
 			final Delivery original = new TallyComponentEch0222Service(
 					new EvotingConfigService(electionEventServiceMock,
-							new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, keystoreRepository, xmlSignatureService)),
+							new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, keystoreRepository,
+									xmlSignatureService)),
 					new TallyComponentEch0222FileRepository(fileSystemService, pathResolverMock, keystoreRepository, xmlSignatureService, seed))
 					.load(electionEventId);
 
@@ -398,8 +424,7 @@ class TallyComponentFilesServiceTest {
 		@DisplayName("an authorization renamed while keeping its identification throws IllegalStateException")
 		void authorizationNameNotMatchingSignedDescription() {
 			final VerificationCardSetContext tamperedContext = verificationCardSetContexts.getFirst();
-			final String authorizationIdentification = tamperedContext.getVerificationCardSetAlias()
-					.substring(VERIFICATION_CARD_SET_PREFIX.length());
+			final String authorizationIdentification = tamperedContext.getAuthorizationIdentification();
 
 			final Configuration tamperedConfiguration = newEvotingConfigService().load();
 			final AuthorizationType tamperedAuthorization = tamperedConfiguration.getAuthorizations().getAuthorization().stream()
@@ -459,7 +484,7 @@ class TallyComponentFilesServiceTest {
 		@DisplayName("a payload whose signed content was altered throws InvalidPayloadSignatureException")
 		void alteredSignedPayloadFailsRealSignatureVerification() {
 			final ElectionEventContextPayload alteredPayload = payloadWith(
-					List.of(withTestBallotBox(verificationCardSetContexts.getFirst(), false)));
+					List.of(withTestBallotBox(verificationCardSetContexts.get(1), false)));
 
 			final ElectionEventContextPayloadService alteredPayloadServiceMock = mock(ElectionEventContextPayloadService.class);
 			when(alteredPayloadServiceMock.load(electionEventId)).thenReturn(alteredPayload);
@@ -570,33 +595,6 @@ class TallyComponentFilesServiceTest {
 		@DisplayName("null parameter throws NullPointerException")
 		void nullParams() {
 			assertThrowsExactly(NullPointerException.class, () -> tallyComponentFilesService.copyToOutput(null));
-		}
-	}
-
-	// Reads come from the test resources, writes go to the test's own temporary directory, so that
-	// assertNoEch0222Written inspects the directory the service would actually have written to.
-	private static final class IsolatedTallyPathResolver extends TallyPathResolver {
-
-		private final Path outputPath;
-
-		private IsolatedTallyPathResolver(final Path outputPath) throws IOException {
-			super(testFolderPath, outputPath, outputPath);
-			this.outputPath = outputPath;
-		}
-
-		@Override
-		public Path resolveConfigurationPath() {
-			return testFolderPath;
-		}
-
-		@Override
-		public Path resolveElectionEventPath(final String electionEventId) {
-			return outputPath;
-		}
-
-		@Override
-		public Path resolveBallotBoxPath(final String electionEventId, final String ballotBoxId) {
-			return testFolderPath.resolve(Constants.BALLOT_BOXES).resolve(ballotBoxId);
 		}
 	}
 }

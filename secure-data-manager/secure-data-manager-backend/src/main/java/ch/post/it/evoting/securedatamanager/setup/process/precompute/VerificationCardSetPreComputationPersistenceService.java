@@ -3,23 +3,23 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.precompute;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.setup.Constants.VERIFICATION_CARD_SET_PREFIX;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.security.SignatureException;
 import java.util.stream.IntStream;
 
+import com.google.common.annotations.VisibleForTesting;
+import com.google.common.collect.MoreCollectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-
-import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -37,6 +37,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextD
 import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
 import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactorType;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -59,8 +60,6 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetEntity;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 /**
  * Service that deals with the persistence of payloads generated in the pre-computation of verification card sets.
@@ -75,7 +74,6 @@ public class VerificationCardSetPreComputationPersistenceService {
 	private final ElectionEventService electionEventService;
 	private final EvotingConfigService evotingConfigService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final VerificationCardSetService verificationCardSetService;
 	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 	private final GetVoterAuthenticationDataService getVoterAuthenticationDataService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
@@ -90,7 +88,6 @@ public class VerificationCardSetPreComputationPersistenceService {
 			final ElectionEventService electionEventService,
 			final EvotingConfigService evotingConfigService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final VerificationCardSetService verificationCardSetService,
 			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
 			final GetVoterAuthenticationDataService getVoterAuthenticationDataService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
@@ -104,7 +101,6 @@ public class VerificationCardSetPreComputationPersistenceService {
 		this.electionEventService = electionEventService;
 		this.evotingConfigService = evotingConfigService;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.verificationCardSetService = verificationCardSetService;
 		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;
 		this.getVoterAuthenticationDataService = getVoterAuthenticationDataService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
@@ -131,9 +127,12 @@ public class VerificationCardSetPreComputationPersistenceService {
 		// Load the configuration-anonymized
 		final Configuration configuration = evotingConfigService.load();
 
-		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		final String ballotBoxDescription = verificationCardSetEntity.getBallotBoxEntity().getDescription();
-		final ImmutableList<VoterType> voters = getVotersFromConfigurationAnonymized(verificationCardSetEntity, configuration);
+		final VerificationCardSetContext verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
+				.verificationCardSetContexts()
+				.stream()
+				.filter(context -> context.getVerificationCardSetId().equals(verificationCardSetId))
+				.collect(MoreCollectors.onlyElement());
+		final ImmutableList<VoterType> voters = getVotersFromConfigurationAnonymized(verificationCardSetContext, configuration);
 		final ImmutableList<ExtendedAuthenticationFactor> extendedAuthenticationFactors = voters.stream().parallel()
 				.map(VoterType::getExtendedAuthenticationKeys)
 				.map(ExtendedAuthenticationKeysType::getExtendedAuthenticationKey)
@@ -164,8 +163,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 		persistVerificationCardSecretKeyPayload(precomputeContext, encryptionGroup, verificationCardIds, verificationCardKeyPairs);
 		persistVoterInitialCodesPayload(precomputeContext, genVerDatOutputs, verificationCardIds, startVotingKeys, voters,
 				extendedAuthenticationFactors);
-		persistSetupComponentTallyDataPayload(precomputeContext, encryptionGroup, verificationCardIds, verificationCardKeyPairs,
-				ballotBoxDescription);
+		persistSetupComponentTallyDataPayload(precomputeContext, encryptionGroup, verificationCardIds, verificationCardKeyPairs);
 		persistVoterAuthenticationData(precomputeContext, electionEventContextPayload, verificationCardIds, startVotingKeys,
 				extendedAuthenticationFactors, configuration);
 
@@ -269,14 +267,12 @@ public class VerificationCardSetPreComputationPersistenceService {
 		return validateUUID(votingCardId);
 	}
 
-	private ImmutableList<VoterType> getVotersFromConfigurationAnonymized(final VerificationCardSetEntity verificationCardSetEntity,
+	private ImmutableList<VoterType> getVotersFromConfigurationAnonymized(final VerificationCardSetContext verificationCardSetContext,
 			final Configuration configuration) {
-
-		final String authorizationIdentification = verificationCardSetEntity.getAlias().substring(VERIFICATION_CARD_SET_PREFIX.length());
 
 		// Get the voters for the corresponding authorization identification
 		return configuration.getRegister().getVoter().stream()
-				.filter(voter -> voter.getAuthorization().equals(authorizationIdentification))
+				.filter(voter -> voter.getAuthorization().equals(verificationCardSetContext.getAuthorizationIdentification()))
 				.collect(toImmutableList());
 	}
 
@@ -291,8 +287,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 	}
 
 	private void persistSetupComponentTallyDataPayload(final PrecomputeContext precomputeContext, final GqGroup encryptionGroup,
-			final ImmutableList<String> verificationCardIds, final ImmutableList<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs,
-			final String ballotBoxDescription) {
+			final ImmutableList<String> verificationCardIds, final ImmutableList<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs) {
 
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
@@ -303,7 +298,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 				.collect(GroupVector.toGroupVector());
 
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(encryptionGroup, electionEventId,
-				verificationCardSetId, verificationCardIds, ballotBoxDescription, verificationCardPublicKeys);
+				verificationCardSetId, verificationCardIds, verificationCardPublicKeys);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId);
 		setupComponentTallyDataPayload.setSignature(getPayloadSignature(setupComponentTallyDataPayload, additionalContextData));

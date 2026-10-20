@@ -7,7 +7,7 @@
     "tags": ["scope:landing-page", "type:app"],
     "targets": {
         "build": {
-            "executor": "@angular-devkit/build-angular:browser",
+            "executor": "./:browser",
             "outputs": ["{options.outputPath}"],
             "options": {
                 "outputPath": "target/dist/apps/landing-page",

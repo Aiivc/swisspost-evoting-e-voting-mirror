@@ -18,6 +18,8 @@ Release 1.6.2 includes the following functionalities and improvements:
 * [Secure Data Manager] Hardened the handling of application settings against property injection (feedback from Orange Cyberdefense).
 * [Secure Data Manager, File Cryptor] Improved the streamable symmetric encryption with better handling of stream exceptions and explicit file checks (feedback from Thomas Haines and Aleksander Essex).
 * [Secure Data Manager] Prevented progress streaming failures from blocking the workflow step completion.
+* [Secure Data Manager] Improved the mixing allowed validation by relying on the election event context payload.
+* [Secure Data Manager] Removed redundant field of the setup component tally data payload.
 * [Voting Server] Restricted the setup endpoints to the setup phase. This addresses [GitLab #81 / #YWH-PGM44388-9](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/work_items/81).
 * [Voting Server] Improved the graceful handling of an identical vote being sent twice.
 * [Voting Server] Fixed an inconsistency in the upload of the long vote cast return codes allow list by adding the missing signature. This addresses [GitLab #77 / #YWH-PGM2323-502](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/work_items/77).

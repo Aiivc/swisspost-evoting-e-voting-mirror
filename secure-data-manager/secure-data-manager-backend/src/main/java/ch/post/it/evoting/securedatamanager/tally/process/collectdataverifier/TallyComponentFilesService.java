@@ -9,16 +9,14 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.setup.Constants.VERIFICATION_CARD_SET_PREFIX;
 
 import java.security.SignatureException;
 
+import com.google.common.collect.MoreCollectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-
-import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
@@ -122,7 +120,8 @@ public class TallyComponentFilesService {
 	 * {@link AuthorizationType#getAuthorizationIdentification()}, which is recovered from that same signed payload. The ballot box description and
 	 * status, which come from the unsigned database dump, are only cross-checked against the signed data.
 	 */
-	private ImmutableMap<AuthorizationType, TallyComponentVotesPayload> getAuthorizationToTallyComponentVotesPayloadMap(final String electionEventId) {
+	private ImmutableMap<AuthorizationType, TallyComponentVotesPayload> getAuthorizationToTallyComponentVotesPayloadMap(
+			final String electionEventId) {
 
 		final Configuration configuration = evotingConfigService.load();
 		final ImmutableList<AuthorizationType> allAuthorizations = ImmutableList.from(configuration.getAuthorizations().getAuthorization());
@@ -146,13 +145,7 @@ public class TallyComponentFilesService {
 					final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().stream()
 							.filter(context -> context.getBallotBoxId().equals(ballotBoxId))
 							.collect(MoreCollectors.onlyElement());
-
-					// The authorization identification is carried by the signed verification card set alias, prefixed.
-					final String verificationCardSetAlias = verificationCardSetContext.getVerificationCardSetAlias();
-					checkState(verificationCardSetAlias.startsWith(VERIFICATION_CARD_SET_PREFIX),
-							"The verification card set alias does not start with the expected prefix. [electionEventId: %s, ballotBoxId: %s, verificationCardSetAlias: %s, expectedPrefix: %s]",
-							electionEventId, ballotBoxId, verificationCardSetAlias, VERIFICATION_CARD_SET_PREFIX);
-					final String authorizationIdentification = verificationCardSetAlias.substring(VERIFICATION_CARD_SET_PREFIX.length());
+					final String authorizationIdentification = verificationCardSetContext.getAuthorizationIdentification();
 
 					final AuthorizationType authorization = allAuthorizations.stream().parallel()
 							.filter(authorizationType -> authorizationType.getAuthorizationIdentification().equals(authorizationIdentification))

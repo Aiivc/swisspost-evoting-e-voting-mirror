@@ -3,11 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.precompute;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BALLOT_CASTING_KEY_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactorType.BIRTH_YEAR;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -16,6 +11,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BALLOT_CASTING_KEY_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactorType.BIRTH_YEAR;
 
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
@@ -61,6 +62,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -80,21 +82,17 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvo
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataService;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxEntity;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetEntity;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 @ExtendWith(MockitoExtension.class)
 class VerificationCardSetPreComputationPersistenceServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-	private static final String AUTHORIZATION_ID = "9997c020-cc5c-33b4-b7ff-0696c2d36092";
 	private static final String VERIFICATION_CARD_ID = uuidGenerator.generate();
 	private static final String BALLOT_BOX_ID = uuidGenerator.generate();
 	private static final String VOTING_CARD_ID_SUFFIX = "A13ECA37FA";
@@ -108,6 +106,7 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 	private static GqGroup gqGroup;
 	private static String electionEventId;
 	private static String verificationCardSetId;
+	private static String authorizationIdentification;
 	private static ElectionEventContextPayload electionEventContextPayload;
 
 	private final Hash hash = HashFactory.createHash();
@@ -137,8 +136,6 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 	private VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 	@Mock
 	private SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService;
-	@Mock
-	private VerificationCardSetService verificationCardSetService;
 
 	private VerificationCardSetPreComputationPersistenceService verificationCardSetPrecomputationPersistenceService;
 
@@ -151,7 +148,6 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 				electionEventService,
 				evotingConfigService,
 				signatureKeystoreService,
-				verificationCardSetService,
 				voterInitialCodesPayloadService,
 				getVoterAuthenticationDataService,
 				electionEventContextPayloadService,
@@ -164,10 +160,12 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 		gqGroup = new GqGroup(P, Q, G);
 		electionEventContextPayload = new ElectionEventContextPayloadGenerator(gqGroup).generate(12);
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		verificationCardSetId = electionEventContextPayload.getElectionEventContext()
+		final VerificationCardSetContext verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts()
-				.get(0)
+				.get(0);
+		verificationCardSetId = verificationCardSetContext
 				.getVerificationCardSetId();
+		authorizationIdentification = verificationCardSetContext.getAuthorizationIdentification();
 	}
 
 	@RepeatedTest(100)
@@ -220,10 +218,6 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 							uuidGenerator.generate(),
 							uuidGenerator.generate()));
 
-			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(BALLOT_BOX_ID, null, "Ballot Box Description", null, null, 1, false);
-			when(verificationCardSetService.getVerificationCardSet(verificationCardSetId)).thenReturn(
-					new VerificationCardSetEntity(verificationCardSetId, null, ballotBoxEntity, "", "", "vcs_" + AUTHORIZATION_ID, 1, null));
-
 			assertDoesNotThrow(
 					() -> verificationCardSetPrecomputationPersistenceService.persistPreComputationPayloads(precomputeContext, genVerDatOutputs));
 
@@ -236,9 +230,10 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 
 		private static Configuration getConfiguration() {
 			final AuthorizationType authorizationType = new AuthorizationType();
-			authorizationType.setAuthorizationIdentification(AUTHORIZATION_ID);
+			authorizationType.setAuthorizationIdentification(authorizationIdentification);
 			final AuthorizationType authorizationTypeOtherIdentification = new AuthorizationType();
-			authorizationTypeOtherIdentification.setAuthorizationIdentification("8887c020-cc5c-33b4-b7ff-0696c2d36092");
+			final String otherAuthorizationIdentification = "8887c020-cc5c-33b4-b7ff-0696c2d36092";
+			authorizationTypeOtherIdentification.setAuthorizationIdentification(otherAuthorizationIdentification);
 			final AuthorizationsType authorizationsType = new AuthorizationsType();
 			authorizationsType.setAuthorization(List.of(authorizationType, authorizationTypeOtherIdentification));
 
@@ -263,11 +258,11 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 				final VoterType voterType = new VoterType();
 				voterType.setExtendedAuthenticationKeys(extendedAuthenticationKeysTypes.get(i % 2));
 				voterType.setVoterIdentification(String.valueOf(1000000 + i));
-				voterType.setAuthorization("9997c020-cc5c-33b4-b7ff-0696c2d36092");
+				voterType.setAuthorization(authorizationIdentification);
 				return voterType;
 			}).toList());
 			final VoterType voterTypeOtherAuthorization = new VoterType();
-			voterTypeOtherAuthorization.setAuthorization("a1c5cfff-4ad0-3019-a54b-868131a02e9d");
+			voterTypeOtherAuthorization.setAuthorization(otherAuthorizationIdentification);
 			voterTypeList.add(voterTypeOtherAuthorization);
 			final RegisterType registerType = new RegisterType();
 			registerType.setVoter(voterTypeList);

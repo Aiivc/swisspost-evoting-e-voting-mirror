@@ -22,15 +22,21 @@ export class WriteInValidators {
     }
 }
 
+export function normalizeWriteIn(rawValue: string | null | undefined): string {
+    return (rawValue ?? '').trim().split(/\s+/).join(' ');
+}
+
 function writeInFormatValidator(control: AbstractControl): ValidationErrors | null {
-    const hasCorrectLength = !!control.value && control.value.length <= WRITE_IN_MAX_LENGTH;
-    const hasCorrectFormat = /^\S+\s\S.*$/.test(control.value);
+    const normalizedValue = normalizeWriteIn(control.value);
+    const hasCorrectLength = !!normalizedValue && normalizedValue.length <= WRITE_IN_MAX_LENGTH;
+    const hasCorrectFormat = /^\S+\s\S.*$/.test(normalizedValue);
     return hasCorrectLength && hasCorrectFormat ? null : { incorrectFormat: true };
 }
 
 function writeInCharactersValidator(alphabet: string): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
-        const matchAlphabet = new RegExp(`^[${alphabet}]+$`).test(control.value);
+        const normalizedValue = normalizeWriteIn(control.value);
+        const matchAlphabet = new RegExp(`^[${alphabet}]+$`).test(normalizedValue);
         return matchAlphabet ? null : { incorrectCharacters: true };
     };
 }
@@ -40,10 +46,11 @@ function allowedWriteInValidator(
     implicitWriteIns: Set<string>,
 ): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
+        const normalizedValue = normalizeWriteIn(control.value);
         const isAllowed =
             !allowedWriteIns ||
-            allowedWriteIns.has(control.value) ||
-            implicitWriteIns.has(control.value);
+            allowedWriteIns.has(normalizedValue) ||
+            implicitWriteIns.has(normalizedValue);
         return isAllowed ? null : { notSelectedInPrimary: true };
     };
 }

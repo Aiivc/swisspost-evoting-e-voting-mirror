@@ -49,6 +49,14 @@ export class SelectionModalComponent {
     private readonly filterCollapse = viewChild<ElementRef<HTMLElement>>('filterCollapse');
 
     private dialog: HTMLElement | null = null;
+    private pendingAnimationFrame: number | null = null;
+
+    private readonly onOrientationChange = (): void => {
+        this.pendingAnimationFrame = requestAnimationFrame(() => {
+            this.pendingAnimationFrame = null;
+            this.updateCompact();
+        });
+    };
 
     constructor() {
         afterNextRender(() => {
@@ -58,24 +66,15 @@ export class SelectionModalComponent {
             this.dialog = this.elementRef.nativeElement.closest('.selection-modal');
             this.updateCompact();
 
-            const onResize = (): void => this.updateCompact();
-            const observer = new ResizeObserver(onResize);
-            const header = this.header()?.nativeElement;
-            const footer = this.footer()?.nativeElement;
-
-            if (header) {
-                observer.observe(header);
-            }
-
-            if (footer) {
-                observer.observe(footer);
-            }
-
-            window.addEventListener('resize', onResize);
+            globalThis.addEventListener('orientationchange', this.onOrientationChange);
 
             this.destroyRef.onDestroy(() => {
-                observer.disconnect();
-                window.removeEventListener('resize', onResize);
+                globalThis.removeEventListener('orientationchange', this.onOrientationChange);
+
+                if (this.pendingAnimationFrame !== null) {
+                    cancelAnimationFrame(this.pendingAnimationFrame);
+                    this.pendingAnimationFrame = null;
+                }
             });
         });
     }
@@ -84,11 +83,11 @@ export class SelectionModalComponent {
         const header = this.header()?.nativeElement;
         const footer = this.footer()?.nativeElement;
 
-        if (!header || !footer) {
+        if (!header || !footer || globalThis.innerHeight === 0) {
             return;
         }
 
-        const compact = header.offsetHeight + footer.offsetHeight > window.innerHeight / 3;
+        const compact = header.offsetHeight + footer.offsetHeight > globalThis.innerHeight / 3;
 
         this.isCompact.set(compact);
         this.dialog?.classList.toggle('compact', compact);

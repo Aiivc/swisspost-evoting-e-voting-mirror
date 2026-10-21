@@ -6,11 +6,11 @@
         class="position-sticky top-0 d-block bg-light"
         [configuration]="headerConfiguration"
         [appLocales]="availableLocales"
-        [skipLinks]="[]"
+        [skipLinks]="[{ label: 'common.skipLink' | translate, route: '.', fragment: 'main' }]"
     />
 }
 <div class="container-md p-3 py-md-5">
-    <main id="main" class="mx-auto">
+    <main id="main" class="mx-auto" tabindex="-1">
         <router-outlet />
     </main>
 </div>

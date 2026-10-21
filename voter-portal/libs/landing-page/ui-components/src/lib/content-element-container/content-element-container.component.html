@@ -3,7 +3,7 @@
   -->
 <div class="bg-white rounded shadow p-3 p-sm-4 my-5 elevated-container">
     @if (element()?.logo; as logo) {
-        <img [src]="logo" alt="logo" class="w-25 float-end" />
+        <img [src]="logo.src" [alt]="logo.title | translateText" class="w-25 float-end" />
     }
     <ng-content />
 </div>

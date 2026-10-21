@@ -5,6 +5,8 @@ package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validateCiphertextSize;
+import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validatePlaintextSize;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_MESSAGE;
@@ -93,15 +95,17 @@ public class ImportExportService {
 	 *
 	 * @param exchangeIndex the exchange index of the import step. Must be positive.
 	 * @param importPath    the path of the file to import. Must be non-null and must exist.
-	 * @throws IllegalArgumentException if the import path does not exist or if the exchange index is negative.
-	 * @throws NullPointerException     if the import path is null.
-	 * @throws IllegalStateException    if the import content does not match the current election event, the current election event seed or the
-	 *                                  current import step.
+	 * @throws IllegalArgumentException  if the import path does not exist or if the exchange index is negative.
+	 * @throws NullPointerException      if the import path is null.
+	 * @throws IllegalStateException     if the import content does not match the current election event, the current election event seed or the
+	 *                                   current import step.
+	 * @throws FailedValidationException if the import file exceeds the maximum size supported by AES-GCM.
 	 */
 	public void importElectionEventData(final int exchangeIndex, final Path importPath) {
 		checkArgument(exchangeIndex >= 0, EXCHANGE_INDEX_MUST_BE_POSITIVE);
 		checkNotNull(importPath);
 		checkArgument(Files.exists(importPath), "The import file does not exist.");
+		validateCiphertextSize(importPath);
 
 		final Path temporaryDirectory = fileSystemService.createTemporaryDirectory();
 		final Path decryptedZip = temporaryDirectory.resolve("import.zip");
@@ -161,7 +165,8 @@ public class ImportExportService {
 	 *
 	 * @param electionEventId the election event ID for which the data should be exported. Must be a valid UUID.
 	 * @param exchangeIndex   the exchange index of the export step. Must be positive.
-	 * @throws FailedValidationException if the election event ID is not a valid UUID.
+	 * @throws FailedValidationException if the election event ID is not a valid UUID or if the exported data exceeds the maximum size supported by
+	 *                                   AES-GCM. No export file is created in the latter case.
 	 * @throws IllegalArgumentException  if the exchange index is negative.
 	 */
 	public void exportElectionEventData(final String electionEventId, final int exchangeIndex) {
@@ -178,6 +183,8 @@ public class ImportExportService {
 		try {
 			importExportDatabaseService.exportDatabase(temporaryExportDirectoryPath, electionEventId);
 			importExportFileSystemService.exportFileSystem(electionEventId, temporaryExportDirectoryPath, exchangeIndex);
+
+			validatePlaintextSize(compressionService.estimateZipSize(temporaryExportDirectoryPath));
 
 			final Path finalExportDirectoryPath = pathResolver.resolveOutputPath();
 			final Path finalExportFilePath = finalExportDirectoryPath.resolve(getExportFilename(exchangeIndex, true));

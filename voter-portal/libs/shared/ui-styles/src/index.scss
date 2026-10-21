@@ -33,6 +33,10 @@ body {
     z-index: $zindex-fixed;
 }
 
+main:focus {
+    outline: 0;
+}
+
 main,
 vp-compatibility-check .alert {
     max-width: 900px;

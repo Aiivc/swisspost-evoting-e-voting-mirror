@@ -22,11 +22,11 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.electoralmodel.PresentationGroupsFilter;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.PresentationGroupsFilter;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
@@ -112,8 +112,9 @@ public class ElectionEventContextService {
 
 		final ElectoralModelContext electoralModelContext = verificationCardSetService.getElectoralModelContext(verificationCardSetId);
 		final ImmutableList<String> domainsOfInfluence = electoralModelContext.domainsOfInfluence();
+		final ImmutableList<PresentationGroup> presentationGroups = electionEventContextEntity.getPresentationGroups();
 
-		return PresentationGroupsFilter.filterAndReindexByDomainOfInfluence(electionEventContextEntity.getPresentationGroups(), domainsOfInfluence);
+		return PresentationGroupsFilter.filterAndReindexByDomainOfInfluence(presentationGroups, domainsOfInfluence);
 	}
 
 	/**
@@ -141,8 +142,8 @@ public class ElectionEventContextService {
 	}
 
 	/**
-	 * Retrieves the election events whose setup is complete. Election events that are still being configured are not returned, since they are
-	 * not yet meaningful to the caller of this endpoint.
+	 * Retrieves the election events whose setup is complete. Election events that are still being configured are not returned, since they are not yet
+	 * meaningful to the caller of this endpoint.
 	 */
 	public ImmutableList<ElectionEventDto> retrieveConfiguredElections() {
 		final ImmutableSet<String> configuredElectionEventIds = electionEventStateService.getConfiguredElectionEventIds();

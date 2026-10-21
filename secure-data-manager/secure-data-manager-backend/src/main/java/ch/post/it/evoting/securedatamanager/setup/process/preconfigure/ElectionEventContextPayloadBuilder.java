@@ -6,17 +6,11 @@ package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import java.math.BigInteger;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.Comparator;
-import java.util.stream.Gatherers;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,24 +24,14 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.electoralmodel.PresentationGroupsFilter;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
-import ch.post.it.evoting.evotinglibraries.domain.election.AbstentionGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.NumberOfSelectionsVector;
-import ch.post.it.evoting.evotinglibraries.domain.election.PresentationGroupsVector;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContextFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Election;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardBallot;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VariantBallot;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -166,7 +150,8 @@ public class ElectionEventContextPayloadBuilder {
 				.map(verificationCardSet -> {
 					final BallotBoxEntity ballotBoxEntity = verificationCardSet.getBallotBoxEntity();
 					final PrimesMappingTable primesMappingTable = primesMappingTables.get(verificationCardSet.getVerificationCardSetId());
-					final ElectoralModelContext electoralModelContext = buildElectoralModelContext(presentationGroups, verificationCardSet);
+					final ImmutableList<String> domainsOfInfluence = verificationCardSet.getDomainsOfInfluence();
+					final ElectoralModelContext electoralModelContext = ElectoralModelContextFactory.create(presentationGroups, domainsOfInfluence);
 
 					return new VerificationCardSetContext.Builder()
 							.setVerificationCardSetId(verificationCardSet.getVerificationCardSetId())
@@ -183,76 +168,6 @@ public class ElectionEventContextPayloadBuilder {
 							.build();
 				})
 				.collect(toImmutableList());
-	}
-
-	/**
-	 * Builds the {@link ElectoralModelContext} of the given verification card set, i.e. the {@code numberOfSelectionsVector},
-	 * {@code presentationGroupsVector} and {@code abstentionGroupsVector}, filtered and re-indexed according to that verification card set's domains
-	 * of influence.
-	 *
-	 * @param presentationGroups  all presentation groups of the election event, in their original relative order. Must be non-null.
-	 * @param verificationCardSet the verification card set to build the electoral model context for. Must be non-null.
-	 * @return the electoral model context of the verification card set.
-	 */
-	private ElectoralModelContext buildElectoralModelContext(final ImmutableList<PresentationGroup> presentationGroups,
-			final VerificationCardSetEntity verificationCardSet) {
-		final ImmutableList<String> domainsOfInfluence = verificationCardSet.getDomainsOfInfluence();
-
-		final ImmutableList<PresentationGroup> filteredPresentationGroups =
-				PresentationGroupsFilter.filterAndReindexByDomainOfInfluence(presentationGroups, domainsOfInfluence);
-
-		final ImmutableList<Texts> texts = filteredPresentationGroups.stream()
-				.flatMap(presentationGroup -> Stream.concat(
-								presentationGroup.votesTexts().stream()
-										.map(voteTexts -> new Texts(presentationGroup.position(), voteTexts.votePosition(), voteTexts)),
-								presentationGroup.electionsTexts().stream()
-										.map(electionTexts -> new Texts(presentationGroup.position(), electionTexts.electionGroupPosition(),
-												electionTexts)))
-						// sorted by the electionGroup position / vote position, which forms a contiguous sequence by contract.
-						.sorted(Comparator.comparingInt(Texts::textPosition)))
-				.collect(toImmutableList());
-
-		final NumberOfSelectionsVector numberOfSelectionsVector = buildNumberOfSelectionsVector(texts);
-		final PresentationGroupsVector presentationGroupsVector = new PresentationGroupsVector(IntStream.range(0, texts.size())
-				// example: (1, 1, 1, 4, 5, 5)
-				.mapToObj(i -> i == 0 || texts.get(i).presentationGroupPosition == texts.get(i - 1).presentationGroupPosition ? 0 : 1)
-				// example: (0, 0, 0, 1, 1, 0)
-				.gather(Gatherers.scan(() -> 0, Integer::sum))
-				// example: (0, 0, 0, 1, 2, 2)
-				.collect(toImmutableList()));
-		final ZqGroup zTwo = new ZqGroup(BigInteger.TWO);
-		final AbstentionGroupsVector abstentionGroupsVector = new AbstentionGroupsVector(filteredPresentationGroups.stream()
-				.map(presentationGroup -> ZqElement.create(presentationGroup.abstentionAllowed() ? BigInteger.ONE : BigInteger.ZERO, zTwo))
-				.collect(toGroupVector()));
-
-		return new ElectoralModelContext(numberOfSelectionsVector, domainsOfInfluence, presentationGroupsVector, abstentionGroupsVector);
-	}
-
-	private NumberOfSelectionsVector buildNumberOfSelectionsVector(final ImmutableList<Texts> voteElectionGroups) {
-		return new NumberOfSelectionsVector(voteElectionGroups.stream()
-				.map(texts -> {
-					if (texts.voteOrElectionTexts() instanceof final VoteTexts voteTexts) {
-						return voteTexts.ballots().stream()
-								.mapToInt(ballot -> {
-									if (ballot instanceof StandardBallot) {
-										return 1;
-									} else {
-										final VariantBallot variantBallot = ((VariantBallot) ballot);
-										return variantBallot.getStandardQuestions().size() + variantBallot.getTieBreakQuestions().size();
-									}
-								})
-								.sum();
-					} else {
-						final ElectionTexts electionTexts = (ElectionTexts) texts.voteOrElectionTexts();
-						return electionTexts.electionsInformation().stream()
-								.mapToInt(electionInformation -> {
-									final Election election = electionInformation.election();
-									final boolean hasLists = !electionInformation.lists().isEmpty();
-									return election.numberOfMandates() + (hasLists ? 1 : 0);
-								})
-								.sum();
-					}
-				}).collect(toImmutableList()));
 	}
 
 	private ElectionEventContextPayload createElectionEventContextPayload(final GqGroup group, final String seed,
@@ -282,5 +197,4 @@ public class ElectionEventContextPayloadBuilder {
 		return new CryptoPrimitivesSignature(signature);
 	}
 
-	private record Texts(int presentationGroupPosition, int textPosition, Object voteOrElectionTexts) {}
 }

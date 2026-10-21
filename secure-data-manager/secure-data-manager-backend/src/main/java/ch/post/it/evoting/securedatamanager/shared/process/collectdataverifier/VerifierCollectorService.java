@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.shared.process.collectdataverifier;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validatePlaintextSize;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
@@ -81,7 +82,8 @@ public class VerifierCollectorService {
 	 * @param verifierExportType the type of data to be collected, must not be null.
 	 * @param electionEventId    the ID of the election event for which the data is being collected, must be a valid UUID.
 	 * @throws NullPointerException      if any of the parameters is null.
-	 * @throws FailedValidationException if the election event ID is not a valid UUID.
+	 * @throws FailedValidationException if the election event ID is not a valid UUID or if the collected data exceeds the maximum size supported by
+	 *                                   AES-GCM. No dataset file is created in the latter case.
 	 */
 	public void collectDataset(final VerifierExportType verifierExportType, final String electionEventId) {
 		checkNotNull(verifierExportType);
@@ -93,6 +95,8 @@ public class VerifierCollectorService {
 		try {
 			verifierDatasetManifestService.createManifest(electionEventId, verifierExportType, temporaryCollectDirectoryPath);
 			collectFileSystemService.collect(verifierExportType, electionEventId, temporaryCollectDirectoryPath);
+
+			validatePlaintextSize(compressionService.estimateZipSize(temporaryCollectDirectoryPath));
 
 			final String datasetFilename = getExportFilename(verifierExportType, true);
 			final Path filePath = pathResolver.resolveVerifierOutputPath().resolve(datasetFilename);

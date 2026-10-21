@@ -1,10 +1,10 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TenantConfigurationService } from '@vp/landing-page-data-access';
 import { FooterElementComponent } from '@vp/landing-page-ui-components';
 import { FooterElement, SUPPORTED_LOCALES } from '@vp/landing-page-utils-types';
@@ -16,7 +16,7 @@ import {
 } from 'e-voting-libraries-ui-kit';
 
 @Component({
-    imports: [RouterModule, ExternalHeaderComponent, FooterElementComponent],
+    imports: [RouterModule, ExternalHeaderComponent, FooterElementComponent, TranslateModule],
     selector: 'lp-root',
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './app.component.html',

@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.6.2.0-RC6</version>
+		<version>1.6.2.0</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -21,13 +21,13 @@
 		<!-- INTERNAL properties -->
 		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
-		<crypto-primitives.version>1.6.2.0-RC2</crypto-primitives.version>
+		<crypto-primitives.version>1.6.2.0</crypto-primitives.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.6.2.0-RC3</e-voting-libraries.version>
+		<e-voting-libraries.version>1.6.2.0</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
-		<testdata.version>1.6.2.0-RC3</testdata.version>
+		<testdata.version>1.6.2.0</testdata.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-server.version>${project.version}</voting-server.version>
 		<xml-signature.version>${project.version}</xml-signature.version>
@@ -39,7 +39,7 @@
 		<caffeine.version>3.3.1</caffeine.version>
 		<flyway-core.version>13.10.3</flyway-core.version>
 		<guava.version>33.7.2-jre</guava.version>
-		<jackson.version>3.2.3</jackson.version>
+		<jackson.version>3.2.4</jackson.version>
 		<jackson.annotation.version>2.20.1</jackson.annotation.version>
 		<jakarta.annotation.version>3.0.0</jakarta.annotation.version>
 		<jakarta.jms-api.version>3.1.0</jakarta.jms-api.version>

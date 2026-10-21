@@ -9,11 +9,11 @@
                         "eventState": {
                             "phaseLevel": "UPCOMING",
                             "text": {
-                                "DE": "**Wird bald geöffnet**",
-                                "FR": "**Ouvrira bientôt**",
-                                "IT": "**Aprirà presto:**",
-                                "RM": "**egn a s’avrir spert:**",
-                                "EN": "**Will Open soon :** "
+                                "DE": "[b]Wird bald geöffnet[/b]",
+                                "FR": "[b]Ouvrira bientôt[/b]",
+                                "IT": "[b]Aprirà presto:[/b]",
+                                "RM": "[b]egn a s’avrir spert:[/b]",
+                                "EN": "[b]Will Open soon :[/b] "
                             }
                         }
                     }
@@ -26,11 +26,11 @@
                         "eventState": {
                             "phaseLevel": "OPEN",
                             "text": {
-                                "DE": "**Geöffnet zum Abstimmen**",
-                                "FR": "**Ouvert au vote**",
-                                "IT": "**Aperto al voto**",
-                                "RM": "**Avert per votar**",
-                                "EN": "**Open for voting**"
+                                "DE": "[b]Geöffnet zum Abstimmen[/b]",
+                                "FR": "[b]Ouvert au vote[/b]",
+                                "IT": "[b]Aperto al voto[/b]",
+                                "RM": "[b]Avert per votar[/b]",
+                                "EN": "[b]Open for voting[/b]"
                             }
                         }
                     },
@@ -41,11 +41,11 @@
                                 {
                                     "paragraph": {
                                         "text": {
-                                            "DE": "Für die Test-Stimmabgabe auf der Plattform verwenden Sie zur Anmeldung das fiktive **Geburtsjahr 1980**.",
-                                            "FR": "Pour le vote d’essai sur la plateforme de test, utilisez **l’année de naissance fictive 1980** pour vous connecter.",
-                                            "IT": "Per la votazione di prova sulla piattaforma di test, utilizzare **l’anno di nascita fittizio 1980** per accedere.",
-                                            "RM": "Per la votaziun da prova sin la plattafurma da test, duvrai **l’onn da naschientscha fictiv 1980**  per s’annunziar.",
-                                            "EN": "For trial voting on the test platform, use the **fictitious birth year 1980** to log in."
+                                            "DE": "Für die Test-Stimmabgabe auf der Plattform verwenden Sie zur Anmeldung das fiktive [b]Geburtsjahr 1980[/b].",
+                                            "FR": "Pour le vote d’essai sur la plateforme de test, utilisez [b]l’année de naissance fictive 1980[/b] pour vous connecter.",
+                                            "IT": "Per la votazione di prova sulla piattaforma di test, utilizzare [b]l’anno di nascita fittizio 1980[/b] per accedere.",
+                                            "RM": "Per la votaziun da prova sin la plattafurma da test, duvrai [b]l’onn da naschientscha fictiv 1980[/b]  per s’annunziar.",
+                                            "EN": "For trial voting on the test platform, use the [b]fictitious birth year 1980[/b] to log in."
                                         }
                                     }
                                 }
@@ -76,11 +76,11 @@
                         "eventState": {
                             "phaseLevel": "EVOTING-CLOSED",
                             "text": {
-                                "DE": "**Geschlossen**",
-                                "FR": "**Fermé**",
-                                "IT": "**Chiuso**",
-                                "RM": "**Terminà**",
-                                "EN": "**Closed**"
+                                "DE": "[b]Geschlossen[/b]",
+                                "FR": "[b]Fermé[/b]",
+                                "IT": "[b]Chiuso[/b]",
+                                "RM": "[b]Terminà[/b]",
+                                "EN": "[b]Closed[/b]"
                             }
                         }
                     }

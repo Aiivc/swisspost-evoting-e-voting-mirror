@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.tools;
 
+import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validateCiphertextSize;
+import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validatePlaintextSize;
 import static ch.post.it.evoting.tools.EncryptionDecryptionService.Mode.DECRYPT;
 import static ch.post.it.evoting.tools.EncryptionDecryptionService.Mode.ENCRYPT;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -10,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mockStatic;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,6 +27,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
@@ -31,6 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 
 @DisplayName("EncryptionDecryptionService.run")
@@ -200,6 +205,37 @@ class EncryptionDecryptionServiceTest {
 
 		final UncheckedIOException exception = assertThrowsExactly(UncheckedIOException.class, wrongPasswordDecryptionService::run);
 		assertEquals(CIPHER_FINALISATION_FAILURE_MESSAGE, exception.getCause().getMessage());
+
+		assertFalse(Files.exists(decryptedFile));
+		assertNoLeftoverTempFile(workingDirectory);
+	}
+
+	@Test
+	@DisplayName("encryption validates the plaintext size before creating the target")
+	void encryptValidatesPlaintextSizeBeforeCreatingTarget() throws IOException {
+		try (final MockedStatic<StreamableSymmetricEncryptionDecryptionService> mockedService = mockStatic(
+				StreamableSymmetricEncryptionDecryptionService.class)) {
+			mockedService.when(() -> validatePlaintextSize(plaintextFile)).thenThrow(FailedValidationException.class);
+
+			assertThrowsExactly(FailedValidationException.class, encryptionService::run);
+			mockedService.verify(() -> validatePlaintextSize(plaintextFile));
+		}
+
+		assertFalse(Files.exists(encryptedFile));
+		assertNoLeftoverTempFile(workingDirectory);
+	}
+
+	@Test
+	@DisplayName("decryption validates the ciphertext size before creating the target")
+	void decryptValidatesCiphertextSizeBeforeCreatingTarget() throws IOException {
+		Files.createFile(encryptedFile);
+		try (final MockedStatic<StreamableSymmetricEncryptionDecryptionService> mockedService = mockStatic(
+				StreamableSymmetricEncryptionDecryptionService.class)) {
+			mockedService.when(() -> validateCiphertextSize(encryptedFile)).thenThrow(FailedValidationException.class);
+
+			assertThrowsExactly(FailedValidationException.class, decryptionService::run);
+			mockedService.verify(() -> validateCiphertextSize(encryptedFile));
+		}
 
 		assertFalse(Files.exists(decryptedFile));
 		assertNoLeftoverTempFile(workingDirectory);

@@ -484,7 +484,7 @@ class TallyComponentFilesServiceTest {
 		@DisplayName("a payload whose signed content was altered throws InvalidPayloadSignatureException")
 		void alteredSignedPayloadFailsRealSignatureVerification() {
 			final ElectionEventContextPayload alteredPayload = payloadWith(
-					List.of(withTestBallotBox(verificationCardSetContexts.get(1), false)));
+					List.of(withTestBallotBox(verificationCardSetContexts.get(0), false)));
 
 			final ElectionEventContextPayloadService alteredPayloadServiceMock = mock(ElectionEventContextPayloadService.class);
 			when(alteredPayloadServiceMock.load(electionEventId)).thenReturn(alteredPayload);

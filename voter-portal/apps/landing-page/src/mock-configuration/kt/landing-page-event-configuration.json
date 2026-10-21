@@ -43,13 +43,13 @@
                 "contentElements": [
                     {
                         "heading": {
-                            "level": 4,
+                            "level": 2,
                             "text": {
-                                "DE": "Urnengang vom **26 November 2025**",
-                                "FR": "Urnengang vom **26 November 2025**",
-                                "IT": "Urnengang vom **26 November 2025**",
-                                "RM": "Urnengang vom **26 November 2025**",
-                                "EN": "Urnengang vom **26 November 2025**"
+                                "DE": "Urnengang vom [b]26 November 2025[/b]",
+                                "FR": "Urnengang vom [b]26 November 2025[/b]",
+                                "IT": "Urnengang vom [b]26 November 2025[/b]",
+                                "RM": "Urnengang vom [b]26 November 2025[/b]",
+                                "EN": "Urnengang vom [b]26 November 2025[/b]"
                             }
                         }
                     },
@@ -57,11 +57,11 @@
                         "eventState": {
                             "phaseLevel": "OPEN",
                             "text": {
-                                "DE": "**Geöffnet** bis Sonntag 24. August 2026 20:00",
-                                "FR": "**Ouvert** jusqu’au dimanche 24 août 2026 à 20h00 [1]",
-                                "IT": "**Aperto** fino a domenica 24 agosto 2025, ore 20:00",
-                                "RM": "**Apert** fin a dumengia 24 da fanadur 2025, 20:00 uras",
-                                "EN": "**Open** until Sunday, 24 August 2025, 8 p.m"
+                                "DE": "[b]Geöffnet[/b] bis Sonntag 24. August 2026 20:00",
+                                "FR": "[b]Ouvert[/b] jusqu’au dimanche 24 août 2026 à 20h00 [1]",
+                                "IT": "[b]Aperto[/b] fino a domenica 24 agosto 2025, ore 20:00",
+                                "RM": "[b]Apert[/b] fin a dumengia 24 da fanadur 2025, 20:00 uras",
+                                "EN": "[b]Open[/b] until Sunday, 24 August 2025, 8 p.m"
                             }
                         }
                     },
@@ -98,13 +98,13 @@
                 "contentElements": [
                     {
                         "heading": {
-                            "level": 4,
+                            "level": 2,
                             "text": {
-                                "DE": "Urnengang vom **26 November 2025**",
-                                "FR": "Urnengang vom **26 November 2025**",
-                                "IT": "Urnengang vom **26 November 2025**",
-                                "RM": "Urnengang vom **26 November 2025**",
-                                "EN": "Urnengang vom **26 November 2025**"
+                                "DE": "Urnengang vom [b]26 November 2025[/b]",
+                                "FR": "Urnengang vom [b]26 November 2025[/b]",
+                                "IT": "Urnengang vom [b]26 November 2025[/b]",
+                                "RM": "Urnengang vom [b]26 November 2025[/b]",
+                                "EN": "Urnengang vom [b]26 November 2025[/b]"
                             }
                         }
                     },
@@ -112,11 +112,11 @@
                         "eventState": {
                             "phaseLevel": "EVOTING-CLOSED",
                             "text": {
-                                "DE": "**Die elektronische Urne ist geschlossen.**",
-                                "FR": "**Le délai pour voter par voie électronique est échu. [1]**",
-                                "IT": "**Il termine per votare in forma elettronica è scaduto.**",
-                                "RM": "**L’urna electronica è serrada.**",
-                                "EN": "**The deadline for voting electronically has expired.**"
+                                "DE": "[b]Die elektronische Urne ist geschlossen.[/b]",
+                                "FR": "[b]Le délai pour voter par voie électronique est échu. [1][/b]",
+                                "IT": "[b]Il termine per votare in forma elettronica è scaduto.[/b]",
+                                "RM": "[b]L’urna electronica è serrada.[/b]",
+                                "EN": "[b]The deadline for voting electronically has expired.[/b]"
                             }
                         }
                     },

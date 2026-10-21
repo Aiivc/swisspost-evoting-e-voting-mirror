@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -56,6 +57,48 @@ import net.lingala.zip4j.model.enums.CompressionLevel;
 public class CompressionService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(CompressionService.class);
+
+	// See zip documentation (https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT)
+	private static final long ZIP_ENTRY_OVERHEAD_BYTE_LENGTH = 256;
+	private static final long ZIP_END_OVERHEAD_BYTE_LENGTH = 128;
+	private static final long ZIP_DEFLATE_FRAMING_PERCENTAGE = 1;
+	private static final long ZIP_SAFETY_MARGIN_BYTE_LENGTH = 1024;
+
+	/**
+	 * Computes an upper bound of the size of the zip produced by {@link #zipDirectory(OutputStream, Path)} for the given directory.
+	 * <p>
+	 * {@link #zipDirectory(OutputStream, Path)} writes Deflate with no compression, so the zip size is the sum of the file sizes, the zip structures
+	 * and the Deflate stored-block framing. Each entry name is stored twice (local file header and central directory). All
+	 * overheads are deliberately over-estimated so that the result is always an upper bound.
+	 *
+	 * @param directoryToZip the path to the directory whose content would be zipped. Must be non-null and be a directory.
+	 * @return an upper bound of the size of the resulting zip, in bytes.
+	 * @throws NullPointerException     if the directory is null.
+	 * @throws IllegalArgumentException if the given path is not a directory.
+	 * @throws UncheckedIOException     if the directory cannot be walked or a file size cannot be read.
+	 */
+	public long estimateZipSize(final Path directoryToZip) {
+		checkNotNull(directoryToZip);
+		checkArgument(Files.isDirectory(directoryToZip), "directoryToZip is not a directory. [%s]", directoryToZip);
+
+		try (final Stream<Path> paths = Files.walk(directoryToZip)) {
+			return paths
+					.filter(path -> !Files.isDirectory(path))
+					.mapToLong(path -> {
+						try {
+							final long nameByteLength = directoryToZip.relativize(path).toString().getBytes(StandardCharsets.UTF_8).length;
+							final long size = Files.size(path);
+							final long deflateFraming = Math.multiplyExact(size, ZIP_DEFLATE_FRAMING_PERCENTAGE) / 100;
+							return Math.addExact(size, ZIP_ENTRY_OVERHEAD_BYTE_LENGTH + deflateFraming + 2 * nameByteLength);
+						} catch (final IOException e) {
+							throw new UncheckedIOException(String.format("Failed to read the file size. [path: %s]", path), e);
+						}
+					})
+					.reduce(ZIP_END_OVERHEAD_BYTE_LENGTH + ZIP_SAFETY_MARGIN_BYTE_LENGTH, Math::addExact);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Failed to walk directory. [directoryToZip: %s]", directoryToZip), e);
+		}
+	}
 
 	/**
 	 * Zip the content of a given directory in a given ByteArrayOutputStream.

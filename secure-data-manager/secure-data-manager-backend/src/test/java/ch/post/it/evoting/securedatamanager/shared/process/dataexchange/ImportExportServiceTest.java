@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
+import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validateCiphertextSize;
+import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validatePlaintextSize;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_READ_MANIFEST_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -10,10 +12,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -34,14 +39,17 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
@@ -58,31 +66,37 @@ class ImportExportServiceTest {
 	private static final int NONCE_BYTE_LENGTH = 12;
 	private static final int GCM_TAG_BYTE_LENGTH = 16;
 
+	private final String electionEventId = UUIDGenerator.getInstance().generate();
+
+	private FileSystemService fileSystemService;
+
+	@TempDir
+	private Path tempDir;
+
+	@BeforeEach
+	void setUpFileSystemService() {
+		fileSystemService = spy(new FileSystemService());
+	}
+
 	@Nested
 	@DisplayName("importElectionEventData with")
 	class ImportElectionEventDataTest {
 
 		private final Random random = RandomFactory.createRandom();
-		private final String electionEventId = UUIDGenerator.getInstance().generate();
 
 		private CompressionService compressionService;
 		private StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService;
-		private FileSystemService fileSystemService;
 		private ImportExportDatabaseService importExportDatabaseService;
 		private ImportExportFileSystemService importExportFileSystemService;
 		private ImportExportManifestService importExportManifestService;
 		private ElectionEventService electionEventService;
 		private ImportExportService importExportService;
 
-		@TempDir
-		private Path tempDir;
-
 		@BeforeEach
 		void setUp() {
 			compressionService = new CompressionService();
 			symmetricEncryptionDecryptionService = new StreamableSymmetricEncryptionDecryptionService(random,
 					Argon2Factory.createArgon2(Argon2Profile.TEST));
-			fileSystemService = spy(new FileSystemService());
 			importExportDatabaseService = mock(ImportExportDatabaseService.class);
 			importExportFileSystemService = mock(ImportExportFileSystemService.class);
 			importExportManifestService = new ImportExportManifestService(DomainJsonMapper.getNewInstance(), ELECTION_EVENT_SEED);
@@ -162,6 +176,22 @@ class ImportExportServiceTest {
 			assertTemporaryDirectoryDeleted();
 		}
 
+		@Test
+		@DisplayName("an oversized export fails before any decryption")
+		void validatesCiphertextSize() throws IOException {
+			final Path export = writeExport(new byte[0]);
+			try (final MockedStatic<StreamableSymmetricEncryptionDecryptionService> mockedService = mockStatic(
+					StreamableSymmetricEncryptionDecryptionService.class)) {
+				mockedService.when(() -> validateCiphertextSize(export)).thenThrow(FailedValidationException.class);
+
+				assertThrowsExactly(FailedValidationException.class, () -> importExportService.importElectionEventData(EXCHANGE_INDEX, export));
+				mockedService.verify(() -> validateCiphertextSize(export));
+			}
+
+			verify(fileSystemService, never()).createTemporaryDirectory();
+			assertNoImport();
+		}
+
 		private byte[] validExportBytes() throws IOException {
 			return exportBytesEncryptedWith(PASSWORD);
 		}
@@ -208,6 +238,52 @@ class ImportExportServiceTest {
 							(UnaryOperator<byte[]>) bytes -> flipByte(bytes, bytes.length - GCM_TAG_BYTE_LENGTH - 30)),
 					arguments("appended trailing bytes", (UnaryOperator<byte[]>) ImportExportServiceTest::appendByte),
 					arguments("a stripped tag", (UnaryOperator<byte[]>) ImportExportServiceTest::stripTag));
+		}
+	}
+
+	@Nested
+	@DisplayName("exportElectionEventData with")
+	class ExportElectionEventDataTest {
+
+		private ImportExportFileSystemService importExportFileSystemService;
+		private PathResolver pathResolver;
+		private Path outputDirectory;
+
+		@BeforeEach
+		void setUp() throws IOException {
+			importExportFileSystemService = mock(ImportExportFileSystemService.class);
+			outputDirectory = Files.createDirectory(tempDir.resolve("output"));
+			pathResolver = mock(PathResolver.class);
+			when(pathResolver.resolveOutputPath()).thenReturn(outputDirectory);
+		}
+
+		@Test
+		@DisplayName("an oversized export content fails before any encryption")
+		void validatesPlaintextSize() throws IOException {
+			final StreamableSymmetricEncryptionDecryptionService encryptionService = mock(StreamableSymmetricEncryptionDecryptionService.class);
+			final ImportExportService importExportService = createImportExportService(encryptionService);
+			try (final MockedStatic<StreamableSymmetricEncryptionDecryptionService> mockedService = mockStatic(
+					StreamableSymmetricEncryptionDecryptionService.class)) {
+				mockedService.when(() -> validatePlaintextSize(anyLong())).thenThrow(FailedValidationException.class);
+
+				assertThrowsExactly(FailedValidationException.class, () -> importExportService.exportElectionEventData(electionEventId, EXCHANGE_INDEX));
+				mockedService.verify(() -> validatePlaintextSize(anyLong()));
+			}
+
+			verify(encryptionService, never()).genStreamCiphertext(any(), any(), any(), any());
+			assertEquals(0, listOutputDirectory().size());
+		}
+
+		private ImportExportService createImportExportService(final StreamableSymmetricEncryptionDecryptionService encryptionService) {
+			return new ImportExportService(pathResolver, fileSystemService, new CompressionService(), mock(ElectionEventService.class),
+					mock(ImportExportDatabaseService.class), new ImportExportManifestService(DomainJsonMapper.getNewInstance(), ELECTION_EVENT_SEED),
+					importExportFileSystemService, encryptionService, ELECTION_EVENT_SEED, PASSWORD);
+		}
+
+		private ImmutableList<Path> listOutputDirectory() throws IOException {
+			try (final Stream<Path> files = Files.list(outputDirectory)) {
+				return files.collect(ImmutableList.toImmutableList());
+			}
 		}
 	}
 

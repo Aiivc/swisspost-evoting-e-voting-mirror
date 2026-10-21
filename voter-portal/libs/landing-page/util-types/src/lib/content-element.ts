@@ -1,8 +1,8 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { TranslatableText } from 'e-voting-libraries-ui-kit';
 import { BootstrapIconName } from '@vp/shared-ui-components';
+import { TranslatableText } from 'e-voting-libraries-ui-kit';
 
 export type ContentElement =
     | { accordion: AccordionContentElement }
@@ -58,8 +58,13 @@ export interface CaptchaContentElement {
 
 // 'container'
 export interface ContainerContentElement {
-    logo?: string;
+    logo?: ContainerLogoConfiguration;
     contentElements: ContentElement[];
+}
+
+export interface ContainerLogoConfiguration {
+    src: string;
+    title: TranslatableText;
 }
 
 // 'eventReference'

@@ -3,7 +3,7 @@
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DynamicHeadingComponent } from '@vp/shared-ui-components';
-import { RichTextPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import { TranslatableText, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
 import { MockComponent, MockPipe } from 'ng-mocks';
 import { ContentElementHeadingComponent } from './content-element-heading.component';
 
@@ -16,8 +16,7 @@ describe('ContentElementHeadingComponent', () => {
             imports: [
                 ContentElementHeadingComponent,
                 MockComponent(DynamicHeadingComponent),
-                MockPipe(RichTextPipe),
-                MockPipe(TranslateTextPipe),
+                MockPipe(TranslateTextPipe, (text: TranslatableText) => text?.DE ?? ''),
             ],
         }).compileComponents();
 
@@ -64,5 +63,16 @@ describe('ContentElementHeadingComponent', () => {
         } as any);
         fixture.detectChanges();
         expect(component.element().level).toBe(6);
+    });
+
+    it('renders a [ul][li] block tag as real markup instead of literal text', () => {
+        fixture.componentRef.setInput('element', {
+            level: 2,
+            text: { DE: '[ul][li]item[/li][/ul]', FR: '', IT: '', RM: '' },
+        } as any);
+        fixture.detectChanges();
+
+        const span = fixture.nativeElement.querySelector('span');
+        expect(span.innerHTML).toBe('<ul><li>item</li></ul>');
     });
 });

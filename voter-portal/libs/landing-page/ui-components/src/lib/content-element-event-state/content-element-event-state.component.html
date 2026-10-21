@@ -5,5 +5,9 @@
     class="d-flex rounded-1 py-2 px-3 mb-4"
     [ngClass]="'phase-' + $safeNavigationMigration(element()?.phaseLevel)"
 >
-    <span [innerHTML]="element().text | translateText | richText: { allowLinks: true }"></span>
+    <span
+        [innerHTML]="
+            element().text | translateText | richText: { allowLinks: true, allowBlocks: true }
+        "
+    ></span>
 </div>

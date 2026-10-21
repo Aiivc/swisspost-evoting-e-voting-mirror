@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { InjectionToken, NgModule } from '@angular/core';
+import { InjectionToken, NgModule, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { HttpClientModule } from '@angular/common/http';
@@ -21,6 +21,7 @@ import { PublicKeysSharingComponent } from './public-keys-sharing/public-keys-sh
         PublicKeysSharingComponent,
         PublicKeysHashesComponent,
     ],
+    providers: [provideZoneChangeDetection()],
     bootstrap: [AppComponent],
 })
 export class AppModule {}

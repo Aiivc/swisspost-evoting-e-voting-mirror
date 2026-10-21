@@ -9,11 +9,11 @@
                         "eventState": {
                             "phaseLevel": "UPCOMING",
                             "text": {
-                                "DE": "**Öffnet am:** Montag 28. Juli 2025, 12:00 Uhr, Schweizer Lokalzeit",
-                                "FR": "**Ouvre le:** lundi 28 juillet 2025, 12h00, heure locale suisse",
-                                "IT": "**Apertura il:** lunedì 28 luglio 2025, 12:00, ora locale della Svizzera",
-                                "RM": "**Apertura il:** glindesdi 28 da fanadur 2025, 12:00, uras locala da la Svizra",
-                                "EN": "**Opens on:** Monday, July 28 2025, 12:00 noon, Swiss local time"
+                                "DE": "[b]Öffnet am:[/b] Montag 28. Juli 2025, 12:00 Uhr, Schweizer Lokalzeit",
+                                "FR": "[b]Ouvre le:[/b] lundi 28 juillet 2025, 12h00, heure locale suisse",
+                                "IT": "[b]Apertura il:[/b] lunedì 28 luglio 2025, 12:00, ora locale della Svizzera",
+                                "RM": "[b]Apertura il:[/b] glindesdi 28 da fanadur 2025, 12:00, uras locala da la Svizra",
+                                "EN": "[b]Opens on:[/b] Monday, July 28 2025, 12:00 noon, Swiss local time"
                             }
                         }
                     }
@@ -26,11 +26,11 @@
                         "eventState": {
                             "phaseLevel": "OPEN",
                             "text": {
-                                "DE": "**Geöffnet** bis Sonntag 24. August 2026 20:00",
-                                "FR": "**Ouvert** jusqu’au dimanche 24 août 2026 à 20h00",
-                                "IT": "**Aperto** fino a domenica 24 agosto 2025, ore 20:00",
-                                "RM": "**Apert** fin a dumengia 24 da fanadur 2025, 20:00 uras",
-                                "EN": "**Open** until Sunday, 24 August 2025, 8 p.m"
+                                "DE": "[b]Geöffnet[/b] bis Sonntag 24. August 2026 20:00",
+                                "FR": "[b]Ouvert[/b] jusqu’au dimanche 24 août 2026 à 20h00",
+                                "IT": "[b]Aperto[/b] fino a domenica 24 agosto 2025, ore 20:00",
+                                "RM": "[b]Apert[/b] fin a dumengia 24 da fanadur 2025, 20:00 uras",
+                                "EN": "[b]Open[/b] until Sunday, 24 August 2025, 8 p.m"
                             }
                         }
                     },
@@ -52,11 +52,11 @@
                                 {
                                     "paragraph": {
                                         "text": {
-                                            "DE": "**Bei der Teilnahme am Intrusionstest ist das Geburtsjahr 1980 zu verwenden.**",
-                                            "FR": "**Pour participer au test d’intrusion, il convient d’utiliser l’année de naissance 1980.**",
-                                            "IT": "**Per partecipare al test di intrusione, si deve utilizzare l'anno di nascita 1980.**",
-                                            "RM": "**Per participar al test d'intrusiun, duess ins duvrar l'onn da naschientscha 1980.**",
-                                            "EN": "**The year of birth 1980 must be used for participation in the intrusion test.**"
+                                            "DE": "[b]Bei der Teilnahme am Intrusionstest ist das Geburtsjahr 1980 zu verwenden.[/b]",
+                                            "FR": "[b]Pour participer au test d’intrusion, il convient d’utiliser l’année de naissance 1980.[/b]",
+                                            "IT": "[b]Per partecipare al test di intrusione, si deve utilizzare l'anno di nascita 1980.[/b]",
+                                            "RM": "[b]Per participar al test d'intrusiun, duess ins duvrar l'onn da naschientscha 1980.[/b]",
+                                            "EN": "[b]The year of birth 1980 must be used for participation in the intrusion test.[/b]"
                                         }
                                     }
                                 }
@@ -87,11 +87,11 @@
                         "eventState": {
                             "phaseLevel": "EVOTING-CLOSED",
                             "text": {
-                                "DE": "**Die elektronische Urne ist geschlossen.**",
-                                "FR": "**Le délai pour voter par voie électronique est échu.**",
-                                "IT": "**Il termine per votare in forma elettronica è scaduto.**",
-                                "RM": "**L’urna electronica è serrada.**",
-                                "EN": "**The deadline for voting electronically has expired.**"
+                                "DE": "[b]Die elektronische Urne ist geschlossen.[/b]",
+                                "FR": "[b]Le délai pour voter par voie électronique est échu.[/b]",
+                                "IT": "[b]Il termine per votare in forma elettronica è scaduto.[/b]",
+                                "RM": "[b]L’urna electronica è serrada.[/b]",
+                                "EN": "[b]The deadline for voting electronically has expired.[/b]"
                             }
                         }
                     },

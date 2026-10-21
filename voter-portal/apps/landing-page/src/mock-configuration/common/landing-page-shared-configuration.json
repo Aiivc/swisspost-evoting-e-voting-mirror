@@ -4,7 +4,7 @@
         "contentElements": [
             {
                 "heading": {
-                    "level": 3,
+                    "level": 2,
                     "text": {
                         "DE": "Sicherheitshinweise",
                         "FR": "Conseils de sécurité",
@@ -16,7 +16,7 @@
             },
             {
                 "accordion": {
-                    "level": 4,
+                    "level": 3,
                     "title": {
                         "DE": "Unterstütze Browser",
                         "FR": "Navigateurs supportés",
@@ -39,7 +39,7 @@
                         },
                         {
                             "heading": {
-                                "level": 5,
+                                "level": 4,
                                 "text": {
                                     "DE": "PC / Mac",
                                     "FR": "PC / Mac",
@@ -52,17 +52,17 @@
                         {
                             "paragraph": {
                                 "text": {
-                                    "DE": "- Chrome (Aktuelle Version) / Windows 10, Windows 11 \n- Firefox (Aktuelle Version) / Windows 10, Windows 11 \n- Microsoft Edge (Aktuelle Version) / Windows 10, Windows 11 \n- Chrome (Aktuelle Version) / Mac OS \n- Firefox (Aktuelle Version) / Mac OS",
-                                    "FR": "- Chrome (Version actuelle) / Windows 10, Windows 11 \n- Firefox (Version actuelle) / Windows 10, Windows 11 \n- Microsoft Edge (Version actuelle) / Windows 10, Windows 11 \n- Chrome (Version actuelle) / Mac OS \n- Firefox (Version actuelle) / Mac OS",
-                                    "IT": "- Chrome (Versione attuale) / Windows 10, Windows 11 \n- Firefox (Versione attuale) / Windows 10, Windows 11 \n- Microsoft Edge (Versione attuale) / Windows 10, Windows 11 \n- Chrome (Versione attuale) / Mac OS \n- Firefox (Versione attuale) / Mac OS",
-                                    "RM": "- Chrome (versiun actuala) / Windows 10, Windows 11 \n- Firefox (versiun actuala) / Windows 10, Windows 11 \n- Microsoft Edge (versiun actuala) / Windows 10, Windows 11 \n- Chrome (versiun actuala) / Mac OS \n- Firefox (versiun actuala) / Mac OS",
-                                    "EN": "- Chrome (Current version) / Windows 10, Windows 11 \n- Firefox (Current version) / Windows 10, Windows 11 \n- Microsoft Edge (Current version) / Windows 10, Windows 11 \n- Chrome (Current version) / Mac OS \n- Firefox (Current version) / Mac OS"
+                                    "DE": "[ul][li]Chrome (Aktuelle Version) / Windows 10, Windows 11[/li][li]Firefox (Aktuelle Version) / Windows 10, Windows 11[/li][li]Microsoft Edge (Aktuelle Version) / Windows 10, Windows 11[/li][li]Chrome (Aktuelle Version) / Mac OS[/li][li]Firefox (Aktuelle Version) / Mac OS[/li][/ul]",
+                                    "FR": "[ul][li]Chrome (Version actuelle) / Windows 10, Windows 11[/li][li]Firefox (Version actuelle) / Windows 10, Windows 11[/li][li]Microsoft Edge (Version actuelle) / Windows 10, Windows 11[/li][li]Chrome (Version actuelle) / Mac OS[/li][li]Firefox (Version actuelle) / Mac OS[/li][/ul]",
+                                    "IT": "[ul][li]Chrome (Versione attuale) / Windows 10, Windows 11[/li][li]Firefox (Versione attuale) / Windows 10, Windows 11[/li][li]Microsoft Edge (Versione attuale) / Windows 10, Windows 11[/li][li]Chrome (Versione attuale) / Mac OS[/li][li]Firefox (Versione attuale) / Mac OS[/li][/ul]",
+                                    "RM": "[ul][li]Chrome (versiun actuala) / Windows 10, Windows 11[/li][li]Firefox (versiun actuala) / Windows 10, Windows 11[/li][li]Microsoft Edge (versiun actuala) / Windows 10, Windows 11[/li][li]Chrome (versiun actuala) / Mac OS[/li][li]Firefox (versiun actuala) / Mac OS[/li][/ul]",
+                                    "EN": "[ul][li]Chrome (Current version) / Windows 10, Windows 11[/li][li]Firefox (Current version) / Windows 10, Windows 11[/li][li]Microsoft Edge (Current version) / Windows 10, Windows 11[/li][li]Chrome (Current version) / Mac OS[/li][li]Firefox (Current version) / Mac OS[/li][/ul]"
                                 }
                             }
                         },
                         {
                             "heading": {
-                                "level": 5,
+                                "level": 4,
                                 "text": {
                                     "DE": "Mobile / Tablets",
                                     "FR": "Mobiles / Tablettes",
@@ -75,11 +75,11 @@
                         {
                             "paragraph": {
                                 "text": {
-                                    "DE": "- Safari (Aktuelle Version) / iOS \n- Chrome (Aktuelle Version) / Android",
-                                    "FR": "- Safari (Version actuelle) / iOS \n- Chrome (Version actuelle) / Android",
-                                    "IT": "- Safari (Versione attuale) / iOS \n- Chrome (Versione attuale) / Android",
-                                    "RM": "- Safari (versiun actuala) / iOS \n- Chrome (versiun actuala) / Android",
-                                    "EN": "- Safari (Current version) / iOS \n- Chrome (Current version) / Android"
+                                    "DE": "[ul][li]Safari (Aktuelle Version) / iOS[/li][li]Chrome (Aktuelle Version) / Android[/li][/ul]",
+                                    "FR": "[ul][li]Safari (Version actuelle) / iOS[/li][li]Chrome (Version actuelle) / Android[/li][/ul]",
+                                    "IT": "[ul][li]Safari (Versione attuale) / iOS[/li][li]Chrome (Versione attuale) / Android[/li][/ul]",
+                                    "RM": "[ul][li]Safari (versiun actuala) / iOS[/li][li]Chrome (versiun actuala) / Android[/li][/ul]",
+                                    "EN": "[ul][li]Safari (Current version) / iOS[/li][li]Chrome (Current version) / Android[/li][/ul]"
                                 }
                             }
                         }
@@ -88,7 +88,7 @@
             },
             {
                 "accordion": {
-                    "level": 4,
+                    "level": 3,
                     "title": {
                         "DE": "Überprüfung des Fingerabdrucks des Zertifikats",
                         "FR": "Vérification de l´empreinte numérique du certificat",
@@ -112,11 +112,11 @@
                         {
                             "paragraph": {
                                 "text": {
-                                    "DE": "Gleichen Sie dazu den Fingerabdruck (SHA-256) auf Ihrem Stimmrechtsausweis mit dem im Browser angezeigten Fingerabdruck ab. Eine Anleitung dafür finden Sie [hier](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md#%C3%BCberpr%C3%BCfung-des-fingerabdruck-des-zertifikats).",
-                                    "FR": "Il vous suffit de comparer l’empreinte numérique (SHA-256) figurant sur votre carte de légitimation avec celle qui s’affiche dans le navigateur. Vous trouverez des instructions détaillées [ici](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/fr#v%C3%A9rification-de-lempreinte-num%C3%A9rique-du-certificat).",
-                                    "IT": "Confrontate a tale scopo il fingerprint (SHA-256) sul vostro certificato elettorale con il fingerprint visualizzato nel browser. Le istruzioni sono disponibili [qui](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/it#verificare-il-fingerprint-del-certificato).",
-                                    "RM": "Cumparegliai l’impronta (SHA-256) sin Voss attest da votar cun l’impronta visualisada en il navigatur. In’instrucziun chattais Vus [qua](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/rm#examinar-limpronta-dal-certificat).",
-                                    "EN": "To do this, compare the fingerprint (SHA-256) on your voting card with the fingerprint displayed in your browser. Instructions can be found [here](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/en/readme.md#checking-the-certificates-fingerprint)."
+                                    "DE": "Gleichen Sie dazu den Fingerabdruck (SHA-256) auf Ihrem Stimmrechtsausweis mit dem im Browser angezeigten Fingerabdruck ab. Eine Anleitung dafür finden Sie <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md#%C3%BCberpr%C3%BCfung-des-fingerabdruck-des-zertifikats\" target=\"_blank\">hier</a>.",
+                                    "FR": "Il vous suffit de comparer l’empreinte numérique (SHA-256) figurant sur votre carte de légitimation avec celle qui s’affiche dans le navigateur. Vous trouverez des instructions détaillées <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/fr#v%C3%A9rification-de-lempreinte-num%C3%A9rique-du-certificat\" target=\"_blank\">ici</a>.",
+                                    "IT": "Confrontate a tale scopo il fingerprint (SHA-256) sul vostro certificato elettorale con il fingerprint visualizzato nel browser. Le istruzioni sono disponibili <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/it#verificare-il-fingerprint-del-certificato\" target=\"_blank\">qui</a>.",
+                                    "RM": "Cumparegliai l’impronta (SHA-256) sin Voss attest da votar cun l’impronta visualisada en il navigatur. In’instrucziun chattais Vus <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/rm#examinar-limpronta-dal-certificat\" target=\"_blank\">qua</a>.",
+                                    "EN": "To do this, compare the fingerprint (SHA-256) on your voting card with the fingerprint displayed in your browser. Instructions can be found <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/en/readme.md#checking-the-certificates-fingerprint\" target=\"_blank\">here</a>."
                                 }
                             }
                         }
@@ -125,7 +125,7 @@
             },
             {
                 "accordion": {
-                    "level": 4,
+                    "level": 3,
                     "title": {
                         "DE": "Browserverlauf löschen",
                         "FR": "Effacer l’historique du navigateur",
@@ -138,11 +138,11 @@
                         {
                             "paragraph": {
                                 "text": {
-                                    "DE": "Wenn Sie sicher sein wollen, dass auf Ihrem Gerät (Computer, Tablet, Smartphone) keine Rückschlüsse auf Ihre Stimmabgabe getätigt werden können, empfehlen wir Ihnen, nach jeder Stimmabgabe den Browsercache zu leeren. Eine Anleitung dafür finden Sie [hier](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md#browserverlauf-l%C3%B6schen).",
-                                    "FR": "Si vous souhaitez vous assurer qu’aucune reconstitution de votre bulletin de vote et de son contenu ne puisse être faite sur votre appareil (ordinateur, tablette, smartphone), nous vous recommandons de vider le cache du navigateur après chaque vote. Vous trouverez des instructions détaillées [ici](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/fr#effacer-lhistorique-de-votre-navigateur).",
-                                    "IT": "Per essere sicuri che dal vostro dispositivo (computer, tablet, smartphone) non sia possibile risalire al voto da voi espresso, vi consigliamo di vuotare la cache del browser dopo ogni procedura di voto. Le istruzioni sono disponibili [qui](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/it#cancellare-la-cronologia-delle-esplorazioni).",
-                                    "RM": "Sche Vus vulais far la segira ch’i n’è betg pussaivel da trair eventualas conclusiuns davart Vossas votaziuns ed elecziuns sin l’apparat che Vus avais utilisà (computer, tablet, smartphone), cussegliain nus a Vus da svidar il cache dal navigatur suenter mintga votaziun/elecziun. In’instrucziun chattais Vus [qua](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/rm#stizzar-la-cronologia-dal-navigatur).",
-                                    "EN": "If you want to ensure that no conclusions can be drawn about your vote on your device (computer, tablet, smartphone), we recommend clearing the browser cache after each vote. Instructions can be found [here](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/en#deleting-browsing-history)."
+                                    "DE": "Wenn Sie sicher sein wollen, dass auf Ihrem Gerät (Computer, Tablet, Smartphone) keine Rückschlüsse auf Ihre Stimmabgabe getätigt werden können, empfehlen wir Ihnen, nach jeder Stimmabgabe den Browsercache zu leeren. Eine Anleitung dafür finden Sie <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md#browserverlauf-l%C3%B6schen\" target=\"_blank\">hier</a>.",
+                                    "FR": "Si vous souhaitez vous assurer qu’aucune reconstitution de votre bulletin de vote et de son contenu ne puisse être faite sur votre appareil (ordinateur, tablette, smartphone), nous vous recommandons de vider le cache du navigateur après chaque vote. Vous trouverez des instructions détaillées <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/fr#effacer-lhistorique-de-votre-navigateur\" target=\"_blank\">ici</a>.",
+                                    "IT": "Per essere sicuri che dal vostro dispositivo (computer, tablet, smartphone) non sia possibile risalire al voto da voi espresso, vi consigliamo di vuotare la cache del browser dopo ogni procedura di voto. Le istruzioni sono disponibili <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/it#cancellare-la-cronologia-delle-esplorazioni\" target=\"_blank\">qui</a>.",
+                                    "RM": "Sche Vus vulais far la segira ch’i n’è betg pussaivel da trair eventualas conclusiuns davart Vossas votaziuns ed elecziuns sin l’apparat che Vus avais utilisà (computer, tablet, smartphone), cussegliain nus a Vus da svidar il cache dal navigatur suenter mintga votaziun/elecziun. In’instrucziun chattais Vus <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/rm#stizzar-la-cronologia-dal-navigatur\" target=\"_blank\">qua</a>.",
+                                    "EN": "If you want to ensure that no conclusions can be drawn about your vote on your device (computer, tablet, smartphone), we recommend clearing the browser cache after each vote. Instructions can be found <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/en#deleting-browsing-history\" target=\"_blank\">here</a>."
                                 }
                             }
                         }
@@ -151,7 +151,7 @@
             },
             {
                 "accordion": {
-                    "level": 4,
+                    "level": 3,
                     "title": {
                         "DE": "Trusted Build",
                         "FR": "Trusted Build",
@@ -164,28 +164,28 @@
                         {
                             "paragraph": {
                                 "text": {
-                                    "DE": "Die Kantone und externe Expertinnen und Experten prüfen, ob die eingesetzte Software dem publizierten Quellcode entspricht. Die Protokolle sind [hier](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.5.2.0/Protocols) nachzulesen.",
-                                    "FR": "Les cantons ainsi que des expertes et experts externes vérifient si le logiciel utilisé correspond au code source publié. Les protocoles peuvent être consultés [ici](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.5.2.0/Protocols).",
-                                    "IT": "I Cantoni, le esperte e gli esperti esterni verificano che il software impiegato corrisponda al codice sorgente pubblicato. I protocolli sono consultabili [qui](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.5.2.0/Protocols).",
-                                    "RM": "Ils chantuns ed expertas ed experts externs examineschan, sche la software utilisada correspunda al code da funtauna publitgà. Ils protocols pon ins leger [qua](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.5.2.0/Protocols).",
-                                    "EN": "The cantons and external experts check whether the software used corresponds to the published source code. The protocols can be read [here](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.5.2.0/Protocols)."
+                                    "DE": "Die Kantone und externe Expertinnen und Experten prüfen, ob die eingesetzte Software dem publizierten Quellcode entspricht. Die Protokolle sind <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.5.2.0/Protocols\" target=\"_blank\">hier</a> nachzulesen.",
+                                    "FR": "Les cantons ainsi que des expertes et experts externes vérifient si le logiciel utilisé correspond au code source publié. Les protocoles peuvent être consultés <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.5.2.0/Protocols\" target=\"_blank\">ici</a>.",
+                                    "IT": "I Cantoni, le esperte e gli esperti esterni verificano che il software impiegato corrisponda al codice sorgente pubblicato. I protocolli sono consultabili <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.5.2.0/Protocols\" target=\"_blank\">qui</a>.",
+                                    "RM": "Ils chantuns ed expertas ed experts externs examineschan, sche la software utilisada correspunda al code da funtauna publitgà. Ils protocols pon ins leger <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.5.2.0/Protocols\" target=\"_blank\">qua</a>.",
+                                    "EN": "The cantons and external experts check whether the software used corresponds to the published source code. The protocols can be read <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.5.2.0/Protocols\" target=\"_blank\">here</a>."
                                 }
                             }
                         },
                         {
                             "paragraph": {
                                 "text": {
-                                    "DE": "Sie können die Hashwerte ebenfalls [überprüfen](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md#hashwerte-%C3%BCberpr%C3%BCfen-erweiterte-pr%C3%BCfung). Vergleichen Sie dazu die Hashwerte der Javascript und HTML Dateien im Wahl- und Abstimmungsportal mit den Werten aus den Protokollen. Zur besseren Übersicht finden Sie untenstehend zusätzlich die Hashwerte der Javascript und HTML Dateien.",
-                                    "FR": "Vous pouvez également [vérifier](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/fr/readme.md#contr%C3%B4le-des-valeurs-hash-contr%C3%B4le-%C3%A9largi) les valeurs hash. Pour cela, comparez les valeurs hash des fichiers Javascript et HTML dans le portail de vote avec celles des protocoles. Pour une meilleure vue d’ensemble, vous trouverez également ci-dessous les valeurs hash des fichiers Javascript et HTML.",
-                                    "IT": "Possono essere [verificati](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/it/readme.md#verificare-i-valori-hash-verifica-avanzata) anche i valori hash. Confrontate a tale scopo i valori hash dei file JavaScript e HTML nel portale di voto con i valori indicati nei protocolli. Di seguito troverete anche i valori hash dei file JavaScript e HTML per ottenere una panoramica migliore.",
-                                    "RM": "Vus pudais medemamain [examinar](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/rm/readme.md#controllar-las-valurs-hash-verificaziun-extendida) las valurs hash. Cumparegliai las valurs hash da las datotecas da Javascript e HTML en il portal d’elecziun e da votaziun cun las valurs dals protocols. Per Vossa survista chattais Vus sutvart las valurs hash da las datotecas da Javascript e HTML.",
-                                    "EN": "You can also [check](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/en/readme.md#verify-hash-values-extended-check) the hash values. To do this, compare the hash values of the JavaScript and HTML files in the voting portal with the values from the protocols. For better clarity, you will also find the hash values of the JavaScript and HTML files below."
+                                    "DE": "Sie können die Hashwerte ebenfalls <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md#hashwerte-%C3%BCberpr%C3%BCfen-erweiterte-pr%C3%BCfung\" target=\"_blank\">überprüfen</a>. Vergleichen Sie dazu die Hashwerte der Javascript und HTML Dateien im Wahl- und Abstimmungsportal mit den Werten aus den Protokollen. Zur besseren Übersicht finden Sie untenstehend zusätzlich die Hashwerte der Javascript und HTML Dateien.",
+                                    "FR": "Vous pouvez également <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/fr/readme.md#contr%C3%B4le-des-valeurs-hash-contr%C3%B4le-%C3%A9largi\" target=\"_blank\">vérifier</a> les valeurs hash. Pour cela, comparez les valeurs hash des fichiers Javascript et HTML dans le portail de vote avec celles des protocoles. Pour une meilleure vue d’ensemble, vous trouverez également ci-dessous les valeurs hash des fichiers Javascript et HTML.",
+                                    "IT": "Possono essere <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/it/readme.md#verificare-i-valori-hash-verifica-avanzata\" target=\"_blank\">verificati</a> anche i valori hash. Confrontate a tale scopo i valori hash dei file JavaScript e HTML nel portale di voto con i valori indicati nei protocolli. Di seguito troverete anche i valori hash dei file JavaScript e HTML per ottenere una panoramica migliore.",
+                                    "RM": "Vus pudais medemamain <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/rm/readme.md#controllar-las-valurs-hash-verificaziun-extendida\" target=\"_blank\">examinar</a> las valurs hash. Cumparegliai las valurs hash da las datotecas da Javascript e HTML en il portal d’elecziun e da votaziun cun las valurs dals protocols. Per Vossa survista chattais Vus sutvart las valurs hash da las datotecas da Javascript e HTML.",
+                                    "EN": "You can also <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/en/readme.md#verify-hash-values-extended-check\" target=\"_blank\">check</a> the hash values. To do this, compare the hash values of the JavaScript and HTML files in the voting portal with the values from the protocols. For better clarity, you will also find the hash values of the JavaScript and HTML files below."
                                 }
                             }
                         },
                         {
                             "heading": {
-                                "level": 5,
+                                "level": 4,
                                 "text": {
                                     "DE": "SHA-384 Base64 (kann mit sha384- beginnen)",
                                     "FR": "SHA-384 Base64 (peut commencer par sha384-)",
@@ -221,7 +221,7 @@
                         },
                         {
                             "heading": {
-                                "level": 5,
+                                "level": 4,
                                 "text": {
                                     "DE": "SHA-256",
                                     "FR": "SHA-256",
@@ -269,13 +269,13 @@
         "contentElements": [
             {
                 "heading": {
-                    "level": 4,
+                    "level": 2,
                     "text": {
-                        "DE": "Urnengang vom **26 November 2025**",
-                        "FR": "Urnengang vom **26 November 2025**",
-                        "IT": "Urnengang vom **26 November 2025**",
-                        "RM": "Urnengang vom **26 November 2025**",
-                        "EN": "Urnengang vom **26 November 2025**"
+                        "DE": "Urnengang vom [b]26 November 2025[/b]",
+                        "FR": "Urnengang vom [b]26 November 2025[/b]",
+                        "IT": "Urnengang vom [b]26 November 2025[/b]",
+                        "RM": "Urnengang vom [b]26 November 2025[/b]",
+                        "EN": "Urnengang vom [b]26 November 2025[/b]"
                     }
                 }
             },
@@ -283,11 +283,11 @@
                 "eventState": {
                     "phaseLevel": "UPCOMING",
                     "text": {
-                        "DE": "**Öffnet am:** Montag 28. Juli 2025, 12:00 Uhr, Schweizer Lokalzeit",
-                        "FR": "**Ouvre le:** lundi 28 juillet 2025, 12h00, heure locale suisse [1]",
-                        "IT": "**Apertura il:** lunedì 28 luglio 2025, 12:00, ora locale della Svizzera",
-                        "RM": "**Apertura il:** glindesdi 28 da fanadur 2025, 12:00, uras locala da la Svizra",
-                        "EN": "**Opens on:** Monday, July 28 2025, 12:00 noon, Swiss local time"
+                        "DE": "[b]Öffnet am:[/b] Montag 28. Juli 2025, 12:00 Uhr, Schweizer Lokalzeit",
+                        "FR": "[b]Ouvre le:[/b] lundi 28 juillet 2025, 12h00, heure locale suisse [1]",
+                        "IT": "[b]Apertura il:[/b] lunedì 28 luglio 2025, 12:00, ora locale della Svizzera",
+                        "RM": "[b]Apertura il:[/b] glindesdi 28 da fanadur 2025, 12:00, uras locala da la Svizra",
+                        "EN": "[b]Opens on:[/b] Monday, July 28 2025, 12:00 noon, Swiss local time"
                     }
                 }
             }

@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.tools;
 
+import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validateCiphertextSize;
+import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validatePlaintextSize;
+
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -62,6 +65,11 @@ public class EncryptionDecryptionService {
 	void run() {
 		checkState(Files.exists(sourcePath), "The given source file does not exist. [path: %s]", sourcePath);
 		checkState(!Files.exists(targetPath), "The given target file already exists. [path: %s]", targetPath);
+
+		switch (mode) {
+		case ENCRYPT -> validatePlaintextSize(sourcePath);
+		case DECRYPT -> validateCiphertextSize(sourcePath);
+		}
 
 		final Path tempPath;
 		try {

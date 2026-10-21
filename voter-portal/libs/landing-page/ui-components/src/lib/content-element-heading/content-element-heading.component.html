@@ -2,5 +2,9 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <vp-dynamic-heading [level]="element().level">
-    <span [innerHTML]="element().text | translateText | richText: { allowLinks: true }"></span>
+    <span
+        [innerHTML]="
+            element().text | translateText | richText: { allowLinks: true, allowBlocks: true }
+        "
+    ></span>
 </vp-dynamic-heading>

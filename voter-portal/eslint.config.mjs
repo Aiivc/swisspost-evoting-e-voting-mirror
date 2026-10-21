@@ -10,11 +10,16 @@ export default [
             // Newly enabled by the angular-eslint recommended preset; not enforced before the upgrade.
             '@angular-eslint/prefer-on-push-component-change-detection': 'off',
             '@angular-eslint/prefer-standalone': 'off',
+        },
+    },
+    {
+        files: ['apps/voter-portal/**/*.ts', 'libs/**/*.ts'],
+        rules: {
             '@angular-eslint/directive-selector': [
                 'error',
                 {
                     type: 'attribute',
-                    prefix: 'voterPortalAngular16',
+                    prefix: 'vp',
                     style: 'camelCase',
                 },
             ],
@@ -23,6 +28,27 @@ export default [
                 {
                     type: 'element',
                     prefix: 'vp',
+                    style: 'kebab-case',
+                },
+            ],
+        },
+    },
+    {
+        files: ['apps/landing-page/**/*.ts'],
+        rules: {
+            '@angular-eslint/directive-selector': [
+                'error',
+                {
+                    type: 'attribute',
+                    prefix: 'lp',
+                    style: 'camelCase',
+                },
+            ],
+            '@angular-eslint/component-selector': [
+                'error',
+                {
+                    type: 'element',
+                    prefix: 'lp',
                     style: 'kebab-case',
                 },
             ],

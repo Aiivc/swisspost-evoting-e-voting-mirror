@@ -14,9 +14,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.process.ExtractedElectionEventHashService;
@@ -33,10 +37,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKey
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
-import reactor.core.publisher.Flux;
-import reactor.core.scheduler.Schedulers;
-import tools.jackson.databind.json.JsonMapper;
-
 /**
  * Consumes the messages for saving the Setup Component public keys.
  */
@@ -46,6 +46,7 @@ public class UploadSetupComponentPublicKeysProcessor {
 	public static final Logger LOGGER = LoggerFactory.getLogger(UploadSetupComponentPublicKeysProcessor.class);
 
 	private final BallotBoxService ballotBoxService;
+	private final ElectionEventService electionEventService;
 	private final VerificationCardService verificationCardService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
@@ -60,6 +61,7 @@ public class UploadSetupComponentPublicKeysProcessor {
 
 	public UploadSetupComponentPublicKeysProcessor(
 			final BallotBoxService ballotBoxService,
+			final ElectionEventService electionEventService,
 			final VerificationCardService verificationCardService,
 			final VerificationCardSetService verificationCardSetService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
@@ -69,6 +71,7 @@ public class UploadSetupComponentPublicKeysProcessor {
 			final VerifySetupComponentPublicKeysService verifySetupComponentPublicKeysService,
 			final JsonMapper jsonMapper) {
 		this.ballotBoxService = ballotBoxService;
+		this.electionEventService = electionEventService;
 		this.verificationCardService = verificationCardService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.signatureKeystoreService = signatureKeystoreService;
@@ -85,8 +88,12 @@ public class UploadSetupComponentPublicKeysProcessor {
 
 		verifyPayloadSignature(setupComponentPublicKeysPayload);
 
-		// Verify number of saved verification cards.
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
+
+		// Ensure no election event with same id already exists for another tenant.
+		electionEventService.verifyElectionEventIdUniqueness(electionEventId);
+
+		// Verify number of saved verification cards.
 		Flux.fromIterable(verificationCardSetService.findAllByElectionEventId(electionEventId))
 				.publishOn(Schedulers.boundedElastic())
 				.doOnNext(verificationCardSetEntity -> {

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.messaging;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -14,6 +15,7 @@ import java.util.function.Supplier;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import jakarta.jms.BytesMessage;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 import jakarta.persistence.EntityManager;
@@ -177,7 +179,11 @@ public class ResponseCompletionService {
 	private <T> void consumeMessageFromBroadcastQueue(final Message message) throws JMSException {
 		try {
 			checkNotNull(message);
+			checkArgument(message instanceof BytesMessage, "Expected a JMS BytesMessage but received an unsupported message type. [messageType: %s]",
+					message.getClass().getName());
+
 			contextHolder.setValue(TENANT_ID, checkNotNull(message.getStringProperty(MESSAGE_HEADER_TENANT_ID)));
+
 			final String correlationId = checkNotNull(message.getJMSCorrelationID());
 			final String messageType = checkNotNull(message.getStringProperty(HEADER_MESSAGE_TYPE));
 

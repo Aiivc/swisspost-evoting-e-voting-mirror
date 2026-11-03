@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -18,6 +19,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 import com.google.common.collect.MoreCollectors;
+import jakarta.jms.BytesMessage;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 import org.slf4j.Logger;
@@ -71,12 +73,18 @@ public class MessageHandler {
 	)
 	public <T extends Hashable, U extends Hashable> void onMessage(final Message message) throws JMSException {
 		try {
-			final ImmutableByteArray messageBody = new ImmutableByteArray(checkNotNull(message).getBody(byte[].class));
+			checkNotNull(message);
+			checkArgument(message instanceof BytesMessage, "Expected a JMS BytesMessage but received an unsupported message type. [messageType: %s]",
+					message.getClass().getName());
+
 			contextHolder.setValue(TENANT_ID, checkNotNull(message.getStringProperty(MESSAGE_HEADER_TENANT_ID)));
+
 			final String requestMessageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
 			final String correlationId = checkNotNull(message.getJMSCorrelationID());
 
 			LOGGER.info("Received new request. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
+
+			final ImmutableByteArray messageBody = new ImmutableByteArray(message.getBody(byte[].class));
 
 			@SuppressWarnings("unchecked")
 			final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(requestMessageType);

@@ -69,6 +69,9 @@ public class GenerateCcKeysProcessor {
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final String electionEventId = electionEventContext.electionEventId();
 
+		// Ensure no election event with same id already exists for another tenant.
+		electionEventService.verifyElectionEventIdUniqueness(electionEventId);
+
 		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTimeUtils.now()),
 				"The election event period should not be finished yet. [electionEventId: %s, nodeId: %s]", electionEventId, nodeId);
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## Release 1.6.2.1
+
+Release 1.6.2.1 is a hotfix and incorporates the following improvements:
+
+* [Control Components, Voting Server] Hardened the message handling to accept only byte messages, which prevents Java deserialization of message bodies at application level. This complements the deployment hardening described in the [infrastructure whitepaper](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Operations/Infrastructure%20whitepaper%20of%20the%20Swiss%20Post%20voting%20system.md#input-sanitization).
+* [Control Components] Ensured the uniqueness of the election event id across tenant databases. This is a defense-in-depth measure for test environments, since production environments are single-tenant, see the [infrastructure whitepaper](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Operations/Infrastructure%20whitepaper%20of%20the%20Swiss%20Post%20voting%20system.md#multi-tenancy).
+
 ## Release 1.6.2
 
 Release 1.6.2 includes the following functionalities and improvements:

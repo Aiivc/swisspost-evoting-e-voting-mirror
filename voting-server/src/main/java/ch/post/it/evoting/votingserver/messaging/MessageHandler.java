@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.messaging;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 import static org.apache.activemq.artemis.api.core.Message.HDR_DUPLICATE_DETECTION_ID;
@@ -23,6 +24,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 import com.google.common.collect.MoreCollectors;
+import jakarta.jms.BytesMessage;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 import jakarta.persistence.EntityManager;
@@ -176,7 +178,11 @@ public class MessageHandler {
 	public <T, U> void onMessage(final Message message) throws JMSException {
 		try {
 			checkNotNull(message);
+			checkArgument(message instanceof BytesMessage, "Expected a JMS BytesMessage but received an unsupported message type. [messageType: %s]",
+					message.getClass().getName());
+
 			contextHolder.setValue(TENANT_ID, checkNotNull(message.getStringProperty(MESSAGE_HEADER_TENANT_ID)));
+
 			final String messageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
 			final String correlationId = checkNotNull(message.getJMSCorrelationID());
 

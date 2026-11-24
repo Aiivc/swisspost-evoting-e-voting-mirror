@@ -185,9 +185,9 @@ public class VoteCastReturnCodeService {
 			final int remainingAttempts = MAX_CONFIRMATION_ATTEMPTS - incrementedConfirmationAttempts;
 
 			final String message = String.format("The ControlComponentlVCCSharePayload are not all verified. [contextIds: %s]", contextIds);
-			final ConfirmationKeyInvalidException exception = new ConfirmationKeyInvalidException(message, remainingAttempts);
-			LOGGER.info(message, exception);
+			LOGGER.info(message);
 
+			final ConfirmationKeyInvalidException exception = new ConfirmationKeyInvalidException(message, remainingAttempts);
 			responseCompletionService.notifyException(rootCorrelationId, exception);
 		} else {
 			final ExtractVCCOutput voteCastReturnCodeOutput = extractVCCService.extractVCC(contextIds, controlComponentlVCCSharePayloads);

@@ -298,6 +298,7 @@
     "candidateselection.candidateresult.selectedinanotherlist": "Selezionata in un’altra lista",
     "candidateselection.candidateresult.selectionfull": "Numero massimo di persone selezionate raggiunto",
     "candidateselection.candidateresult.alreadyselected": "Già selezionato/a",
+    "candidateselection.candidateresult.selectedinotherlist": "Selezionata in un’altra lista",
     "candidateselection.candidateresult.noteligible": "Non selezionata nell’elezione principale",
     "candidateselection.candidateresult.notselectable": "Non selezionabile",
     "listselection.title": "Scegliere una lista",

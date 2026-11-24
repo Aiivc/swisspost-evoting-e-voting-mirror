@@ -128,7 +128,9 @@ public class TallyComponentFilesService {
 
 		final ElectionEventContext electionEventContext = loadElectionEventContextPayload(electionEventId).getElectionEventContext();
 
-		final ImmutableList<BallotBox> decryptedBallotBoxes = ballotBoxService.getBallotBoxes(electionEventId).stream()
+		// Read uncached values from database.
+		final ImmutableList<BallotBox> decryptedBallotBoxes = ballotBoxService.getBallotBoxIds(electionEventId).stream()
+				.map(ballotBoxService::getBallotBox)
 				.filter(ballotBox -> BallotBoxStatus.DECRYPTED.name().equals(ballotBox.status()))
 				.collect(toImmutableList());
 

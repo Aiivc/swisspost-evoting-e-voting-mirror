@@ -66,7 +66,7 @@ We provide [reproducible builds](https://reproducible-builds.org/), allowing res
 
 ## Run an end-to-end test
 
-See the repository [evoting-e2e-dev](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev) for instructions on how to simulate an election
+See the repository [e-voting-infrastructure](https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure) for instructions on how to simulate an election
 event.
 
 Certain operations run significantly faster using native optimizations. You can check

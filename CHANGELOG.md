@@ -1,5 +1,15 @@
 # Changelog
 
+## Release 1.6.2.2
+
+Release 1.6.2.2 is a hotfix and incorporates the following improvements:
+
+* [Voter Portal] Improved display of candidates shared between lists by showing the candidate reference on position.
+* [Secure Data Manager] Improved collection and generation of tally files.
+* Added defense-in-depth when handling JMS Message headers.
+* Integrated new version of E-Voting Libraries.
+* Updated Java version.
+
 ## Release 1.6.2.1
 
 Release 1.6.2.1 is a hotfix and incorporates the following improvements:

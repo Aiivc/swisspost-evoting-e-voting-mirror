@@ -80,7 +80,7 @@ describe('AnswerCandidateComponent', () => {
         expect(component.isPositionEmpty).toBe(false);
 
         component.writeIn = undefined;
-        component.candidate = MockCandidate();
+        component.candidate.set(MockCandidate());
         expect(component.isPositionEmpty).toBe(false);
     });
 
@@ -94,7 +94,7 @@ describe('AnswerCandidateComponent', () => {
         component.ngAfterContentInit();
 
         expect(component.writeIn).toEqual(writeIns[positionOnList - 1]);
-        expect(component.candidate).toBeUndefined();
+        expect(component.candidate()).toBeUndefined();
     });
 
     it('should initialize candidate in ngAfterContentInit', () => {
@@ -112,13 +112,13 @@ describe('AnswerCandidateComponent', () => {
 
         component.ngAfterContentInit();
 
-        expect(component.candidate).toEqual(candidates[positionOnList - 1]);
+        expect(component.candidate()).toEqual(candidates[positionOnList - 1]);
         expect(component.writeIn).toBeUndefined();
         expect(component.isPositionEmpty).toBe(false);
     });
 
     it('should render render no title content when isAnswerUnknown is true', () => {
-        component.candidate = MockCandidate();
+        component.candidate.set(MockCandidate());
         component.writeIn = RandomString();
 
         fixture.detectChanges();
@@ -135,10 +135,12 @@ describe('AnswerCandidateComponent', () => {
         it('should render candidate information when candidate is set', () => {
             const displayCandidateLine1 = RandomString();
             const displayCandidateLine4 = RandomString();
-            component.candidate = MockCandidate({
-                displayCandidateLine1,
-                displayCandidateLine4,
-            });
+            component.candidate.set(
+                MockCandidate({
+                    displayCandidateLine1,
+                    displayCandidateLine4,
+                }),
+            );
 
             fixture.detectChanges();
 
@@ -159,7 +161,7 @@ describe('AnswerCandidateComponent', () => {
         });
 
         it('should render empty position text when no candidate or write-in', () => {
-            component.candidate = undefined;
+            component.candidate.set(undefined);
             component.writeIn = undefined;
 
             fixture.detectChanges();

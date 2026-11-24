@@ -63,6 +63,10 @@
         >
             @let candidateId = filledPosition.candidateIdentification;
             @let candidate = candidateId && candidateById().get(candidateId);
+            @let candidateListId =
+                isChosenCandidate(filledPosition)
+                    ? filledPosition.candidateListIdentification
+                    : null;
 
             <vp-choose-election-position
                 [animatedEntry]="shouldAnimateCandidateEntry()"
@@ -71,6 +75,7 @@
                 @if (candidate) {
                     <vp-choose-election-candidate
                         [candidate]="candidate"
+                        [candidateListIdentification]="candidateListId"
                         [chosenCandidates]="selectedCandidates()"
                         [filledPositionCount]="filledPositions().length"
                         [electionInformation]="electionInformation()"
@@ -116,9 +121,8 @@
                 }}
                 @for (position of screenReaderFeedback.positions; track $index) {
                     @if (isChosenCandidate(position)) {
-                        @let candidateId = position.candidateIdentification;
-                        @let candidate = candidateId && candidateById().get(candidateId);
-                        {{ candidate ? (candidate.displayCandidateLine1 | translateText) : '' }}
+                        @let name = screenReaderCandidateNames()[$index];
+                        {{ name ? (name | translateText) : '' }}
                     } @else {
                         {{ position.writeIn }}
                     }

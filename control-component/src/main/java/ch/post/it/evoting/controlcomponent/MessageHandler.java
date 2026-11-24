@@ -7,6 +7,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
@@ -18,7 +19,6 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import com.google.common.collect.MoreCollectors;
 import jakarta.jms.BytesMessage;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
@@ -31,6 +31,7 @@ import org.springframework.stereotype.Component;
 
 import ch.post.it.evoting.controlcomponent.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
@@ -134,17 +135,14 @@ public class MessageHandler {
 	}
 
 	private Configuration<?, ?> getConfiguration(final String requestMessageType) {
-		final Class<?> messageClass;
-		try {
-			messageClass = Class.forName(requestMessageType);
-		} catch (final ClassNotFoundException e) {
-			throw new IllegalArgumentException(
-					String.format("The given request message type is unknown. [requestMessageType: %s]", requestMessageType), e);
-		}
+		final ImmutableList<Configuration<?, ?>> matchingConfigurationsList = configurations.stream()
+				.filter(c -> c.requestType().getName().equals(requestMessageType))
+				.collect(toImmutableList());
 
-		return configurations.stream()
-				.filter(c -> messageClass.equals(c.requestType()))
-				.collect(MoreCollectors.onlyElement());
+		checkArgument(matchingConfigurationsList.size() == 1, "The given request message type is unknown. [requestMessageType: %s]",
+				requestMessageType);
+
+		return matchingConfigurationsList.getFirst();
 	}
 
 	public record Configuration<T, U>(

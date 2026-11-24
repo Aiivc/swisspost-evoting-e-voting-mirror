@@ -13,6 +13,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import { getCandidateDisplayName } from '@vp/voter-portal-util-helpers';
 import type { ChosenCandidate } from 'e-voting-libraries-ui-kit';
 import { ElectionInformation, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
 
@@ -27,6 +28,7 @@ export class ModalCandidateSelectorComponent {
 
     readonly electionInformation = input.required<ElectionInformation>();
     readonly candidateId = input.required<string>();
+    readonly candidateListIdentification = input<string | null | undefined>();
     readonly allChosenCandidates = input.required<ChosenCandidate[]>();
     readonly readonlyCandidates = input.required<ChosenCandidate[]>();
     readonly allowedCandidateIds = input.required<Set<string> | undefined>();
@@ -41,19 +43,44 @@ export class ModalCandidateSelectorComponent {
         )!;
     });
 
+    readonly candidateName = computed(() => {
+        return getCandidateDisplayName(
+            this.electionInformation(),
+            this.candidate(),
+            this.candidateListIdentification(),
+        );
+    });
+
     readonly accumulationCount = computed(() => {
         const candidateId = this.candidateId();
-        return this.allChosenCandidates().filter(c => c.candidateIdentification === candidateId)
-            .length;
+        const candidateListId = this.candidateListIdentification();
+        return this.allChosenCandidates().filter(
+            c =>
+                c.candidateIdentification === candidateId &&
+                c.candidateListIdentification === candidateListId,
+        ).length;
     });
 
     readonly isSelected = computed(() => {
         return this.accumulationCount() > 0;
     });
 
+    readonly isSelectedInAnotherList = computed(() => {
+        const candidateId = this.candidateId();
+        const candidateListId = this.candidateListIdentification();
+        return this.allChosenCandidates().some(
+            c =>
+                c.candidateIdentification === candidateId &&
+                c.candidateListIdentification !== candidateListId,
+        );
+    });
+
     readonly isReadonly = computed(() => {
         const candidateId = this.candidateId();
-        return this.readonlyCandidates().some(c => c.candidateIdentification === candidateId);
+        return (
+            this.isSelectedInAnotherList() ||
+            this.readonlyCandidates().some(c => c.candidateIdentification === candidateId)
+        );
     });
 
     readonly isEligible = computed(() => {

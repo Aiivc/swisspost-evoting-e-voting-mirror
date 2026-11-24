@@ -5,14 +5,17 @@ import {
     AfterContentInit,
     ChangeDetectionStrategy,
     Component,
+    computed,
     inject,
     input,
+    signal,
     Signal,
 } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { getCandidateShortChoiceReturnCode } from '@vp/voter-portal-ui-state';
+import { getCandidateDisplayName } from '@vp/voter-portal-util-helpers';
 import { CandidateShortChoiceReturnCode } from '@vp/voter-portal-util-types';
 import {
     Candidate,
@@ -37,7 +40,8 @@ export class AnswerCandidateComponent implements AfterContentInit {
     readonly electionInformation = input.required<ElectionInformation>();
     readonly electionInformationAnswers = input.required<ElectionInformationAnswers | undefined>();
 
-    candidate?: Candidate;
+    readonly candidate = signal<Candidate | undefined>(undefined);
+    readonly candidateListIdentification = signal<string | null | undefined>(undefined);
     writeIn?: string;
     writeInPosition?: WriteInPosition;
 
@@ -45,13 +49,23 @@ export class AnswerCandidateComponent implements AfterContentInit {
 
     private readonly store = inject(Store);
 
+    readonly candidateName = computed(() => {
+        const candidate = this.candidate();
+        if (!candidate) return undefined;
+        return getCandidateDisplayName(
+            this.electionInformation(),
+            candidate,
+            this.candidateListIdentification(),
+        );
+    });
+
     get isAnswerUnknown(): boolean {
         return !this.electionInformationAnswers();
     }
 
     get isPositionEmpty(): boolean | undefined {
         if (this.isAnswerUnknown) return undefined;
-        return !this.candidate && !this.writeIn;
+        return !this.candidate() && !this.writeIn;
     }
 
     get numberOfMandates(): number {
@@ -85,8 +99,13 @@ export class AnswerCandidateComponent implements AfterContentInit {
 
         if ('candidateIdentification' in chosenCandidateOrWriteIn) {
             const chosenCandidateId = chosenCandidateOrWriteIn.candidateIdentification;
-            this.candidate = this.electionInformation().candidates.find(
-                candidate => candidate.candidateIdentification === chosenCandidateId,
+            this.candidateListIdentification.set(
+                chosenCandidateOrWriteIn.candidateListIdentification,
+            );
+            this.candidate.set(
+                this.electionInformation().candidates.find(
+                    candidate => candidate.candidateIdentification === chosenCandidateId,
+                ),
             );
         } else {
             this.writeIn = chosenCandidateOrWriteIn.writeIn!;

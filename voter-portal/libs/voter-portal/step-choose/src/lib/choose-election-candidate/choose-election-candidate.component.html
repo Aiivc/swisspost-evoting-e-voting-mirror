@@ -14,7 +14,7 @@
         }
 
         <p [id]="candidateId" class="answer-text-label">
-            {{ candidate().displayCandidateLine1 | translateText }}
+            {{ candidateName() | translateText }}
         </p>
 
         <p class="answer-text-detail">
@@ -66,7 +66,7 @@
 
 <div aria-live="polite" class="visually-hidden">
     @if (isAtAccumulationLimit()) {
-        @let name = candidate().displayCandidateLine1 | translateText;
+        @let name = candidateName() | translateText;
         <p [id]="'at-accumulation-limit-' + uniqueId()">
             {{ 'listandcandidates.maxcumulreached.screenreader' | translate: { name } }}
         </p>

@@ -1,6 +1,6 @@
 ARG DOCKER_REGISTRY
 
-FROM ${DOCKER_REGISTRY}eclipse-temurin:25.0.4.1_1-jre-jammy
+FROM ${DOCKER_REGISTRY}eclipse-temurin:25.0.5.1_2-jre-jammy
 
 RUN adduser evote
 WORKDIR /home/evote

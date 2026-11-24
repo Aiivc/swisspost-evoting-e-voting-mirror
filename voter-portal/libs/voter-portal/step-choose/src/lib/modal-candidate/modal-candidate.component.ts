@@ -22,7 +22,7 @@ import {
     ListDetailsComponent,
     SelectionModalComponent,
 } from '@vp/voter-portal-ui-components';
-import { normalizeForSearch } from '@vp/voter-portal-util-helpers';
+import { getCandidateDisplayName, normalizeForSearch } from '@vp/voter-portal-util-helpers';
 import {
     Candidate,
     ChosenCandidate,
@@ -246,7 +246,13 @@ export class ModalCandidateComponent implements AfterContentInit {
         const candidateDetails = candidatesById.get(candidate.candidateIdentification!);
 
         const candidateText = candidateDetails
-            ? this.translateTextPipe.transform(candidateDetails.displayCandidateLine1)
+            ? this.translateTextPipe.transform(
+                  getCandidateDisplayName(
+                      this.electionInformation,
+                      candidateDetails,
+                      candidate.candidateListIdentification,
+                  ),
+              )
             : '';
 
         return normalizeForSearch(candidateText).includes(normalizeForSearch(name));

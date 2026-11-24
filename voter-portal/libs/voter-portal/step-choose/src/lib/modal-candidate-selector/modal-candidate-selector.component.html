@@ -2,7 +2,7 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
-@let inputId = 'candidate-' + candidateId();
+@let inputId = 'candidate-' + candidateListIdentification() + '-' + candidateId();
 
 <vp-answer class="d-flex gap-3 align-items-center" [class.readonly]="isReadonly()">
     <input
@@ -21,7 +21,7 @@
     <div class="flex-fill">
         <p class="m-0">
             <label class="form-check-label answer-text-label" [for]="inputId">
-                {{ candidate().displayCandidateLine1 | translateText }}
+                {{ candidateName() | translateText }}
             </label>
             @if (candidate().displayCandidateLine3; as displayCandidateLine3) {
                 <span class="text-muted"> ({{ displayCandidateLine3 | translateText }}) </span>
@@ -54,7 +54,12 @@
 
     @if (isReadonly()) {
         <p class="m-0 text-muted fs-small" [id]="alreadySelectedMessageId()">
-            {{ 'candidateselection.candidateresult.alreadyselected' | translate }}
+            {{
+                (isSelectedInAnotherList()
+                    ? 'candidateselection.candidateresult.selectedinanotherlist'
+                    : 'candidateselection.candidateresult.alreadyselected'
+                ) | translate
+            }}
         </p>
     } @else {
         @if (!isEligible()) {
@@ -82,7 +87,7 @@
                 }}</span>
                 <span class="visually-hidden">
                     {{ 'candidateselection.candidateresult.accumulate.screenreader' | translate }}
-                    {{ candidate().displayCandidateLine1 | translateText }}
+                    {{ candidateName() | translateText }}
                 </span>
             </button>
         }

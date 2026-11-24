@@ -298,6 +298,7 @@
     "candidateselection.candidateresult.selectedinanotherlist": "Selected in another list",
     "candidateselection.candidateresult.selectionfull": "Maximum number of candidates already selected",
     "candidateselection.candidateresult.alreadyselected": "Already selected",
+    "candidateselection.candidateresult.selectedinotherlist": "Selected in another list",
     "candidateselection.candidateresult.noteligible": "Not selected in primary election",
     "candidateselection.candidateresult.notselectable": "Not selectable",
     "listselection.title": "Choose list",

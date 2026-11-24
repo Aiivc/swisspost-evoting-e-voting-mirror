@@ -2,7 +2,7 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <vp-answer [isActive]="!isPositionEmpty">
-    @if (candidate && candidate.displayCandidateLine4; as displayCandidateLine4) {
+    @if (candidate()?.displayCandidateLine4; as displayCandidateLine4) {
         <p class="mb-0 fs-small">
             {{ displayCandidateLine4 | translateText }}
         </p>
@@ -18,14 +18,14 @@
             {{ 'listandcandidates.selection' | translate: { positionOnList } }}
         } @else if (writeIn) {
             {{ writeIn }}
-        } @else if (candidate) {
-            {{ candidate.displayCandidateLine1 | translateText }}
+        } @else if (candidateName(); as name) {
+            {{ name | translateText }}
         } @else {
             {{ emptyPosition().emptyPositionText | translateText }}
         }
     </p>
 
-    @if (candidate && candidate.displayCandidateLine5; as displayCandidateLine5) {
+    @if (candidate()?.displayCandidateLine5; as displayCandidateLine5) {
         <p class="mb-0 fs-small">
             {{ displayCandidateLine5 | translateText }}
         </p>

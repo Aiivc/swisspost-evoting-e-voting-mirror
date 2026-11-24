@@ -27,6 +27,7 @@ import {
     ElectionCandidateGroupDirective,
 } from '@vp/voter-portal-ui-components';
 import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
+import { getCandidateDisplayName } from '@vp/voter-portal-util-helpers';
 import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
     Candidate,
@@ -139,6 +140,21 @@ export class ChooseElectionComponent implements OnInit {
         this.electionInformation().candidates.reduce((map, candidate) => {
             return map.set(candidate.candidateIdentification, candidate);
         }, new Map<string, Candidate>()),
+    );
+
+    readonly screenReaderCandidateNames = computed(() =>
+        (this.screenReaderFeedback()?.positions ?? []).map(position => {
+            if (!isChosenCandidate(position)) return undefined;
+            const candidate = this.candidateById().get(position.candidateIdentification);
+            return (
+                candidate &&
+                getCandidateDisplayName(
+                    this.electionInformation(),
+                    candidate,
+                    position.candidateListIdentification,
+                )
+            );
+        }),
     );
 
     readonly filledPositions = linkedSignal<ElectionInformationAnswers | null, FilledPosition[]>({

@@ -5,6 +5,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import { getCandidateDisplayName } from '@vp/voter-portal-util-helpers';
 import { Candidate, ElectionInformation, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
 
 @Component({
@@ -18,12 +19,21 @@ export class ChooseElectionCandidateComponent {
     readonly filledPositionCount = input.required<number>();
     readonly chosenCandidates = input.required<Candidate[]>();
     readonly candidate = input.required<Candidate>();
+    readonly candidateListIdentification = input<string | null | undefined>();
 
     readonly deleted = output<void>();
     readonly accumulated = output<void>();
 
     readonly uniqueId = computed(() => {
         return `${this.electionInformation().election.electionIdentification}-${this.candidate().candidateIdentification}`;
+    });
+
+    readonly candidateName = computed(() => {
+        return getCandidateDisplayName(
+            this.electionInformation(),
+            this.candidate(),
+            this.candidateListIdentification(),
+        );
     });
 
     readonly isAtMandateLimit = computed(() => {

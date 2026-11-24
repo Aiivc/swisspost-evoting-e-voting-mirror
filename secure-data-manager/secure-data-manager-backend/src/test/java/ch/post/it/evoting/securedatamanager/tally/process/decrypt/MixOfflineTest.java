@@ -89,8 +89,8 @@ import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixonline.GetMi
 @DisplayName("MixOffline with")
 class MixOfflineTest {
 
-	private static final String PASSWORD_ELECTORAL_BOARD_1 = "Secure Data Manager V1.6.1-5-SNAPSHOT";
-	private static final String PASSWORD_ELECTORAL_BOARD_2 = "Secure Data Manager V1.6.1-5-SNAPSHOT";
+	private static final String PASSWORD_ELECTORAL_BOARD_1 = "Password_ElectoralBoard1";
+	private static final String PASSWORD_ELECTORAL_BOARD_2 = "Password_ElectoralBoard2";
 	private static String electionEventId;
 	private static String ballotBoxId;
 	private static String verificationCardSetId;
@@ -215,8 +215,7 @@ class MixOfflineTest {
 		}
 
 		passwords.forEach(pw -> assertArrayEquals(
-				new char[] { '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0',
-						'0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0' },
+				new char[] { '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0' },
 				pw.get()));
 		verify(tallyComponentShufflePayloadFileRepository, times(1)).savePayload(any(), any(), any());
 		verify(tallyComponentVotesService, times(1)).save(any());
@@ -285,7 +284,7 @@ class MixOfflineTest {
 	}
 
 	private static void choseBallotBox(final ImmutableList<VerificationCardSetContext> verificationCardSetContexts) {
-		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(2);
+		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(3);
 		verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		ballotBoxId = verificationCardSetContext.getBallotBoxId();
 	}

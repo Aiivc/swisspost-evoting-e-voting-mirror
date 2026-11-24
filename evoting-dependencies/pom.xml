@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.6.2.1</version>
+		<version>1.6.2.2</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -21,13 +21,13 @@
 		<!-- INTERNAL properties -->
 		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
-		<crypto-primitives.version>1.6.2.0</crypto-primitives.version>
+		<crypto-primitives.version>1.6.2.1</crypto-primitives.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.6.2.0</e-voting-libraries.version>
+		<e-voting-libraries.version>1.6.2.1</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
-		<testdata.version>1.6.2.0</testdata.version>
+		<testdata.version>1.6.2.1</testdata.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-server.version>${project.version}</voting-server.version>
 		<xml-signature.version>${project.version}</xml-signature.version>
@@ -739,11 +739,11 @@
 			<properties>
 
 				<!-- OpenJDK -->
-				<openjdk-jre.version>jdk-25.0.4.1+1-jre</openjdk-jre.version>
+				<openjdk-jre.version>jdk-25.0.5.1+2-jre</openjdk-jre.version>
 				<openjdk-jre.win64.url>
-					https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jre_x64_windows_hotspot_25.0.4.1_1.zip
+					https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_windows_hotspot_25.0.5.1_2.zip
 				</openjdk-jre.win64.url>
-				<openjdk-jre.win64.sha256>4c95451cea98556def2c54f7782933f52a26d4a36bd85e1d59f0364464828b07</openjdk-jre.win64.sha256>
+				<openjdk-jre.win64.sha256>3260a1b9899f30ac80d737daafc053042c525249f52d066101fbf81d78d73f25</openjdk-jre.win64.sha256>
 
 				<!-- docker registry for failsafe testContainers -->
 				<docker.registry/>

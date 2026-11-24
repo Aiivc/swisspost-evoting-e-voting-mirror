@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -93,6 +94,7 @@ class TallyComponentFilesServiceTest {
 
 	private static final String DECRYPTED_STATUS = BallotBoxStatus.DECRYPTED.name();
 	private static final String NOT_DECRYPTED_STATUS = BallotBoxStatus.MIXED.name();
+	private static final String DECRYPTING_STATUS = BallotBoxStatus.DECRYPTING.name();
 
 	private static final JsonMapper jsonMapper = DomainJsonMapper.getNewInstance();
 
@@ -208,6 +210,13 @@ class TallyComponentFilesServiceTest {
 				.collect(toImmutableList());
 	}
 
+	private static void stubUncachedBallotBoxes(final ImmutableList<BallotBox> ballotBoxes) {
+		when(ballotBoxServiceMock.getBallotBoxIds(electionEventId)).thenReturn(ballotBoxes.stream()
+				.map(BallotBox::id)
+				.collect(toImmutableList()));
+		ballotBoxes.forEach(ballotBox -> when(ballotBoxServiceMock.getBallotBox(ballotBox.id())).thenReturn(ballotBox));
+	}
+
 	private static VerificationCardSetContext withTestBallotBox(final VerificationCardSetContext source, final boolean testBallotBox) {
 		return new VerificationCardSetContext.Builder()
 				.setVerificationCardSetId(source.getVerificationCardSetId())
@@ -254,6 +263,15 @@ class TallyComponentFilesServiceTest {
 		try (final Stream<Path> producedFiles = Files.walk(outputPath)) {
 			assertTrue(producedFiles.noneMatch(path -> path.getFileName().toString().equals(ech0222FileName)));
 		}
+	}
+
+	private static Delivery loadReferenceEch0222() {
+		return new TallyComponentEch0222Service(
+				new EvotingConfigService(electionEventServiceMock,
+						new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, keystoreRepository,
+								xmlSignatureService)),
+				new TallyComponentEch0222FileRepository(fileSystemService, pathResolverMock, keystoreRepository, xmlSignatureService, seed))
+				.load(electionEventId);
 	}
 
 	private static void assertSameEch0222(final Delivery original, final Delivery regenerated) {
@@ -304,19 +322,14 @@ class TallyComponentFilesServiceTest {
 
 		@BeforeEach
 		void setUp() {
-			when(ballotBoxServiceMock.getBallotBoxes(electionEventId))
-					.thenReturn(ballotBoxes(VerificationCardSetContext::getVerificationCardSetDescription));
+			reset(ballotBoxServiceMock);
+			stubUncachedBallotBoxes(ballotBoxes(VerificationCardSetContext::getVerificationCardSetDescription));
 		}
 
 		@Test
 		@DisplayName("untampered data regenerates the expected eCH-0222")
 		void happyPath() {
-			final Delivery original = new TallyComponentEch0222Service(
-					new EvotingConfigService(electionEventServiceMock,
-							new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, keystoreRepository,
-									xmlSignatureService)),
-					new TallyComponentEch0222FileRepository(fileSystemService, pathResolverMock, keystoreRepository, xmlSignatureService, seed))
-					.load(electionEventId);
+			final Delivery original = loadReferenceEch0222();
 
 			assertDoesNotThrow(() -> tallyComponentFilesService.generate(electionEventId));
 			final Delivery regenerated = tallyComponentEch0222Service.load(electionEventId);
@@ -352,10 +365,9 @@ class TallyComponentFilesServiceTest {
 		@MethodSource("tamperedDescriptions")
 		void tamperedBallotBoxDescription(final String tamperedDescription) {
 			final VerificationCardSetContext tamperedContext = verificationCardSetContexts.getFirst();
-			when(ballotBoxServiceMock.getBallotBoxes(electionEventId))
-					.thenReturn(ballotBoxes(verificationCardSetContext -> verificationCardSetContext.equals(tamperedContext)
-							? tamperedDescription
-							: verificationCardSetContext.getVerificationCardSetDescription()));
+			stubUncachedBallotBoxes(ballotBoxes(verificationCardSetContext -> verificationCardSetContext.equals(tamperedContext)
+					? tamperedDescription
+					: verificationCardSetContext.getVerificationCardSetDescription()));
 
 			final IllegalStateException exception = assertThrowsExactly(IllegalStateException.class,
 					() -> tallyComponentFilesService.generate(electionEventId));
@@ -375,7 +387,7 @@ class TallyComponentFilesServiceTest {
 		void swappedBallotBoxDescriptions() {
 			final VerificationCardSetContext first = verificationCardSetContexts.getFirst();
 			final VerificationCardSetContext second = verificationCardSetContexts.get(1);
-			when(ballotBoxServiceMock.getBallotBoxes(electionEventId)).thenReturn(ballotBoxes(swapDescriptions(first, second)));
+			stubUncachedBallotBoxes(ballotBoxes(swapDescriptions(first, second)));
 
 			final IllegalStateException exception = assertThrowsExactly(IllegalStateException.class,
 					() -> tallyComponentFilesService.generate(electionEventId));
@@ -404,8 +416,7 @@ class TallyComponentFilesServiceTest {
 			when(mixedKeystoreMock.verifySignature(Alias.SDM_CONFIG, mixedPayload, ChannelSecurityContextData.electionEventContext(electionEventId),
 					mixedPayload.getSignature().signatureContents())).thenReturn(true);
 
-			when(ballotBoxServiceMock.getBallotBoxes(electionEventId)).thenReturn(
-					ballotBoxes(mixedContexts, swapDescriptions(testContext, realContext)));
+			stubUncachedBallotBoxes(ballotBoxes(mixedContexts, swapDescriptions(testContext, realContext)));
 
 			final TallyComponentFilesService mixedService = isolatedService(new IsolatedTallyPathResolver(isolatedOutputPath),
 					mixedPayloadServiceMock,
@@ -454,7 +465,7 @@ class TallyComponentFilesServiceTest {
 			final BallotBox injectedBallotBox = new BallotBox(UNKNOWN_BALLOT_BOX_ID, knownContext.getVerificationCardSetDescription(),
 					knownContext.getBallotBoxStartTime(), knownContext.getBallotBoxFinishTime(), knownContext.isTestBallotBox(),
 					knownContext.getGracePeriod(), DECRYPTED_STATUS);
-			when(ballotBoxServiceMock.getBallotBoxes(electionEventId)).thenReturn(Stream.concat(
+			stubUncachedBallotBoxes(Stream.concat(
 							ballotBoxes(VerificationCardSetContext::getVerificationCardSetDescription).stream(), Stream.of(injectedBallotBox))
 					.collect(toImmutableList()));
 
@@ -484,7 +495,7 @@ class TallyComponentFilesServiceTest {
 		@DisplayName("a payload whose signed content was altered throws InvalidPayloadSignatureException")
 		void alteredSignedPayloadFailsRealSignatureVerification() {
 			final ElectionEventContextPayload alteredPayload = payloadWith(
-					List.of(withTestBallotBox(verificationCardSetContexts.get(0), false)));
+					List.of(withTestBallotBox(verificationCardSetContexts.get(1), false)));
 
 			final ElectionEventContextPayloadService alteredPayloadServiceMock = mock(ElectionEventContextPayloadService.class);
 			when(alteredPayloadServiceMock.load(electionEventId)).thenReturn(alteredPayload);
@@ -505,10 +516,9 @@ class TallyComponentFilesServiceTest {
 				final Path isolatedOutputPath) throws IOException {
 
 			final VerificationCardSetContext tamperedContext = verificationCardSetContexts.getFirst();
-			when(ballotBoxServiceMock.getBallotBoxes(electionEventId))
-					.thenReturn(ballotBoxes(verificationCardSetContext -> verificationCardSetContext.equals(tamperedContext)
-							? UNKNOWN_DESCRIPTION
-							: verificationCardSetContext.getVerificationCardSetDescription()));
+			stubUncachedBallotBoxes(ballotBoxes(verificationCardSetContext -> verificationCardSetContext.equals(tamperedContext)
+					? UNKNOWN_DESCRIPTION
+					: verificationCardSetContext.getVerificationCardSetDescription()));
 
 			final TallyComponentFilesService isolatedTallyComponentFilesService = isolatedService(
 					new IsolatedTallyPathResolver(isolatedOutputPath),
@@ -531,8 +541,7 @@ class TallyComponentFilesServiceTest {
 				final Path isolatedOutputPath) throws IOException {
 
 			final VerificationCardSetContext suppressedContext = verificationCardSetContexts.getFirst();
-			when(ballotBoxServiceMock.getBallotBoxes(electionEventId))
-					.thenReturn(ballotBoxesWithStatus(suppressedContext, NOT_DECRYPTED_STATUS));
+			stubUncachedBallotBoxes(ballotBoxesWithStatus(suppressedContext, NOT_DECRYPTED_STATUS));
 
 			final TallyComponentFilesService isolatedTallyComponentFilesService = isolatedService(
 					new IsolatedTallyPathResolver(isolatedOutputPath),
@@ -550,13 +559,50 @@ class TallyComponentFilesServiceTest {
 		@DisplayName("a ballot box removed from the database dump throws IllegalStateException")
 		void ballotBoxRemovedFromDatabaseDump() {
 			final VerificationCardSetContext removedContext = verificationCardSetContexts.getFirst();
-			when(ballotBoxServiceMock.getBallotBoxes(electionEventId)).thenReturn(ballotBoxesWithout(removedContext));
+			stubUncachedBallotBoxes(ballotBoxesWithout(removedContext));
 
 			final IllegalStateException exception = assertThrowsExactly(IllegalStateException.class,
 					() -> tallyComponentFilesService.generate(electionEventId));
 
 			assertEquals(BALLOT_BOX_NOT_DECRYPTED_MESSAGE.formatted(electionEventId, List.of(removedContext.getBallotBoxId())),
 					exception.getMessage());
+		}
+
+		@Test
+		@DisplayName("a stale cached ballot box list regenerates the expected eCH-0222")
+		void staleCachedBallotBoxList() {
+			final Delivery original = loadReferenceEch0222();
+			when(ballotBoxServiceMock.getBallotBoxes(electionEventId))
+					.thenReturn(ballotBoxesWithStatus(verificationCardSetContexts.getFirst(), DECRYPTING_STATUS));
+			stubUncachedBallotBoxes(ballotBoxes(VerificationCardSetContext::getVerificationCardSetDescription));
+
+			assertDoesNotThrow(() -> tallyComponentFilesService.generate(electionEventId));
+			final Delivery regenerated = tallyComponentEch0222Service.load(electionEventId);
+
+			assertSameEch0222(original, regenerated);
+		}
+
+		@Test
+		@DisplayName("a ballot box decrypted only in the cached list throws IllegalStateException and writes no eCH-0222")
+		void ballotBoxDecryptedOnlyInCachedList(
+				@TempDir
+				final Path isolatedOutputPath) throws IOException {
+
+			final VerificationCardSetContext decryptingContext = verificationCardSetContexts.getFirst();
+			when(ballotBoxServiceMock.getBallotBoxes(electionEventId))
+					.thenReturn(ballotBoxes(VerificationCardSetContext::getVerificationCardSetDescription));
+			stubUncachedBallotBoxes(ballotBoxesWithStatus(decryptingContext, DECRYPTING_STATUS));
+
+			final TallyComponentFilesService isolatedTallyComponentFilesService = isolatedService(
+					new IsolatedTallyPathResolver(isolatedOutputPath),
+					electionEventContextPayloadServiceMock, signatureKeystoreService);
+
+			final IllegalStateException exception = assertThrowsExactly(IllegalStateException.class,
+					() -> isolatedTallyComponentFilesService.generate(electionEventId));
+
+			assertEquals(BALLOT_BOX_NOT_DECRYPTED_MESSAGE.formatted(electionEventId, List.of(decryptingContext.getBallotBoxId())),
+					exception.getMessage());
+			assertNoEch0222Written(isolatedOutputPath);
 		}
 
 		@Test

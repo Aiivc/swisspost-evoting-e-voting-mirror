@@ -1,7 +1,7 @@
 # Building guide
 
 To easily build the e-voting system, we provide a Dockerfile describing the minimal environment required, in
-the [evoting-e2e-dev](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev) repository. Building the image from it and working inside a
+the [e-voting-infrastructure](https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure) repository. Building the image from it and working inside a
 container is the recommended way to build the e-voting system, since it requires no installation nor configuration on the user machine, except
 having to install Docker.
 
@@ -39,7 +39,7 @@ having to install Docker.
 - **Optional: Availability of a published compatible end-to-end**
 
   In case you want to perform an end-to-end test with the resulting built e-voting system, please check if the corresponding version
-  of [end-to-end](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/README.md#e-voting-supported-versions) exists.
+  of [end-to-end](https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure/-/blob/master/README.md#e-voting-supported-versions) exists.
 
 ## Prepare your working directories
 
@@ -49,20 +49,20 @@ and inside keep the sources of the build image separate from its output with two
 ```
 C:/swisspost-evoting/
 └── <E-VOTING_VERSION>/   (one directory per e-voting version)
-    ├── builder/          (will hold the evoting-e2e-dev clone used to build the Docker image)
+    ├── builder/          (will hold the e-voting-infrastructure clone used to build the Docker image)
     └── work/             (shared volume of the build container)
 ```
 
-The `builder` directory holds the [evoting-e2e-dev](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev) clone you build the Docker image
+The `builder` directory holds the [e-voting-infrastructure](https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure) clone you build the Docker image
 from. The `work` directory is the shared volume of the build
 container. Because each version lives in its own directory, builds never interfere with one another, and you can keep several versions side by side.
 To discard a version, simply delete its directory.
 
-For example, for e-voting 1.6.2.0 the structure is:
+For example, for e-voting 1.6.2.2 the structure is:
 
 ```
 C:/swisspost-evoting/
-└── 1.6.2.0/
+└── 1.6.2.2/
     ├── builder/
     └── work/
 ```
@@ -70,32 +70,34 @@ C:/swisspost-evoting/
 which you can create with:
 
 ```sh
-mkdir -p /c/swisspost-evoting/1.6.2.0/builder
-mkdir -p /c/swisspost-evoting/1.6.2.0/work
+mkdir -p /c/swisspost-evoting/1.6.2.2/builder
+mkdir -p /c/swisspost-evoting/1.6.2.2/work
 ```
 
 ## Build the Docker image
 
-To build the image, you need to clone the [evoting-e2e-dev](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev) repository and checkout the
+To build the image, you need to clone the [e-voting-infrastructure](https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure) repository and checkout the
 tag matching the e-voting version you want to build:
 
 ```sh
 cd /c/swisspost-evoting/<E-VOTING_VERSION>/builder
-git clone -b infrastructure-<E-VOTING_VERSION> https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev.git
-cd evoting-e2e-dev/build-image
+git clone -b e-voting-infrastructure-<E-VOTING_VERSION> https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure.git
+cd e-voting-infrastructure/build-image
 docker build -f evoting-build.Dockerfile -t evoting-build:<E-VOTING_VERSION> .
 ```
 
-For example, to build e-voting 1.6.2.0:
+The repository was renamed to `e-voting-infrastructure`. Releases up to and including 1.6.2.2 keep their original `infrastructure-<E-VOTING_VERSION>` tags, which were not recreated under the new name, so the 1.6.2.2 example below still checks out `infrastructure-1.6.2.2`. Releases made after the rename are tagged `e-voting-infrastructure-<E-VOTING_VERSION>`.
+
+For example, to build e-voting 1.6.2.2:
 
 ```sh
-cd /c/swisspost-evoting/1.6.2.0/builder
-git clone -b infrastructure-1.6.2.0 https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev.git
-cd evoting-e2e-dev/build-image
-docker build -f evoting-build.Dockerfile -t evoting-build:1.6.2.0 .
+cd /c/swisspost-evoting/1.6.2.2/builder
+git clone -b infrastructure-1.6.2.2 https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure.git
+cd e-voting-infrastructure/build-image
+docker build -f evoting-build.Dockerfile -t evoting-build:1.6.2.2 .
 ```
 
-See the [build image documentation](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/build-image/README.md) for
+See the [build image documentation](https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure/-/blob/master/build-image/README.md) for
 more details.
 
 ## Run the Docker image in a container
@@ -109,10 +111,10 @@ docker run -v <WORKING_DIRECTORY>:/home/baseuser/data -it evoting-build:<E-VOTIN
 When running the Docker image, you need to specify a shared volume between your machine and the Docker container. This shared volume is the `work`
 directory you prepared above. **It must be empty.**
 
-For example, to run the e-voting 1.6.2.0 build image:
+For example, to run the e-voting 1.6.2.2 build image:
 
 ```sh
-winpty docker run -v c:\\swisspost-evoting\\1.6.2.0\\work:/home/baseuser/data -it evoting-build:1.6.2.0
+winpty docker run -v c:\\swisspost-evoting\\1.6.2.2\\work:/home/baseuser/data -it evoting-build:1.6.2.2
 ```
 
 If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than
@@ -131,15 +133,16 @@ the build script:
 ./build.sh -ev <E-VOTING_VERSION> -vv <VERIFIER_VERSION> -dv <DATA-INTEGRATION-SERVICE_VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.6.2.0, the verifier 1.7.2.0 and the data-integration-service 2.10.2.0 you need to run:
+For example, if you want to build the e-voting system 1.6.2.2, the verifier 1.7.2.2 and the data-integration-service 2.10.2.1 you need to run:
 
 ```sh
-./build.sh -ev 1.6.2.0 -vv 1.7.2.0 -dv 2.10.2.0
+./build.sh -ev 1.6.2.2 -vv 1.7.2.2 -dv 2.10.2.1
 ```
 
-The version passed to `-ev` must match the `infrastructure-<version>` tag you used to build the image, because the image pins the JDK, Maven and
+The version passed to `-ev` must match the infrastructure tag you used to build the image, that is `e-voting-infrastructure-<version>`, or
+`infrastructure-<version>` for releases up to 1.6.2.2 as noted above, because the image pins the JDK, Maven and
 Node.js versions for that specific e-voting version. The build script ensures that the correct build dependencies are provided using
-the [environment-check script](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/build-image/resources/environment-checker.sh).
+the [environment-check script](https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure/-/blob/master/build-image/resources/environment-checker.sh).
 Building with a mismatched image fails the environment check.
 
 If you do not provide the versions of the e-voting system, the verifier and/or the data-integration-service, the build script will use the latest
@@ -158,5 +161,5 @@ In the `work` directory (`C:/swisspost-evoting/<E-VOTING_VERSION>/work`), there 
 ## Remarks
 
 - For detailed instructions on how to use the prepare-e2e.sh script, please refer to
-  the [README.md](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/README.md) of the end-to-end repository.
+  the [README.md](https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure/-/blob/master/README.md) of the e-voting infrastructure repository.
 - Our build is fully [reproducible](https://reproducible-builds.org/), allowing researchers to verify the path from source code to binaries.

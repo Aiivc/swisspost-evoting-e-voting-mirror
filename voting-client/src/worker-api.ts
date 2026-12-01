@@ -92,7 +92,11 @@ export class WorkerApi {
 globalThis.onmessage = function handleRequestFromApi(workerMessage: MessageEvent): void {
     const { callId, operation, args } = workerMessage.data;
     // Validate operation
-    if (!operation || !WorkerApi[operation]) {
+    if (
+        !operation ||
+        !Object.prototype.hasOwnProperty.call(WorkerApi, operation) ||
+        typeof WorkerApi[operation] !== 'function'
+    ) {
         return;
     }
     let response;

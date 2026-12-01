@@ -36,9 +36,9 @@ class ArtemisVersionConsistencyTest {
 		assertTrue(pomMatcher.find(), "Could not find artemis-jakarta-client.version property in " + DEPENDENCIES_POM);
 		final String pomVersion = pomMatcher.group(1);
 
-		// Read artemis version from Dockerfile
+		// Read artemis version from Dockerfile, the image may be prefixed by the DOCKER_REGISTRY build argument
 		final String dockerfileContent = Files.readString(MESSAGE_BROKER_DOCKERFILE);
-		final Pattern dockerPattern = Pattern.compile("FROM apache/artemis:(\\d+\\.\\d+\\.\\d+)");
+		final Pattern dockerPattern = Pattern.compile("FROM (?:\\$\\{DOCKER_REGISTRY\\})?apache/artemis:(\\d+\\.\\d+\\.\\d+)");
 		final Matcher dockerMatcher = dockerPattern.matcher(dockerfileContent);
 		assertTrue(dockerMatcher.find(), "Could not find artemis version in " + MESSAGE_BROKER_DOCKERFILE);
 		final String dockerVersion = dockerMatcher.group(1);

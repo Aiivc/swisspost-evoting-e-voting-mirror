@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupEvotingConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
@@ -60,7 +61,7 @@ public class PreConfigureService {
 
 		try {
 			return summaryService.getConfigurationSummary(configuration);
-		} catch (final IllegalArgumentException e) {
+		} catch (final IllegalArgumentException | FailedValidationException e) {
 			throw new PreviewSummaryException(e.getMessage());
 		}
 	}

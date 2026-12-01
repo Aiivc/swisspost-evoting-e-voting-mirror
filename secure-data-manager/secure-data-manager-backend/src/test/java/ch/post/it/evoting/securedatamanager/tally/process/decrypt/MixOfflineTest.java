@@ -78,6 +78,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextP
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
+import ch.post.it.evoting.securedatamanager.tally.process.ElectionEventContextPayloadSignatureService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineAlgorithm;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineService;
@@ -108,6 +109,8 @@ class MixOfflineTest {
 			ControlComponentBallotBoxPayloadFileRepository.class);
 	private final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository = mock(
 			TallyComponentShufflePayloadFileRepository.class);
+	private final ElectionEventContextPayloadSignatureService electionEventContextPayloadSignatureService = mock(
+			ElectionEventContextPayloadSignatureService.class);
 	private final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 	private final TallyComponentVotesService tallyComponentVotesService = mock(TallyComponentVotesService.class);
 	private final SignatureKeystore<Alias> signatureKeystore = mock(SignatureKeystore.class);
@@ -393,7 +396,8 @@ class MixOfflineTest {
 		when(signatureKeystore.generateSignature(any(), any())).thenReturn(electionEventContextPayload.getSignature().signatureContents());
 
 		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, mixDecOfflineService, verifyMixOfflineService, processPlaintextsService,
-				tallyComponentVotesService, signatureKeystore, mockElectionEventContextPayloadService, tallyComponentShufflePayloadFileRepository);
+				tallyComponentVotesService, signatureKeystore, mockElectionEventContextPayloadService, tallyComponentShufflePayloadFileRepository,
+				electionEventContextPayloadSignatureService);
 	}
 
 }

@@ -4,12 +4,15 @@
 
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {FailedValidationError} from "./failed-validation-error";
-import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {isWellFormedUtf16} from "crypto-primitives-ts/lib/esm/conversions";
 import {BALLOT_CASTING_KEY_LENGTH, ID_LENGTH, MAXIMUM_XS_TOKEN_LENGTH} from "../constants";
 import {TranslatableText} from "e-voting-libraries-ui-kit";
 
 const BASE64_REGEX: string = "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{4})$";
 const BASE16_ALPHABET: string = "a-fA-F0-9";
+const BLANK_ALPHABET: string = String.raw`\u0009-\u000D\u001C-\u0020\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF`;
+const BLANK_REGEX: RegExp = new RegExp(`^[${BLANK_ALPHABET}]*$`);
 
 /**
  * Validates that the input string is in Base16 alphabet with lowercase and has length of 32.
@@ -34,47 +37,59 @@ export function validateUUID(toValidate: string): string {
  * @param {string} toValidate - the string to validate. Must be non-null.
  *
  * @throws NullPointerError if the input string is null.
- * @throws IllegalArgumentError if the input length is not a multiple of 4.
- * @throws FailedValidationError if the input string validation fails.
+ * @throws FailedValidationError if the input length is not a multiple of 4 or if the input string validation fails.
  *
  * @returns {string} - the validated input string.
  */
 export function validateBase64String(toValidate: string): string {
 	checkNotNull(toValidate);
-	checkArgument(toValidate.length % 4 === 0);
+	if (toValidate.length % 4 !== 0) {
+		throw new FailedValidationError(`The length of the Base64 string must be a multiple of 4. [length: ${toValidate.length}]`);
+	}
 	return validateInAlphabet(toValidate, BASE64_REGEX);
 }
 
 /**
  * Validates a Ballot Casting Key.
  * @param {string} ballotCastingKey - the ballot casting key. Must be non-null.
+ *
+ * @throws NullPointerError if the ballot casting key is null.
+ * @throws FailedValidationError if the ballot casting key does not have the correct size, is not numeric or contains only zeros.
  */
 export function validateBallotCastingKey(ballotCastingKey: string): void {
 	checkNotNull(ballotCastingKey);
-	checkArgument(ballotCastingKey.length === BALLOT_CASTING_KEY_LENGTH, "The ballot casting key must have the correct size");
-	checkArgument(/^\d+$/.test(ballotCastingKey), "The ballot casting key must be a numeric value");
-	checkArgument(!/^0+$/.test(ballotCastingKey), "The ballot casting key must contain at least one non-zero element");
+	if (ballotCastingKey.length !== BALLOT_CASTING_KEY_LENGTH) {
+		throw new FailedValidationError("The ballot casting key must have the correct size");
+	}
+	if (!/^\d+$/.test(ballotCastingKey)) {
+		throw new FailedValidationError("The ballot casting key must be a numeric value");
+	}
+	if (/^0+$/.test(ballotCastingKey)) {
+		throw new FailedValidationError("The ballot casting key must contain at least one non-zero element");
+	}
 }
 
 /**
  * Validates that the input string is a valid non blank UTF8 string.
  *
+ * A string is blank if it is empty or if it contains only characters of the blank alphabet, according to the section "Blank Alphabet" in the
+ * crypto-primitives specification. e-voting-libraries uses the same alphabet, so that both validations give the same result.
+ *
  * @param {string} toValidate - the string to validate. Must be non-null.
+ *
+ * @throws NullPointerError if the input string is null.
+ * @throws FailedValidationError if the input string is blank or is not a valid UTF-8 string.
  *
  * @return {string} - the validated input string.
  */
 export function validateNonBlankUCS(toValidate: string): string {
 	checkNotNull(toValidate);
-	checkArgument(toValidate.trim().length !== 0, "String to validate must not be blank.");
+	if (BLANK_REGEX.test(toValidate)) {
+		throw new FailedValidationError("String to validate must not be blank.");
+	}
 
-	const encoder: TextEncoder = new TextEncoder();
-
-	try {
-		// Check that s is a valid UTF-8 string
-		const buffer: Uint8Array = encoder.encode(toValidate);
-		new Uint8Array(buffer);
-	} catch (e) {
-		throw new FailedValidationError("The string does not correspond to a valid sequence of UTF-8 encoding.");
+	if (!isWellFormedUtf16(toValidate)) {
+		throw new FailedValidationError("The string cannot be encoded as UTF-8 because it contains an unpaired UTF-16 surrogate.");
 	}
 	return toValidate;
 }
@@ -116,16 +131,24 @@ export function validateInAlphabet(toValidate: string, pattern: string): string 
  *
  * @param {string} toValidate - the {@link TranslatableText} to validate. Must be non-null.
  *
+ * @throws NullPointerError if the translatable text is null.
+ * @throws FailedValidationError if the translatable text does not contain all supported languages, contains an unsupported language or if a
+ * translation validation fails.
+ *
  * @returns {string}
  */
 export function validateTranslatableText(toValidate: TranslatableText): TranslatableText {
 	checkNotNull(toValidate);
 
 	const supportedLanguages: ImmutableArray<string> = ImmutableArray.of('DE', 'FR', 'IT', 'RM');
-	checkArgument(supportedLanguages.length === Object.entries(toValidate).length, "The text must contain all languages.");
+	if (supportedLanguages.length !== Object.entries(toValidate).length) {
+		throw new FailedValidationError("The text must contain all languages.");
+	}
 
 	Object.entries(toValidate).forEach(([language, translation]) => {
-		checkArgument(supportedLanguages.elements().includes(language), `The language ${language} is not supported.`);
+		if (!supportedLanguages.elements().includes(language)) {
+			throw new FailedValidationError(`The language ${language} is not supported.`);
+		}
 		validateNonBlankUCS(translation);
 	});
 

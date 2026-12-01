@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class QuestionSummaryTest {
 
@@ -50,7 +51,7 @@ class QuestionSummaryTest {
 	@Test
 	@DisplayName("should throw exception when questionNumber is blank")
 	void shouldThrowExceptionWhenQuestionNumberIsBlank() {
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+		final FailedValidationException exception = assertThrows(FailedValidationException.class,
 				() -> new QuestionSummary(questionPosition, " ", questionInfo, answers));
 
 		final String expected = "String to validate must not be blank.";

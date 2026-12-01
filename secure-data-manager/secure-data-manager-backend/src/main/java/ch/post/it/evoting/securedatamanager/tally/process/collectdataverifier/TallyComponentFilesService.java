@@ -7,10 +7,7 @@ import static com.google.common.base.Preconditions.checkState;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-
-import java.security.SignatureException;
 
 import com.google.common.collect.MoreCollectors;
 import org.slf4j.Logger;
@@ -21,24 +18,19 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
+import ch.post.it.evoting.securedatamanager.tally.process.ElectionEventContextPayloadSignatureService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
 
 @Service
@@ -52,7 +44,7 @@ public class TallyComponentFilesService {
 	private final TallyComponentVotesService tallyComponentVotesService;
 	private final TallyComponentEch0222Service tallyComponentEch0222Service;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ElectionEventContextPayloadSignatureService electionEventContextPayloadSignatureService;
 
 	public TallyComponentFilesService(
 			final BallotBoxService ballotBoxService,
@@ -60,13 +52,13 @@ public class TallyComponentFilesService {
 			final TallyComponentVotesService tallyComponentVotesService,
 			final TallyComponentEch0222Service tallyComponentEch0222Service,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final ElectionEventContextPayloadSignatureService electionEventContextPayloadSignatureService) {
 		this.ballotBoxService = ballotBoxService;
 		this.evotingConfigService = evotingConfigService;
 		this.tallyComponentVotesService = tallyComponentVotesService;
 		this.tallyComponentEch0222Service = tallyComponentEch0222Service;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
-		this.signatureKeystoreService = signatureKeystoreService;
+		this.electionEventContextPayloadSignatureService = electionEventContextPayloadSignatureService;
 	}
 
 	/**
@@ -79,8 +71,9 @@ public class TallyComponentFilesService {
 	 *                                          <ul>
 	 *                                           <li>the election event context payload is not signed.</li>
 	 *                                           <li>the signature of the election event context payload could not be verified.</li>
-	 *                                           <li>a ballot box is not consistent with the signed election event context.</li>
 	 *                                           <li>a ballot box of the signed election event context is not decrypted.</li>
+	 *                                           <li>the tally component votes payload of a ballot box is not present.</li>
+	 *                                           <li>an authorization name does not match the signed verification card set description.</li>
 	 *                                          </ul>
 	 * @throws InvalidPayloadSignatureException if the signature of the election event context payload is invalid.
 	 */
@@ -117,8 +110,8 @@ public class TallyComponentFilesService {
 	/**
 	 * @return the map of configuration authorizations to corresponding tally component votes payload for all ballot boxes of the signature-verified
 	 * election event context, each of which must be decrypted. The mapping is done through the field
-	 * {@link AuthorizationType#getAuthorizationIdentification()}, which is recovered from that same signed payload. The ballot box description and
-	 * status, which come from the unsigned database dump, are only cross-checked against the signed data.
+	 * {@link AuthorizationType#getAuthorizationIdentification()}, which is recovered from that same signed payload. The ballot box status, which
+	 * comes from the unsigned database dump, is only cross-checked against the signed data.
 	 */
 	private ImmutableMap<AuthorizationType, TallyComponentVotesPayload> getAuthorizationToTallyComponentVotesPayloadMap(
 			final String electionEventId) {
@@ -126,27 +119,20 @@ public class TallyComponentFilesService {
 		final Configuration configuration = evotingConfigService.load();
 		final ImmutableList<AuthorizationType> allAuthorizations = ImmutableList.from(configuration.getAuthorizations().getAuthorization());
 
-		final ElectionEventContext electionEventContext = loadElectionEventContextPayload(electionEventId).getElectionEventContext();
+		// Load the election event context payload and verify its signature.
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+		electionEventContextPayloadSignatureService.verify(electionEventId, electionEventContextPayload);
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 
-		// Read uncached values from database.
-		final ImmutableList<BallotBox> decryptedBallotBoxes = ballotBoxService.getBallotBoxIds(electionEventId).stream()
-				.map(ballotBoxService::getBallotBox)
-				.filter(ballotBox -> BallotBoxStatus.DECRYPTED.name().equals(ballotBox.status()))
-				.collect(toImmutableList());
-
-		checkAllSignedBallotBoxesAreDecrypted(electionEventId, electionEventContext, decryptedBallotBoxes);
+		checkAllSignedBallotBoxesAreDecrypted(electionEventId, electionEventContext);
 
 		record TallyComponentVotesTuple(AuthorizationType authorization, TallyComponentVotesPayload tallyComponentVotesPayload) {
 		}
 
-		return decryptedBallotBoxes.stream()
+		return electionEventContext.verificationCardSetContexts().stream()
 				.parallel()
-				.map(ballotBox -> {
-					final String ballotBoxId = ballotBox.id();
-
-					final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().stream()
-							.filter(context -> context.getBallotBoxId().equals(ballotBoxId))
-							.collect(MoreCollectors.onlyElement());
+				.map(verificationCardSetContext -> {
+					final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
 					final String authorizationIdentification = verificationCardSetContext.getAuthorizationIdentification();
 
 					final AuthorizationType authorization = allAuthorizations.stream().parallel()
@@ -158,11 +144,6 @@ public class TallyComponentFilesService {
 							electionEventId, ballotBoxId, authorization.getAuthorizationName(),
 							verificationCardSetContext.getVerificationCardSetDescription());
 
-					checkState(verificationCardSetContext.getVerificationCardSetDescription().equals(ballotBox.description()),
-							"The ballot box description does not match the signed verification card set description. [electionEventId: %s, ballotBoxId: %s, ballotBoxDescription: %s, verificationCardSetDescription: %s]",
-							electionEventId, ballotBoxId, ballotBox.description(),
-							verificationCardSetContext.getVerificationCardSetDescription());
-
 					return new TallyComponentVotesTuple(authorization, tallyComponentVotesService.load(electionEventId, ballotBoxId));
 				})
 				.collect(toImmutableMap(TallyComponentVotesTuple::authorization, TallyComponentVotesTuple::tallyComponentVotesPayload));
@@ -172,12 +153,9 @@ public class TallyComponentFilesService {
 	 * Checks that every ballot box of the signature-verified election event context is decrypted. The ballot box status comes from the unsigned
 	 * database dump, so without this check an attacker could silently drop a counting circle from the eCH-0222 file by downgrading its status.
 	 */
-	private void checkAllSignedBallotBoxesAreDecrypted(final String electionEventId, final ElectionEventContext electionEventContext,
-			final ImmutableList<BallotBox> decryptedBallotBoxes) {
-
-		final ImmutableSet<String> decryptedBallotBoxIds = decryptedBallotBoxes.stream()
-				.map(BallotBox::id)
-				.collect(toImmutableSet());
+	private void checkAllSignedBallotBoxesAreDecrypted(final String electionEventId, final ElectionEventContext electionEventContext) {
+		final ImmutableSet<String> decryptedBallotBoxIds = ballotBoxService.getBallotBoxesIdByStatus(electionEventId,
+				ImmutableList.of(BallotBoxStatus.DECRYPTED)).toImmutableSet();
 
 		final ImmutableList<String> missingBallotBoxIds = electionEventContext.verificationCardSetContexts().stream()
 				.map(VerificationCardSetContext::getBallotBoxId)
@@ -188,31 +166,6 @@ public class TallyComponentFilesService {
 		checkState(missingBallotBoxIds.isEmpty(),
 				"Some ballot boxes of the signed election event context are not decrypted. [electionEventId: %s, missingBallotBoxIds: %s]",
 				electionEventId, missingBallotBoxIds);
-	}
-
-	private ElectionEventContextPayload loadElectionEventContextPayload(final String electionEventId) {
-		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-
-		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
-
-		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
-
-		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
-
-		final boolean isSignatureValid;
-		try {
-			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
-					additionalContextData, signature.signatureContents());
-		} catch (final SignatureException _) {
-			throw new IllegalStateException(
-					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
-		}
-
-		if (!isSignatureValid) {
-			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
-					String.format("[electionEventId: %s]", electionEventId));
-		}
-		return electionEventContextPayload;
 	}
 
 }

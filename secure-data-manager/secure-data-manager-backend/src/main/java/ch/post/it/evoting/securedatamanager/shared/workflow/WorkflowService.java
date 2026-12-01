@@ -93,10 +93,10 @@ public class WorkflowService {
 							|| DECRYPT_BALLOT_BOX.equals(workflowStep)) {
 						final String electionEventId = electionEventService.findElectionEventId();
 						if (electionEventId != null) {
-							return ballotBoxService.getBallotBoxes(electionEventId).stream()
-									.map(ballotBox -> {
-										readiness.set(getChildStepReadiness(workflowStep, ballotBox.id(), workflowLogs));
-										return buildState(workflowStep, ballotBox.id(), workflowLogs, readiness);
+							return ballotBoxService.getBallotBoxIds(electionEventId).stream()
+									.map(ballotBoxId -> {
+										readiness.set(getChildStepReadiness(workflowStep, ballotBoxId, workflowLogs));
+										return buildState(workflowStep, ballotBoxId, workflowLogs, readiness);
 									});
 						} else {
 							return Stream.of(buildState(workflowStep, "", workflowLogs, readiness));
@@ -260,13 +260,13 @@ public class WorkflowService {
 
 	private boolean isBallotBoxMixable(final String ballotBoxId) {
 		final String electionEventId = electionEventService.findElectionEventId();
-		return ballotBoxService.getBallotBoxes(electionEventId).stream()
-				.filter(bb -> bb.id().equals(ballotBoxId))
+		return ballotBoxService.getBallotBoxesClosingData(electionEventId).stream()
+				.filter(ballotBoxClosingData -> ballotBoxClosingData.id().equals(ballotBoxId))
 				.findFirst()
-				.map(ballotBox -> {
-					final boolean isTestBallotBox = ballotBox.test();
-					final LocalDateTime ballotBoxFinishDate = ballotBox.finishTime();
-					final int gracePeriod = ballotBox.gracePeriod();
+				.map(ballotBoxClosingData -> {
+					final boolean isTestBallotBox = ballotBoxClosingData.test();
+					final LocalDateTime ballotBoxFinishDate = ballotBoxClosingData.finishTime();
+					final int gracePeriod = ballotBoxClosingData.gracePeriod();
 					final boolean afterGracePeriod = LocalDateTimeUtils.now().isAfter(ballotBoxFinishDate.plusSeconds(gracePeriod));
 
 					return isTestBallotBox || afterGracePeriod;

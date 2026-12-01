@@ -4,16 +4,18 @@
 package ch.post.it.evoting.tools.xmlsignature;
 
 import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ExitCodeGenerator;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 
 @SpringBootApplication
-public class XmlSignatureApplication {
+public class XmlSignatureApplication implements ExitCodeGenerator {
 
 	private final XmlSignatureCommandLine xmlSignatureCommandLine;
 	private final ApplicationArguments applicationArguments;
+	private int exitCode;
 
 	public XmlSignatureApplication(
 			final XmlSignatureCommandLine xmlSignatureCommandLine,
@@ -24,10 +26,15 @@ public class XmlSignatureApplication {
 
 	@EventListener(ApplicationReadyEvent.class)
 	public void onApplicationReadyEvent() {
-		xmlSignatureCommandLine.run(applicationArguments.getSourceArgs());
+		exitCode = xmlSignatureCommandLine.run(applicationArguments.getSourceArgs());
 	}
 
-	public static void main(final String[] args) {
-		SpringApplication.run(XmlSignatureApplication.class, args);
+	@Override
+	public int getExitCode() {
+		return exitCode;
+	}
+
+	static void main(final String[] args) {
+		System.exit(SpringApplication.exit(SpringApplication.run(XmlSignatureApplication.class, args)));
 	}
 }

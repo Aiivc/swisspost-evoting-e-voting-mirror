@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class AnswerSummaryTest {
 
@@ -52,7 +53,7 @@ class AnswerSummaryTest {
 	@DisplayName("should throw exception when answerInfo is empty")
 	void shouldThrowExceptionWhenAnswerInfoIsEmpty() {
 		final ImmutableMap<String, String> emptyAnswerInfo = ImmutableMap.of();
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+		final FailedValidationException exception = assertThrows(FailedValidationException.class,
 				() -> new AnswerSummary(answerPosition, emptyAnswerInfo));
 
 		final String expected = "The language map must contain all languages.";
@@ -63,7 +64,7 @@ class AnswerSummaryTest {
 	@DisplayName("should throw exception when answerInfo is too small")
 	void shouldThrowExceptionWhenAnswerInfoIsTooSmall() {
 		final ImmutableMap<String, String> tooSmallAnswerInfo = ImmutableMap.of(Language.DE.name(), "Ja");
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+		final FailedValidationException exception = assertThrows(FailedValidationException.class,
 				() -> new AnswerSummary(answerPosition, tooSmallAnswerInfo));
 
 		final String expected = "The language map must contain all languages.";
@@ -79,7 +80,7 @@ class AnswerSummaryTest {
 				Language.IT.name(), "Sì",
 				Language.RM.name(), "  "
 		);
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+		final FailedValidationException exception = assertThrows(FailedValidationException.class,
 				() -> new AnswerSummary(answerPosition, blankAnswerInfo));
 
 		final String expected = "String to validate must not be blank.";

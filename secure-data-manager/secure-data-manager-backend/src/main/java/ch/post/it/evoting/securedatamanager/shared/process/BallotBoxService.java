@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -151,7 +150,6 @@ public class BallotBoxService {
 	 * @return the new status after update.
 	 */
 	@Transactional
-	@CacheEvict(value = "ballotBoxes", allEntries = true)
 	public BallotBoxStatus updateStatus(final String ballotBoxId, final BallotBoxStatus newStatus) {
 		validateUUID(ballotBoxId);
 		checkNotNull(newStatus);
@@ -163,7 +161,12 @@ public class BallotBoxService {
 		return newStatus;
 	}
 
-	@Cacheable(value = "ballotBoxes", sync = true)
+	/**
+	 * Retrieves all ballot boxes associated to the election event with {@code electionEventId}.
+	 *
+	 * @param electionEventId the election event id for which to retrieve the ballot boxes. Must be a valid UUID.
+	 * @return all ballot boxes.
+	 */
 	public ImmutableList<BallotBox> getBallotBoxes(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -176,29 +179,14 @@ public class BallotBoxService {
 				}).collect(toImmutableList());
 	}
 
-	private BallotBoxStateEntity getBallotBoxStateEntity(final String ballotBoxId) {
-		return ballotBoxStateRepository.findById(ballotBoxId)
-				.orElseThrow(() -> new IllegalStateException("The ballot box state set with the given id does not exist."));
-	}
-
-	private BallotBox getBallotBox(final BallotBoxEntity ballotBoxEntity, final BallotBoxStateEntity ballotBoxStateEntity) {
-		return new BallotBox.BallotBoxBuilder()
-				.setId(ballotBoxEntity.getBallotBoxId())
-				.setDescription(ballotBoxEntity.getDescription())
-				.setStartTime(ballotBoxEntity.getStartTime())
-				.setFinishTime(ballotBoxEntity.getFinishTime())
-				.setTest(ballotBoxEntity.isTest())
-				.setGracePeriod(ballotBoxEntity.getGracePeriod())
-				.setStatus(ballotBoxStateEntity.getStatus())
-				.build();
-	}
-
 	/**
-	 * Retrieves all ballot boxes associated to the election event with {@code electionEventId}.
+	 * Retrieves all ballot box ids associated to the election event with {@code electionEventId}. Cached without eviction, since the ballot box
+	 * ids never change once created.
 	 *
 	 * @param electionEventId the election event id for which to retrieve the ballot boxes. Must be a valid UUID.
 	 * @return all ballot box ids.
 	 */
+	@Cacheable(value = "ballotBoxIds", sync = true)
 	public ImmutableList<String> getBallotBoxIds(final String electionEventId) {
 		validateUUID(electionEventId);
 		return ImmutableList.from(ballotBoxRepository.findAllIdsByElectionEventId(electionEventId));
@@ -241,6 +229,39 @@ public class BallotBoxService {
 		final BallotBoxStateEntity ballotBoxStateEntity = getBallotBoxStateEntity(ballotBoxId);
 
 		return getBallotBox(ballotBoxEntity, ballotBoxStateEntity);
+	}
+
+	/**
+	 * Retrieves the closing data of all ballot boxes associated to the election event with {@code electionEventId}. Cached without eviction,
+	 * since this data never changes once created. Contains no status: use {@link #getBallotBoxes(String)} for it.
+	 *
+	 * @param electionEventId the election event id for which to retrieve the ballot boxes. Must be a valid UUID.
+	 * @return the closing data of all ballot boxes.
+	 */
+	@Cacheable(value = "ballotBoxesClosingData", sync = true)
+	public ImmutableList<BallotBoxClosingData> getBallotBoxesClosingData(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return ballotBoxRepository.findByElectionEventId(electionEventId).stream()
+				.map(BallotBoxClosingData::from)
+				.collect(toImmutableList());
+	}
+
+	private BallotBoxStateEntity getBallotBoxStateEntity(final String ballotBoxId) {
+		return ballotBoxStateRepository.findById(ballotBoxId)
+				.orElseThrow(() -> new IllegalStateException("The ballot box state set with the given id does not exist. [ballotBoxId:%s]".formatted(ballotBoxId)));
+	}
+
+	private BallotBox getBallotBox(final BallotBoxEntity ballotBoxEntity, final BallotBoxStateEntity ballotBoxStateEntity) {
+		return new BallotBox.BallotBoxBuilder()
+				.setId(ballotBoxEntity.getBallotBoxId())
+				.setDescription(ballotBoxEntity.getDescription())
+				.setStartTime(ballotBoxEntity.getStartTime())
+				.setFinishTime(ballotBoxEntity.getFinishTime())
+				.setTest(ballotBoxEntity.isTest())
+				.setGracePeriod(ballotBoxEntity.getGracePeriod())
+				.setStatus(ballotBoxStateEntity.getStatus())
+				.build();
 	}
 
 }

@@ -68,7 +68,7 @@ describe('Primes mapping table entry validation method', function (): void {
 
 		test('should fail with invalid semantic information', function (): void {
 			expect(() => validate(pTable.actualVotingOption, pTable.encodedVotingOption, 'invalidUTF8\uDFFF', pTable.correctnessInformation))
-				.toThrow(IllegalArgumentError);
+				.toThrow(FailedValidationError);
 		});
 
 		test('should fail with invalid correctness information', function (): void {
@@ -131,20 +131,24 @@ describe('Primes mapping table entry validation method', function (): void {
 
 		test('should fail with empty semantic information', function (): void {
 			expect(() => validateSemanticInformation(''))
-				.toThrow(new IllegalArgumentError('String to validate must not be blank.'));
+				.toThrow(new FailedValidationError('String to validate must not be blank.'));
 		});
 
 		test('should fail with blank semantic information', function (): void {
 			expect(() => validateSemanticInformation(' '))
-				.toThrow(new IllegalArgumentError('String to validate must not be blank.'));
+				.toThrow(new FailedValidationError('String to validate must not be blank.'));
 		});
 
-		test.each(['BLANK|b|', 'BLANK|b||', '|BLANK|b'])('should fail with trailing spaces', function (invalidSemanticInformation: string): void {
-			expect(() => validateSemanticInformation(invalidSemanticInformation)).toThrow(IllegalArgumentError);
+		test.each(['BLANK|b|', 'BLANK|b||'])('should fail with trailing spaces', function (invalidSemanticInformation: string): void {
+			expect(() => validateSemanticInformation(invalidSemanticInformation)).toThrow(FailedValidationError);
+		});
+
+		test('should fail with leading spaces', function (): void {
+			expect(() => validateSemanticInformation('|BLANK|b')).toThrow(IllegalArgumentError);
 		});
 
 		test('should fail with semantic information with invalid UTF8', function (): void {
-			expect(() => validateSemanticInformation('invalidUTF8\uDFFF')).toThrow(IllegalArgumentError);
+			expect(() => validateSemanticInformation('invalidUTF8\uDFFF')).toThrow(FailedValidationError);
 		});
 
 		test('should fail with no concatenation of strings', function (): void {

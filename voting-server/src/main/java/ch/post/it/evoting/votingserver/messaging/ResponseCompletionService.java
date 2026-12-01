@@ -7,14 +7,11 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 
 import java.util.concurrent.TimeUnit;
-import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -32,9 +29,7 @@ import org.springframework.stereotype.Service;
 import tools.jackson.core.type.TypeReference;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
-import ch.post.it.evoting.votingserver.process.voting.ConfirmationKeyInvalidException;
 
 @Service
 public class ResponseCompletionService {
@@ -42,9 +37,6 @@ public class ResponseCompletionService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ResponseCompletionService.class);
 	private static final String BROADCAST_TOPIC_EXCHANGE = "broadcast-topic-exchange";
 	private static final String HEADER_MESSAGE_TYPE = "message_type";
-	private static final ImmutableMap<String, Class<? extends RuntimeException>> BROADCAST_EXCEPTIONS_WHITELIST = Stream.of(
-			ConfirmationKeyInvalidException.class
-	).collect(toImmutableMap(Class::getName, Function.identity()));
 
 	private final EntityManager entityManager;
 	private final Serializer serializer;
@@ -151,7 +143,7 @@ public class ResponseCompletionService {
 
 		@SuppressWarnings("unchecked")
 		final ResponseCompletionCompletableFuture<T> responseCompletionCompletableFuture = (ResponseCompletionCompletableFuture<T>) cache.get(
-				correlationId, _ -> cachedElementSupplier.get()).completableFuture();
+				correlationId, string -> cachedElementSupplier.get()).completableFuture();
 
 		return responseCompletionCompletableFuture;
 	}
@@ -212,7 +204,7 @@ public class ResponseCompletionService {
 					LOGGER.info("Response has been handled after been received from broadcast message. [correlationId: {}]", correlationId);
 				} else {
 					final ImmutableByteArray messageBytes = new ImmutableByteArray(message.getBody(byte[].class));
-					final RuntimeException o = serializer.deserialize(messageBytes, getExceptionType(messageType));
+					final RuntimeException o = (RuntimeException) serializer.deserialize(messageBytes, getExceptionType(messageType));
 
 					cachedElement.completableFuture().completeExceptionally(o);
 					cache.invalidate(correlationId);
@@ -228,12 +220,17 @@ public class ResponseCompletionService {
 		}
 	}
 
-	private Class<? extends RuntimeException> getExceptionType(final String messageType) {
-		final Class<? extends RuntimeException> exceptionType = BROADCAST_EXCEPTIONS_WHITELIST.get(messageType);
-
-		checkArgument(exceptionType != null, "The given exception message type is unknown. [messageType: %s]", messageType);
-
-		return exceptionType;
+	private Class<?> getExceptionType(final String messageType) {
+		try {
+			final Class<?> aClass = Class.forName(messageType);
+			if (RuntimeException.class.isAssignableFrom(aClass)) {
+				return aClass;
+			} else {
+				throw new IllegalArgumentException("Exception is not a descendant of RuntimeException");
+			}
+		} catch (final ClassNotFoundException e) {
+			throw new IllegalArgumentException("Class not found.", e);
+		}
 	}
 
 	private record CachedElement<T>(ResponseCompletionCompletableFuture<T> completableFuture, Class<T> clazz, TypeReference<T> typeReference) {

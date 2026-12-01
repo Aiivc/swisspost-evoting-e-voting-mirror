@@ -29,13 +29,13 @@ public class XmlSignatureCommandLine {
 		this.keystoreRepository = keystoreRepository;
 	}
 
-	public void run(final String... args) {
+	public int run(final String... args) {
 		final boolean isExistingFileType = args.length > 0 && Arrays.stream(SupportedFileType.values()).anyMatch(s -> s.name().equals(args[0]));
 		final boolean isExistingAction = args.length > 1 && Arrays.stream(Action.values()).anyMatch(a -> a.name().equals(args[1]));
 		if (!isExistingFileType || !isExistingAction || args.length != 3) {
 			LOGGER.error(USAGE_TEXT);
 			new Result(false, USAGE_TEXT).logAsJson();
-			return;
+			return 1;
 		}
 
 		try {
@@ -52,12 +52,15 @@ public class XmlSignatureCommandLine {
 
 			if (result.signatureVerified()) {
 				LOGGER.info("The action has finished successfully. [fileType: {}, action: {}, filePath: {}]", fileType, action, filePath);
+				return 0;
 			} else {
 				LOGGER.error("The action failed. [fileType: {}, action: {}, filePath: {}]", fileType, action, filePath);
+				return 1;
 			}
 		} catch (final Exception e) {
 			LOGGER.error("Unable to process the requested action.", e);
 			new Result(false, e.getMessage()).logAsJson();
+			return 1;
 		}
 	}
 

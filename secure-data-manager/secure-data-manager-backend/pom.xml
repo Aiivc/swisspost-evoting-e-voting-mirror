@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.6.3.0-b1</version>
+		<version>1.6.3.0-b2</version>
 	</parent>
 
 	<artifactId>secure-data-manager-backend</artifactId>
@@ -17,7 +17,7 @@
 
 	<properties>
 		<sqlite.version>3.54.1.0</sqlite.version>
-		<hibernate-dialects.version>7.4.14.Final</hibernate-dialects.version>
+		<hibernate-dialects.version>7.4.17.Final</hibernate-dialects.version>
 		<zip4j.version>2.11.6</zip4j.version>
 		<hash-generator.skip>true</hash-generator.skip>
 	</properties>

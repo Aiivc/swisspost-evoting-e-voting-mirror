@@ -250,17 +250,15 @@ public class MessageHandler {
 	}
 
 	private Configuration<?, ?> getConfiguration(final String responseMessageType) {
-		final Class<?> messageClass;
-		try {
-			messageClass = Class.forName(responseMessageType);
-		} catch (final ClassNotFoundException e) {
-			throw new IllegalArgumentException(
-					String.format("The given request message type is unknown. [responseMessageType: %s]", responseMessageType), e);
-		}
+		final ImmutableList<Configuration<?, ?>> matchingConfigurationsList = configurations.stream()
+				.filter(configuration -> configuration.responseMessageType().getName().equals(responseMessageType))
+				.collect(toImmutableList());
 
-		return configurations.stream()
-				.filter(c -> messageClass.equals(c.responseMessageType()))
-				.collect(MoreCollectors.onlyElement());
+		final int size = matchingConfigurationsList.size();
+		checkArgument(size == 1, "The configuration for the given response message type could not be found. [responseMessageType: %s, size: %s]",
+				responseMessageType, size);
+
+		return matchingConfigurationsList.getFirst();
 	}
 
 	public record Configuration<T, U>(

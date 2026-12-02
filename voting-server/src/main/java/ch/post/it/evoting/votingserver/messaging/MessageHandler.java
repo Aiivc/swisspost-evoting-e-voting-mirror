@@ -251,12 +251,11 @@ public class MessageHandler {
 
 	private Configuration<?, ?> getConfiguration(final String responseMessageType) {
 		final ImmutableList<Configuration<?, ?>> matchingConfigurationsList = configurations.stream()
-				.filter(configuration -> configuration.responseMessageType().getName().equals(responseMessageType))
+				.filter(c -> c.responseMessageType().getName().equals(responseMessageType))
 				.collect(toImmutableList());
 
-		final int size = matchingConfigurationsList.size();
-		checkArgument(size == 1, "The configuration for the given response message type could not be found. [responseMessageType: %s, size: %s]",
-				responseMessageType, size);
+		checkArgument(matchingConfigurationsList.size() == 1, "The given response message type is unknown. [responseMessageType: %s]",
+				responseMessageType);
 
 		return matchingConfigurationsList.getFirst();
 	}

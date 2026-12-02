@@ -15,7 +15,7 @@ import {
 	ReferencedElectionInformation,
 	WriteInPosition
 } from "e-voting-libraries-ui-kit";
-import {validateNonBlankUCS, validateTranslatableText, validateXsToken} from "./validations";
+import {validateTranslatableText, validateXsToken} from "./validations";
 
 /**
  * Validates the input election texts.
@@ -70,8 +70,6 @@ function validateElection(election: Election): Election {
 function validateCandidate(candidate: Candidate): Candidate {
 	checkNotNull(candidate);
 	validateXsToken(candidate.candidateIdentification);
-	validateNonBlankUCS(candidate.familyName);
-	validateNonBlankUCS(candidate.callName);
 	checkArgument(candidate.position === undefined || candidate.position >= 0, "The position must be positive.");
 	checkArgument(candidate.eligibility !== undefined, "The eligibility must be valid.");
 	validateTranslatableText(candidate.displayCandidateLine1);
@@ -91,7 +89,6 @@ function validateCandidate(candidate: Candidate): Candidate {
 function validateList(list: List): List {
 	checkNotNull(list);
 	validateXsToken(list.listIdentification);
-	validateNonBlankUCS(list.listIndentureNumber);
 	validateTranslatableText(list.listDescription);
 	checkArgument(list.listOrderOfPrecedence >= 0, "The list order of precedence must be positive.");
 	checkNotNull(list.candidatePositions).forEach(candidatePosition => validateCandidatePosition(candidatePosition));
@@ -140,9 +137,6 @@ function validateCandidatePosition(candidatePosition: CandidatePosition): Candid
 	checkNotNull(candidatePosition);
 	validateXsToken(candidatePosition.candidateListIdentification);
 	checkArgument(candidatePosition.positionOnList >= 0, "The position on list must be positive.");
-	if (candidatePosition.candidateReferenceOnPosition) {
-		validateNonBlankUCS(candidatePosition.candidateReferenceOnPosition);
-	}
 	validateXsToken(candidatePosition.candidateIdentification);
 	return candidatePosition;
 }

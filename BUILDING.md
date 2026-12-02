@@ -58,11 +58,11 @@ from. The `work` directory is the shared volume of the build
 container. Because each version lives in its own directory, builds never interfere with one another, and you can keep several versions side by side.
 To discard a version, simply delete its directory.
 
-For example, for e-voting 1.6.2.0 the structure is:
+For example, for e-voting 1.6.2.3-SNAPSHOT the structure is:
 
 ```
 C:/swisspost-evoting/
-└── 1.6.2.0/
+└── 1.6.2.3-SNAPSHOT/
     ├── builder/
     └── work/
 ```
@@ -70,8 +70,8 @@ C:/swisspost-evoting/
 which you can create with:
 
 ```sh
-mkdir -p /c/swisspost-evoting/1.6.2.0/builder
-mkdir -p /c/swisspost-evoting/1.6.2.0/work
+mkdir -p /c/swisspost-evoting/1.6.2.3-SNAPSHOT/builder
+mkdir -p /c/swisspost-evoting/1.6.2.3-SNAPSHOT/work
 ```
 
 ## Build the Docker image
@@ -86,15 +86,15 @@ cd e-voting-infrastructure/build-image
 docker build -f evoting-build.Dockerfile -t evoting-build:<E-VOTING_VERSION> .
 ```
 
-The repository was renamed to `e-voting-infrastructure`. Releases up to and including 1.6.2.0 keep their original `infrastructure-<E-VOTING_VERSION>` tags, which were not recreated under the new name, so the 1.6.2.0 example below still checks out `infrastructure-1.6.2.0`. Releases made after the rename are tagged `e-voting-infrastructure-<E-VOTING_VERSION>`.
+The repository was renamed to `e-voting-infrastructure`. Releases up to and including 1.6.2.3-SNAPSHOT keep their original `infrastructure-<E-VOTING_VERSION>` tags, which were not recreated under the new name, so the 1.6.2.3-SNAPSHOT example below still checks out `infrastructure-1.6.2.3-SNAPSHOT`. Releases made after the rename are tagged `e-voting-infrastructure-<E-VOTING_VERSION>`.
 
-For example, to build e-voting 1.6.2.0:
+For example, to build e-voting 1.6.2.3-SNAPSHOT:
 
 ```sh
-cd /c/swisspost-evoting/1.6.2.0/builder
-git clone -b infrastructure-1.6.2.0 https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure.git
+cd /c/swisspost-evoting/1.6.2.3-SNAPSHOT/builder
+git clone -b infrastructure-1.6.2.3-SNAPSHOT https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure.git
 cd e-voting-infrastructure/build-image
-docker build -f evoting-build.Dockerfile -t evoting-build:1.6.2.0 .
+docker build -f evoting-build.Dockerfile -t evoting-build:1.6.2.3-SNAPSHOT .
 ```
 
 See the [build image documentation](https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure/-/blob/master/build-image/README.md) for
@@ -111,10 +111,10 @@ docker run -v <WORKING_DIRECTORY>:/home/baseuser/data -it evoting-build:<E-VOTIN
 When running the Docker image, you need to specify a shared volume between your machine and the Docker container. This shared volume is the `work`
 directory you prepared above. **It must be empty.**
 
-For example, to run the e-voting 1.6.2.0 build image:
+For example, to run the e-voting 1.6.2.3-SNAPSHOT build image:
 
 ```sh
-winpty docker run -v c:\\swisspost-evoting\\1.6.2.0\\work:/home/baseuser/data -it evoting-build:1.6.2.0
+winpty docker run -v c:\\swisspost-evoting\\1.6.2.3-SNAPSHOT\\work:/home/baseuser/data -it evoting-build:1.6.2.3-SNAPSHOT
 ```
 
 If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than
@@ -133,14 +133,14 @@ the build script:
 ./build.sh -ev <E-VOTING_VERSION> -vv <VERIFIER_VERSION> -dv <DATA-INTEGRATION-SERVICE_VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.6.2.0, the verifier 1.7.2.0 and the data-integration-service 2.10.2.0 you need to run:
+For example, if you want to build the e-voting system 1.6.2.3-SNAPSHOT, the verifier 1.7.2.3 and the data-integration-service 2.10.2.1 you need to run:
 
 ```sh
-./build.sh -ev 1.6.2.0 -vv 1.7.2.0 -dv 2.10.2.0
+./build.sh -ev 1.6.2.3-SNAPSHOT -vv 1.7.2.3 -dv 2.10.2.1
 ```
 
 The version passed to `-ev` must match the infrastructure tag you used to build the image, that is `e-voting-infrastructure-<version>`, or
-`infrastructure-<version>` for releases up to 1.6.2.0 as noted above, because the image pins the JDK, Maven and
+`infrastructure-<version>` for releases up to 1.6.2.3-SNAPSHOT as noted above, because the image pins the JDK, Maven and
 Node.js versions for that specific e-voting version. The build script ensures that the correct build dependencies are provided using
 the [environment-check script](https://gitlab.com/swisspost-evoting/e-voting/e-voting-infrastructure/-/blob/master/build-image/resources/environment-checker.sh).
 Building with a mismatched image fails the environment check.

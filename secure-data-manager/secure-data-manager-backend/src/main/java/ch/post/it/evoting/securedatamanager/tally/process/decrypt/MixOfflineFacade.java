@@ -33,6 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
@@ -52,7 +53,6 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPaylo
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsOutput;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.tally.process.ElectionEventContextPayloadSignatureService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineOutput;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineService;
@@ -75,7 +75,6 @@ public class MixOfflineFacade {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository;
-	private final ElectionEventContextPayloadSignatureService electionEventContextPayloadSignatureService;
 
 	@Autowired
 	MixOfflineFacade(final BallotBoxService ballotBoxService,
@@ -85,8 +84,7 @@ public class MixOfflineFacade {
 			final TallyComponentVotesService tallyComponentVotesService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository,
-			final ElectionEventContextPayloadSignatureService electionEventContextPayloadSignatureService) {
+			final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository) {
 		this.ballotBoxService = ballotBoxService;
 		this.mixDecOfflineService = mixDecOfflineService;
 		this.verifyMixOfflineService = verifyMixOfflineService;
@@ -95,7 +93,6 @@ public class MixOfflineFacade {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.tallyComponentShufflePayloadFileRepository = tallyComponentShufflePayloadFileRepository;
-		this.electionEventContextPayloadSignatureService = electionEventContextPayloadSignatureService;
 	}
 
 	/**
@@ -112,10 +109,7 @@ public class MixOfflineFacade {
 		checkNotNull(electoralBoardMembersPasswords);
 		checkArgument(electoralBoardMembersPasswords.size() >= 2);
 
-		// Load the election event context payload and verify its signature.
-		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-		electionEventContextPayloadSignatureService.verify(electionEventId, electionEventContextPayload);
-
+		final ElectionEventContextPayload electionEventContextPayload = loadElectionEventContextPayload(electionEventId);
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().stream()
@@ -158,7 +152,7 @@ public class MixOfflineFacade {
 		final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
 
 		checkState(ballotBoxService.isDownloaded(ballotBoxId),
-				"Ballot box has not been downloaded, hence it cannot be mixed. [electionEventId: %s, ballotBoxId: %s]", electionEventId, ballotBoxId);
+				"Ballot box has not been downloaded, hence it cannot be mixed. [electionEventId: %s, ballotBoxId: %S]", electionEventId, ballotBoxId);
 
 		validateMixIsAllowed(electionEventContext, verificationCardSetContext, LocalDateTime::now);
 		validateBallotBoxConsistency(electionEventContext);
@@ -212,6 +206,31 @@ public class MixOfflineFacade {
 		checkState(isIdsStrictlyEqual,
 				"The ballot boxes are not the same in the DB and in the context. [electionEventId: %s, dbContent: %s, contextContent: %s]",
 				electionEventId, uniqueBallotBoxIdsFromDb, uniqueBallotBoxIdsFromContext);
+	}
+
+	private ElectionEventContextPayload loadElectionEventContextPayload(final String electionEventId) {
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+
+		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
+
+		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
+
+		final boolean isSignatureValid;
+		try {
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
+					additionalContextData, signature.signatureContents());
+		} catch (final SignatureException _) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
+		}
+
+		if (!isSignatureValid) {
+			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
+					String.format("[electionEventId: %s]", electionEventId));
+		}
+		return electionEventContextPayload;
 	}
 
 	private TallyComponentShufflePayload createAndPersistTallyComponentShufflePayload(final String electionEventId, final String ballotBoxId,

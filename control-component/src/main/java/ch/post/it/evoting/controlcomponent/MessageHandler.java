@@ -136,12 +136,11 @@ public class MessageHandler {
 
 	private Configuration<?, ?> getConfiguration(final String requestMessageType) {
 		final ImmutableList<Configuration<?, ?>> matchingConfigurationsList = configurations.stream()
-				.filter(configuration -> configuration.requestType().getName().equals(requestMessageType))
+				.filter(c -> c.requestType().getName().equals(requestMessageType))
 				.collect(toImmutableList());
 
-		final int size = matchingConfigurationsList.size();
-		checkArgument(size == 1, "The configuration for the given request message type could not be found. [requestMessageType: %s, size: %s]",
-				requestMessageType, size);
+		checkArgument(matchingConfigurationsList.size() == 1, "The given request message type is unknown. [requestMessageType: %s]",
+				requestMessageType);
 
 		return matchingConfigurationsList.getFirst();
 	}

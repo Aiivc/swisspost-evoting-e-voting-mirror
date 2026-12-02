@@ -12,7 +12,6 @@ import java.security.NoSuchAlgorithmException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.ExitCodeGenerator;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -22,15 +21,14 @@ import org.springframework.context.event.EventListener;
 import ch.post.it.evoting.tools.disputeresolver.process.DisputeResolverService;
 
 @SpringBootApplication
-public class DisputeResolverApplication implements ExitCodeGenerator {
+public class DisputeResolverApplication {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DisputeResolverApplication.class);
 
 	private final DisputeResolverService disputeResolverService;
-	private int exitCode;
 
-	static void main(final String[] args) {
-		System.exit(SpringApplication.exit(SpringApplication.run(DisputeResolverApplication.class)));
+	public static void main(final String[] args) {
+		SpringApplication.run(DisputeResolverApplication.class);
 	}
 
 	public DisputeResolverApplication(final DisputeResolverService disputeResolverService) {
@@ -43,17 +41,7 @@ public class DisputeResolverApplication implements ExitCodeGenerator {
 		logJarHash();
 
 		// Start the dispute resolution process on application ready event.
-		try {
-			disputeResolverService.run();
-			exitCode = 0;
-		} catch (final RuntimeException e) {
-			exitCode = 1;
-		}
-	}
-
-	@Override
-	public int getExitCode() {
-		return exitCode;
+		disputeResolverService.run();
 	}
 
 	private static void logJarHash() {

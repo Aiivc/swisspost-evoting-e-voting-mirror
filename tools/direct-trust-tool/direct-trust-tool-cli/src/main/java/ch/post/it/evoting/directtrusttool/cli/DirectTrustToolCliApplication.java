@@ -27,7 +27,7 @@ public class DirectTrustToolCliApplication implements CommandLineRunner, ExitCod
 		this.command = command;
 	}
 
-	static void main(final String[] args) {
+	public static void main(final String[] args) {
 		System.exit(SpringApplication.exit(SpringApplication.run(DirectTrustToolCliApplication.class, args)));
 	}
 

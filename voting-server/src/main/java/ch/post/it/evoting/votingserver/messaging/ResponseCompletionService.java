@@ -11,7 +11,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmu
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 
-import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -54,7 +53,7 @@ public class ResponseCompletionService {
 	private final JmsTemplate multicastJmsTemplate;
 
 	@Value("${responseCompletion.defaultTimeout:120}")
-	private long defaultCompletionTimeout;
+	private long defaultCompletionTimout;
 
 	public ResponseCompletionService(
 			final EntityManager entityManager,
@@ -117,7 +116,7 @@ public class ResponseCompletionService {
 		checkNotNull(clazz);
 
 		return registerForResponseCompletion(correlationId,
-				() -> new CachedElement<>(new ResponseCompletionCompletableFuture<>(defaultCompletionTimeout), clazz, null));
+				() -> new CachedElement<>(new ResponseCompletionCompletableFuture<>(defaultCompletionTimout), clazz, null));
 	}
 
 	public <T> ResponseCompletionCompletableFuture<T> registerForResponseCompletion(final String correlationId,
@@ -126,7 +125,7 @@ public class ResponseCompletionService {
 		checkNotNull(typeReference);
 
 		return registerForResponseCompletion(correlationId,
-				() -> new CachedElement<>(new ResponseCompletionCompletableFuture<>(defaultCompletionTimeout), null, typeReference));
+				() -> new CachedElement<>(new ResponseCompletionCompletableFuture<>(defaultCompletionTimout), null, typeReference));
 	}
 
 	private <T> ResponseCompletionCompletableFuture<T> registerForResponseCompletion(final String correlationId,
@@ -230,9 +229,11 @@ public class ResponseCompletionService {
 	}
 
 	private Class<? extends RuntimeException> getExceptionType(final String messageType) {
-		return Optional.ofNullable(BROADCAST_EXCEPTIONS_WHITELIST.get(messageType))
-				.orElseThrow(() -> new IllegalArgumentException(
-						String.format("The given exception message type is unknown. [messageType: %s]", messageType)));
+		final Class<? extends RuntimeException> exceptionType = BROADCAST_EXCEPTIONS_WHITELIST.get(messageType);
+
+		checkArgument(exceptionType != null, "The given exception message type is unknown. [messageType: %s]", messageType);
+
+		return exceptionType;
 	}
 
 	private record CachedElement<T>(ResponseCompletionCompletableFuture<T> completableFuture, Class<T> clazz, TypeReference<T> typeReference) {

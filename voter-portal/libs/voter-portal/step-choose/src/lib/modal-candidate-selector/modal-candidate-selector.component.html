@@ -2,7 +2,7 @@
   ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
-@let inputId = 'candidate-' + candidateListIdentification() + '-' + candidateId();
+@let inputId = 'candidate-' + idSuffix();
 
 <vp-answer class="d-flex gap-3 align-items-center" [class.readonly]="isReadonly()">
     <input

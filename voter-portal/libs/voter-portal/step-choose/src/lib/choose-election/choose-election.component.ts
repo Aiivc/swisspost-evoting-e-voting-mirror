@@ -27,12 +27,20 @@ import {
     ElectionCandidateGroupDirective,
 } from '@vp/voter-portal-ui-components';
 import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
-import { getCandidateDisplayName } from '@vp/voter-portal-util-helpers';
-import { FormGroupFrom } from '@vp/voter-portal-util-types';
+import {
+    getCandidateDisplayName,
+    isChosenCandidate,
+    isChosenWriteIn,
+    isSamePosition,
+} from '@vp/voter-portal-util-helpers';
+import {
+    FilledCandidate,
+    FilledPosition,
+    FilledWriteIn,
+    FormGroupFrom,
+} from '@vp/voter-portal-util-types';
 import {
     Candidate,
-    ChosenCandidate,
-    ChosenWriteIn,
     ElectionInformation,
     ElectionInformationAnswers,
     EmptyList,
@@ -58,20 +66,6 @@ enum FeedbackMessage {
     ListRestored = 'listandcandidates.liveregion.listrestored',
 }
 type Feedback = { key: FeedbackMessage; positions: FilledPosition[] };
-
-type FilledCandidate = ChosenCandidate & { candidateIdentification: string };
-type FilledWriteIn = ChosenWriteIn & { writeIn: string };
-type FilledPosition = FilledCandidate | FilledWriteIn;
-
-function isChosenCandidate(item: FilledPosition): item is FilledCandidate;
-function isChosenCandidate(item: ChosenCandidate | ChosenWriteIn): item is ChosenCandidate {
-    return 'candidateIdentification' in item;
-}
-
-function isChosenWriteIn(item: FilledPosition): item is FilledWriteIn;
-function isChosenWriteIn(item: ChosenCandidate | ChosenWriteIn): item is ChosenWriteIn {
-    return 'writeIn' in item;
-}
 
 function isInViewport(element: HTMLElement): boolean {
     const rect = element.getBoundingClientRect();
@@ -173,7 +167,7 @@ export class ChooseElectionComponent implements OnInit {
                 .filter((position): position is FilledPosition => position !== null)
                 .map(position => {
                     const matchIndex = previousPositions.findIndex(other =>
-                        this.isSamePosition(position, other),
+                        isSamePosition(position, other),
                     );
                     return matchIndex === -1
                         ? position
@@ -418,7 +412,7 @@ export class ChooseElectionComponent implements OnInit {
         return (
             listPositions.length === filledPositions.length &&
             listPositions.every((position, index) =>
-                this.isSamePosition(position, filledPositions[index]),
+                isSamePosition(position, filledPositions[index]),
             )
         );
     }
@@ -434,26 +428,13 @@ export class ChooseElectionComponent implements OnInit {
 
         const remainingMatches = [...shorterSelection];
         return longerSelection.filter(position => {
-            const matchIndex = remainingMatches.findIndex(other =>
-                this.isSamePosition(position, other),
-            );
+            const matchIndex = remainingMatches.findIndex(other => isSamePosition(position, other));
 
             if (matchIndex === -1) return true;
 
             remainingMatches.splice(matchIndex, 1);
             return false;
         });
-    }
-
-    private isSamePosition(positionA: FilledPosition, positionB: FilledPosition): boolean {
-        if (isChosenCandidate(positionA) && isChosenCandidate(positionB)) {
-            return positionA.candidateIdentification === positionB.candidateIdentification;
-        }
-        if (isChosenWriteIn(positionA) && isChosenWriteIn(positionB)) {
-            return positionA.writeIn === positionB.writeIn;
-        }
-
-        return false;
     }
 
     private focusElement(selector: string, fallbackSelector?: string): void {

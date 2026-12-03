@@ -143,12 +143,14 @@
     }
 
     <ng-template #candidateSelectors let-candidates="candidates">
-        @for (candidate of candidates; track candidate.candidateIdentification) {
+        @for (
+            candidate of candidates;
+            track candidate.candidateIdentification + '::' + candidate.candidateListIdentification
+        ) {
             <vp-modal-candidate-selector
                 class="list-group-item"
                 [electionInformation]="electionInformation"
-                [candidateId]="candidate.candidateIdentification"
-                [candidateListIdentification]="candidate.candidateListIdentification"
+                [chosenCandidate]="candidate"
                 [isSelectionFull]="isSelectionFull()"
                 [allowedCandidateIds]="allowedCandidateIds"
                 [allChosenCandidates]="allChosenCandidates()"

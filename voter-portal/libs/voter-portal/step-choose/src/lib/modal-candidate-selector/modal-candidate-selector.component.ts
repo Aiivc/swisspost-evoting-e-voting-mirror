@@ -13,8 +13,8 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { AnswerComponent } from '@vp/voter-portal-ui-components';
-import { getCandidateDisplayName } from '@vp/voter-portal-util-helpers';
-import type { ChosenCandidate } from 'e-voting-libraries-ui-kit';
+import { getCandidateDisplayName, isSameCandidate } from '@vp/voter-portal-util-helpers';
+import { FilledCandidate } from '@vp/voter-portal-util-types';
 import { ElectionInformation, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
 
 @Component({
@@ -27,10 +27,9 @@ export class ModalCandidateSelectorComponent {
     private readonly candidateInput = viewChild<ElementRef<HTMLInputElement>>('input');
 
     readonly electionInformation = input.required<ElectionInformation>();
-    readonly candidateId = input.required<string>();
-    readonly candidateListIdentification = input<string | null | undefined>();
-    readonly allChosenCandidates = input.required<ChosenCandidate[]>();
-    readonly readonlyCandidates = input.required<ChosenCandidate[]>();
+    readonly chosenCandidate = input.required<FilledCandidate>();
+    readonly allChosenCandidates = input.required<FilledCandidate[]>();
+    readonly readonlyCandidates = input.required<FilledCandidate[]>();
     readonly allowedCandidateIds = input.required<Set<string> | undefined>();
     readonly isSelectionFull = input.required<boolean>();
 
@@ -38,8 +37,9 @@ export class ModalCandidateSelectorComponent {
     accumulateChange = output<void>();
 
     readonly candidate = computed(() => {
+        const candidateId = this.chosenCandidate().candidateIdentification;
         return this.electionInformation().candidates.find(
-            c => c.candidateIdentification === this.candidateId(),
+            c => c.candidateIdentification === candidateId,
         )!;
     });
 
@@ -47,18 +47,13 @@ export class ModalCandidateSelectorComponent {
         return getCandidateDisplayName(
             this.electionInformation(),
             this.candidate(),
-            this.candidateListIdentification(),
+            this.chosenCandidate().candidateListIdentification,
         );
     });
 
     readonly accumulationCount = computed(() => {
-        const candidateId = this.candidateId();
-        const candidateListId = this.candidateListIdentification();
-        return this.allChosenCandidates().filter(
-            c =>
-                c.candidateIdentification === candidateId &&
-                c.candidateListIdentification === candidateListId,
-        ).length;
+        const chosenCandidate = this.chosenCandidate();
+        return this.allChosenCandidates().filter(c => isSameCandidate(c, chosenCandidate)).length;
     });
 
     readonly isSelected = computed(() => {
@@ -66,26 +61,28 @@ export class ModalCandidateSelectorComponent {
     });
 
     readonly isSelectedInAnotherList = computed(() => {
-        const candidateId = this.candidateId();
-        const candidateListId = this.candidateListIdentification();
+        const { candidateIdentification, candidateListIdentification } = this.chosenCandidate();
         return this.allChosenCandidates().some(
             c =>
-                c.candidateIdentification === candidateId &&
-                c.candidateListIdentification !== candidateListId,
+                c.candidateIdentification === candidateIdentification &&
+                c.candidateListIdentification !== candidateListIdentification,
         );
     });
 
     readonly isReadonly = computed(() => {
-        const candidateId = this.candidateId();
+        const chosenCandidate = this.chosenCandidate();
         return (
             this.isSelectedInAnotherList() ||
-            this.readonlyCandidates().some(c => c.candidateIdentification === candidateId)
+            this.readonlyCandidates().some(c => isSameCandidate(c, chosenCandidate))
         );
     });
 
     readonly isEligible = computed(() => {
         const allowedCandidateIds = this.allowedCandidateIds();
-        return !allowedCandidateIds || allowedCandidateIds.has(this.candidateId());
+        return (
+            !allowedCandidateIds ||
+            allowedCandidateIds.has(this.chosenCandidate().candidateIdentification)
+        );
     });
 
     readonly isEnabled = computed(() => {
@@ -102,7 +99,12 @@ export class ModalCandidateSelectorComponent {
         return this.isSelected() && isAccumulationAllowed && hasNotReachedMaxAccumulation;
     });
 
-    readonly messageId = computed(() => `selector-disabled-message-${this.candidateId()}`);
+    readonly idSuffix = computed(() => {
+        const { candidateIdentification, candidateListIdentification } = this.chosenCandidate();
+        return [candidateListIdentification, candidateIdentification].filter(Boolean).join('-');
+    });
+
+    readonly messageId = computed(() => `selector-disabled-message-${this.idSuffix()}`);
 
     readonly alreadySelectedMessageId = computed(() => `${this.messageId()}-already-selected`);
 
@@ -110,7 +112,7 @@ export class ModalCandidateSelectorComponent {
 
     readonly selectionFullMessageId = computed(() => `${this.messageId()}-selection-full`);
 
-    readonly accumulationId = computed(() => `accumulation-${this.candidateId()}`);
+    readonly accumulationId = computed(() => `accumulation-${this.idSuffix()}`);
 
     readonly describedBy = computed(() => {
         const ids: string[] = [];

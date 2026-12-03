@@ -231,6 +231,40 @@ describe('ModalCandidateComponent', () => {
             ]);
         });
 
+        it('should show only the selected candidate list pair when filtering on selectedOnly', () => {
+            const lists = component.electionInformation.lists as List[];
+            lists[0].candidatePositions = [
+                {
+                    candidateIdentification: johnDoe.candidateIdentification,
+                    candidateListIdentification: 'list-1-john',
+                    positionOnList: 1,
+                } as CandidatePosition,
+            ];
+            lists[1].candidatePositions = [
+                {
+                    candidateIdentification: johnDoe.candidateIdentification,
+                    candidateListIdentification: 'list-2-john',
+                    positionOnList: 1,
+                } as CandidatePosition,
+            ];
+            component.ngAfterContentInit();
+
+            component.addedCandidates.set([
+                {
+                    candidateIdentification: johnDoe.candidateIdentification,
+                    candidateListIdentification: 'list-2-john',
+                },
+            ]);
+            component.filters.controls.selectedOnly.setValue(true);
+
+            expect(component.filteredCandidates()).toEqual([
+                {
+                    candidateIdentification: johnDoe.candidateIdentification,
+                    candidateListIdentification: 'list-2-john',
+                },
+            ]);
+        });
+
         it('should filter candidates by list identification', () => {
             component.filters.controls.list.setValue(randomList.listIdentification);
 

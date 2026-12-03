@@ -10,6 +10,7 @@ export * from './lib/environment';
 export * from './lib/error-status';
 export * from './lib/extended-authentication-factor-type';
 export * from './lib/faq-section';
+export * from './lib/filled-position';
 export * from './lib/cancel-mode';
 export * from './lib/confirm-vote-response';
 export * from './lib/forms';

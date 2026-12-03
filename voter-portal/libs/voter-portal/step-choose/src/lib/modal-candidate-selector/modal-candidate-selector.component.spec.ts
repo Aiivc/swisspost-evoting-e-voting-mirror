@@ -35,7 +35,9 @@ describe('ModalCandidateSelectorComponent', () => {
         component = fixture.componentInstance;
 
         fixture.componentRef.setInput('electionInformation', electionInformation);
-        fixture.componentRef.setInput('candidateId', candidate.candidateIdentification);
+        fixture.componentRef.setInput('chosenCandidate', {
+            candidateIdentification: candidate.candidateIdentification,
+        });
         fixture.componentRef.setInput('allChosenCandidates', []);
         fixture.componentRef.setInput('readonlyCandidates', []);
         fixture.componentRef.setInput('allowedCandidateIds', undefined);
@@ -142,6 +144,24 @@ describe('ModalCandidateSelectorComponent', () => {
         expect(getCheckbox().getAttribute('aria-describedby')).toBe(
             `selector-disabled-message-${candidate.candidateIdentification}-already-selected`,
         );
+    });
+
+    it('should scope message ids to the candidate list when the candidate is selected in another list', () => {
+        const selectedInOtherList = {
+            candidateIdentification: candidate.candidateIdentification,
+            candidateListIdentification: 'list-a',
+        };
+        fixture.componentRef.setInput('chosenCandidate', {
+            candidateIdentification: candidate.candidateIdentification,
+            candidateListIdentification: 'list-b',
+        });
+        fixture.componentRef.setInput('allChosenCandidates', [selectedInOtherList]);
+        fixture.componentRef.setInput('readonlyCandidates', [selectedInOtherList]);
+        fixture.detectChanges();
+
+        const messageId = `selector-disabled-message-list-b-${candidate.candidateIdentification}-already-selected`;
+        expect(getCheckbox().getAttribute('aria-describedby')).toBe(messageId);
+        expect(fixture.debugElement.query(By.css(`[id="${messageId}"]`))).toBeTruthy();
     });
 
     it('should reference both messages when not eligible and selection is full', () => {

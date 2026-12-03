@@ -45,15 +45,31 @@ function createElectionInformation(): ElectionInformation {
             {
                 listIdentification: 'list-1',
                 candidatePositions: [
-                    { candidateIdentification: 'candidate-1', positionOnList: 1 },
-                    { candidateIdentification: 'candidate-2', positionOnList: 2 },
+                    {
+                        candidateIdentification: 'candidate-1',
+                        candidateListIdentification: 'list-1-candidate-1',
+                        positionOnList: 1,
+                    },
+                    {
+                        candidateIdentification: 'candidate-2',
+                        candidateListIdentification: 'list-1-candidate-2',
+                        positionOnList: 2,
+                    },
                 ],
             },
             {
                 listIdentification: 'list-2',
                 candidatePositions: [
-                    { candidateIdentification: 'candidate-2', positionOnList: 1 },
-                    { candidateIdentification: 'candidate-2', positionOnList: 2 },
+                    {
+                        candidateIdentification: 'candidate-2',
+                        candidateListIdentification: 'list-2-candidate-2',
+                        positionOnList: 1,
+                    },
+                    {
+                        candidateIdentification: 'candidate-2',
+                        candidateListIdentification: 'list-2-candidate-2',
+                        positionOnList: 2,
+                    },
                 ],
             },
         ] as List[],
@@ -204,11 +220,11 @@ describe('ChooseElectionComponent', () => {
         expect(electionInformationAnswerFormGroup.controls['chosenCandidates'].value).toEqual([
             {
                 candidateIdentification: list.candidatePositions[0].candidateIdentification,
-                candidateListIdentification: null,
+                candidateListIdentification: list.candidatePositions[0].candidateListIdentification,
             },
             {
                 candidateIdentification: list.candidatePositions[1].candidateIdentification,
-                candidateListIdentification: null,
+                candidateListIdentification: list.candidatePositions[1].candidateListIdentification,
             },
         ]);
         expect(component.selectedList()).toEqual(list);
@@ -238,8 +254,11 @@ describe('ChooseElectionComponent', () => {
         expect(component.canRestoreList()).toBe(false);
 
         electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
-            { candidateIdentification: 'candidate-2' },
-            { candidateIdentification: null },
+            {
+                candidateIdentification: 'candidate-2',
+                candidateListIdentification: 'list-1-candidate-2',
+            },
+            { candidateIdentification: null, candidateListIdentification: null },
         ]);
 
         expect(component.selectedList()).toEqual(list);
@@ -259,11 +278,11 @@ describe('ChooseElectionComponent', () => {
         expect(electionInformationAnswerFormGroup.controls['chosenCandidates'].value).toEqual([
             {
                 candidateIdentification: list.candidatePositions[0].candidateIdentification,
-                candidateListIdentification: null,
+                candidateListIdentification: list.candidatePositions[0].candidateListIdentification,
             },
             {
                 candidateIdentification: list.candidatePositions[1].candidateIdentification,
-                candidateListIdentification: null,
+                candidateListIdentification: list.candidatePositions[1].candidateListIdentification,
             },
         ]);
     });
@@ -274,8 +293,11 @@ describe('ChooseElectionComponent', () => {
 
         component.selectList(list);
         electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
-            { candidateIdentification: 'candidate-2' },
-            { candidateIdentification: null },
+            {
+                candidateIdentification: 'candidate-2',
+                candidateListIdentification: 'list-1-candidate-2',
+            },
+            { candidateIdentification: null, candidateListIdentification: null },
         ]);
 
         component.restoreList();
@@ -284,7 +306,7 @@ describe('ChooseElectionComponent', () => {
         expect(electionInformationAnswerFormGroup.controls['chosenCandidates'].value).toEqual([
             {
                 candidateIdentification: 'candidate-2',
-                candidateListIdentification: null,
+                candidateListIdentification: 'list-1-candidate-2',
             },
             {
                 candidateIdentification: null,
@@ -325,12 +347,8 @@ describe('ChooseElectionComponent', () => {
 
         component.selectList(list);
         electionInformationAnswerFormGroup.controls['chosenCandidates'].patchValue([
-            {
-                candidateIdentification: list.candidatePositions[1].candidateIdentification,
-            },
-            {
-                candidateIdentification: list.candidatePositions[0].candidateIdentification,
-            },
+            list.candidatePositions[1],
+            list.candidatePositions[0],
         ]);
 
         expect(component.selectedList()).toEqual(list);

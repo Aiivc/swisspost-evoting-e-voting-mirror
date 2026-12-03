@@ -1,5 +1,12 @@
 # Changelog
 
+## Release 1.6.2.3
+
+Release 1.6.2.3 is a hotfix and incorporates the following improvements:
+
+* [Voter Portal] Fixed handling of dynamic references for elections with shared candidates.
+* Updated e-voting-libraries version
+
 ## Release 1.6.2.2
 
 Release 1.6.2.2 is a hotfix and incorporates the following improvements:

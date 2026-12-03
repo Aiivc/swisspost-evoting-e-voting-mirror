@@ -22,11 +22,14 @@ import {
     ListDetailsComponent,
     SelectionModalComponent,
 } from '@vp/voter-portal-ui-components';
-import { getCandidateDisplayName, normalizeForSearch } from '@vp/voter-portal-util-helpers';
+import {
+    getCandidateDisplayName,
+    isSameCandidate,
+    normalizeForSearch,
+} from '@vp/voter-portal-util-helpers';
+import { FilledCandidate, FilledWriteIn } from '@vp/voter-portal-util-types';
 import {
     Candidate,
-    ChosenCandidate,
-    ChosenWriteIn,
     ElectionInformation,
     Eligibility,
     List,
@@ -72,15 +75,15 @@ export class ModalCandidateComponent implements AfterContentInit {
     electionInformation!: ElectionInformation;
     allowedCandidateIds!: Set<string> | undefined;
     allowedWriteIns: Set<string> | undefined;
-    readonlyCandidates: ChosenCandidate[] = [];
-    readonlyWriteIns: (ChosenWriteIn & { writeIn: string })[] = [];
+    readonlyCandidates: FilledCandidate[] = [];
+    readonlyWriteIns: FilledWriteIn[] = [];
 
-    addedCandidates: WritableSignal<ChosenCandidate[]> = signal([]);
+    addedCandidates: WritableSignal<FilledCandidate[]> = signal([]);
     readonly writeInOptions = signal<{ text: string; selected: boolean }[]>([]);
     readonly showUnions = signal(false);
 
-    private readonly candidatesByList = signal<Map<List, ChosenCandidate[]> | undefined>(undefined);
-    private readonly sortedCandidates = signal<ChosenCandidate[]>([]);
+    private readonly candidatesByList = signal<Map<List, FilledCandidate[]> | undefined>(undefined);
+    private readonly sortedCandidates = signal<FilledCandidate[]>([]);
 
     private readonly translateTextPipe = inject(TranslateTextPipe);
     private readonly filterValues = toSignal(
@@ -135,7 +138,7 @@ export class ModalCandidateComponent implements AfterContentInit {
     readonly filteredCandidatesByList = computed(() => {
         const filteredCandidatesByList: {
             list: List;
-            candidates: ChosenCandidate[];
+            candidates: FilledCandidate[];
         }[] = [];
 
         const candidatesByList = this.candidatesByList();
@@ -165,25 +168,21 @@ export class ModalCandidateComponent implements AfterContentInit {
         this.sortedCandidates.set(this.getSortedCandidates());
     }
 
-    toggleCandidate(candidate: ChosenCandidate): void {
+    toggleCandidate(candidate: FilledCandidate): void {
         this.addedCandidates.update(candidates => {
-            const candidateId = candidate.candidateIdentification;
-            const isSelected = candidates.some(c => c.candidateIdentification === candidateId);
+            const isSelected = candidates.some(c => isSameCandidate(c, candidate));
 
             if (isSelected) {
-                return candidates.filter(c => c.candidateIdentification !== candidateId);
+                return candidates.filter(c => !isSameCandidate(c, candidate));
             }
 
             return this.sortByElectionOrder([...candidates, candidate]);
         });
     }
 
-    accumulateCandidate(candidate: ChosenCandidate): void {
+    accumulateCandidate(candidate: FilledCandidate): void {
         this.addedCandidates.update(candidates => {
-            const candidateId = candidate.candidateIdentification;
-            const candidateIndex = candidates.findIndex(
-                c => c.candidateIdentification === candidateId,
-            );
+            const candidateIndex = candidates.findIndex(c => isSameCandidate(c, candidate));
 
             if (candidateIndex === -1) return candidates;
 
@@ -235,7 +234,7 @@ export class ModalCandidateComponent implements AfterContentInit {
         this.activeModal.close([...this.addedCandidates(), ...writeIns]);
     }
 
-    private matchesNameFilter(candidate: ChosenCandidate, name: string): boolean {
+    private matchesNameFilter(candidate: FilledCandidate, name: string): boolean {
         if (!name.trim()) return true;
 
         const candidatesById = new Map<string, Candidate>();
@@ -243,7 +242,7 @@ export class ModalCandidateComponent implements AfterContentInit {
             candidatesById.set(candidate.candidateIdentification, candidate);
         });
 
-        const candidateDetails = candidatesById.get(candidate.candidateIdentification!);
+        const candidateDetails = candidatesById.get(candidate.candidateIdentification);
 
         const candidateText = candidateDetails
             ? this.translateTextPipe.transform(
@@ -258,20 +257,18 @@ export class ModalCandidateComponent implements AfterContentInit {
         return normalizeForSearch(candidateText).includes(normalizeForSearch(name));
     }
 
-    private matchesSelectedOnlyFilter(candidate: ChosenCandidate, selectedOnly: boolean): boolean {
+    private matchesSelectedOnlyFilter(candidate: FilledCandidate, selectedOnly: boolean): boolean {
         if (!selectedOnly) return true;
 
-        return this.allChosenCandidates().some(
-            c => c.candidateIdentification === candidate.candidateIdentification,
-        );
+        return this.allChosenCandidates().some(c => isSameCandidate(c, candidate));
     }
 
-    private getCandidatesByList(): Map<List, ChosenCandidate[]> {
+    private getCandidatesByList(): Map<List, FilledCandidate[]> {
         const sortedLists = Array.from(this.electionInformation.lists).sort(
             (a, b) => a.listOrderOfPrecedence - b.listOrderOfPrecedence,
         );
 
-        const candidateByList = new Map<List, ChosenCandidate[]>();
+        const candidateByList = new Map<List, FilledCandidate[]>();
         sortedLists.forEach(list => {
             const candidates = Array.from(list.candidatePositions)
                 .sort((a, b) => a.positionOnList - b.positionOnList)
@@ -295,7 +292,7 @@ export class ModalCandidateComponent implements AfterContentInit {
         return candidateByList;
     }
 
-    private getSortedCandidates(): ChosenCandidate[] {
+    private getSortedCandidates(): FilledCandidate[] {
         const candidatesByList = this.candidatesByList();
         if (candidatesByList) {
             return Array.from(candidatesByList.values()).flat();
@@ -312,24 +309,21 @@ export class ModalCandidateComponent implements AfterContentInit {
         ].map(c => ({ candidateIdentification: c.candidateIdentification }));
     }
 
-    private sortByElectionOrder(candidates: ChosenCandidate[]): ChosenCandidate[] {
+    private sortByElectionOrder(candidates: FilledCandidate[]): FilledCandidate[] {
         const candidateOrder = new Map<string, number>();
         this.sortedCandidates().forEach((candidate, index) => {
-            const candidateIdentification = candidate.candidateIdentification;
-            if (candidateIdentification) {
-                candidateOrder.set(
-                    `${candidateIdentification}::${candidate.candidateListIdentification ?? ''}`,
-                    index,
-                );
-            }
+            candidateOrder.set(
+                `${candidate.candidateIdentification}::${candidate.candidateListIdentification ?? ''}`,
+                index,
+            );
         });
 
         return [...candidates].sort((a, b) => {
             const aOrder = candidateOrder.get(
-                `${a.candidateIdentification ?? ''}::${a.candidateListIdentification ?? ''}`,
+                `${a.candidateIdentification}::${a.candidateListIdentification ?? ''}`,
             );
             const bOrder = candidateOrder.get(
-                `${b.candidateIdentification ?? ''}::${b.candidateListIdentification ?? ''}`,
+                `${b.candidateIdentification}::${b.candidateListIdentification ?? ''}`,
             );
             return (aOrder ?? Number.MAX_SAFE_INTEGER) - (bOrder ?? Number.MAX_SAFE_INTEGER);
         });

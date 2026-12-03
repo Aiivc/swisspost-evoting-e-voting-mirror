@@ -15,7 +15,7 @@ import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '@vp/shared-ui-components';
 import { getCandidateShortChoiceReturnCode } from '@vp/voter-portal-ui-state';
-import { getCandidateDisplayName } from '@vp/voter-portal-util-helpers';
+import { getCandidateDisplayName, isChosenCandidate } from '@vp/voter-portal-util-helpers';
 import { CandidateShortChoiceReturnCode } from '@vp/voter-portal-util-types';
 import {
     Candidate,
@@ -97,7 +97,7 @@ export class AnswerCandidateComponent implements AfterContentInit {
 
         if (!chosenCandidateOrWriteIn) return;
 
-        if ('candidateIdentification' in chosenCandidateOrWriteIn) {
+        if (isChosenCandidate(chosenCandidateOrWriteIn)) {
             const chosenCandidateId = chosenCandidateOrWriteIn.candidateIdentification;
             this.candidateListIdentification.set(
                 chosenCandidateOrWriteIn.candidateListIdentification,

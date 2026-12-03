@@ -3,7 +3,7 @@
     "author": "Swiss Post Ltd.",
     "license": "(c) Copyright 2026 Swiss Post Ltd.",
     "private": true,
-    "version": "1.6.2-3-RC2",
+    "version": "1.6.2-3",
     "scripts": {
         "build": "npx webpack --config webpack.config.js",
         "test": "jest --runInBand --coverage --colors --logHeapUsage",

@@ -8,7 +8,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.6.2.3-RC2</version>
+	<version>1.6.2.3</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -22,12 +22,8 @@
 		<module>voter-portal</module>
 		<module>tools/direct-trust-tool</module>
 		<module>tools/xml-signature</module>
-		<module>tools/protocol-simulator</module>
 		<module>tools/file-cryptor</module>
 		<module>tools/dispute-resolver</module>
-		<module>tools/config-texts-extractor</module>
-		<module>vmgj</module>
-		<module>end-to-end</module>
 		<module>architecture-rules</module>
 	</modules>
 
@@ -55,7 +51,7 @@
 		<sonar-maven-plugin.version>5.8.0.7211</sonar-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2026-12-03T17:02:00+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-12-03T23:09:01+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->
